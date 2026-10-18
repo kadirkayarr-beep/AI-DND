@@ -260,16 +260,23 @@ class Lr00P1IntentTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("taş binada", response.json()["narration"])
 
     async def test_compound_knock_does_the_first_step_and_keeps_the_rest(self):
+        # Contract changed by the owner on 18 Oct 2026 (after the P6 rejection):
+        # compound actions run in order in the same turn instead of waiting as a
+        # plan. What this test protects is unchanged: no step is silently dropped
+        # (OH1-03). Every step is reported, in order, with what really happened.
         response, receipt = await self.turn(
             "kapıyı çalıyorum, cevap gelmezse pencereden içeri bakıyorum sonra marek'e dönüp soruyorum"
         )
         self.assertEqual(response.status_code, 200, response.text)
         text = response.json()["narration"]
         self.assertIn("kilitli", text)
-        self.assertIn("Sıradaki adımın", text)
-        plan = self.session.world_state["interaction_adventure_v1"]["plan"]
-        self.assertEqual(plan["cursor"], 1)
-        self.assertGreaterEqual(len(plan["steps"]), 2)
+        steps = (receipt or {}).get("steps") or []
+        self.assertGreaterEqual(len(steps), 3, receipt)
+        self.assertEqual(steps[0].get("verb"), "knock", steps)
+        self.assertEqual(steps[0].get("status"), "completed", steps)
+        self.assertTrue(all(step.get("status") for step in steps), steps)
+        # The question to Marek is not narrated as asked in this turn.
+        self.assertNotEqual(steps[-1].get("status"), "completed", steps)
 
     async def test_a_statement_said_to_a_named_npc_gets_their_own_answer(self):
         speech = harness.ScriptedNpcSpeechClient(narration="Duydum ama sorun yok, sesin pek yüksek değildi.")

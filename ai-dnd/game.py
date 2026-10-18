@@ -12797,6 +12797,15 @@ def plan_living_world_turn(player_input, target_id=None, interaction_mode=None):
     """Resolve ordinary local actions and materialize before scoped lore lookup."""
     world_state = _session().world_state
     interaction_mode = _normalize_interaction_mode(interaction_mode)
+    # LR00 fix: a turn the grounded owner will take must not get this planner's
+    # side effects first (a tavern created by a tavern search, a person made
+    # the active interlocutor by an approach). The dry run writes nothing.
+    import grounded_action
+    if grounded_action.resolve_turn(
+        _session(), player_input, interaction_mode=interaction_mode, target_id=target_id, dry_run=True,
+    ):
+        return {"direct_result": None, "state_changes": [],
+                "procedural_entity_ids_before": _current_procedural_entity_ids()}
     anchored_structure = living_world.is_anchored_structure_inquiry(player_input)
     exploratory_structure_question = living_world.is_exploratory_structure_question(
         player_input, interaction_mode
@@ -13985,6 +13994,22 @@ def _dispatch_player_turn(
         return action_economy.execute(_session(), command, action_id, session_id)
     if action_economy.pending_reaction(_session()):
         raise combat_lifecycle.CombatRequestError("reaction_pending", "Resolve or decline the reaction opportunity.", 400)
+    if (
+        combat_action is None
+        and interaction_mode not in {"say", "ask_dm"}
+        and not _session().world_state.get("combat", {}).get("active")
+    ):
+        # LR00 fix, second pass: no older owner took the turn. A local act whose
+        # target the words alone could not bind gets one bounded model call that
+        # may only pick listed candidate IDs; otherwise the full pipeline runs.
+        import grounded_action
+        with resolution_action_scope(action_id, session_id):
+            grounded = grounded_action.resolve_turn(
+                _session(), player_input, interaction_mode=interaction_mode,
+                target_id=target_id, phase="fallback",
+            )
+        if grounded is not None:
+            return grounded
     combat_lifecycle.validate_request(_session(), player_input, target_id)
     if action_id is None:
         try:

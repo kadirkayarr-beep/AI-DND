@@ -135,6 +135,26 @@ def ensure(world: dict[str, Any]) -> dict[str, Any]:
     return state
 
 
+def view(world: dict[str, Any]) -> dict[str, Any]:
+    """Read the ledger without writing anything into the world.
+
+    An older save is backfilled on a scratch copy, so merely reading (a turn
+    that turns out to belong to another owner) never changes saved state.
+    The ids come out the same as a later real backfill (same order).
+    """
+    state = world.get(KEY)
+    if isinstance(state, dict) and state.get("schema_version") == SCHEMA_VERSION:
+        return state
+    scratch = {
+        "npcs": world.get("npcs", []),
+        "npc_speech_log": world.get("npc_speech_log"),
+        "locations": world.get("locations", {}),
+        "location": world.get("location"),
+        "flags": dict(world.get("flags", {}) or {}),
+    }
+    return ensure(scratch)
+
+
 def _npc(world: dict[str, Any], npc_id: Any) -> dict[str, Any] | None:
     return next(
         (n for n in world.get("npcs", []) if isinstance(n, dict) and n.get("id") == npc_id),
@@ -235,7 +255,7 @@ def _unnamed_place(folded: str) -> tuple[str, str, list[str]] | None:
 
 
 def place_references(world: dict[str, Any], *, settlement_id: str | None = None) -> list[dict[str, Any]]:
-    refs = ensure(world)["references"]
+    refs = view(world)["references"]
     return [
         ref for ref in refs
         if isinstance(ref, dict) and (settlement_id is None or ref.get("settlement_id") == settlement_id)
@@ -422,7 +442,7 @@ def _commitments(folded: str, folded_player: str) -> list[tuple[str, str]]:
 def open_commitments(world: dict[str, Any], *, npc_id: str | None = None,
                      kind: str | None = None) -> list[dict[str, Any]]:
     return [
-        c for c in ensure(world)["commitments"]
+        c for c in view(world)["commitments"]
         if c.get("status") == "open"
         and (npc_id is None or c.get("npc_id") == npc_id)
         and (kind is None or c.get("kind") == kind)
@@ -445,7 +465,7 @@ def claim_support(world: dict[str, Any], npc: dict[str, Any] | None, claim: str)
     """
     if not isinstance(npc, dict):
         return {"status": "absent"}
-    state = ensure(world)
+    state = view(world)
     statements = state["statements"].get(npc.get("id"), [])
     commitments = [c for c in state["commitments"] if c.get("npc_id") == npc.get("id")]
     if not statements and not commitments:
