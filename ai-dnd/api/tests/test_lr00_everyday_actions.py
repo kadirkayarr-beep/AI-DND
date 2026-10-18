@@ -86,11 +86,12 @@ class EverydayActionTests(unittest.IsolatedAsyncioTestCase):
         text = await self.turn("sıkıldım, ıslık çala çala sokakta biraz dans ediyorum")
         self.assertIn("ıslık", text)
 
-    def test_negated_conditional_and_question_forms_are_not_claimed(self):
+    def test_negated_conditional_question_and_trying_forms_are_not_claimed(self):
         for message in (
             "Kapıyı çalmıyorum, sadece bekliyorum.",
             "Eğer kimse yoksa çanı çalarım.",
             "Çanı çalsam ne olur?",
+            "Kapıyı açmaya çalışıyorum.",
         ):
             with self.subTest(message=message):
                 self.assertIsNone(everyday_actions.classify(message))

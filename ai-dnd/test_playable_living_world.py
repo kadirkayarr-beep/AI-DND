@@ -613,8 +613,8 @@ class PlayableLivingWorldTests(unittest.TestCase):
         )
         self.assertEqual(
             guard,
-            "Duru, “Yol ve güvenlik hakkında doğrulanmış bilgim yok; "
-            "kesin bir şey söyleyemem,” diye yanıt verir.",
+            "Duru, “Yolların ne durumda olduğunu bilemem; kesin bir şey "
+            "söylersem seni yanıltırım,” diye yanıt verir.",
         )
         greeting = game._direct_npc_smalltalk_response(
             "Onunla kısa bir selamlaşıyorum.", npc

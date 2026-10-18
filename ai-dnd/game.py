@@ -12384,16 +12384,37 @@ def _direct_npc_smalltalk_response(player_input, npc_target):
     )
     if asks_about_conditions:
         return (
-            f'{name}, “Yol ve güvenlik hakkında doğrulanmış bilgim yok; '
-            'kesin bir şey söyleyemem,” diye yanıt verir.'
+            f'{name}, “Yolların ne durumda olduğunu bilemem; kesin bir şey '
+            'söylersem seni yanıltırım,” diye yanıt verir.'
         )
 
     if re.search(
         r"\b(?:selam\w*|merhaba|iyi gunler|gunaydin|iyi aksamlar)\b",
         text,
-    ):
+    ) and _is_bare_greeting(player_input, npc_target):
         return f'{name}, “Merhaba,” diye karşılık verir.'
     return None
+
+
+def _is_bare_greeting(player_input, npc_target):
+    """'Merhaba Marek' yes; 'selam verip burada bir sorun var mı diye soruyorum' no."""
+    if "?" in str(player_input):
+        return False
+    text = living_world.normalize_text(player_input)
+    words = text.split()
+    name_words = set(living_world.normalize_text(
+        npc_target.get("name", "") if isinstance(npc_target, dict) else ""
+    ).split())
+    rest = [
+        word for word in words
+        if word not in name_words and not re.match(
+            r"(?:selam|merhaba|iyi|gunler|gunaydin|aksamlar|veriyorum|ver|basimla|"
+            r"bas|sallay\w*|el|elimi|ona|onunla|kendisiyle|kisa|bir|biraz|yanina|gidip|"
+            r"yaklasip|dostum|hey)", word)
+    ]
+    return len(rest) <= 2 and not re.search(
+        r"\b(?:sor\w*|anlat\w*|soyle\w*|ogren\w*|nasil|neden|nerede|kim|ne)\b", text
+    )
 
 
 def _is_scene_referent_activity_observation(player_input):

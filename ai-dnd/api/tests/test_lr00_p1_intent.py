@@ -197,6 +197,20 @@ class Lr00P1IntentTests(unittest.IsolatedAsyncioTestCase):
             "kitapta vurguladığı satırı sorucam"
         ))
 
+    def test_greeting_plus_question_is_not_answered_with_a_bare_hello(self):
+        npc = {"id": "npc_x", "name": "Melis"}
+        self.assertIsNone(game._direct_npc_smalltalk_response(
+            "Arşivciye selam verip burada bir sorun olup olmadığını soruyorum.", npc,
+            session=self.session,
+        ))
+        self.assertIsNone(game._direct_npc_smalltalk_response(
+            "Merhaba Melis, bu sabah kimse uğradı mı?", npc, session=self.session,
+        ))
+        self.assertEqual(
+            game._direct_npc_smalltalk_response("Merhaba Melis!", npc, session=self.session),
+            "Melis, “Merhaba,” diye karşılık verir.",
+        )
+
     def test_colloquial_future_in_past_promise_is_a_historical_claim(self):
         for message in (
             "Hani geçen sefer bu kitabı getirirsem 50 altın vericektin marek? işte getirdim",

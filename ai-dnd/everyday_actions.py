@@ -21,8 +21,10 @@ _NEGATED = re.compile(r"\b\w+(?:miyorum|muyorum|mayacagim|meyecegim|mayi|meyi)\b
 _CONDITIONAL = re.compile(r"\b(?:eger|sayet)\b|\b\w+(?:sam|sem|rsa|rse)\b")
 _QUESTION = re.compile(r"\?")
 
-_KNOCK = re.compile(r"\b(?:kapi\w*)\b.{0,60}\b(?:vur|cal|tiklat|tikirdat|yumrukla)\w*|\btak tak\b")
-_BELL = re.compile(r"\b(?:zil\w*|can|cani|cana|canin|kampana\w*)\b.{0,40}\b(?:cal|cek|salla|cekistir)\w*")
+# "çal" (ring/knock) but not "çalış" (try/work): calis... is excluded.
+_CAL = r"cal(?!is)\w*"
+_KNOCK = re.compile(rf"\b(?:kapi\w*)\b.{{0,60}}\b(?:vur\w*|{_CAL}|tiklat\w*|tikirdat\w*|yumrukla\w*)|\btak tak\b")
+_BELL = re.compile(rf"\b(?:zil\w*|can|cani|cana|canin|kampana\w*)\b.{{0,40}}\b(?:{_CAL}|cek\w*|salla\w*)")
 _READ = re.compile(r"\b(?:kitab\w*|kitap|defter\w*|gunlug\w*|parsomen\w*)\b.{0,50}\b(?:oku|ac|karistir|goz gezdir)\w*")
 _PERFORM = re.compile(r"\b(?:islik|sarki|turku|dans|oyna(?:yorum|rim)|zipla)\w*")
 _FOLLOW = re.compile(r"\b(?:pesin\w*|pesine|arkasindan|takip)\b")
