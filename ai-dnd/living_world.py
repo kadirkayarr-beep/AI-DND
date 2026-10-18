@@ -235,6 +235,17 @@ _PUBLIC_ROLE_TR = {
     "merchant": "tüccar",
     "blacksmith": "demirci",
     "server": "garson",
+    "resident": "buralı",
+    "local": "buralı",
+    "villager": "köylü",
+    "farmer": "çiftçi",
+    "priest": "rahip",
+    "scholar": "bilgin",
+    "clerk": "kâtip",
+    "sailor": "denizci",
+    "noble": "soylu",
+    "beggar": "dilenci",
+    "child": "çocuk",
 }
 
 

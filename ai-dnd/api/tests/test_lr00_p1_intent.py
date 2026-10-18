@@ -191,6 +191,46 @@ class Lr00P1IntentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)
         self.assertIn("Kâtiplik yapıyorum", response.json()["narration"])
 
+    def test_object_verb_with_a_person_named_later_is_not_an_attack(self):
+        self.assertFalse(self.session._has_explicit_attack_verb(
+            "halatın yıpranmış ucunu bıçakla kesip düzeltiyorum, sonra Marek'e "
+            "kitapta vurguladığı satırı sorucam"
+        ))
+
+    def test_colloquial_future_in_past_promise_is_a_historical_claim(self):
+        for message in (
+            "Hani geçen sefer bu kitabı getirirsem 50 altın vericektin marek? işte getirdim",
+            "dün bana arşivin anahtarını verecektin, ne oldu?",
+        ):
+            with self.subTest(message=message):
+                self.assertTrue(game.is_npc_historical_claim(message, session=self.session))
+
+    async def test_reassurance_to_a_named_npc_is_not_a_negotiation(self):
+        self.client.intent = {"intent": "dialogue", "action": "dialogue",
+                              "target": {"type": "none", "reference": ""}}
+        for message, operation in (
+            ("Kapıyı kırmayacağım, merak etme Sera. sadece kilide bakıcam", "conditional"),
+            ("Kesinlikle kavga istemiyorum Sera, sadece içerdekini merak ediyorum", "promise"),
+        ):
+            with self.subTest(message=message):
+                self.client.operation = operation
+                before = self.door()
+                response, receipt = await self.turn(message)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertNotEqual((receipt or {}).get("status"), "pending", receipt)
+                self.assertNotIn("Önce ne istediğimizi", response.json()["narration"])
+                self.assertEqual(self.door(), before)
+
+    async def test_short_followup_in_default_mode_gets_npc_speech(self):
+        speech = harness.ScriptedNpcSpeechClient(narration="Sonra kayıtların yarısı kayboldu.")
+        self.enterContext(patch.object(self.app.state.ollama_adapter, "_client", speech))
+        speech.narration = "Arşivde gece yarısına kadar çalıştım."
+        await self.turn("Merhaba Marek, biraz konuşabilir miyiz?", mode="say", target=self.marek["id"])
+        speech.narration = "Sonra kayıtların yarısı kayboldu."
+        response, receipt = await self.turn("e sonra")
+        self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)
+        self.assertIn("kayıtların yarısı", response.json()["narration"])
+
     async def test_negated_and_conditional_entry_never_moves_through_a_locked_door(self):
         location = self.session.world_state["location"]
         before = self.door()

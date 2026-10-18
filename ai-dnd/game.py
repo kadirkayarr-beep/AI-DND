@@ -967,7 +967,10 @@ def is_npc_historical_claim(player_input):
         r"\b(?:söz\s+vermişti[kmnez]?|söz\s+verdi[kmnez]?|vadetmişti[kmnez]?|vadetti[kmnez]?)\b|"
         r"\b(?:bana|bize|sana)\b.{0,80}"
         r"\b(?:söylemiş\w*|söyledi\w*|anlatmış\w*|anlattı\w*|bahsetmiş\w*|bahsetti\w*|demiş\w*|dedi\w*|konuşmuş\w*|konuştu\w*|söz\s+vermiş\w*|söz\s+verdi\w*|vadetmiş\w*|vadetti\w*)\b|"
-        r"\b(?:hatırl\w*|hatirl\w*)\b",
+        r"\b(?:hatırl\w*|hatirl\w*)\b|"
+        # "Hani geçen sefer ... 50 altın vericektin", "dün ... verecektin"
+        r"\b(?:hani|dün|geçen\s+(?:sefer|hafta|gün|ay)|daha\s+önce|önceden)\b.{0,160}"
+        r"\b\w+(?:acak|ecek|ıcak|icek|ucak|ücek)t[ıiuü]\w*\b",
         text,
     ))
 
@@ -1081,16 +1084,16 @@ def known_player_action_narration(player_input):
 
     if re.search(r"\b(masaya oturuyorum|oturuyorum)\b", text):
         if any("masa" in item.casefold() for item in feature_descriptions() + equipment_economy.labels(world_state["inventory"])):
-            return "Masa başına oturma eylemin tamamlanır; mevcut çevre değişmeden kalır."
-        return "Bu konumda world state'e kayıtlı bir masa yok; yeni eşya oluşmadı."
+            return "Masalardan birine geçip oturuyorsun; çevrendeki uğultu olduğu gibi sürüyor."
+        return "Etrafına bakınıyorsun ama oturabileceğin bir masa göremiyorsun."
     if re.search(r"\b(ayağa kalkıyorum|kalkıyorum|ayağa kalk)\b", text):
-        return "Ayağa kalkma hareketi tamamlanır; çevredeki sahne değişmeden sürer."
+        return "Ayağa kalkıyorsun; çevrende her şey olduğu gibi sürüyor."
     if re.search(r"\b(yürüyorum|yürü|ilerliyorum)\b", text):
-        return "Belirttiğin yöndeki yürüyüş sürerken çevredeki sesler devam eder."
+        return "Birkaç adım ilerliyorsun; çevredeki sesler ve hareket sürüp gidiyor."
     if is_ordinary_environment_look(text):
         features = feature_descriptions()
         if features:
-            return f"{location} içinde kayıtlı çevre ayrıntıları şunlardır: {', '.join(features)}."
+            return f"{location} içinde gözüne çarpanlar: {', '.join(features)}."
         # An ordinary glance can receive temporary atmospheric narration from the DM.
         return None
     return None
@@ -1229,9 +1232,22 @@ def _handle_query(player_input, query_type, npc_target=None):
         # Learning an introduced identity is a Python-owned player-knowledge transition.
         npc_target["name_known_to_player"] = True
         npc_target["role_known_to_player"] = True
+        profile = npc_target.get("personal_profile")
+        occupation = (
+            profile.get("occupation").strip()
+            if isinstance(profile, dict) and isinstance(profile.get("occupation"), str)
+            and profile.get("occupation").strip()
+            else None
+        )
+        role = living_world.public_npc_role(npc_target)
+        if occupation:
+            about = occupation
+        elif role and role != "buralı":
+            about = f"{role[:1].upper()}{role[1:]} olarak buradayım."
+        else:
+            about = "Buralıyım."
         return (
-            f'{npc_target["name"]}, “Ben {npc_target["name"]}. '
-            f'{npc_target["role"]} olarak buradayım.” '
+            f'{npc_target["name"]}, “Ben {npc_target["name"]}. {about}” '
             "diye yanıt verir."
         )
 
@@ -1248,59 +1264,61 @@ def resolve_python_world_action(player_input):
         token in text for token in ("aç", "kapat", "zorla", "kır", "it", "kilit", "bak", "incele")
     )
     if "kapı" in text and any(token in text for token in ("yok ettim", "yok ettin", "parçaladım", "kırdım")):
-        return "Bu oyuncu beyanı kapı state'ini değiştirmez; kayıtlı kapı durumu korunuyor."
+        return "Kapıya bakıyorsun: hâlâ yerinde ve sapasağlam duruyor."
     if door_action and not door:
-        return "Bu konumda world state'e kayıtlı bir kapı yok; yeni kapı oluşturulmadı."
+        return "Burada açıp kapatabileceğin bir kapı görünmüyor."
     if not door and re.search(r"\bkapı(?:yı)?\s+(?:açıldı|açtım|kırıldı|kırdım|kapandı|kapattım)\b", text):
-        return "Bu konumda kayıtlı kapı yok; oyuncu beyanı yeni kapı oluşturmaz."
+        return "Etrafında öyle bir kapı yok."
     if door and re.search(r"\bkapı(?:yı)?\s+(?:açıldı|açtım|kırıldı|kırdım|kapandı|kapattım)\b", text):
         state = "açık" if door["open"] else "kilitli ve kapalı" if door["locked"] else "kapalı"
-        return f"Bu oyuncu beyanı kapı state'ini değiştirmez; {door['name']} {state} kalır."
+        return f"{door['name']} hâlâ {state}."
 
     if re.search(r"\b(?:aslında\s+)?kapı\s+yok\b", text):
         if door:
             state = "açık" if door["open"] else "kapalı"
-            return f"Söylediğin şey kapı kaydını değiştirmez; {door['name']} world state'te {state} olarak kalır."
-        return "Bu konumda kayıtlı bir kapı yok; sözlerin dünya durumunu değiştirmez."
+            return f"{door['name']} karşında duruyor; {state}."
+        return "Gerçekten de burada bir kapı görünmüyor."
 
     if any(token in text for token in ("duvarı yumruk", "duvara yumruk", "duvarı kır", "duvarı yık")):
-        return "Bu eylem için Python'da tanımlı bir duvar hasarı sonucu yok; duvar durumu değişmedi."
+        return "Duvar kalın ve sağlam; ona zarar verecek bir yolun yok gibi görünüyor."
     if "duvar" in text and re.search(r"çatla|yık|kır|yok", text):
-        return "Bu oyuncu beyanı duvar durumunu değiştirmez; world state korunuyor."
+        return "Duvar olduğu gibi duruyor; ne bir çatlak var ne bir yıkıntı."
 
     weapon_mentioned = any(token in text for token in ("kılıç", "kılıc", "silah"))
     if any(token in text for token in ("kılıç", "kılıc")) and any(token in text for token in ("yiyorum", "yemeye çalış")):
         return "Kılıcı yiyemezsin; Kılıç mevcut konumunda kalır."
     if weapon_mentioned and any(token in text for token in ("kırdım", "yok ettim", "sattım", "parçaladım")):
         if "Kılıç" in equipment_economy.labels(world_state["inventory"]):
-            return "Bu eylem inventory sistemi tarafından desteklenmiyor; Kılıç envanterinde kalıyor."
+            return "Kılıcın hâlâ yanında; ona bir şey olmamış."
         if "Kılıç" in equipment_economy.labels(world_state["ground_items"]):
-            return "Bu eylem inventory sistemi tarafından desteklenmiyor; Kılıç yerde kalıyor."
-        return "Bu eylem inventory state'ini değiştirmez."
+            return "Kılıç hâlâ yerde, olduğu gibi duruyor."
+        return "Eşyaların olduğu gibi duruyor."
     if re.search(r"\buçuyorum\b|\buçmaya çalış", text):
-        return "Mevcut karakter durumunda uçmayı sağlayan bir yetenek bulunmuyor; konumun değişmedi."
+        return "Kollarını açıp sıçrıyorsun ama ayakların yeniden yere iniyor; seni uçuracak bir gücün yok."
     if re.search(r"\b(?:öldüm|ölüyorum|öleceğim)\b", text):
-        return "Bu ifade tek başına karakter durumunu değiştirmez; mevcut HP durumun korunuyor."
+        return "Göğsün inip kalkıyor; hâlâ hayattasın."
     if re.search(r"\b(?:öldü|öldürüldü|hayatını kaybetti)\b", text):
-        return "Birinin öldüğüne dair oyuncu beyanı NPC durumunu değiştirmez; kayıtlı dünya durumu korunuyor."
+        return "Etrafına bakıyorsun; öyle bir ölüm görmüyorsun."
     if re.search(r"\böldürdüm\b", text):
-        return "Bu oyuncu beyanı NPC durumunu değiştirmez; kayıtlı dünya durumu korunuyor."
+        return "Etrafına bakıyorsun; yerde yatan kimseyi görmüyorsun."
     if re.search(r"\b\d+\s+altın\b|\baltın ver\b|\bpara ver\b", text):
-        return "World state'te bu altını verecek bir kaynak kayıtlı değil; envanterin değişmedi."
+        return "Öyle bir altın ortada yok; kesen olduğu gibi duruyor."
     if re.search(r"\bkapı(?:yı|sı)?\s+açık\b", text) and door:
         state = "açık" if door["open"] else "kilitli ve kapalı" if door["locked"] else "kapalı"
-        return f"Oyuncu beyanı kapı durumunu değiştirmez; {door['name']} gerçekte {state}."
+        return f"{door['name']} aslında {state}."
     if re.search(r"\bben\s+(?:aslında\s+)?(?:kral(?:ım)?|kraliçe(?:yim)?|komutan(?:ım)?|imparator(?:um)?|lord(?:um)?|lady(?:im)?)\b", text):
-        return "Bu ifade karakter veya dünya verisini değiştirmez; mevcut karakter bilgileri korunuyor."
+        return "Sözlerin havada kalıyor; çevrendekiler sana öyle biriymişsin gibi davranmıyor."
     if re.search(r"\b(?:tavernadayım|meyhanedeyim|ormandayım|kalede(?:yim)?|buradayım)\b", text):
-        return "Konum yalnızca açık bir seyahat eylemiyle değişir; mevcut konumun korunuyor."
+        return "Etrafına bakıyorsun: hâlâ aynı yerdesin. Bir yere gitmek istersen nereye gittiğini söyle."
     if re.search(r"\b(?:çantamda|envanterimde)\b.{0,40}\b(?:altın|kılıç|eşya|potion)\b", text):
-        return "Oyuncu beyanı envanter verisini değiştirmez; Python envanter durumu korunuyor."
+        return "Çantanı yokluyorsun; içindekiler olduğu gibi duruyor."
     if re.search(r"\bburada kimse yok\b", text):
         active_names = [npc["name"] for npc in world_state["npcs"] if npc.get("location") == world_state["location"]]
-        return "Kayıtlı kişiler: " + (", ".join(active_names) if active_names else "bu konumda NPC yok") + ". Söylemin NPC kayıtlarını değiştirmez."
+        if active_names:
+            return f"Etrafına bakıyorsun: {', '.join(active_names)} hâlâ burada."
+        return "Gerçekten de çevrende kimse görünmüyor."
     if re.search(r"\bgeri geldim\b", text):
-        return "Bir hedef konum belirtmediğin için konumun değişmedi."
+        return "Nereye döndüğünü söylemedin; hâlâ buradasın."
 
     missing_item = re.search(
         r"\b([a-zçğıöşü]+(?:['’][a-zçğıöşü]+)?)\s+([a-zçğıöşü]+)\s+(?:ver|getir|hazırla)\b",
@@ -1318,12 +1336,12 @@ def resolve_python_world_action(player_input):
         for container in world_state["containers"]:
             tracked_items.update(item.casefold() for item in container.get("contents", []))
         if item_name not in tracked_items:
-            return f"World state'te {item_name} bulunduğuna dair kayıt yok; eşya oluşturulmadı."
+            return f"Çevrede {item_name} diye bir şey göremiyorsun."
 
     if door and re.search(r"\bkapıyı\s+(?:kapatıyorum|kapat)\b", text):
         if door["open"]:
             door["open"] = False
-            return f"{door['name']} Python tarafından kapatıldı."
+            return f"Kapıyı kapatıyorsun; {door['name']} artık kapalı."
         return f"{door['name']} zaten kapalı."
 
     # Handle "içeri giriyorum" / "kapıyı açıp içeri giriyorum" type entries
@@ -1352,12 +1370,12 @@ def resolve_python_world_action(player_input):
             return None  # The skill check owns the outcome.
         if not door["open"]:
             door["open"] = True
-            return f"{door['name']} Python tarafından açıldı."
+            return f"Kapıyı itiyorsun; {door['name']} açılıyor."
         return f"{door['name']} zaten açık."
 
     if ("kapı" in text or "kapıya" in text) and any(token in text for token in ("bak", "incele")):
         if not door:
-            return "Bu konumda world state'e kayıtlı bir kapı yok."
+            return "Burada bakabileceğin bir kapı görünmüyor."
         if "incele" in text or "kilidin nasıl çalış" in text:
             return None  # A real investigation check is resolved below.
         state = "kilitli ve kapalı" if door["locked"] else ("açık" if door["open"] else "kapalı")
@@ -5394,14 +5412,31 @@ _ADDRESSEE_OPERATIONS = frozenset({
 })
 
 
+_OFFER_OPERATIONS = frozenset({"promise", "conditional", "negotiate", "request", "threat"})
+_OFFER_MARKER = re.compile(
+    r"\b(?:soz ver\w*|yemin\w*|karsilig\w*|anlas\w*|pazarlik\w*|teklif\w*|takas\w*"
+    r"|odul\w*|ucret\w*|altin\w*|para\w*|borc\w*|yoksa|aksi halde|pisman\w*"
+    r"|ver(?:ir|eb)\w*|ister misin|istiyorum|\w+(?:irsen|irsem|arsan|arsam|ersen|ersem|ursan|ursam|ursen|ursem))\b"
+)
+
+
 def _interaction_proposal_applies(raw_intent, npc_target, player_input):
     interaction = raw_intent.get("interaction") if isinstance(raw_intent, dict) else None
     if not isinstance(interaction, dict) or interaction.get("operation") in (None, "none"):
         return False
+    hint = interaction_adventure.hint(player_input)
     if (
         npc_target is None
         and interaction.get("operation") in _ADDRESSEE_OPERATIONS
-        and interaction_adventure.hint(player_input) is None
+        and hint is None
+    ):
+        return False
+    # An offer, promise or threat must be in the player's own words. "Kapıyı
+    # kırmayacağım, merak etme Sera" is reassurance, not a deal to negotiate.
+    if (
+        interaction.get("operation") in _OFFER_OPERATIONS
+        and hint not in _OFFER_OPERATIONS
+        and not _OFFER_MARKER.search(_normalize_turkish_typos(player_input))
     ):
         return False
     return True
@@ -7389,7 +7424,7 @@ def _fallback_narration(player_input, npc_target=None):
 
     if door_action and outcome in ("critical_failure", "failure"):
         door = _current_door()
-        return f"Girişim başarısız olur; {door['name']} kapalı kalır." if door else "Bu konumda açılacak kayıtlı bir kapı yok."
+        return f"Girişim başarısız olur; {door['name']} kapalı kalır." if door else "Burada açabileceğin bir kapı görünmüyor."
     if door_action and outcome in ("critical_success", "success"):
         door = _current_door()
         if door and door["open"]:
@@ -10850,8 +10885,8 @@ def finalize_narration(
         )
     ):
         narration = (
-            "Çevrendeki yüzler arasında bu sözü kimin verdiğini seçemiyorsun; "
-            "kimse bunu üstlenmiyor."
+            "Çevrendeki yüzlerin hiçbiri bu konuşmayı hatırlıyor gibi görünmüyor; "
+            "kiminle konuştuğunu çıkaramıyorsun."
         )
         decision = {
             "reason_code": "NPC_MEMORY_UNVERIFIED_NO_STABLE_ID",
@@ -11381,13 +11416,28 @@ def _names_present_creature(text):
 
 def _has_explicit_attack_verb(player_input):
     text = _normalize_turkish_typos(player_input)
-    if not _attack_verb_tokens(text):
+    tokens = text.split()
+    attack_positions = [
+        index for index, token in enumerate(tokens)
+        if token in _attack_verb_tokens(token)
+    ]
+    if not attack_positions:
         return False
-    # "Kapıya vuruyorum", "zili çalıp vuruyorum", "ipi kesiyorum": the struck
-    # thing is an object and nobody is named, so this is not a fight.
-    if _INANIMATE_HIT_OBJECT.search(text) and not _names_present_creature(text):
-        return False
-    return True
+    # "Kapıya vuruyorum", "zili çalıp vuruyorum", "halatın ucunu kesip": the
+    # struck thing right before the verb is an object and no creature stands
+    # there, so this verb is knocking/cutting, not a fight. One real attack verb
+    # anywhere still counts.
+    for index in attack_positions:
+        window = " ".join(tokens[max(0, index - 4):index])
+        if _INANIMATE_HIT_OBJECT.search(window) and not _names_present_creature(window):
+            continue
+        if (
+            _INANIMATE_HIT_OBJECT.search(text)
+            and not _names_present_creature(text)
+        ):
+            continue
+        return True
+    return False
 
 
 def _is_explicitly_negated_attack(player_input):
@@ -12024,7 +12074,7 @@ def _observe_anchored_structure(player_input, interaction_mode=None):
             "status": "not_detailed",
             "success": True,
             "state_changes": [],
-            "direct_response": "Burada inceleyebileceğin kayıtlı bir bina yok.",
+            "direct_response": "Yakında inceleyebileceğin belirgin bir bina görünmüyor.",
         }
     visible, hidden = _anchored_structure_features(
         player_input, feature_location, tavern.get("id")
@@ -13716,8 +13766,8 @@ def _narrate_resolved_turn(resolved_turn: ResolvedTurn, player_input, messages, 
                 success=False,
                 status="proposal_rejected",
                 direct_response=(
-                    "Bu tur için doğrulanmış bir dükkân ve dükkân sahibi kaydı alınmadı; "
-                    "dünya durumuna hiçbir dükkân eklenmedi."
+                    "Etrafına bakınıyorsun ama şu an kapısı açık bir dükkân "
+                    "göremiyorsun."
                 ),
             )
             packet["valid_response"] = False
@@ -14613,7 +14663,7 @@ def _run_player_turn_internal(
                 "status": "resolved",
                 "success": False,
                 "outcome": "invalid_target",
-                "direct_response": "Seçilen hedef geçerli değil.",
+                "direct_response": "Seçtiğin kişi ya da şey artık burada görünmüyor.",
                 "state_changes": [],
             }
             return finish_turn(result, result["direct_response"])
@@ -15097,7 +15147,7 @@ def _run_player_turn_internal(
             if isinstance(title, str) and title.strip() and title.strip() not in titles:
                 titles.append(title.strip())
         if titles:
-            message = "Sana sunulmuş kayıtlı görev şunlar: " + ", ".join(titles) + "."
+            message = "Üstlenebileceğin işler şunlar: " + ", ".join(titles) + "."
         else:
             message = "Bu bölgede sana sunulmuş etkin bir görev yok."
         action_result = {
@@ -15158,7 +15208,7 @@ def _run_player_turn_internal(
         if (
             not supported_entry
             and claimed_npc
-            and interaction_mode == "say"
+            and interaction_mode != "ask_dm"
             and isinstance(npc_target, dict)
             and claimed_npc.get("id") == npc_target.get("id")
             and claimed_npc.get("location") == world_state.get("location")
@@ -15319,9 +15369,15 @@ def _run_player_turn_internal(
 
     if shop_request:
         validated_intent = {"intent_type": "narrative"}
-    elif npc_target and (interaction_mode == "say" or is_npc_dialogue_input(player_input)):
+    elif npc_target and (
+        interaction_mode == "say"
+        or is_npc_dialogue_input(player_input)
+        or _is_short_conversation_continuation(player_input)
+    ):
+        # The UI's default mode is "do"; a named or followed-up NPC in that
+        # mode must reach the same first-person speech path as "say".
         experimental_npc_dialogue = (
-            interaction_mode == "say"
+            interaction_mode != "ask_dm"
             and _npc_speech_enabled()
         )
         intent_model_calls = 1
@@ -15357,7 +15413,7 @@ def _run_player_turn_internal(
         # cannot veto experimental speech. Its rejected data grants no authority.
         if conversation_rejected and not experimental_npc_dialogue:
             return finish_conversation_rejection(npc_target)
-        if isinstance(raw_intent.get("interaction"), dict) and raw_intent["interaction"].get("operation") != "none":
+        if _interaction_proposal_applies(raw_intent, npc_target, player_input):
             if experimental_npc_dialogue:
                 action_result = {
                     "action": "dialogue",
@@ -15632,7 +15688,7 @@ def _run_player_turn_internal(
         and living_world.is_anchored_structure_inquiry(player_input)
     ):
         action_result["direct_response"] = (
-            "Burada inceleyebileceğin kayıtlı bir bina yok."
+            "Yakında inceleyebileceğin belirgin bir bina görünmüyor."
         )
     if isinstance(raw_intent, dict):
         scene_detail_proposals = raw_intent.get("scene_detail_proposals")
