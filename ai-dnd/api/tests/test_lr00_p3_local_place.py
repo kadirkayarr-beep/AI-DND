@@ -130,6 +130,16 @@ class LocalPlacePilotTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(world["locations"][place["id"]]["name"], place["name"])
             self.assertEqual(local_places.resident_of(world, place["id"])["id"], person_id)
 
+    def test_turkish_consonant_softening_still_names_the_place(self):
+        for message, kind in (
+            ("Tapınağa gidiyorum.", "temple"),
+            ("Mezarlığa doğru yürüyorum.", "graveyard"),
+            ("Demirciye uğruyorum.", "smithy"),
+            ("Limana iniyorum, iskeleye gidiyorum.", "harbor"),
+        ):
+            with self.subTest(message=message):
+                self.assertEqual(local_places.is_local_place_visit(message), kind)
+
     def test_different_campaign_seeds_name_places_differently(self):
         names = set()
         for seed in ("seed-a", "seed-b", "seed-c", "seed-d"):

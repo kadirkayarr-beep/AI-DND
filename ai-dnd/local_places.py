@@ -51,7 +51,7 @@ PLACE_KINDS: dict[str, dict[str, Any]] = {
                     "Kömürcü iki gündür uğramadı; ateşi zor besliyorum.")),
     },
     "temple": {
-        "stems": ("tapinak", "mabet", "mabed"), "suffix": "Tapınağı", "noun": "tapınak", "role": "Rahip",
+        "stems": ("tapina", "mabet", "mabed"), "suffix": "Tapınağı", "noun": "tapınak", "role": "Rahip",
         "descriptions": ("Mum ışığının titrediği, sessiz ve serin bir iç mekân.",
                          "Yüksek pencereli, taş zeminli küçük bir mabet."),
         "feature": ("Mumlu sunak", "Üstünde erimiş mum kalıntıları olan, basit taş bir sunak.",
@@ -124,7 +124,7 @@ PLACE_KINDS: dict[str, dict[str, Any]] = {
                     "Gece nöbetçilerimden biri vaktinde gelmedi."),),
     },
     "graveyard": {
-        "stems": ("mezarlik", "kabristan"), "suffix": "Mezarlığı", "noun": "mezarlık", "role": "Mezarcı",
+        "stems": ("mezarli", "kabristan"), "suffix": "Mezarlığı", "noun": "mezarlık", "role": "Mezarcı",
         "descriptions": ("Eğri taşların ve yabani otların arasında sessiz bir mezarlık.",),
         "feature": ("Eğri mezar taşı", "Yazısı yarı silinmiş, bir yana yatmış eski bir mezar taşı.",
                     ["mezar tasi", "tas", "yazit"]),
