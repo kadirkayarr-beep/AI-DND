@@ -271,6 +271,58 @@ class Lr00P1IntentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(plan["cursor"], 1)
         self.assertGreaterEqual(len(plan["steps"]), 2)
 
+    async def test_a_statement_said_to_a_named_npc_gets_their_own_answer(self):
+        speech = harness.ScriptedNpcSpeechClient(narration="Duydum ama sorun yok, sesin pek yüksek değildi.")
+        self.enterContext(patch.object(self.app.state.ollama_adapter, "_client", speech))
+        response, receipt = await self.turn("marek'e bağırmadım ki ben, yüksek sesle düşündüm sadece")
+        self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)
+        self.assertIn("sesin pek yüksek", response.json()["narration"])
+
+    async def test_reassurance_plus_lock_look_is_a_look_not_an_npc_wall(self):
+        before = self.door()
+        self.client.intent = {"intent": "investigation", "action": "investigation",
+                              "target": {"type": "none", "reference": ""}}
+        response, receipt = await self.turn("Kapıyı kırmayacağım, merak etme Sera. sadece kilide bakıcam")
+        text = response.json()["narration"]
+        self.assertNotIn("Emin değilim", text)
+        self.assertNotIn("bir şey bilmiyorum", text)
+        self.assertEqual((receipt or {}).get("inspection", {}).get("target_kind"), "door", receipt)
+        self.assertEqual(self.door(), before)
+
+    async def test_a_successful_look_never_opens_or_breaks_the_door(self):
+        """Found by the 18 Oct full run: any successful check whose text merely
+        contained "kapıyı aç"/"kapıyı kır" opened or broke the door."""
+        self.session.rng.randint = lambda _a, _b: 20
+        before = self.door()
+        self.client.intent = {"intent": "investigation", "action": "investigation",
+                              "target": {"type": "none", "reference": ""}}
+        for message in (
+            "Kapıyı açmaya kalkmıyorum; sadece kilidin nasıl bir şey olduğuna bakıyorum.",
+            "Kapıyı kırmayacağım, merak etme Sera. sadece kilide bakıcam",
+            "Kapıyı zorlamıyorum, kilit zorlanmış mı diye inceliyorum.",
+        ):
+            with self.subTest(message=message):
+                response, _ = await self.turn(message)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(self.door(), before)
+
+    def test_affirmative_door_verbs_are_still_attempts(self):
+        for text, expected in (
+            ("kapiyi kiriyorum", True), ("kapiyi kirmaya calisiyorum", True),
+            ("kapiyi kirmayacagim", False), ("kapiyi zorlamiyorum", False),
+            ("kilit zorlanmis mi", False), ("kapiyi zorla aciyorum", True),
+        ):
+            with self.subTest(text=text):
+                found = (game._affirmative_door_verb(text, r"kapiyi\s+", ("kir",))
+                         or game._affirmative_door_verb(text, "", ("zorla",)))
+                self.assertEqual(found, expected)
+
+    async def test_walk_up_and_greet_is_a_greeting(self):
+        response, receipt = await self.turn("Marek'in yanına gidip başımla selam veriyorum.")
+        text = response.json()["narration"]
+        self.assertNotIn("bir şey bilmiyorum", text)
+        self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)
+
     async def test_negated_and_conditional_entry_never_moves_through_a_locked_door(self):
         location = self.session.world_state["location"]
         before = self.door()

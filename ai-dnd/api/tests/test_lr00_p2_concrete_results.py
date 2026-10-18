@@ -112,6 +112,28 @@ class ConcreteResultTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(receipt["inspection"]["target_kind"], "tracks")
         self.assertIn("izini ayırmak", text)
 
+    async def test_narrator_cannot_contradict_a_finding(self):
+        """Live: the narrator put a figure behind closed shutters. The finding wins."""
+        inventive = ProbeShapedClient()
+        inventive.narration = "Kepenklerin arasında bir figür beliriyor; karanlıkta hareketsiz duruyor."
+        self.enterContext(patch.object(self.app.state.ollama_adapter, "_client", inventive))
+        self.client = inventive
+        text, receipt = await self.look(
+            "Hanın sokağa bakan penceresinden içeriyi görmeye çalışıyorum.", "perception", 20)
+        self.assertNotIn("figür", text)
+        self.assertEqual(text, receipt["inspection"]["text"])
+
+    def test_quoted_and_hidden_details_are_not_the_target(self):
+        world = self.session.world_state
+        here = world["location"]
+        world.setdefault("features", []).extend([
+            {"id": "f-secret", "location": here, "name": "Gizli işaret", "aliases": ["işaret"],
+             "description": "PRIVATE_MARK", "kind": "detail", "hidden": True},
+        ])
+        self.assertIsNone(game._inspection_findings(
+            'Duvara bakıyorum; "işaret" sadece bir kelime.', "success", session=self.session))
+        self.assertIsNone(game._inspection_findings("İşarete bakıyorum.", "success", session=self.session))
+
     async def test_untargeted_look_describes_the_scene_on_success(self):
         text, receipt = await self.look("Etrafa dikkatlice bakıyorum.", "perception", 20)
         self.assertNotIn("inspection", receipt or {})

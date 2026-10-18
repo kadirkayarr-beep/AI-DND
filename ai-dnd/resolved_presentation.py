@@ -22,10 +22,10 @@ def lore_rejected_action(result, lore_context=None):
         if any(fact.get("subject_id") == "fr:city:neverwinter"
                and fact.get("predicate") == "current_status"
                and fact.get("object_id_or_value") == "rebuilding" for fact in facts):
-            return ("Dikkatle bakıyorsun: Neverwinter'ın her yanında yeniden inşa izleri var; "
-                    "bunun ötesinde gözüne çarpan yeni bir şey yok.")
-        return "Dikkatle bakıyorsun; gözüne çarpan yeni bir şey yok."
-    return "Bu bakışla yeni bir şey seçemiyorsun."
+            return ("İncelemen başarılı: Neverwinter'ın her yanında yeniden inşa izleri var; "
+                    "bunun ötesinde yeni bir şey göze çarpmıyor.")
+        return "İncelemen başarılı: gözden kaçan bir şey yok, ama yeni bir ipucu da çıkmıyor."
+    return "İncelemen sonuç vermedi; bu bakışla yeni bir ayrıntı seçilmiyor."
 
 
 def bounded_rebuilding_check(result, player_input, lore_context):

@@ -1001,6 +1001,29 @@ def npc_ambiguity_response(resolution):
     return f"Bu tanıma uyan birden fazla kişi var: {names}. Hangisini kastettiğini belirt."
 
 
+_NEGATED_VERB_SUFFIX = re.compile(r"^(?:ma|me|mi|mu|mı|mü|mam|mem|may|mey|miyor|muyor|mayacag|meyeceg)")
+
+
+def _affirmative_door_verb(normalized_text, prefix, stems):
+    """True when a door verb appears in an affirmative (not negated) form.
+
+    "kapıyı kırıyorum" yes; "kapıyı kırmayacağım", "zorlamıyorum" and the
+    passive "zorlanmış" (was it forced?) no.
+    """
+    for stem in stems:
+        for match in re.finditer(rf"\b{prefix}{stem}(\w*)", normalized_text):
+            rest = match.group(1)
+            if stem == "zorla" and rest.startswith("n"):
+                continue  # zorlanmış / zorlandı: passive, describes the lock
+            trying = re.match(r"(?:maya|meye)\s+calis", rest + normalized_text[match.end():match.end() + 8])
+            if trying:
+                return True  # "kırmaya çalışıyorum" is an attempt
+            if _NEGATED_VERB_SUFFIX.match(rest):
+                continue
+            return True
+    return False
+
+
 def deterministic_check_for_action(player_input):
     """Map clear, known actions before consulting the model classifier."""
     text = player_input.casefold()
@@ -1043,8 +1066,14 @@ def deterministic_check_for_action(player_input):
         return {"action_type": "check", "skill": "Athletics", "difficulty": "medium"}
     door = _current_door()
     lockpick_attempt = any(term in text for term in ("kilidi açmaya", "kilidi açıyorum", "lockpick"))
-    break_attempt = any(term in text for term in ("kapıyı kır", "kapıyı parçala", "kapıyı yık"))
-    force_attempt = any(term in text for term in ("zorla", "iterek", "kırarak", "açmaya çalış"))
+    # LR00-P1: "kırmayacağım", "zorlamıyorum", "zorlanmış mı?" are not attempts.
+    break_attempt = _affirmative_door_verb(normalized_text, r"kapiyi\s+", ("kir", "parcala", "yik"))
+    force_attempt = (
+        _affirmative_door_verb(normalized_text, r"", ("zorla",))
+        or any(term in text for term in ("iterek", "kırarak", "açmaya çalış"))
+    )
+    if "?" in player_input:
+        break_attempt = force_attempt = False
     door_attempt = lockpick_attempt or break_attempt or force_attempt or bool(re.search(r"\bkapıyı açıyorum\b", text))
     if ("kapı" in text or "kapıyı" in text or "kilit" in text) and door_attempt and door and not door["open"]:
         if door["locked"] or lockpick_attempt or break_attempt or force_attempt:
@@ -1240,12 +1269,11 @@ def _handle_query(player_input, query_type, npc_target=None):
             else None
         )
         role = living_world.public_npc_role(npc_target)
-        if occupation:
-            about = occupation
-        elif role and role != "buralı":
-            about = f"{role[:1].upper()}{role[1:]} olarak buradayım."
-        else:
-            about = "Buralıyım."
+        role_line = (
+            f"{role[:1].upper()}{role[1:]} olarak buradayım."
+            if role and role != "buralı" else "Buralıyım."
+        )
+        about = f"{role_line} {occupation}" if occupation else role_line
         return (
             f'{npc_target["name"]}, “Ben {npc_target["name"]}. {about}” '
             "diye yanıt verir."
@@ -5482,7 +5510,11 @@ def _explicit_addressee(player_input, candidates):
     def leading_vocative(npc):
         for label in labels(npc):
             name = " ".join(label)
-            if name and re.match(rf"^\s*{re.escape(name)}\s*[,!:]", folded):
+            if name and (
+                re.match(rf"^\s*{re.escape(name)}\s*[,!:]", folded)
+                # "..., merak etme Sera." / "..., Marek!" - name closing a clause
+                or re.search(rf"[,;]\s*(?:\w+\s+){{0,3}}{re.escape(name)}\s*[.!?]", folded)
+            ):
                 return True
         return False
 
@@ -5491,6 +5523,24 @@ def _explicit_addressee(player_input, candidates):
         if len(picked) == 1:
             return picked[0]
     return None
+
+
+_SPEAKING_VERB = re.compile(
+    r"\b(?:bagir\w*|seslen\w*|soyle\w*|soyli\w*|diyorum|dedim|anlat\w*|"
+    r"fisild\w*|rica\w*|yalvar\w*|uyar\w*|guvence\w*|merak etme|endise etme|korkma)\b"
+)
+
+
+def _is_spoken_to(player_input, npc):
+    """A sentence said to this person (vocative, dative + speech, or a speech
+    verb) is conversation even without a question mark."""
+    if not isinstance(npc, dict) or not _npc_speech_enabled():
+        return False
+    if _has_explicit_attack_verb(player_input) or _is_object_inspection(player_input):
+        return False
+    if _explicit_addressee(player_input, [npc]) is not None:
+        return True
+    return bool(_SPEAKING_VERB.search(_normalize_turkish_typos(player_input)))
 
 
 _CONTINUATION_TERMS = frozenset({
@@ -5826,7 +5876,7 @@ _SPEECH_CLARIFY_LINES = (
 # Sentences written for the narrator or the engine, never for a person's mouth.
 _SCENE_LEVEL_FALLBACK_RE = re.compile(
     r"sahnedeki hareketlilik|çevrende bu düşünceyi destekleyen|"
-    r"bunu deniyorsun; çevrende şimdilik|"
+    r"çevrede şimdilik belirgin bir değişiklik olmuyor|"
     r"belirttiğin eylem dışında|girişimin (?:başarıya ulaşır|ters gider)|"
     r"karşındaki kişi sözünü dinliyor, ancak",
     re.IGNORECASE,
@@ -7310,16 +7360,23 @@ def apply_check_outcome_to_world_state(player_input, result):
     if "gizlen" in text or "saklan" in text:
         world_state["flags"]["player_hidden"] = succeeded
 
-    door_attempt = any(phrase in text for phrase in (
-        "kapıyı aç", "kapı aç", "kilidi aç", "kapıyı zorla", "kapıyı kır",
-        "kapıyı parçala", "kapıyı yık", "kapıyı it",
-    ))
+    # LR00-P1: only a door operation (strength or lockpicking) can change a
+    # door, and only when the player affirmatively tries it. A successful look
+    # at the lock ("kırmayacağım, sadece kilide bakacağım", "açmaya
+    # kalkmıyorum") must never open or break it.
+    if result.get("skill") not in {"Athletics", "Sleight of Hand"} or "?" in str(player_input):
+        return
+    folded = _normalize_turkish_typos(player_input)
+    breaking = _affirmative_door_verb(folded, r"kapiyi\s+", ("kir", "parcala", "yik"))
+    door_attempt = breaking or _affirmative_door_verb(
+        folded, r"(?:kapiyi|kapi|kilidi)\s+", ("ac", "zorla", "it")
+    ) or _affirmative_door_verb(folded, r"", ("zorla",))
     if door_attempt:
         door = _current_door()
         if door and succeeded:
             door["locked"] = False
             door["open"] = True
-            if any(token in text for token in ("kır", "parçala", "yık")):
+            if breaking:
                 door["broken"] = True
 
 
@@ -7415,14 +7472,16 @@ def _fallback_narration(player_input, npc_target=None):
         return "Saklanma girişimin başarılı olur."
 
     if skill_name in ("Perception", "Investigation", "Survival"):
+        # Success and failure must read differently; no second-person verbs
+        # the agency guard would trim from a Python line.
         if outcome in ("critical_success", "success"):
             location_id = world_state.get("location")
             scenes = world_state.get("scene_state", {}).get("scenes", {})
             scene = scenes.get(location_id) if isinstance(scenes, dict) else None
             if isinstance(scene, dict) and scene.get("materialized"):
-                return "Dikkatle bakınıyorsun. " + _scene_look_text(location_id)
-            return "Çevreyi dikkatle süzüyorsun; olağan dışı bir şey göze çarpmıyor."
-        return "Bu bakışla dikkatini çeken yeni bir ayrıntı seçemiyorsun."
+                return "İncelemen başarılı. " + _scene_look_text(location_id)
+            return "İncelemen başarılı: gözden kaçan bir şey yok, ama yeni bir ipucu da çıkmıyor."
+        return "İncelemen sonuç vermedi; bu bakışla yeni bir ayrıntı seçilmiyor."
 
     if door_action and outcome in ("critical_failure", "failure"):
         door = _current_door()
@@ -7441,8 +7500,8 @@ def _fallback_narration(player_input, npc_target=None):
     if outcome in ("critical_failure", "failure"):
         return "Girişimin ters gider ve amaçladığın sonuç gerçekleşmez."
     return (
-        "Bunu deniyorsun; çevrende şimdilik belirgin bir değişiklik olmuyor, "
-        "ama sahne senin bir sonraki hamleni bekliyor."
+        "Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki "
+        "hamleni bekliyor."
     )
 
 
@@ -10557,7 +10616,8 @@ def _inspection_findings(player_input, outcome):
     to this attempt ("bu bakışla"), never as proof that nothing is there.
     """
     world_state = _session().world_state
-    text = _normalize_turkish_typos(player_input)
+    # Words inside quotes are only words, never the thing being looked at.
+    text = _normalize_turkish_typos(living_world._text_outside_quotes(str(player_input)))
     success = outcome in ("success", "critical_success")
     door = _current_door()
     if isinstance(door, dict) and _WINDOW_WORDS.search(text):
@@ -10586,7 +10646,12 @@ def _inspection_findings(player_input, outcome):
                 "target_name": door.get("name"), "found": success, "state": state, "text": line}
     here = world_state.get("location")
     for feature in world_state.get("features", []):
-        if not isinstance(feature, dict) or feature.get("location") != here:
+        if (
+            not isinstance(feature, dict) or feature.get("location") != here
+            or feature.get("hidden") is True
+            # A building's own detail is only reached through that building.
+            or feature.get("parent_id") is not None
+        ):
             continue
         labels = [feature.get("name", ""), *(feature.get("aliases") or [])]
         if any(isinstance(label, str) and label.strip() and _entity_reference_in_text(label, text)
@@ -13488,6 +13553,11 @@ def _everyday_action_turn(player_input):
     if session.character.get("current_hp", 0) <= 0:
         return None
     flags = world.setdefault("flags", {})
+    import exploration
+
+    # A named venue door already has a Python owner (exploration door_knock).
+    if exploration._natural_venue_door_action(session, player_input) is not None:
+        return None
     # "Kapıyı çalıyorum, cevap gelmezse pencereden bakıyorum, sonra ...": do
     # the first ordinary step now and keep the rest as a plan that waits for
     # the player - no step is silently dropped (OH1-03).
@@ -15655,6 +15725,7 @@ def _run_player_turn_internal(
         interaction_mode == "say"
         or is_npc_dialogue_input(player_input)
         or _is_short_conversation_continuation(player_input)
+        or _is_spoken_to(player_input, npc_target)
     ):
         # The UI's default mode is "do"; a named or followed-up NPC in that
         # mode must reach the same first-person speech path as "say".
@@ -15868,6 +15939,10 @@ def _run_player_turn_internal(
             return finish_turn(action_result, text, is_final=True)
         validated_intent = {"intent": "dialogue"}
     else:
+        if npc_target is not None and _is_object_inspection(player_input):
+            # "Merak etme Sera, sadece kilide bakacağım": the act is looking at
+            # the lock; a name in passing must not demand a conversation.
+            npc_target = None
         intent_model_calls = 1
         intent_source = "model"
         raw_intent = parse_player_intent(
@@ -15947,6 +16022,24 @@ def _run_player_turn_internal(
             _combat_narration(action_result),
             quest_transitions,
             is_final=True,
+        )
+
+    findings = action_result.get("inspection")
+    if isinstance(findings, dict) and isinstance(findings.get("text"), str) and findings["text"].strip():
+        # LR00-P2: a target-bound finding IS the result. Live runs showed the
+        # narrator inventing a figure behind closed shutters; the receipt's
+        # own words are shown instead, with no second model call.
+        quest_transitions = _session().evaluate_quest_events(
+            quest_world_before, action_result
+        )
+        if quest_transitions:
+            action_result["quest_outcomes"] = quest_transitions
+        return finish_turn(
+            action_result,
+            findings["text"],
+            quest_transitions,
+            is_final=True,
+            safety_handling="python_scene_response",
         )
 
     proposed_entry = action_result.get("action") == "travel" and action_result.get("completion") == "completed"
