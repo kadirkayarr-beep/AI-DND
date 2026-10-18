@@ -9,6 +9,7 @@ from pathlib import Path
 import hashlib
 import os
 import tempfile
+import contextlib
 import contextvars
 import functools
 import sys
@@ -2386,15 +2387,25 @@ def _venue_entry_door(world_state, origin, destination):
         (item for item in doors if isinstance(item, dict) and item.get("id") == door_id),
         None,
     ) if isinstance(doors, list) else None
-    return door if isinstance(door, dict) and not door.get("open") else None
+    if isinstance(door, dict) and not door.get("open"):
+        # LR00 fix: being turned back at a closed door leaves the player at it,
+        # so "kapısını çalıyorum" next means this door, not the street's first.
+        if door.get("location") == world_state.get("location"):
+            import grounded_action
+            grounded_action.note_near(world_state, door["id"])
+        return door
+    return None
 
 
 def _current_door():
     world_state = _session().world_state
-    return next(
-        (door for door in world_state["doors"] if door.get("location") == world_state["location"]),
-        None
-    )
+    here = [door for door in world_state["doors"] if door.get("location") == world_state["location"]]
+    # LR00 fix: the door the player stands at (grounded_action position) wins
+    # over list order; with several doors the first one is no longer a guess.
+    import grounded_action
+    near = grounded_action.near_door_id(world_state)
+    chosen = next((door for door in here if door.get("id") == near), None)
+    return chosen or next(iter(here), None)
 
 
 def _narration_fact_packet(action_result):
@@ -6392,6 +6403,8 @@ def commit_location_change(location_id, turn_index=None):
         create_feature=create_local_feature,
     )
     if previous_location != location_id:
+        import grounded_action
+        grounded_action.clear_near(world_state)
         if ensure_combat_state()["active"]:
             end_combat("location_changed")
         flags = world_state.setdefault("flags", {})
@@ -13938,7 +13951,7 @@ def _dispatch_player_turn(
         # LR00 fix: read a local physical action once, bind it to a real target
         # and let its owner resolve it (grounded_action). None = older owners.
         import grounded_action
-        with resolution_action_scope(action_id, session_id):
+        with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):
             grounded = grounded_action.resolve_turn(
                 _session(), player_input, interaction_mode=interaction_mode, target_id=target_id,
             )
@@ -13998,12 +14011,15 @@ def _dispatch_player_turn(
         combat_action is None
         and interaction_mode not in {"say", "ask_dm"}
         and not _session().world_state.get("combat", {}).get("active")
+        # Only when the scene planner already ran and had no answer of its own.
+        and isinstance(scene_plan, dict)
+        and scene_plan.get("direct_result") is None
     ):
         # LR00 fix, second pass: no older owner took the turn. A local act whose
         # target the words alone could not bind gets one bounded model call that
         # may only pick listed candidate IDs; otherwise the full pipeline runs.
         import grounded_action
-        with resolution_action_scope(action_id, session_id):
+        with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):
             grounded = grounded_action.resolve_turn(
                 _session(), player_input, interaction_mode=interaction_mode,
                 target_id=target_id, phase="fallback",

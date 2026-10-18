@@ -186,12 +186,21 @@ class HumanP6Regressions(unittest.IsolatedAsyncioTestCase):
         self.assertIn("claims", place.get("provenance", {}))
         door = next(d for d in self.world["doors"] if d["id"] == f"venue-door:{place_id}")
         self.assertIn(door["open"], {True, False})
-        # Following it again reuses the same place.
-        _, again = await self.turn("Kızılhan'a gidiyorum")
-        self.assertEqual(again.get("target_id"), place_id)
+        # Following it again reuses the same place (whichever owner answers the move).
+        count = len(self.world["locations"])
+        again_text, _ = await self.turn("Kızılhan'a gidiyorum")
+        self.assertIn("Kızılhan", again_text)
+        self.assertEqual(len(self.world["locations"]), count)
+        self.assertIn(self.world["location"], {CITY, place_id})
+        if door["locked"]:
+            self.assertEqual(self.world["location"], CITY)
         ref = next(r for r in npc_statements.place_references(self.world)
                    if r.get("name") and "kızılhan" in r["name"].casefold())
         self.assertEqual(ref.get("location_id"), place_id)
+        # Standing at the Kızılhan door, "its door" is that door, not the street's first door.
+        knock_text, _ = await self.turn("kapısını çalıyorum")
+        self.assertIn("Kızılhan", knock_text)
+        self.assertNotIn("Garrick", knock_text)
 
     async def test_another_inn_is_not_garrick_again(self):
         text, receipt = await self.turn("Açık olan başka han varmı diye şehirde geziyorum")
@@ -256,12 +265,15 @@ class HumanP6Regressions(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(receipt.get("status"), "completed", receipt)
 
     async def test_knocking_without_forcing_only_knocks(self):
+        # A single knock stays with the existing knock owner; what matters is
+        # that it knocks and that "zorlamadan" never turns into a forcing roll.
         await self.turn("Garrick Hanına yaklaşıyorum")
         before = self.door()
         text, receipt = await self.turn("Kapıyı zorlamadan tokmağı iki kez vuruyorum")
         self.assertEqual(self.door(), before)
         self.assertIsNone(receipt.get("skill"), receipt)
-        self.assertEqual((receipt.get("steps") or [{}])[0].get("verb"), "knock", receipt)
+        self.assertRegex(text.casefold(), r"vur|tıklat|tokma")
+        self.assertNotIn("belirgin bir değişiklik olmuyor", text)
 
 
     # --- execute_intent: no owner means not resolved -------------------------

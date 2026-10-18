@@ -234,7 +234,10 @@ def _read_clause(clause: dict[str, Any]) -> dict[str, Any]:
     for position, verb, negated, infinitive in found[:-1]:
         if re.search(r"(?:madan|meden)$", tokens[position]):
             info["manner_negated"].append(verb)
-    actions = [f for f in found if not re.search(r"(?:madan|meden|arak|erek)$", tokens[f[0]])] or found
+    # "dolanırken" (while), "zorlamadan" (without), "iterek" (by) qualify the act; they are not it.
+    actions = [f for f in found if not re.search(r"(?:madan|meden|arak|erek|ken)$", tokens[f[0]])]
+    if not actions:
+        return info
     position, verb, negated, infinitive = actions[-1]
     # "açmaya çalışıyorum", "açmayı denemiyorum", "girmek istiyorum": the
     # infinitive names the act, the helper verb only says try / want / not.
@@ -246,11 +249,24 @@ def _read_clause(clause: dict[str, Any]) -> dict[str, Any]:
     elif helper and _NEGATED_HELPER.match(helper):
         negated = True
     # "kapıyı açmaya kalkmıyorum": the helper is the finite verb and was read as one.
+    finite_index = position
     if len(actions) >= 2 and actions[-2][3] and actions[-2][0] == position - 1:
         p2, v2, n2, _ = actions[-2]
         info["attempt"] = True
         negated = n2 or negated
         position, verb = p2, v2
+    # Not a present act: "kırmayı denedim" (past), "hedefim ... araştırmak"
+    # (a bare infinitive), "... araştırıyorum demiyorum" (words about words).
+    last_word = tokens[-1] if tokens else ""
+    finite_word = last_word if finite_index < len(tokens) - 1 and infinitive else tokens[finite_index]
+    stem = next((m.end() for _, p in _VERB_RES if (m := p.match(finite_word))), 0)
+    finite_tail = finite_word[stem:] if stem else finite_word[-6:]
+    info["not_now"] = bool(
+        re.search(r"(?:(?:d|t)(?:i|u)(?:m|n|k|niz|nuz|ler|lar)?|m(?:i|u)st(?:i|u)(?:m|n|k)?)$", finite_tail)
+        and not re.search(r"(?:yor|acak|ecek|acag|eceg)", finite_tail)
+        or (infinitive and position == len(tokens) - 1)
+        or bool(re.match(r"^(?:demiyor|demedim|diyorum|dedim|demem|dememis)", last_word))
+    )
     info.update(verb=verb, negated=negated, verb_index=position)
     return info
 
@@ -579,6 +595,30 @@ def _pick(world, options, *parts):
     return options[_seed(world, *parts) % len(options)]
 
 
+def note_near(world: dict[str, Any], target_id: str | None) -> None:
+    """Record where the player now stands (a door, a detail) for later 'it'/'the door'."""
+    state = _memory(world)
+    state["near_target_id"] = target_id
+    if target_id:
+        state["last_target_id"] = target_id
+
+
+def clear_near(world: dict[str, Any]) -> None:
+    """The player changed location: no longer standing at anything (touches only existing state)."""
+    state = world.get(KEY)
+    if isinstance(state, dict) and state.get("near_target_id") is not None:
+        state["near_target_id"] = None
+
+
+def near_door_id(world: dict[str, Any]) -> str | None:
+    state = world.get(KEY) if isinstance(world.get(KEY), dict) else {}
+    near = state.get("near_target_id")
+    if not isinstance(near, str):
+        return None
+    return near if near.startswith("venue-door:") or any(
+        isinstance(d, dict) and d.get("id") == near for d in world.get("doors", [])) else None
+
+
 def _memory(world: dict[str, Any]) -> dict[str, Any]:
     state = world.get(KEY)
     if not isinstance(state, dict) or state.get("schema_version") != SCHEMA_VERSION:
@@ -639,16 +679,19 @@ def plan(session, player_input: str) -> dict[str, Any]:
             "tokens": tokens,
             "goal_tokens": goal_tokens,
             "target": binding["target"],
+            "named": binding["score"] >= 100,  # bound by its own name, not a generic noun
             "part": binding["part"],
             "ambiguous": binding["ambiguous"],
             "other": any(t in {"baska", "diger", "farkli"} for t in tokens),
             "detail": _detail_in(goal_tokens),
             "place_noun": _place_noun_in(goal_tokens),
+            "not_now": info.get("not_now", False),
         }
         pending_condition = None
         step["outside"] = any(t.startswith(_OUTSIDE_NOUNS) for t in goal_tokens) and step["target"] is None
         step["foreign_object"] = _foreign_object(tokens, info["verb_index"], step, cands) \
-            if verb in {"inspect", "open", "knock", "read", "touch", "unlock", "force", "close"} and not purpose else None
+            if verb in {"inspect", "open", "knock", "read", "touch", "unlock", "force", "close", "search"} \
+            and not purpose else None
         # "lock" alone means the door the lock belongs to.
         if step["target"] is None and step["part"] == "lock":
             doors = [c for c in cands if c["kind"] == "door"]
@@ -662,15 +705,21 @@ def plan(session, player_input: str) -> dict[str, Any]:
         tokens = [t for c in clauses for t in c["tokens"]]
         if 1 <= len(tokens) <= 5 and not any(c.get("asked") for c in clauses):
             binding = bind(tokens, cands, world=world, verb=None)
-            if binding["target"] is not None and binding["score"] >= 100:
-                bare = binding["target"]
+            target = binding["target"]
+            # Only the name itself (plus at most one word): "Garrick Hanı",
+            # "Kızılhan?" - not a sentence that happens to contain a name.
+            if target is not None and binding["score"] >= 100:
+                name_words = max((len(n.split()) for n in target["names"] if n), default=0)
+                if len(tokens) <= name_words + 1:
+                    bare = target
     return {"steps": steps, "speech": speech, "candidates": cands, "bare_reference": bare,
             "first_person_act": bool(_FIRST_PERSON_ACT.search(fold(player_input)))}
 
 
 _ADVERBS = re.compile(
     r"^(?:iki|uc|bir|birkac|kez|defa|sefer|hafif\w*|sert\w*|yavas\w*|dikkat\w*|sessiz\w*|hizli\w*|iyice|"
-    r"sadece|biraz|tekrar|yine|once|simdi|hemen|iceri\w*|disari\w*|yakindan|uzaktan|\w+(?:ce|ca|cesine|casina))$"
+    r"sadece|biraz|tekrar|yine|once|simdi|hemen|iceri\w*|disari\w*|yakindan|uzaktan|\w+(?:ce|ca|cesine|casina)|"
+    r"sehir\w*|kasaba\w*|koy\w*|etraf\w*|cevre\w*|civar\w*|burada|orada|yakin\w*|baska|diger|farkli|acik|kapali|olan)$"
 )
 
 
@@ -689,8 +738,10 @@ def _foreign_object(tokens, verb_index, step, cands) -> str | None:
     if index < 0:
         return None
     word = tokens[index]
-    if len(word) < 3 or word in _PRONOUNS or word.startswith(_DOOR_NOUNS) or word.startswith(_OUTSIDE_NOUNS):
+    if len(word) < 2 or word in _PRONOUNS or word.startswith(_DOOR_NOUNS) or word.startswith(_OUTSIDE_NOUNS):
         return None
+    if word in {"diye", "icin", "var", "varmi", "yok", "mi", "mu"} or _ACCESS_GOAL.search(" ".join(tokens)):
+        return None  # "... var mı diye", "başka bir giriş": a search goal, not an object
     if any(word.startswith(part) for part in _LOCK_PARTS) or _detail_in([word]) or npc_statements.place_kind_of(word):
         return None
     for cand in cands:
@@ -1882,6 +1933,34 @@ HANDLERS = {
 _LOOK_AROUND = re.compile(r"\b(?:etraf\w*|cevre\w*|sahne\w*|sag\w*\s+sol\w*)\b")
 
 
+def _owned_single_step(step) -> bool:
+    """Single acts this module owns: the ones the P6 run showed older owners get wrong."""
+    kind = (step.get("target") or {}).get("kind")
+    verb = step["verb"]
+    if kind == "reference" or step.get("commitment") or step.get("other"):
+        return True  # a place someone only mentioned, a promised escort, "another X"
+    if verb == "approach" and kind in {"place", "door", "feature", "here"}:
+        return True  # walking up to a building / door / detail (not a person)
+    if verb == "wander":
+        return True  # walking the streets: something real and saved turns up
+    if verb == "search":
+        # Searching for a rumoured place, "another" one, a back way in: ours.
+        # A plain search of the surroundings stays an Investigation check, and
+        # a search for a known place keeps the existing local_search receipt.
+        text = " ".join(step.get("goal_tokens") or [])
+        access = bool(_ACCESS_GOAL.search(text)) or (
+            step.get("detail") is not None and DETAILS[step["detail"]]["class"] == "access")
+        named_place = kind == "place" and step.get("named")  # "Kızılhan'ı arıyorum" once it exists
+        return access or named_place or (step.get("place_noun") is not None and kind is None)
+    if verb in {"inspect", "read", "touch"} and (kind == "door" or step.get("part")):
+        return True  # the lock or a part of the door, observed once, consistently
+    if verb == "unlock" or (verb == "open" and step.get("part") == "lock"):
+        return True  # "kilidi açmaya çalışıyorum": tools, a roll, or a concrete obstacle
+    if verb in {"go", "approach"} and step.get("outside"):
+        return True
+    return False
+
+
 def _looks_like_speech(session, player_input: str) -> bool:
     try:
         return bool(session.is_npc_dialogue_input(player_input))
@@ -1930,9 +2009,18 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
     if session.character.get("current_hp", 0) <= 0 or world.get("player_combat_status") not in (None, "active"):
         return defer
     p = plan(session, player_input)
-    steps = [s for s in p["steps"] if not s["reported"]]
+    if p["steps"] and p["steps"][0].get("not_now"):
+        return defer  # "dün kırmayı denedim", "hedefim araştırmak": told, not done now
+    steps = [s for s in p["steps"] if not s["reported"] and not s.get("not_now")]
     run = _Run(session, player_input)
     fallback = phase == "fallback"
+    # "Marek, ..." - an NPC addressed by name first is speech for the conversation owner.
+    head = re.match(r"\s*([^,!?:;]{2,40})[,!:]", player_input)
+    if head:
+        head_tokens = fold(head.group(1)).split()
+        if any(c["kind"] == "npc" and any(n and _phrase_at(n.split(), head_tokens) == 0 for n in c["names"])
+               for c in p["candidates"]) and len(head_tokens) <= 3:
+            return defer
     if not steps and p["bare_reference"] is not None and not fallback:
         return "info", (run, p["bare_reference"])
     # A sentence with no verb this module knows stays with the older pipeline,
@@ -1943,14 +2031,37 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
     if p["speech"] or any(s["question"] for s in steps):
         return defer
     first = steps[0]
+    for step in steps:
+        if step["verb"] in {"go", "approach"} and step["target"] is None and not step["place_noun"] \
+                and not step["detail"] and not step.get("outside"):
+            step["commitment"] = _implicit_escort_target(session, step)
     if first["verb"] in DEFER_VERBS:
         return defer
     if all(s["negated"] for s in steps):
         return defer
-    if first.get("foreign_object"):
-        return defer  # "zili çalıyorum", "kitabı açıyorum", "izleri inceliyorum": not ours
+    if any(s.get("foreign_object") for s in steps):
+        return defer  # "zili çalıyorum", "kitabı açıyorum", "bir dalı kırıyorum", "iş arıyorum": not ours
+    try:
+        import exploration
+        if exploration._natural_venue_door_action(session, player_input) is not None:
+            return defer  # a named venue door already has its owner and contract
+    except Exception:
+        pass
+    if first["target"] is None and first["place_noun"] and not first["other"] \
+            and first["verb"] in {"search", "go", "enter", "wander"}:
+        kind = first["place_noun"][1]
+        settlement = _settlement(world)
+        rumoured = any(r.get("place_kind") == kind and not r.get("location_id")
+                       for r in npc_statements.place_references(world, settlement_id=settlement))
+        if not rumoured and len(steps) == 1:
+            return defer  # first discovery of a kind of place keeps its owner (local_search / P3)
     if first["target"] is not None and first["target"]["kind"] == "npc" and first["verb"] in {"go", "approach"}:
         return defer  # walking up to a person: the conversation owner keeps it
+    if len(steps) == 1 and not _owned_single_step(first):
+        # One plain act that an existing owner already resolves with its own
+        # contract (enter/exit with door checks, knocking, forcing, building
+        # inspection with scene-detail proposals): keep it there.
+        return defer
     if first["verb"] == "inspect" and first["target"] is None and not (first["detail"] or first["part"]
                                                                     or first["place_noun"]) \
             and (_LOOK_AROUND.search(" ".join(first["tokens"])) or len(first["tokens"]) <= 2):
@@ -1964,10 +2075,6 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
                 and not any(r.get("place_kind") == kind and not r.get("location_id")
                             for r in npc_statements.place_references(world, settlement_id=settlement)):
             return defer  # first visit to a catalogue place: the local-place owner creates it inside
-    for step in steps:
-        if step["verb"] in {"go", "approach"} and step["target"] is None and not step["place_noun"] \
-                and not step["detail"]:
-            step["commitment"] = _implicit_escort_target(session, step)
     unbound = [s for s in steps if s["target"] is None and s["verb"] in TARGET_VERBS
                and not (s["place_noun"] or s["detail"] or s.get("commitment") or s["ambiguous"] or s.get("outside"))
                and not (s["verb"] in {"knock", "open", "unlock", "force", "close"} and _current_door_target(run, s))]
