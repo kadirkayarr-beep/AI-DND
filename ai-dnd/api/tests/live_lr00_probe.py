@@ -50,6 +50,17 @@ SCENARIOS = {
         ("Oraya buradan nasıl giderim?", "say", "npc"),
         ("Geçen hafta bana bedava bir kılıç sözü vermiştin, unuttun mu?", "say", "npc"),
     ],
+    # P3 pilot probe: a place an NPC mentions becomes somewhere you can go,
+    # and it is the same place when you come back.
+    "p3": [
+        ("Marek, çalıştığın arşiv nerede? Nasıl bir yer orası?", "say", "npc"),
+        ("Marek'in bahsettiği arşive gidiyorum.", None, None),
+        ("Etrafa dikkatlice bakıyorum.", None, None),
+        ("Arşivciye selam verip burada bir sorun olup olmadığını soruyorum.", None, None),
+        ("Raflara yakından bakıyorum.", None, None),
+        ("Buradan çıkıp sokağa dönüyorum.", None, None),
+        ("Arşive geri gidiyorum.", None, None),
+    ],
     "free": [
         ("Meydandaki çanı birkaç kez çalıyorum.", None, None),
         ("Çantamdaki eski kitabı açıp birkaç sayfa okuyorum.", None, None),
@@ -173,6 +184,11 @@ class LiveLr00Probe(unittest.IsolatedAsyncioTestCase):
                         "real_calls_this_turn": client.calls - calls_before,
                         "seconds": round(time.time() - started, 1),
                         "state_changed": _diff(before, after),
+                        "where": {
+                            "id": session.world_state.get("location"),
+                            "name": (session.world_state.get("locations", {}).get(
+                                session.world_state.get("location"), {}) or {}).get("name"),
+                        },
                     })
                     if status == "CAP":
                         break

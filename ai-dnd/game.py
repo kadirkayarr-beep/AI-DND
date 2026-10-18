@@ -5826,6 +5826,7 @@ _SPEECH_CLARIFY_LINES = (
 # Sentences written for the narrator or the engine, never for a person's mouth.
 _SCENE_LEVEL_FALLBACK_RE = re.compile(
     r"sahnedeki hareketlilik|çevrende bu düşünceyi destekleyen|"
+    r"bunu deniyorsun; çevrende şimdilik|"
     r"belirttiğin eylem dışında|girişimin (?:başarıya ulaşır|ters gider)|"
     r"karşındaki kişi sözünü dinliyor, ancak",
     re.IGNORECASE,
@@ -7439,8 +7440,8 @@ def _fallback_narration(player_input, npc_target=None):
     if outcome in ("critical_failure", "failure"):
         return "Girişimin ters gider ve amaçladığın sonuç gerçekleşmez."
     return (
-        "Sahnedeki hareketlilik sürüyor; ne yapmak istediğini biraz daha "
-        "belirgin anlatabilirsin."
+        "Bunu deniyorsun; çevrende şimdilik belirgin bir değişiklik olmuyor, "
+        "ama sahne senin bir sonraki hamleni bekliyor."
     )
 
 
@@ -13337,6 +13338,122 @@ def _adventure_check_reply(session, skill):
     }
 
 
+def _everyday_action_turn(player_input):
+    """Knock, ring, read, follow, whistle: a small truthful result, no wall."""
+    import everyday_actions
+
+    session = _session()
+    world = session.world_state
+    if session.character.get("current_hp", 0) <= 0:
+        return None
+    flags = world.setdefault("flags", {})
+    outcome = everyday_actions.resolve(
+        world, player_input, door=_current_door(),
+        reference=_entity_reference_in_text, turn=int(flags.get("turn_index", 0)) + 1,
+    )
+    if outcome is None:
+        return None
+    flags["turn_index"] = flags.get("turn_index", 0) + 1
+    narration = outcome["text"]
+    action_result = {
+        "action": "everyday_action",
+        "kind": outcome["kind"],
+        "status": "resolved",
+        "success": True,
+        "state_changes": [],
+        "direct_response": narration,
+        **({"npc_id": outcome["npc_id"]} if outcome.get("npc_id") else {}),
+        **({"target_id": outcome["door_id"]} if outcome.get("door_id") else {}),
+    }
+    session.messages.extend([
+        {"role": "user", "content": player_input},
+        {"role": "assistant", "content": narration},
+    ])
+    return {
+        "messages": session.messages,
+        "narration": narration,
+        "model_calls": 0,
+        "action_result": action_result,
+    }
+
+
+def _local_place_turn(player_input):
+    """LR00-P3 pilot: go to a named local place (archive, smithy, temple...).
+
+    Creates it once inside the current settlement, with one local person, one
+    detail and a small local matter; later visits and restarts reuse the saved
+    records. Negated, conditional or question forms never move the player.
+    """
+    import local_places
+
+    session = _session()
+    world = session.world_state
+    kind = local_places.is_local_place_visit(player_input)
+    if kind is None or session.character.get("current_hp", 0) <= 0:
+        return None
+    current = world.get("location")
+    settlement = local_places.settlement_of(world, current)
+    if settlement is None:
+        return None
+    record = local_places.find_local_place(world, settlement, kind)
+    if record is not None and record.get("id") == current:
+        narration = f"Zaten {record['name']} içindesin."
+        return {
+            "messages": session.messages,
+            "narration": narration,
+            "model_calls": 0,
+            "action_result": {
+                "action": "travel", "status": "already_here", "success": True,
+                "target_id": current, "state_changes": [], "direct_response": narration,
+            },
+        }
+    before = copy.deepcopy(world)
+    created = record is None
+    if created:
+        record = local_places.create_local_place(world, settlement, kind)
+        if record is None:
+            return None
+        record["provenance"] = {
+            "source": "player_pursuit",
+            "mentioned_by_npc_id": local_places.mentioned_by(world, kind),
+        }
+    flags = world.setdefault("flags", {})
+    flags["turn_index"] = flags.get("turn_index", 0) + 1
+    if not commit_location_change(record["id"], flags["turn_index"]):
+        world.clear()
+        world.update(before)
+        return None
+    npc, feature = local_places.furnish(
+        world, record, create_npc=create_npc_from_ai, create_feature=create_local_feature,
+    )
+    narration = local_places.arrival_text(world, record, npc, feature, first_visit=created)
+    action_result = {
+        "action": "travel",
+        "status": "resolved",
+        "success": True,
+        "target_id": record["id"],
+        "state_changes": ["location", *(["locations", "npcs", "features"] if created else [])],
+        "local_place": {
+            "kind": kind,
+            "created": created,
+            "npc_id": npc.get("id") if isinstance(npc, dict) else None,
+            "feature_id": feature.get("id") if isinstance(feature, dict) else None,
+        },
+        "direct_response": narration,
+    }
+    session.evaluate_quest_events(before, action_result)
+    session.messages.extend([
+        {"role": "user", "content": player_input},
+        {"role": "assistant", "content": narration},
+    ])
+    return {
+        "messages": session.messages,
+        "narration": narration,
+        "model_calls": 0,
+        "action_result": action_result,
+    }
+
+
 def _adventure_travel_reply(session, destination):
     before = copy.deepcopy(session.world_state)
     venue_door = _venue_entry_door(
@@ -13545,6 +13662,12 @@ def _dispatch_player_turn(
         scene = _adventure_scene_turn(player_input)
         if scene is not None:
             return scene
+        local_place = _local_place_turn(player_input)
+        if local_place is not None:
+            return local_place
+        everyday = _everyday_action_turn(player_input)
+        if everyday is not None:
+            return everyday
     import exploration
     if (combat_action is None and _session().character.get("current_hp", 0) > 0
             and exploration.native_request(player_input, _session())):
