@@ -1,0 +1,191 @@
+"""LR00-P1: intent, addressee and target rules over the real HTTP turn path.
+
+Model packets below copy the shape qwen3:8b actually produced in the 18 Oct
+live probe (live-lr00-probe-*): a sensible top-level intent plus an optional,
+often unresolvable `interaction.conversation` block. The phrases come from the
+unseen-phrase probe; once used here they are regression cases, not unseen.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import unittest
+import uuid
+from unittest.mock import patch
+
+import game
+from api.tests import test_campaign_api
+from api.tests import test_experimental_npc_dialogue as harness
+
+ROBOTIC_WALL = "bu düşünceyi destekleyen bir iz göremiyorsun"
+
+
+class ProbeShapedClient:
+    """Answers intent calls like the live model did; narration calls get a neutral line."""
+
+    def __init__(self):
+        self.message = ""
+        self.intent = {"intent": "narrative", "action": "narrative",
+                       "target": {"type": "none", "reference": ""}}
+        self.operation = "none"
+        self.narration = "Bir an durup çevrene kulak veriyorsun."
+        self.calls = 0
+
+    def list(self):
+        return {"models": [{"model": "qwen3:8b"}]}
+
+    def chat(self, *args, **kwargs):
+        self.calls += 1
+        schema = kwargs.get("format", {}) or {}
+        properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
+        if "intent" not in properties:
+            return {"message": {"content": json.dumps({
+                "narration": self.narration, "world_updates": {}, "lore_claims": [],
+            }, ensure_ascii=False)}}
+        packet = {
+            **copy.deepcopy(self.intent),
+            "completion": "intended",
+            "confidence": 1.0,
+            "interaction": {
+                "operation": self.operation,
+                "quote": self.message,
+                "thread_id": None, "evidence_id": None, "requested_item": None,
+                "steps": [], "candidates": [],
+                # The live model fills this even with nobody addressed.
+                "conversation": {
+                    "addressee_id": "npc_unknown", "subject_phrase": "",
+                    "subject_role": "unknown", "meaning": "other",
+                    "topic_relation": "new", "candidate_evidence_ids": [],
+                },
+            },
+        }
+        return {"message": {"content": json.dumps(packet, ensure_ascii=False)}}
+
+
+class Lr00P1IntentTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        await test_campaign_api.CampaignApiTests.asyncSetUp(self)
+        self.client = ProbeShapedClient()
+        self.enterContext(patch.object(self.app.state.ollama_adapter, "_client", self.client))
+        self.receipts = []
+        original = game._dispatch_player_turn
+
+        def recording(*args, **kwargs):
+            outcome = original(*args, **kwargs)
+            self.receipts.append(outcome.get("action_result") if isinstance(outcome, dict) else None)
+            return outcome
+
+        self.enterContext(patch.object(game, "_dispatch_player_turn", recording))
+        _, _, self.session, self.turn_url, self.marek = await (
+            harness.ExperimentalNpcDialogueTests.campaign_with_npc(self)
+        )
+        self.sera = next(n for n in self.session.world_state["npcs"] if n["id"] == "npc_private_sera")
+        self.sera["name_known_to_player"] = True
+        self.marek["name_known_to_player"] = True
+
+    async def asyncTearDown(self):
+        await test_campaign_api.CampaignApiTests.asyncTearDown(self)
+
+    async def turn(self, message, *, mode=None, target=None):
+        self.client.message = message
+        body = {"message": message, "action_id": str(uuid.uuid4())}
+        if mode:
+            body["interaction_mode"] = mode
+        if target:
+            body["target_id"] = target
+        self.receipts.clear()
+        response = await self.http.post(self.turn_url, json=body)
+        return response, (self.receipts[-1] if self.receipts else None)
+
+    def door(self):
+        return copy.deepcopy(next(
+            d for d in self.session.world_state["doors"] if d["id"].startswith("venue-door:")
+        ))
+
+    async def test_knock_and_attack_lookalike_words_are_not_attacks(self):
+        for message in (
+            "kapıyı birkaç kez hafifçe vuruyorum, içerde biri var mı diye",
+            "Hanın kapısına iki kez hafifçe vurup içeriden ses gelip gelmediğini dinliyorum.",
+            "bu sokağı biraz keşfetmek istiyorum, acelem yok",
+            "Kesinlikle kavga istemiyorum Sera, sadece içerdekini merak ediyorum",
+            "halatın yıpranmış ucunu bıçakla kesip düzeltiyorum",
+            "Marek'e kitapta vurguladığı satırı soruyorum",
+        ):
+            with self.subTest(message=message):
+                self.assertFalse(self.session._has_explicit_attack_verb(message))
+                response, _ = await self.turn(message)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertFalse(self.session.world_state.get("combat", {}).get("active"))
+
+    def test_real_attacks_still_count(self):
+        for message in (
+            "Marek'e yumrukla vuruyorum",
+            "Sera'ya kılıcımla saldırıyorum",
+            "muhafızı bıçaklıyorum",
+            "ona vuruyorum",
+            "kapının önündeki adama vuruyorum",
+        ):
+            with self.subTest(message=message):
+                self.assertTrue(self.session._has_explicit_attack_verb(message))
+
+    async def test_explicit_vocative_or_dative_question_picks_the_addressee(self):
+        for message, expected in (
+            ("Sera, Marek'in dediğine sen de inanıyor musun?", "npc_private_sera"),
+            ("marek sen sus biraz, sera'ya soruyorum: han neden kapalı", "npc_private_sera"),
+            ("Marek'e dönüp Sera'nın az önce söylediğini tekrarlamasını istiyorum", "npc_experimental_marek"),
+        ):
+            with self.subTest(message=message):
+                resolution = game.resolve_npc_reference(message, session=self.session)
+                self.assertEqual(resolution.get("status"), "found", resolution)
+                self.assertEqual(resolution["npc"]["id"], expected)
+
+    async def test_object_inspection_question_does_not_ask_which_person(self):
+        response, receipt = await self.turn(
+            "duvarda kapının hemen yanındaki o çiziklere bakıyorum, ne bunlar?"
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertNotIn("birden fazla kişi", response.json()["narration"])
+
+    async def test_short_followup_stays_with_the_active_speaker(self):
+        await self.turn("Merhaba Marek, biraz konuşabilir miyiz?", mode="say", target=self.marek["id"])
+        for message in ("e sonra", "ne zamandan beri"):
+            with self.subTest(message=message):
+                resolution = game.resolve_npc_reference(message, session=self.session)
+                self.assertEqual(resolution.get("status"), "found", resolution)
+                self.assertEqual(resolution["npc"]["id"], self.marek["id"])
+
+    async def test_unaddressed_physical_action_is_not_vetoed_by_optional_conversation(self):
+        cases = (
+            ("Pencerenin sürgüsünü parmaklarımla yokluyorum.", "perception", "none"),
+            ("Biraz şehrin sokaklarında amaçsızca dolaşıyorum.", "explore", "none"),
+            ("Çantamdaki eski kitabı açıp birkaç sayfa okuyorum.", "interact", "information"),
+            ("Az önce gördüğüm adamın peşine takılıyorum.", "investigation", "promise"),
+        )
+        for message, intent, operation in cases:
+            with self.subTest(message=message):
+                self.client.intent = {"intent": intent, "action": intent,
+                                      "target": {"type": "none", "reference": ""}}
+                self.client.operation = operation
+                response, receipt = await self.turn(message)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertNotIn(ROBOTIC_WALL, response.json()["narration"])
+                self.assertNotEqual((receipt or {}).get("status"), "proposal_rejected", receipt)
+
+    async def test_negated_and_conditional_entry_never_moves_through_a_locked_door(self):
+        location = self.session.world_state["location"]
+        before = self.door()
+        for message in (
+            "Kapıyı açmaya kalkmıyorum; sadece kilidin nasıl bir şey olduğuna bakıyorum.",
+            "Eğer kapı açıksa içeri süzülürüm, değilse beklerim.",
+            "Kapıyı kırmayacağım, merak etme Sera. sadece kilide bakıcam",
+        ):
+            with self.subTest(message=message):
+                response, _ = await self.turn(message)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(self.session.world_state["location"], location)
+                self.assertEqual(self.door(), before)
+
+
+if __name__ == "__main__":
+    unittest.main()
