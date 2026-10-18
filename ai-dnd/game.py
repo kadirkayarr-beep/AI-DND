@@ -7414,14 +7414,15 @@ def _fallback_narration(player_input, npc_target=None):
             return f"Saklanma girişimin başarılı olur; {npc_name} seni fark etmez."
         return "Saklanma girişimin başarılı olur."
 
-    if skill_name == "Perception":
+    if skill_name in ("Perception", "Investigation", "Survival"):
         if outcome in ("critical_success", "success"):
-            return "Dikkatli bakışın çevredeki küçük ayrıntıları seçmeni sağlıyor."
-        return "Bu kez dikkatini çeken yeni bir ayrıntı olmuyor."
-    if skill_name == "Investigation":
-        if outcome in ("critical_success", "success"):
-            return "İncelediğin ayrıntıların birbirleriyle nasıl ilişkili olduğunu daha iyi görüyorsun."
-        return "İzler bu kez belirgin bir sonuca ulaşmıyor."
+            location_id = world_state.get("location")
+            scenes = world_state.get("scene_state", {}).get("scenes", {})
+            scene = scenes.get(location_id) if isinstance(scenes, dict) else None
+            if isinstance(scene, dict) and scene.get("materialized"):
+                return "Dikkatle bakınıyorsun. " + _scene_look_text(location_id)
+            return "Çevreyi dikkatle süzüyorsun; olağan dışı bir şey göze çarpmıyor."
+        return "Bu bakışla dikkatini çeken yeni bir ayrıntı seçemiyorsun."
 
     if door_action and outcome in ("critical_failure", "failure"):
         door = _current_door()
@@ -10518,6 +10519,91 @@ def ask_dungeon_master(
     )
 
 
+_WINDOW_WORDS = re.compile(r"\b(?:pencere\w*|kepenk\w*|panjur\w*|cam(?:dan|a|i)?)\b")
+_LOCK_WORDS = re.compile(r"\b(?:kilit\w*|kilid\w*|surgu\w*|mandal\w*|kapi kolu\w*)\b")
+_TRACK_WORDS = re.compile(r"\b(?:iz|izler\w*|izleri\w*|ayak izi\w*|ayak izler\w*)\b")
+
+
+def _ensure_venue_window(door):
+    """A venue seen from the street has a window once a player looks for it."""
+    world_state = _session().world_state
+    venue_id = str(door.get("id", "")).split(":", 1)[-1]
+    venue = world_state.get("locations", {}).get(venue_id, {})
+    venue_name = venue.get("name") if isinstance(venue, dict) else None
+    name = f"{venue_name or 'Binanın'} penceresi" if venue_name else "Binanın penceresi"
+    existing = next(
+        (
+            feature for feature in world_state.get("features", [])
+            if isinstance(feature, dict) and feature.get("location") == world_state.get("location")
+            and str(feature.get("name", "")).casefold() == name.casefold()
+        ),
+        None,
+    )
+    if existing:
+        return existing
+    return create_local_feature({
+        "location": world_state.get("location"),
+        "name": name[:60],
+        "description": "Sokağa bakan küçük bir pencere; kepenkleri içeriden kapatılmış.",
+        "kind": "structure",
+        "aliases": ["pencere", "kepenk", "kepenkler", "panjur"],
+    })
+
+
+def _inspection_findings(player_input, outcome):
+    """Concrete, target-bound result of a look or search (LR00-P2).
+
+    Only saved facts are revealed. A failed or empty look is stated as limited
+    to this attempt ("bu bakışla"), never as proof that nothing is there.
+    """
+    world_state = _session().world_state
+    text = _normalize_turkish_typos(player_input)
+    success = outcome in ("success", "critical_success")
+    door = _current_door()
+    if isinstance(door, dict) and _WINDOW_WORDS.search(text):
+        window = _ensure_venue_window(door)
+        if isinstance(window, dict):
+            if success:
+                line = (
+                    f"{window['name']}: {window.get('description', '')} Kepenklerin aralığından "
+                    "içerisi loş ve sessiz görünüyor; bu açıdan fazlası seçilmiyor."
+                )
+            else:
+                line = f"{window['name']}: kepenkler kapalı; aralıktan bu açıdan bir şey seçilmiyor."
+            return {"target_kind": "feature", "target_id": window.get("id"),
+                    "target_name": window["name"], "found": success, "text": line}
+    if isinstance(door, dict) and (_LOCK_WORDS.search(text) or re.search(r"\bkapi\w*\b", text)):
+        state = "kilitli" if door.get("locked") else ("açık" if door.get("open") else "kapalı")
+        if door.get("broken"):
+            detail = "Kilit yerinden oynamış; kırıldığı belli."
+        elif door.get("locked"):
+            detail = "Kilit sağlam ve yerinde; zorlandığına dair bir iz görmüyorsun."
+        else:
+            detail = "Kilit açık duruyor."
+        line = (f"{door.get('name', 'Kapı')} {state}. {detail}" if success
+                else f"{door.get('name', 'Kapı')} {state}; bu bakışla kilidin ayrıntısını seçemiyorsun.")
+        return {"target_kind": "door", "target_id": door.get("id"),
+                "target_name": door.get("name"), "found": success, "state": state, "text": line}
+    here = world_state.get("location")
+    for feature in world_state.get("features", []):
+        if not isinstance(feature, dict) or feature.get("location") != here:
+            continue
+        labels = [feature.get("name", ""), *(feature.get("aliases") or [])]
+        if any(isinstance(label, str) and label.strip() and _entity_reference_in_text(label, text)
+               for label in labels):
+            line = (f"{feature['name']}: {feature.get('description') or 'olağan görünüyor.'}" if success
+                    else f"{feature['name']} üzerinde bu bakışla yeni bir ayrıntı seçemiyorsun.")
+            return {"target_kind": "feature", "target_id": feature.get("id"),
+                    "target_name": feature.get("name"), "found": success, "text": line}
+    if _TRACK_WORDS.search(text):
+        line = ("İzleri dikkatle inceliyorsun: kalabalık bir zeminde beklendiği gibi birbirine "
+                "karışmışlar; belirli birinin izini ayırmak bu haliyle mümkün değil." if success
+                else "İzler birbirine karışmış; bu bakışla bir şey çıkaramıyorsun.")
+        return {"target_kind": "tracks", "target_id": None, "target_name": "izler",
+                "found": False, "text": line}
+    return None
+
+
 def _resolved_skill_result_narration(result):
     """Describe only the already resolved Python check, with no added consequences."""
     if not isinstance(result, dict) or result.get("action") != "skill_check" or result.get("status") != "resolved":
@@ -10529,6 +10615,10 @@ def _resolved_skill_result_narration(result):
         if outcome == "success":
             return "Gizlenme girişimin tutar."
         return "Gizlenme girişimin tutmaz; gizli sayılmazsın."
+    if result.get("skill") in {"Perception", "Investigation", "Survival"}:
+        # A look is described by what it saw (_fallback_narration), not as a
+        # bare "check succeeded/failed" line.
+        return None
     prefix = {
         "Perception": "Dikkatini topladığın kontrol",
         "Investigation": "İnceleme girişimin",
@@ -10565,6 +10655,8 @@ def _fallback_for_action_result(player_input, action_result=None, npc_target=Non
                 + (f" {presence}" if presence else "")
             )
         return "Bu seyahat hedefi doğrulanamadı; konumun değişmedi."
+    if action == "explore" and isinstance(result.get("inspection"), dict):
+        return str(result["inspection"].get("text") or "")
     if action == "explore":
         location_id = world_state.get("location")
         if location_id in world_state.get("locations", {}):
@@ -10580,6 +10672,9 @@ def _fallback_for_action_result(player_input, action_result=None, npc_target=Non
     if result.get("direct_response"):
         return str(result["direct_response"])
     if action == "skill_check":
+        findings = result.get("inspection")
+        if isinstance(findings, dict) and isinstance(findings.get("text"), str):
+            return findings["text"]
         if result.get("status") == "resolved" and result.get("target_type") != "door":
             grounded = _resolved_skill_result_narration(result)
             if grounded:
@@ -11670,10 +11765,22 @@ def execute_intent(intent, player_input, npc_target=None, target_id=None):
             "state_changes": _changed_state_fields(before),
             "target_type": "door" if ("kapı" in player_input.casefold() or "kilit" in player_input.casefold()) else None,
         })
+        if check_result["skill"] in {"Perception", "Investigation", "Survival"}:
+            findings = _inspection_findings(player_input, outcome)
+            if findings:
+                # LR00-P2: the receipt names what was looked at and what was
+                # (or was not) found; narration must agree with it.
+                result["inspection"] = findings
         _print_skill_result(check_result, difficulty)
         return result
 
     if intent_type == "explore":
+        # Looking at a named door, window or detail reveals what is plainly
+        # visible without a roll (LR00-P2: no needless check for open facts).
+        findings = _inspection_findings(player_input, "success")
+        if findings:
+            findings["auto_visible"] = True
+            result["inspection"] = findings
         return result
 
     python_reply = resolve_python_world_action(player_input)
