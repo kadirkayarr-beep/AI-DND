@@ -100,7 +100,8 @@ _EXIT_RE = re.compile(
     re.IGNORECASE,
 )
 _SIT_RE = re.compile(
-    r"(?:otur(?:uyorum|ayım|alım|mak)?|masaya geç|yerime otur|"
+    # LR00 fix: a word boundary; "goturur musun" (typed without ö/ü) is not "otur".
+    r"(?:(?<!\w)otur(?:uyorum|ayım|alım|mak)?|masaya geç|yerime otur|"
     r"sit(?:ting)? down|take a seat)",
     re.IGNORECASE,
 )

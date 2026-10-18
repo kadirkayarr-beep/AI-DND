@@ -276,6 +276,43 @@ class HumanP6Regressions(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("belirgin bir değişiklik olmuyor", text)
 
 
+    # --- from the first blind live run (scripts now seen; kept as regressions) --
+    async def test_the_branch_that_matches_the_door_runs(self):
+        await self.turn("Garrick Hanına yaklaşıyorum")
+        before = self.door()
+        text, receipt = await self.turn("Eğer açıksa içeri giriyorum, kapalıysa birkaç kez tıklatırım.")
+        statuses = [(s.get("verb"), s.get("status")) for s in receipt.get("steps", [])]
+        self.assertEqual(statuses, [("enter", "condition_unmet"), ("knock", "completed")], receipt)
+        self.assertEqual(self.world["location"], CITY)
+        self.assertEqual(self.door(), before)
+
+    async def test_a_shop_the_player_points_at_is_made_here_with_a_door(self):
+        count = len(self.world["locations"])
+        text, receipt = await self.turn("Şu kapalı dükkânın kapısına yaklaşıp kulak veriyorum, ses yoksa kilide bakıyorum.")
+        self.assertEqual(len(self.world["locations"]), count + 1)
+        shop_id = receipt["steps"][0]["target_id"]
+        self.assertNotIn("Garrick", text)
+        self.assertTrue(any(d["id"] == f"venue-door:{shop_id}" for d in self.world["doors"]))
+        self.assertNotIn("Adsız", text)
+        self.assertEqual(self.world["location"], CITY)
+
+    async def test_a_chain_that_goes_somewhere_stops_in_front(self):
+        text, receipt = await self.turn("tapınağa varınca kapısı açık mı diye bakıyorum")
+        self.assertEqual(self.world["location"], CITY, (text, receipt))
+
+    async def test_opening_a_crate_never_opens_the_door_and_creates_no_item(self):
+        await self.turn("Garrick Hanına yaklaşıyorum")
+        inventory = copy.deepcopy(self.world["inventory"])
+        before = self.door()
+        text, receipt = await self.turn("Sandığın kapağını kaldırmayı deniyorum; kilitliyse hiç uğraşmıyorum.")
+        self.assertEqual(self.door(), before)
+        self.assertEqual(self.world["inventory"], inventory)
+        self.assertNotIn("Kapıyı itiyorsun", text)
+
+    async def test_take_me_there_is_not_sitting_down(self):
+        text, _ = await self.turn("beni oraya goturur musun yolu hic bilmiyorum")
+        self.assertNotIn("Oturabileceğin", text)
+
     # --- execute_intent: no owner means not resolved -------------------------
     def test_interact_without_an_owner_is_not_reported_as_resolved(self):
         result = self.session.execute_intent({"intent": "interact"}, "taşın üstündeki yosunu okşuyorum")

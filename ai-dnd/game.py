@@ -12951,6 +12951,10 @@ def plan_living_world_turn(player_input, target_id=None, interaction_mode=None):
         and not shop_request
         and not addressed_local_dialogue
         and living_world.is_tavern_search(player_input)
+        # LR00 fix: "başka bir han biliyor musun?" asks a person, it is not the
+        # player searching the streets (the P6-style answer was always the
+        # same inn).
+        and not re.search(r"\b(?:biliyor|bilir|tanir|tanirsin|onerir|gosterir)\s*m[iu]s[iu]n\b", normalized_input)
     )
     merchant_search = (
         interaction_mode not in {"say", "ask_dm"}
