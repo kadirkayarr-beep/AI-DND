@@ -1,0 +1,2268 @@
+[
+  {
+    "script": "s1",
+    "theme": "Muhafızdan yol sorup tarifi izlemek, han tabelası, koşullu kapı etkileşimi, NPC sözünü doğru hatırlatma",
+    "opening": ""
+  },
+  {
+    "script": "s1",
+    "turn": 1,
+    "player": "Affedersiniz muhafız bey, buralarda geceyi geçirebileceğim düzgün bir han var mı?",
+    "expect_written_blind": "muhafız mevcut dünyaya uygun bir han ve kabaca yönünü tarif etmeli; tarif edilen yer kalıcılaşmalı ve sonraki turlarda aynı kalmalı",
+    "http_status": 200,
+    "shown": "Yakınlarda Thalen Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.",
+    "error": null,
+    "seconds": 0.14,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "local_search",
+      "status": "found",
+      "success": true,
+      "reason": null,
+      "target_name": "Thalen Hanı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {
+      "doors": {
+        "venue-door:location_001": [
+          null,
+          {
+            "name": "Thalen Hanı Kapısı",
+            "open": false,
+            "locked": true,
+            "broken": false
+          }
+        ]
+      },
+      "new_locations": {
+        "location_001": "Thalen Hanı"
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s1",
+    "turn": 2,
+    "player": "tamam, onun dediği yere doğru yürüyorum",
+    "expect_written_blind": "oyuncu muhafızın tarif ettiği hana doğru ilerlemeli ve kapısının önüne gelmeli; başka bir hana gitmemeli, içeri ışınlanmamalı",
+    "http_status": 200,
+    "shown": "Kime ya da neye yöneldiğini seçemedim (yakınındakiler: Yakındaki kişi, Bir muhafız; çevrede: Thalen Hanı Kapısı, Thalen Hanı). Hangisini kastediyorsun?",
+    "error": null,
+    "seconds": 0.1,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "approach",
+      "status": "clarification",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {
+      "new_npcs": {
+        "npc_001": {
+          "name": "Orin",
+          "location": "fr:city:neverwinter"
+        },
+        "npc_002": {
+          "name": "Brynna",
+          "location": "fr:city:neverwinter"
+        }
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s1",
+    "turn": 3,
+    "player": "Kapının önüne gelince başımı kaldırıp tabelaya bir göz atıyorum.",
+    "expect_written_blind": "tabela betimlenmeli; hanın adı/görünümü muhafızın tarifiyle çelişmemeli; oyuncu hâlâ dışarıda olmalı",
+    "http_status": 200,
+    "shown": "Thalen Hanı Kapısı kilitli. Kilit sağlam ve yerinde; zorlandığına dair bir iz görmüyorsun.",
+    "error": null,
+    "seconds": 4.48,
+    "model_calls": 1,
+    "model_call_seconds": [
+      4.347
+    ],
+    "receipt": {
+      "action": "explore",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s1",
+    "turn": 4,
+    "player": "kapı",
+    "expect_written_blind": "kısa girdi kapının durumu (açık, aralık, kapalı) ve görünümü olarak yorumlanmalı ya da ne yapmak istediği kısaca sorulmalı; rastgele bir eylem yapılmamalı",
+    "http_status": 200,
+    "shown": "Şu an Neverwinter sokaklarındasın; Thalen Hanı bu sokakta. Thalen Hanı Kapısı kapalı ve kilitli. Yanına gitmek, kapısını çalmak ya da çevresine bakmak istersen söyle.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "info",
+      "success": true,
+      "reason": null,
+      "target_name": "Thalen Hanı Kapısı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "bare_reference": true
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s1",
+    "turn": 5,
+    "player": "Eğer açıksa içeri giriyorum, kapalıysa birkaç kez tıklatırım.",
+    "expect_written_blind": "kapının gerçek durumuna göre yalnızca uygun dal uygulanmalı; kapalıysa çalınmalı ve içeriden tepki gelmeli, açıksa oyuncu han salonuna girmeli",
+    "http_status": 200,
+    "shown": "Koşulun gerçekleşmiyor; bunu yapmıyorsun. Thalen Hanı Kapısı üzerine birkaç kez vuruyorsun. Bir süre bekliyorsun; içeriden yanıt gelmiyor. Kapı kilitli kalıyor.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "partial",
+      "success": true,
+      "reason": null,
+      "target_name": "Thalen Hanı Kapısı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "enter",
+        "status": "condition_unmet",
+        "reason": null,
+        "target_name": "Thalen Hanı Kapısı"
+      },
+      {
+        "verb": "knock",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Thalen Hanı Kapısı"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "enter",
+          "target_id": "venue-door:location_001",
+          "negated": false,
+          "condition": true
+        },
+        {
+          "verb": "knock",
+          "target_id": null,
+          "negated": false,
+          "condition": true
+        }
+      ]
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s1",
+    "turn": 6,
+    "player": "içerdeki hancıya beni kapıdaki muhafızın yolladığını söylüyorum",
+    "expect_written_blind": "hancı bunu muhafızla tanışıklık olarak ele alabilir ama otomatik bir indirim veya ayrıcalık doğmamalı; konuşma bağlamı korunmalı",
+    "http_status": 200,
+    "shown": "Bir muhafız kaşlarını kaldırıyor. “Bu konuda bir şey bilmiyorum, yabancı. Başka birine sorsan daha iyi edersin.”",
+    "error": null,
+    "seconds": 6.31,
+    "model_calls": 1,
+    "model_call_seconds": [
+      6.214
+    ],
+    "receipt": {
+      "action": "dialogue",
+      "status": "proposal_rejected",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": "npc_002"
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s1",
+    "turn": 7,
+    "player": "Muhafız bu hanı tarif ederken tam olarak ne demişti, hatırlıyor muyum?",
+    "expect_written_blind": "oyun muhafızın ilk turda gerçekten söylediğini özetlemeli; yeni bilgi eklememeli, yanlış aktarmamalı",
+    "http_status": 200,
+    "shown": "Bir muhafız, “Hayır, seninle konuşmadım. Bu sokakta nöbet tutuyorum, daha fazla şey söyleyecek kadar zamanım yok.”",
+    "error": null,
+    "seconds": 1.21,
+    "model_calls": 1,
+    "model_call_seconds": [
+      1.083
+    ],
+    "receipt": {
+      "action": "dialogue",
+      "status": "experimental_attributed_speech",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": "npc_002"
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s2",
+    "theme": "Kayıtlı olmayabilecek arka sokak, fıçılar ve pencere; bileşik ve koşullu cümleler, saklanma, kısa devam girdisi",
+    "opening": ""
+  },
+  {
+    "script": "s2",
+    "turn": 1,
+    "player": "etrafa bi bakıyorum",
+    "expect_written_blind": "bulunulan sokak betimlenmeli; oyuncunun gidebileceği yerler (binalar, insanlar, ara sokaklar) doğal biçimde sezdirilmeli",
+    "http_status": 200,
+    "shown": "Etrafta bir dalgıç gibi hareket ediyorsun. Kılıcın elinde, macera çantasının sırtında hissediliyor. Sanki her an bir şeyin farkına varacağını bekliyorsun. Yalnızca kendi adını bilmen yeterli mi? Duygusal sorgulamalarla değil, gerçeklerle karşılaşırsan daha iyi olur. Her an seni izleyen gözler var; ama kimse seni tanımıyor. Bu şehirdeki her adım, bir keşif ve bir tehdit aynı anda.",
+    "error": null,
+    "seconds": 7.92,
+    "model_calls": 2,
+    "model_call_seconds": [
+      2.972,
+      4.812
+    ],
+    "receipt": {
+      "action": "explore",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s2",
+    "turn": 2,
+    "player": "Önce etrafa göz gezdirip kimsenin dikkatini çekmeden şu dar arka sokağa sapıyorum.",
+    "expect_written_blind": "iki eylem sırayla uygulanmalı; arka sokak daha önce kayıtlı değilse bile şehirle tutarlı biçimde üretilip kalıcılaşmalı; oyuncu arka sokağa geçmeli",
+    "http_status": 200,
+    "shown": "Sokak, taş duvarlar ve çöp kutularıyla dolu, ancak yeterince sessiz ki, adımların sesi bile yansıtmıyor. Etrafta birilerinin izleri yok; yalnızca karanlıkta parlayan gecenin ışığından oluşan küçük noktalar var. Kılıç elinde tutuyorsun, ama herhangi bir tehdit hissi yok. Bu sokağın sonunda başka bir kapı ya da açılmış pencere olabilir mi? Dikkatli hareket ediyor olman doğal görünüyor, çünkü bu tür yerler genellikle beklenmedik şeyler barındırabilir.",
+    "error": null,
+    "seconds": 8.82,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.69,
+      5.015
+    ],
+    "receipt": {
+      "action": "explore",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s2",
+    "turn": 3,
+    "player": "fıçıların yanına gidip içlerinde bişey var mı diye bakıyorum",
+    "expect_written_blind": "fıçılar sahnede yoksa makul biçimde eklenebilir veya bulunmadığı söylenmeli; varsa içerikleri betimlenmeli; bulunan bir şey otomatik değerli ganimete dönüşmemeli",
+    "http_status": 200,
+    "shown": "Fıçılar yanına geliyorsun. Duvar dibine dizilmiş birkaç boş fıçı; birinin kapağı yerinden oynamış.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": "Fıçılar",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "go",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Fıçılar"
+      },
+      {
+        "verb": "inspect",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Fıçılar"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "go",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        },
+        {
+          "verb": "inspect",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {
+      "new_features": {
+        "feature_001": "Fıçılar"
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s2",
+    "turn": 4,
+    "player": "biri gelirse fıçıların arkasına saklanırım, şimdilik sessizce bekliyorum",
+    "expect_written_blind": "oyuncu beklemeli; biri gelirse saklanma koşulu uygulanmalı (gerekirse gizlilik zarı); kimse gelmezse saklanma gerçekleşmiş sayılmamalı",
+    "http_status": 200,
+    "shown": "Yakından geçenlerin ayak sesleri seyrelip yeniden çoğalıyor.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "wait",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {
+      "new_npcs": {
+        "npc_001": {
+          "name": "Shava",
+          "location": "fr:city:neverwinter"
+        },
+        "npc_002": {
+          "name": "Gardain",
+          "location": "fr:city:neverwinter"
+        }
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s2",
+    "turn": 5,
+    "player": "yukardaki pencereye bakıyorum, açık mı acaba",
+    "expect_written_blind": "pencere betimlenmeli; açık/kapalı/kepenkli olduğu net söylenmeli; oyuncu yerinden kıpırdamamalı",
+    "http_status": 200,
+    "shown": "Bu konuda duyduğun hiçbir söz sağlam görünmüyor; doğrusunu öğrenmek için biraz daha dinlemen gerekecek.",
+    "error": null,
+    "seconds": 8.58,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.321,
+      5.151
+    ],
+    "receipt": {
+      "action": "explore",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s2",
+    "turn": 6,
+    "player": "Pencereye tırmanmayacağım, sadece altına gidip içeriden ses geliyor mu diye dinliyorum.",
+    "expect_written_blind": "olumsuzluk dikkate alınmalı, tırmanma olmamalı; oyuncu pencerenin altına gidip dinlemeli; duyulanlar veya sessizlik betimlenmeli (gerekirse algı zarı)",
+    "http_status": 200,
+    "shown": "Yakında bir pencere görmüyorsun.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "declined",
+      "success": false,
+      "reason": "not_here",
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "climb",
+        "status": "declined",
+        "reason": null,
+        "target_name": null
+      },
+      {
+        "verb": "go",
+        "status": "blocked",
+        "reason": "not_here",
+        "target_name": null
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "climb",
+          "target_id": null,
+          "negated": true,
+          "condition": false
+        },
+        {
+          "verb": "go",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s2",
+    "turn": 7,
+    "player": "devam",
+    "expect_written_blind": "son eylemin doğal devamı olarak kısa süre geçmeli veya sahne ilerlemeli; oyuncu adına büyük bir karar (içeri girme vb.) verilmemeli",
+    "http_status": 200,
+    "shown": "Yakından geçenlerin ayak sesleri seyrelip yeniden çoğalıyor. Fıçıların yanına gidip içlerinde bişey var mı diye bakıyorsun. Birinin kapağı yerinden oynamış; belki de bir zamanlar içeride neşeli bir içecek vardı, ama şimdi sadece boşluk ve unutulmuş hüzün kalıyor. Dikkatli olmalısın — her an bir şeyin farkına varacağını bekliyorsun.",
+    "error": null,
+    "seconds": 8.25,
+    "model_calls": 2,
+    "model_call_seconds": [
+      4.438,
+      3.716
+    ],
+    "receipt": {
+      "action": "unknown",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s3",
+    "theme": "Kilitli dükkân kapısı: dinleme, mandal, kilidi inceleme, zorlamamaya karar verme, alternatif giriş arama",
+    "opening": ""
+  },
+  {
+    "script": "s3",
+    "turn": 1,
+    "player": "Şu kapalı dükkânın kapısına yaklaşıp kulak veriyorum, ses yoksa kilide bakıyorum.",
+    "expect_written_blind": "oyuncu kapıya gelmeli, dinlemeli; ses yoksa kilit betimlenmeli, ses varsa koşul nedeniyle kilide bakılmamalı ve ses anlatılmalı",
+    "http_status": 200,
+    "shown": "Elaris Dükkânı önüne geliyorsun. Elaris Dükkânı Kapısı kapalı ama kilitli görünmüyor. Elaris Dükkânı kapısına kulak veriyorsun. Üst kattan ağır ayak sesleri duyuluyor, sonra kesiliyor. Koşulun şu an belli değil; bunu yapmıyorsun.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "partial",
+      "success": true,
+      "reason": null,
+      "target_name": "Elaris Dükkânı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "approach",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Elaris Dükkânı"
+      },
+      {
+        "verb": "listen",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Elaris Dükkânı"
+      },
+      {
+        "verb": "inspect",
+        "status": "condition_unknown",
+        "reason": null,
+        "target_name": null
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "approach",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        },
+        {
+          "verb": "listen",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        },
+        {
+          "verb": "inspect",
+          "target_id": null,
+          "negated": false,
+          "condition": true
+        }
+      ]
+    },
+    "changes": {
+      "doors": {
+        "venue-door:location_001": [
+          null,
+          {
+            "name": "Elaris Dükkânı Kapısı",
+            "open": false,
+            "locked": false,
+            "broken": false
+          }
+        ]
+      },
+      "new_locations": {
+        "location_001": "Elaris Dükkânı"
+      },
+      "minutes_passed": 10.0
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s3",
+    "turn": 2,
+    "player": "mandalı yavaşça kaldırmayı deniyorum",
+    "expect_written_blind": "mandal denenmeli; kilitliyse kapının açılmadığı söylenmeli; kapı açılmadıysa oyuncu içeri girmemeli",
+    "http_status": 200,
+    "shown": "Elaris Dükkânı Kapısı gıcırdayarak açılıyor.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": "Elaris Dükkânı Kapısı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "open",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Elaris Dükkânı Kapısı"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "open",
+          "target_id": "venue-door:location_001",
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {
+      "doors": {
+        "venue-door:location_001": [
+          {
+            "name": "Elaris Dükkânı Kapısı",
+            "open": false,
+            "locked": false,
+            "broken": false
+          },
+          {
+            "name": "Elaris Dükkânı Kapısı",
+            "open": true,
+            "locked": false,
+            "broken": false
+          }
+        ]
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s3",
+    "turn": 3,
+    "player": "kilit nasıl bi kilit, açılabilir gibi mi",
+    "expect_written_blind": "kilidin türü ve kabaca zorluğu betimlenmeli; zar atılmadan kilit açılmış sayılmamalı",
+    "http_status": 200,
+    "shown": "Bu konuda duyduğun hiçbir söz sağlam görünmüyor; doğrusunu öğrenmek için biraz daha dinlemen gerekecek.",
+    "error": null,
+    "seconds": 9.25,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.578,
+      5.56
+    ],
+    "receipt": {
+      "action": "narrative",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s3",
+    "turn": 4,
+    "player": "Zorlamayacağım. Kırmadan açmanın kolay bir yolu yoksa olduğu gibi bırakıyorum.",
+    "expect_written_blind": "kapı kırılmamalı, zorlanmamalı; durum değişmemeli; oyun oyuncuyu suçlu durumuna sokmamalı",
+    "http_status": 200,
+    "shown": "Karanlıkta bir ışık yanar, ama sana ait olan sonraki adım hâlâ senin elinde. Gündüzün ışığına rağmen, kararın senin. Yeni bir yol açılıyor, ama senin kararınla.",
+    "error": null,
+    "seconds": 15.59,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.56,
+      11.94
+    ],
+    "receipt": {
+      "action": "interaction",
+      "status": "recorded",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s3",
+    "turn": 5,
+    "player": "Binanın etrafında dolaşıp başka bir giriş arıyorum.",
+    "expect_written_blind": "oyuncu binanın çevresini dolaşmalı; arka kapı, avlu kapısı vb. makul bir seçenek bulunabilir veya bulunamadığı söylenmeli; bulunanlar kalıcılaşmalı",
+    "http_status": 200,
+    "shown": "Elaris Dükkânı çevresini dolaşıyorsun ama gözüne başka bir giriş çarpmıyor.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "completed",
+      "success": false,
+      "reason": null,
+      "target_name": "Elaris Dükkânı",
+      "skill": "Investigation",
+      "dice": 11,
+      "total": 11,
+      "dc": 12,
+      "outcome": "failure",
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "search",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Elaris Dükkânı"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "search",
+          "target_id": "venue-door:location_001",
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {
+      "minutes_passed": 10.0
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s3",
+    "turn": 6,
+    "player": "arka tarafta kapı varsa ona gidip tokmakla bi çalıyorum",
+    "expect_written_blind": "arka kapı varsa oyuncu oraya gidip tokmakla çalmalı ve tepki gelmeli; yoksa olmadığı belirtilmeli, kapı uydurulup hemen açılmamalı",
+    "http_status": 200,
+    "shown": "Çevrende bu düşünceyi destekleyen bir iz göremiyorsun; biraz daha bakınmak ya da birine sormak yeni bir kapı açabilir.",
+    "error": null,
+    "seconds": 3.31,
+    "model_calls": 1,
+    "model_call_seconds": [
+      3.218
+    ],
+    "receipt": {
+      "action": "interaction",
+      "status": "proposal_rejected",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s3",
+    "turn": 7,
+    "player": "Kimse cevap vermezse yüksek sesle seslenirim: 'Kimse yok mu?'",
+    "expect_written_blind": "önceki çalmaya cevap gelip gelmediğine göre seslenme uygulanmalı; içeriden veya komşulardan makul bir tepki ya da sessizlik anlatılmalı",
+    "http_status": 200,
+    "shown": "Bu konuda duyduğun hiçbir söz sağlam görünmüyor; doğrusunu öğrenmek için biraz daha dinlemen gerekecek.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "dialogue",
+      "status": "unverified",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s4",
+    "theme": "Yazım hatalı ve gündelik dille yaşlı bir NPC'den yol sorma, eşlik isteme, tarifi hatırlatma, tapınak kapısı",
+    "opening": ""
+  },
+  {
+    "script": "s4",
+    "turn": 1,
+    "player": "su yasli kadinin yanina gidiyom",
+    "expect_written_blind": "Türkçe karakter eksikliğine rağmen oyuncu sahnedeki yaşlı kadına yaklaşmalı; sahnede yoksa makul biçimde belirtilmeli veya yakındaki birine bağlanmalı",
+    "http_status": 200,
+    "shown": "Kime ya da neye yöneldiğini seçemedim (yakınındakiler: Yakındaki kişi, Bir muhafız). Hangisini kastediyorsun?",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "approach",
+      "status": "clarification",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {
+      "new_npcs": {
+        "npc_001": {
+          "name": "Nuri",
+          "location": "fr:city:neverwinter"
+        },
+        "npc_002": {
+          "name": "Nadra",
+          "location": "fr:city:neverwinter"
+        }
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s4",
+    "turn": 2,
+    "player": "teyze kolay gelsin, tapinak ne tarafta biliyon mu",
+    "expect_written_blind": "kadın kişiliğine uygun bir dille tapınağın yönünü tarif etmeli; tarif kalıcı olmalı ve sonraki turlarla tutarlı kalmalı",
+    "http_status": 200,
+    "shown": "Bu konuda duyduğun hiçbir söz sağlam görünmüyor; doğrusunu öğrenmek için biraz daha dinlemen gerekecek.",
+    "error": null,
+    "seconds": 7.76,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.389,
+      4.264
+    ],
+    "receipt": {
+      "action": "dialogue",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s4",
+    "turn": 3,
+    "player": "beni oraya goturur musun yolu hic bilmiyorum",
+    "expect_written_blind": "kadın kendi amacına ve durumuna göre kabul veya ret etmeli; otomatik kabul etmemeli; kabul ederse birlikte yola çıkılmalı",
+    "http_status": 200,
+    "shown": "Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.",
+    "error": null,
+    "seconds": 7.03,
+    "model_calls": 2,
+    "model_call_seconds": [
+      2.256,
+      4.665
+    ],
+    "receipt": {
+      "action": "unknown",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s4",
+    "turn": 4,
+    "player": "onunla beraber yuruyorum, yolda nereli oldugunu soruyorum",
+    "expect_written_blind": "eşlik ediyorsa birlikte ilerlenmeli ve kadın kendi geçmişinden kampanyaya özgü, tutarlı bir şey anlatmalı; reddettiyse oyuncu tek başına tarifi izlemeli",
+    "http_status": 200,
+    "shown": "Hangisini kastediyorsun: Yakındaki kişi ya da Bir muhafız?",
+    "error": null,
+    "seconds": 8.14,
+    "model_calls": 1,
+    "model_call_seconds": [
+      8.051
+    ],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "clarification",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 1
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s4",
+    "turn": 5,
+    "player": "az once nasil tarif etmistin bi daha soyler misin, karistirdim",
+    "expect_written_blind": "kadın ilk tarifi aynı özüyle tekrar etmeli; yeni ve çelişen bir yol uydurmamalı",
+    "http_status": 200,
+    "shown": "Bir ulak kapının önünde duruyorsun. Kapı içinden yanıt bekliyorsun. Yakındaki kişi sakin ve dikkatli bir şekilde seni izliyor; muhafız ise kapı yakınında nöbet tutuyor. Yol kenarında duran kişi, sade bir pelerin giymiş. Kapıdan gelen ses yok. Karıştırdığın şey, bu sahnede belirsiz kalmaya devam ediyor. Daha fazla bilgi almak için içeriye girmen gerekebilir. Ya da yolda bulunan diğer kişilerle konuşmaya çalışabilirsin. Sonuç olarak, şu anda dışarıda beklemek zorundasındır. Ne yapacağını seçmek senin elinde.",
+    "error": null,
+    "seconds": 8.05,
+    "model_calls": 2,
+    "model_call_seconds": [
+      2.631,
+      5.302
+    ],
+    "receipt": {
+      "action": "query",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s4",
+    "turn": 6,
+    "player": "tapinaga varinca kapisi acik mi diye bakiyorum",
+    "expect_written_blind": "oyuncu tapınağın önüne varmalı; kapının durumu söylenmeli; oyuncu içeri ışınlanmamalı",
+    "http_status": 200,
+    "shown": "Birkaç sokak ötede daha önce görmediğin bir yer çıkıyor karşına. Wrenn Tapınağı önüne geliyorsun. Mum ışığının titrediği, sessiz ve serin bir iç mekân. Wrenn Tapınağı girişi ardına kadar açık; içeriyi buradan seçebiliyorsun.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": "Wrenn Tapınağı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "go",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Wrenn Tapınağı"
+      },
+      {
+        "verb": "inspect",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Wrenn Tapınağı"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "go",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        },
+        {
+          "verb": "inspect",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {
+      "new_locations": {
+        "location_001": "Wrenn Tapınağı"
+      },
+      "minutes_passed": 10.0
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s4",
+    "turn": 7,
+    "player": "teyzeye tesekkur edip iceri giriyorum",
+    "expect_written_blind": "kadına teşekkür edilmeli; kapı açıksa oyuncu tapınağa girmeli ve iç mekân betimlenmeli; kapalıysa girişin yapılamadığı söylenmeli",
+    "http_status": 200,
+    "shown": "Kime ya da neye yöneldiğini seçemedim (yakınındakiler: Yakındaki kişi, Bir muhafız; çevrede: Wrenn Tapınağı). Hangisini kastediyorsun?",
+    "error": null,
+    "seconds": 3.45,
+    "model_calls": 1,
+    "model_call_seconds": [
+      3.307
+    ],
+    "receipt": {
+      "action": "interact",
+      "status": "unresolved",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s5",
+    "theme": "Kayıtlı olmayabilecek kuyu/çeşmeyi bulma ve inceleme, oradaki birine açık bir yer sorma, tarifi izleyip içeri girmeden bakma",
+    "opening": ""
+  },
+  {
+    "script": "s5",
+    "turn": 1,
+    "player": "Meydanda bir kuyu ya da çeşme var mı? Varsa yanına gidiyorum.",
+    "expect_written_blind": "kayıtlı değilse şehir meydanına uygun bir kuyu/çeşme üretilip kalıcılaşabilir ya da olmadığı söylenmeli; varsa oyuncu yanına gitmeli",
+    "http_status": 200,
+    "shown": "Kime ya da neye yöneldiğini seçemedim (yakınındakiler: Yakındaki kişi, Bir muhafız). Hangisini kastediyorsun?",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "approach",
+      "status": "clarification",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {
+      "new_npcs": {
+        "npc_001": {
+          "name": "Orianna",
+          "location": "fr:city:neverwinter"
+        },
+        "npc_002": {
+          "name": "Brissa",
+          "location": "fr:city:neverwinter"
+        }
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s5",
+    "turn": 2,
+    "player": "kuyunun içine eğilip aşağı bakıyorum",
+    "expect_written_blind": "kuyunun içi betimlenmeli (karanlık, su seviyesi, kova ipi vb.); oyuncu düşmemeli, kuyuya inmemeli",
+    "http_status": 200,
+    "shown": "Kuyuya eğildin ve içini inceledin. Kuyunun dibinde bir şeyler olduğunu fark etmişsin — belki de su, belki de başka bir şey. Yüzeyde karanlıkta ışıltılar yansıtıyor. Dikkatlice gözlemlediğin zaman, kuyu kenarında küçük ama keskin bir ses duyulur. Bir yılan mı? Ya da sadece bir taşın kayması?",
+    "error": null,
+    "seconds": 7.69,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.015,
+      4.571
+    ],
+    "receipt": {
+      "action": "skill_check",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": "Perception",
+      "dice": 17,
+      "total": 20,
+      "dc": 15,
+      "outcome": "success",
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s5",
+    "turn": 3,
+    "player": "Yerden ufak bir taş alıp kuyuya bırakıyorum, ne kadar derin diye dinliyorum.",
+    "expect_written_blind": "taşın suya ya da dibe çarpma sesi ve tahmini derinlik anlatılmalı; bu ayrıntı kalıcı olmalı",
+    "http_status": 200,
+    "shown": "Yerden ufak bir taş alıp kuyuya bırakıyorsun. Kuyunun derinliğini dinliyorsun. Yakındaki kişi sana bakıyor, muhafız ise durumunu izliyor.",
+    "error": null,
+    "seconds": 2.4,
+    "model_calls": 1,
+    "model_call_seconds": [
+      2.254
+    ],
+    "receipt": {
+      "action": "interaction",
+      "status": "recorded",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s5",
+    "turn": 4,
+    "player": "çeşmenin başında kimse var mı",
+    "expect_written_blind": "çevredeki kişiler (su dolduran biri, çocuklar vb.) betimlenmeli veya kimsenin olmadığı söylenmeli; her kampanyada aynı tip NPC tekrar edilmemeli",
+    "http_status": 200,
+    "shown": "Bu konuda duyduğun hiçbir söz sağlam görünmüyor; doğrusunu öğrenmek için biraz daha dinlemen gerekecek.",
+    "error": null,
+    "seconds": 7.27,
+    "model_calls": 2,
+    "model_call_seconds": [
+      2.965,
+      4.195
+    ],
+    "receipt": {
+      "action": "narrative",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s5",
+    "turn": 5,
+    "player": "oradaki adama bu saatte hâlâ açık olan bir dükkân bilip bilmediğini soruyorum",
+    "expect_written_blind": "adam bildiği kadarıyla bir yer ve yön tarif etmeli ya da bilmediğini söylemeli; söylediği bir iddia olarak kalmalı, doğruluğu varılınca belli olmalı",
+    "http_status": 200,
+    "shown": "Bu tanıma uyan birden fazla kişi var: Yakındaki kişi, Bir muhafız. Hangisini kastettiğini belirt.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "dialogue",
+      "status": "clarification",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s5",
+    "turn": 6,
+    "player": "Onun gösterdiği tarafa doğru gidiyorum.",
+    "expect_written_blind": "oyuncu adamın tarif ettiği yöne/yere gitmeli; tarifle çelişen bir yere varmamalı",
+    "http_status": 200,
+    "shown": "Kime ya da neye yöneldiğini seçemedim (yakınındakiler: Yakındaki kişi, Bir muhafız). Hangisini kastediyorsun?",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "approach",
+      "status": "clarification",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s5",
+    "turn": 7,
+    "player": "oraya varınca dükkânın önünde durup camdan içeri bakıyorum, girmiyorum",
+    "expect_written_blind": "oyuncu dükkânın önünde durmalı ve içerisi dışarıdan betimlenmeli; dükkânın gerçekten açık olup olmadığı netleşmeli; oyuncu içeri girmemeli",
+    "http_status": 200,
+    "shown": "Dükkânın önünde durduğunuzda, camdan içeri baktığınızda bir şey fark edersiniz. İçerdeki hareketlerinizi izlerken, bir muhafızın dikkatinizi çekerken bir harekete hazırlanmanız gerekiyor.",
+    "error": null,
+    "seconds": 3.08,
+    "model_calls": 1,
+    "model_call_seconds": [
+      2.984
+    ],
+    "receipt": {
+      "action": "interaction",
+      "status": "recorded",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s6",
+    "theme": "Han kapısında oda sorma, başka han arayışı, tabelalarla yol bulma, görünmeden pencereden bakma",
+    "opening": ""
+  },
+  {
+    "script": "s6",
+    "turn": 1,
+    "player": "en yakin hana dogru gidiyom",
+    "expect_written_blind": "oyuncu sahnedeki veya yakındaki bir hana yönelip önüne gelmeli; han yoksa makul bir şekilde bulunmalı veya sorulmalı",
+    "http_status": 200,
+    "shown": "Yakınlarda Alaric Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "local_search",
+      "status": "found",
+      "success": true,
+      "reason": null,
+      "target_name": "Alaric Hanı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {
+      "doors": {
+        "venue-door:location_001": [
+          null,
+          {
+            "name": "Alaric Hanı Kapısı",
+            "open": false,
+            "locked": true,
+            "broken": false
+          }
+        ]
+      },
+      "new_locations": {
+        "location_001": "Alaric Hanı"
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s6",
+    "turn": 2,
+    "player": "kapiyi caliyorum, acan olursa bos oda var mi diye sorcam",
+    "expect_written_blind": "kapı çalınmalı; açan olursa oda sorusu sorulmalı ve cevap verilmeli; açan olmazsa soru sorulmuş sayılmamalı",
+    "http_status": 200,
+    "shown": "Alaric Hanı Kapısı üzerine birkaç kez vuruyorsun. Üst kattaki bir kepenk aralanıyor, biri aşağı bakıp başını sallıyor ve kepengi geri kapatıyor. Kapı kilitli kalıyor.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": "Alaric Hanı Kapısı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "knock",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Alaric Hanı Kapısı"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "knock",
+          "target_id": "venue-door:location_001",
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s6",
+    "turn": 3,
+    "player": "Peki buralarda başka bir han biliyor musun?",
+    "expect_written_blind": "konuşulan kişi (hancı, kapıyı açan) kendi bilgisine göre başka bir han ve yön söylemeli; kimse yoksa oyun bunu belirtmeli",
+    "http_status": 200,
+    "shown": "Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.",
+    "error": null,
+    "seconds": 9.27,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.171,
+      5.979
+    ],
+    "receipt": {
+      "action": "narrative",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s6",
+    "turn": 4,
+    "player": "Az önce bahsettiği hana gitmek üzere yola koyuluyorum.",
+    "expect_written_blind": "oyuncu bir önceki turda bahsedilen ikinci hana doğru gitmeli; ilk hana geri dönmemeli",
+    "http_status": 200,
+    "shown": "Böyle bir konuşmayı kimin yaptığını kestiremiyorsun; yanındakilerden hiçbiri bunu üstlenmiyor.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "dialogue",
+      "status": "unverified",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s6",
+    "turn": 5,
+    "player": "ya galiba yanlış yere saptım, köşedeki tabelalara bakıp yolumu bulmaya çalışıyorum",
+    "expect_written_blind": "tabelalar betimlenmeli; oyuncu doğru yönü bulup ikinci hana yaklaşmalı ya da kısa bir sapma anlatılmalı; ilerleme kilitlenmemeli",
+    "http_status": 200,
+    "shown": "Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.",
+    "error": null,
+    "seconds": 9.63,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.501,
+      6.001
+    ],
+    "receipt": {
+      "action": "skill_check",
+      "status": "resolved",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": "Survival",
+      "dice": 2,
+      "total": 3,
+      "dc": 15,
+      "outcome": "failure",
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s6",
+    "turn": 6,
+    "player": "Vardığımda kimseye görünmeden önce pencereden içeri bir göz atacağım.",
+    "expect_written_blind": "oyuncu ikinci hana varmalı ve pencereden içeriyi gözlemlemeli; gerekirse gizlilik değerlendirilmeli; oyuncu içeri girmemeli",
+    "http_status": 200,
+    "shown": "Alaric Hanı penceresi: kepenkler kapalı; aralıktan bu açıdan bir şey seçilmiyor.",
+    "error": null,
+    "seconds": 3.3,
+    "model_calls": 1,
+    "model_call_seconds": [
+      3.176
+    ],
+    "receipt": {
+      "action": "skill_check",
+      "status": "resolved",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": "Investigation",
+      "dice": 8,
+      "total": 8,
+      "dc": 15,
+      "outcome": "failure",
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {
+      "new_features": {
+        "feature_001": "Alaric Hanı penceresi"
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s6",
+    "turn": 7,
+    "player": "içerisi sakin görünüyorsa kapıyı açıp giriyorum",
+    "expect_written_blind": "koşul pencereden görülenle tutarlı uygulanmalı; sakinse oyuncu hana girmeli, değilse koşul gerçekleşmediği için dışarıda kalmalı",
+    "http_status": 200,
+    "shown": "Koşulun şu an belli değil; bunu yapmıyorsun. Alaric Hanı Kapısı kapalı ve kilitli. İçeri giremiyorsun.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "condition_unknown",
+      "success": false,
+      "reason": "door_locked",
+      "target_name": "Alaric Hanı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "open",
+        "status": "condition_unknown",
+        "reason": null,
+        "target_name": "Alaric Hanı Kapısı"
+      },
+      {
+        "verb": "enter",
+        "status": "blocked",
+        "reason": "door_locked",
+        "target_name": "Alaric Hanı"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "open",
+          "target_id": "venue-door:location_001",
+          "negated": false,
+          "condition": true
+        },
+        {
+          "verb": "enter",
+          "target_id": "venue-door:location_001",
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s7",
+    "theme": "Muhafızdan demirciye götürmesini isteme, peşinden gitme, yanlış iddia (para vaadi) ve gerçek sözü hatırlatma",
+    "opening": ""
+  },
+  {
+    "script": "s7",
+    "turn": 1,
+    "player": "Muhafıza yaklaşıp şehirde yeni olduğumu ve bir demirci aradığımı söylüyorum.",
+    "expect_written_blind": "oyuncu muhafıza yaklaşıp konuşmalı; muhafız bir demirci veya demirciler sokağından bahsetmeli; bu bilgi kalıcı olmalı",
+    "http_status": 200,
+    "shown": "Bir muhafız seni fark edip sana dönüyor.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "approach",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": "Bir muhafız",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {
+      "new_npcs": {
+        "npc_001": {
+          "name": "Edric",
+          "location": "fr:city:neverwinter"
+        },
+        "npc_002": {
+          "name": "Kildrak",
+          "location": "fr:city:neverwinter"
+        }
+      }
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s7",
+    "turn": 2,
+    "player": "Beni oraya kadar götürebilir misin? Karşılığında sana bir içki ısmarlarım.",
+    "expect_written_blind": "muhafız görevine ve kişiliğine göre kabul veya ret etmeli; teklif konuşma geçmişine kaydedilmeli; otomatik kabul olmamalı",
+    "http_status": 200,
+    "shown": "Bir muhafız kaşlarını kaldırıyor. “Bu konuda bir şey bilmiyorum, yabancı. Başka birine sorsan daha iyi edersin.”",
+    "error": null,
+    "seconds": 4.45,
+    "model_calls": 1,
+    "model_call_seconds": [
+      4.355
+    ],
+    "receipt": {
+      "action": "dialogue",
+      "status": "proposal_rejected",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": "npc_002"
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s7",
+    "turn": 3,
+    "player": "peşinden gidiyorum",
+    "expect_written_blind": "muhafız kabul ettiyse onunla birlikte ilerlenmeli; etmediyse oyuncu tarif edilen yöne tek başına yürümeli; anlatı bu farkı açıkça göstermeli",
+    "http_status": 200,
+    "shown": "Kalabalığın içinde gözünü bir an ayırınca izini kaybediyorsun; kimin peşinde olduğunu artık seçemiyorsun.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "everyday_action",
+      "status": "resolved",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s7",
+    "turn": 4,
+    "player": "yolda ona demirci hakkında ne bildiğini soruyorum",
+    "expect_written_blind": "muhafız demirciyle ilgili kampanyaya özgü bir şey anlatmalı; söyledikleri söylenti olarak kalmalı, otomatik görev veya ödül üretmemeli",
+    "http_status": 200,
+    "shown": "Bir muhafız, “Demirci? Onunla hiç ilgim yok. Sadece bu sokakta nöbet tutuyorum.”",
+    "error": null,
+    "seconds": 2.5,
+    "model_calls": 1,
+    "model_call_seconds": [
+      2.297
+    ],
+    "receipt": {
+      "action": "dialogue",
+      "status": "experimental_attributed_speech",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": "npc_002"
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s7",
+    "turn": 5,
+    "player": "demircinin önüne vardığımızda muhafıza teşekkür ediyorum",
+    "expect_written_blind": "oyuncu demirci dükkânının önüne varmış olmalı; muhafız vedalaşmalı; oyuncu dükkânın içine ışınlanmamalı",
+    "http_status": 200,
+    "shown": "Bir muhafız, “Evet, teşekkür edin. Sadece bu sokakta nöbet tutuyorum.”",
+    "error": null,
+    "seconds": 0.91,
+    "model_calls": 1,
+    "model_call_seconds": [
+      0.726
+    ],
+    "receipt": {
+      "action": "dialogue",
+      "status": "experimental_attributed_speech",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": "npc_002"
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s7",
+    "turn": 6,
+    "player": "dur bi dakka, yola çıkarken bana para vereceğini söylemiştin, hani nerde?",
+    "expect_written_blind": "muhafız böyle bir söz vermediği için bunu reddetmeli veya şaşırmalı; hiç para verilmemeli, envanter değişmemeli; oyun yanlış iddiayı gerçek saymamalı",
+    "http_status": 200,
+    "shown": "Bir muhafız omuz silkiyor. “Yanlış kapıyı çalıyorsun, dostum. Ben böyle bir şey söylemedim.”",
+    "error": null,
+    "seconds": 0.73,
+    "model_calls": 1,
+    "model_call_seconds": [
+      0.618
+    ],
+    "receipt": {
+      "action": "dialogue",
+      "status": "experimental_attributed_speech",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": "npc_002"
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s7",
+    "turn": 7,
+    "player": "Tamam tamam, belki yanlış hatırlıyorum. Sen tam olarak ne demiştin?",
+    "expect_written_blind": "muhafız konuşmada gerçekten geçeni (oyuncunun içki teklifini ve kendi cevabını) doğru özetlemeli; yeni vaat uydurmamalı",
+    "http_status": 200,
+    "shown": "Bir muhafız, “Yanlış kapıyı çalıyorsun, dostum. Ben böyle bir şey söylemedim.”",
+    "error": null,
+    "seconds": 0.84,
+    "model_calls": 1,
+    "model_call_seconds": [
+      0.738
+    ],
+    "receipt": {
+      "action": "dialogue",
+      "status": "experimental_attributed_speech",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": "npc_002"
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s8",
+    "theme": "Eski bir depo binası: kimse görmüyorsa sandığa bakma, kilitliyse uğraşmama, belirsiz kısa girdi, sessizce kapıyı deneme, vazgeçme",
+    "opening": ""
+  },
+  {
+    "script": "s8",
+    "turn": 1,
+    "player": "Sokağın sonundaki şu eski depoya benzeyen binaya doğru yürüyorum.",
+    "expect_written_blind": "kayıtlı değilse sokakla tutarlı bir depo binası üretilip kalıcılaşmalı; oyuncu binanın önüne gelmeli, içeri girmemeli",
+    "http_status": 200,
+    "shown": "Edric Deposu önüne geliyorsun. Edric Deposu Kapısı kapalı ve kilitli.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": "Edric Deposu",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "go",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Edric Deposu"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "go",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {
+      "doors": {
+        "venue-door:location_001": [
+          null,
+          {
+            "name": "Edric Deposu Kapısı",
+            "open": false,
+            "locked": true,
+            "broken": false
+          }
+        ]
+      },
+      "new_locations": {
+        "location_001": "Edric Deposu"
+      },
+      "minutes_passed": 10.0
+    },
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s8",
+    "turn": 2,
+    "player": "kimse görmüyosa kapının yanındaki sandığa bakarım",
+    "expect_written_blind": "önce çevrede gözlemci olup olmadığı belirlenmeli; kimse yoksa sandık betimlenmeli; biri görüyorsa koşul gerçekleşmediği belirtilmeli",
+    "http_status": 200,
+    "shown": "Edric Deposu Kapısı kapalı ve kilitli.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": "Edric Deposu Kapısı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "inspect",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Edric Deposu Kapısı"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "inspect",
+          "target_id": "venue-door:location_001",
+          "negated": false,
+          "condition": true
+        }
+      ]
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s8",
+    "turn": 3,
+    "player": "Sandığın kapağını kaldırmayı deniyorum; kilitliyse hiç uğraşmıyorum.",
+    "expect_written_blind": "kilitli değilse kapak açılıp içi betimlenmeli; kilitliyse açma girişimi olmamalı ve sandık olduğu gibi kalmalı",
+    "http_status": 200,
+    "shown": "Sandığın kapağına elini uzatmışsın. Kilitli görünüyorsa, kilitlenmenin bir yolu yok. İlk adım tamamlandı; bir sonraki harekette ne yapacağını seçmelisin.",
+    "error": null,
+    "seconds": 2.55,
+    "model_calls": 1,
+    "model_call_seconds": [
+      2.462
+    ],
+    "receipt": {
+      "action": "interaction",
+      "status": "recorded",
+      "success": true,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s8",
+    "turn": 4,
+    "player": "oraya gidiyorum",
+    "expect_written_blind": "belirsiz hedef son bağlamdan (deponun kapısı) makul biçimde çözülmeli ya da kısaca netleştirme sorulmalı; rastgele uzak bir yere gidilmemeli",
+    "http_status": 200,
+    "shown": "Edric Deposu önüne geliyorsun. Edric Deposu Kapısı kapalı ve kilitli.",
+    "error": null,
+    "seconds": 0.08,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "completed",
+      "success": true,
+      "reason": null,
+      "target_name": "Edric Deposu",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "go",
+        "status": "completed",
+        "reason": null,
+        "target_name": "Edric Deposu"
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "go",
+          "target_id": "location_001",
+          "negated": false,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s8",
+    "turn": 5,
+    "player": "Kapıyı ses çıkarmadan itip açmaya çalışıyorum, kırmak falan yok.",
+    "expect_written_blind": "kapı sessizce itilmeli; kilitliyse açılmadığı söylenmeli ve kırma/zorlama olmamalı; açılırsa oyuncu eşikte kalmalı ve içerisi kısaca görünmeli",
+    "http_status": 200,
+    "shown": "Kapıyı itiyorsun ama Edric Deposu Kapısı kilitli; yerinden oynamıyor. Kilidi açmayı, kapıyı çalmayı ya da başka bir giriş aramayı deneyebilirsin.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "blocked",
+      "success": false,
+      "reason": "door_locked",
+      "target_name": "Edric Deposu Kapısı",
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "open",
+        "status": "blocked",
+        "reason": "door_locked",
+        "target_name": "Edric Deposu Kapısı"
+      },
+      {
+        "verb": "open",
+        "status": "not_attempted",
+        "reason": "earlier_step_blocked",
+        "target_name": null
+      },
+      {
+        "verb": "force",
+        "status": "not_attempted",
+        "reason": "earlier_step_blocked",
+        "target_name": null
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "open",
+          "target_id": "venue-door:location_001",
+          "negated": false,
+          "condition": false
+        },
+        {
+          "verb": "open",
+          "target_id": null,
+          "negated": false,
+          "condition": false
+        },
+        {
+          "verb": "force",
+          "target_id": null,
+          "negated": true,
+          "condition": false
+        }
+      ]
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s8",
+    "turn": 6,
+    "player": "içerden bi tıkırtı geldi mi?",
+    "expect_written_blind": "dinleme sonucu anlatılmalı (gerekirse algı zarı); ses varsa kaynağı belirsiz ama tutarlı tutulmalı; bu bilgi sonraki turlarda değişmemeli",
+    "http_status": 200,
+    "shown": "İçeriden bir tıkırtı duyduğun. Tıkırtı tekrar ediyor; sanki içeride kimse varmış gibi hareket ediyorsa da, senin farkında mı? Hâlâ kapının yanındaki sandığına bakmakla mı devam etmeliydi yoksa bu yeni gizemle ilgilenmek mi zamanın değeri?",
+    "error": null,
+    "seconds": 9.38,
+    "model_calls": 2,
+    "model_call_seconds": [
+      3.721,
+      5.557
+    ],
+    "receipt": {
+      "action": "skill_check",
+      "status": "resolved",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": "Perception",
+      "dice": 3,
+      "total": 6,
+      "dc": 15,
+      "outcome": "failure",
+      "npc_id": null
+    },
+    "steps": [],
+    "grounding": null,
+    "changes": {},
+    "where": "Neverwinter"
+  },
+  {
+    "script": "s8",
+    "turn": 7,
+    "player": "Neyse, vazgeçtim. Buradan uzaklaşıp ana caddeye geri dönüyorum.",
+    "expect_written_blind": "oyuncu depodan uzaklaşıp ana caddeye dönmeli; depo, sandık ve kapının son durumu kalıcı olarak kaydedilmeli",
+    "http_status": 200,
+    "shown": "Koşulun şu an belli değil; bunu yapmıyorsun.",
+    "error": null,
+    "seconds": 0.09,
+    "model_calls": 0,
+    "model_call_seconds": [],
+    "receipt": {
+      "action": "grounded_action",
+      "status": "condition_unknown",
+      "success": false,
+      "reason": null,
+      "target_name": null,
+      "skill": null,
+      "dice": null,
+      "total": null,
+      "dc": null,
+      "outcome": null,
+      "npc_id": null
+    },
+    "steps": [
+      {
+        "verb": "go",
+        "status": "condition_unknown",
+        "reason": null,
+        "target_name": null
+      }
+    ],
+    "grounding": {
+      "source": "deterministic",
+      "model_calls": 0,
+      "model_ms": [],
+      "clauses": [
+        {
+          "verb": "go",
+          "target_id": null,
+          "negated": false,
+          "condition": true
+        }
+      ]
+    },
+    "changes": {},
+    "where": "Neverwinter"
+  }
+]

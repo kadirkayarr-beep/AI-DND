@@ -1,0 +1,494 @@
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=clarification, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=clarification, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=clarification, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=clarification, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1723, narrative_estimated_total=9915, narrative_budget=32768/40960, narrative_context_bytes=3445, narrative_selected={'recent_turns': 2, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1774, narrative_estimated_total=9966, narrative_budget=32768/40960, narrative_context_bytes=3548, narrative_selected={'recent_turns': 3, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1837, narrative_estimated_total=10029, narrative_budget=32768/40960, narrative_context_bytes=3673, narrative_selected={'recent_turns': 5, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=7 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1887, narrative_estimated_total=10079, narrative_budget=32768/40960, narrative_context_bytes=3773, narrative_selected={'recent_turns': 6, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1691, narrative_estimated_total=9883, narrative_budget=32768/40960, narrative_context_bytes=3381, narrative_selected={'recent_turns': 1, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1739, narrative_estimated_total=9931, narrative_budget=32768/40960, narrative_context_bytes=3478, narrative_selected={'recent_turns': 2, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1796, narrative_estimated_total=9988, narrative_budget=32768/40960, narrative_context_bytes=3592, narrative_selected={'recent_turns': 3, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1845, narrative_estimated_total=10037, narrative_budget=32768/40960, narrative_context_bytes=3689, narrative_selected={'recent_turns': 4, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1882, narrative_estimated_total=10074, narrative_budget=32768/40960, narrative_context_bytes=3763, narrative_selected={'recent_turns': 5, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=7 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1930, narrative_estimated_total=10122, narrative_budget=32768/40960, narrative_context_bytes=3860, narrative_selected={'recent_turns': 6, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=8 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1937, narrative_estimated_total=10129, narrative_budget=32768/40960, narrative_context_bytes=3873, narrative_selected={'recent_turns': 6, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=9 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=2, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=2, narrative_scene=exploration, narrative_tokens=1937, narrative_estimated_total=10129, narrative_budget=32768/40960, narrative_context_bytes=3873, narrative_selected={'recent_turns': 6, 'npcs': 0, 'npc_interactions': 0, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=experimental_attributed_speech, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=7 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=8 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=9 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=experimental_attributed_speech, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=10 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=11 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=12 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=13 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=14 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=15 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FINFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=experimental_attributed_speech, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=experimental_attributed_speech, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.Executing <Task pending name='Task-31' coro=<Lr00HumanRegressionMapTests.asyncSetUp() running at /root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py:60> cb=[_run_until_complete_cb() at /root/.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py:181] created at /root/.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py:101> took 0.104 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=experimental_attributed_speech, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=experimental_attributed_speech, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FExecuting <Task pending name='Task-36' coro=<Lr00HumanRegressionMapTests.asyncSetUp() running at /root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py:60> cb=[_run_until_complete_cb() at /root/.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py:181] created at /root/.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py:101> took 0.234 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.
+======================================================================
+FAIL: test_a_approaching_a_named_venue_is_not_an_npc_only_search (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_a_approaching_a_named_venue_is_not_an_npc_only_search) (message='Garrick Hanına yaklaşıyorum')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 132, in test_a_approaching_a_named_venue_is_not_an_npc_only_search
+    self.assertNotIn(APPROACH_CLARIFICATION, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Kime yaklaşmak istediğini anlayamadım' unexpectedly found in 'Kime yaklaşmak istediğini anlayamadım. Yakınında Marek (buralı), Sera (muhafız), bir kişi ve bir muhafız var.'
+
+======================================================================
+FAIL: test_a_approaching_a_named_venue_is_not_an_npc_only_search (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_a_approaching_a_named_venue_is_not_an_npc_only_search) (message='garick Hanına doğru yaklaşıyorum')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 132, in test_a_approaching_a_named_venue_is_not_an_npc_only_search
+    self.assertNotIn(APPROACH_CLARIFICATION, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Kime yaklaşmak istediğini anlayamadım' unexpectedly found in 'Kime yaklaşmak istediğini anlayamadım. Yakınında Marek (buralı), Sera (muhafız), bir kişi ve bir muhafız var.'
+
+======================================================================
+FAIL: test_a_approaching_a_named_venue_is_not_an_npc_only_search (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_a_approaching_a_named_venue_is_not_an_npc_only_search) (message='Kael Hanına yaklaşıyorum')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 132, in test_a_approaching_a_named_venue_is_not_an_npc_only_search
+    self.assertNotIn(APPROACH_CLARIFICATION, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Kime yaklaşmak istediğini anlayamadım' unexpectedly found in 'Kime yaklaşmak istediğini anlayamadım. Yakınında Marek (buralı), Sera (muhafız), bir kişi ve bir muhafız var.'
+
+======================================================================
+FAIL: test_a_approaching_a_named_venue_is_not_an_npc_only_search (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_a_approaching_a_named_venue_is_not_an_npc_only_search) (message='kel Hanına doğru yaklaşıyorum')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 132, in test_a_approaching_a_named_venue_is_not_an_npc_only_search
+    self.assertNotIn(APPROACH_CLARIFICATION, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Kime yaklaşmak istediğini anlayamadım' unexpectedly found in 'Kime yaklaşmak istediğini anlayamadım. Yakınında Marek (buralı), Sera (muhafız), bir kişi ve bir muhafız var.'
+
+======================================================================
+FAIL: test_b_bare_venue_name_never_misreports_the_location (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_b_bare_venue_name_never_misreports_the_location) (name='Garrick Hanı', packet='query')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 171, in test_b_bare_venue_name_never_misreports_the_location
+    self.assertEqual(claimed.strip(), current, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Garrick Hanı' != 'Neverwinter'
+- Garrick Hanı
++ Neverwinter
+ : Bulunduğun yer: Garrick Hanı.
+
+======================================================================
+FAIL: test_b_bare_venue_name_never_misreports_the_location (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_b_bare_venue_name_never_misreports_the_location) (name='Kael Hanı', packet='query')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 171, in test_b_bare_venue_name_never_misreports_the_location
+    self.assertEqual(claimed.strip(), current, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Kael Hanı' != 'Neverwinter'
+- Kael Hanı
++ Neverwinter
+ : Bulunduğun yer: Kael Hanı.
+
+======================================================================
+FAIL: test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools) (name='Garrick Hanı', tools=False, roll=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 200, in test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools
+    self.assertNotIn(GENERIC_FALLBACK, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Çevrede şimdilik belirgin bir değişiklik olmuyor' unexpectedly found in 'Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.'
+
+======================================================================
+FAIL: test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools) (name='Garrick Hanı', tools=False, roll=20)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 200, in test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools
+    self.assertNotIn(GENERIC_FALLBACK, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Çevrede şimdilik belirgin bir değişiklik olmuyor' unexpectedly found in 'Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.'
+
+======================================================================
+FAIL: test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools) (name='Garrick Hanı', tools=True, roll=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 200, in test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools
+    self.assertNotIn(GENERIC_FALLBACK, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Çevrede şimdilik belirgin bir değişiklik olmuyor' unexpectedly found in 'Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.'
+
+======================================================================
+FAIL: test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools) (name='Garrick Hanı', tools=True, roll=20)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 200, in test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools
+    self.assertNotIn(GENERIC_FALLBACK, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Çevrede şimdilik belirgin bir değişiklik olmuyor' unexpectedly found in 'Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.'
+
+======================================================================
+FAIL: test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools) (name='Kael Hanı', tools=False, roll=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 200, in test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools
+    self.assertNotIn(GENERIC_FALLBACK, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Çevrede şimdilik belirgin bir değişiklik olmuyor' unexpectedly found in 'Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.'
+
+======================================================================
+FAIL: test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools) (name='Kael Hanı', tools=False, roll=20)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 200, in test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools
+    self.assertNotIn(GENERIC_FALLBACK, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Çevrede şimdilik belirgin bir değişiklik olmuyor' unexpectedly found in 'Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.'
+
+======================================================================
+FAIL: test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools) (name='Kael Hanı', tools=True, roll=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 200, in test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools
+    self.assertNotIn(GENERIC_FALLBACK, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Çevrede şimdilik belirgin bir değişiklik olmuyor' unexpectedly found in 'Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.'
+
+======================================================================
+FAIL: test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools) (name='Kael Hanı', tools=True, roll=20)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 200, in test_c_lockpick_attempt_reaches_an_owner_with_or_without_tools
+    self.assertNotIn(GENERIC_FALLBACK, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Çevrede şimdilik belirgin bir değişiklik olmuyor' unexpectedly found in 'Çevrede şimdilik belirgin bir değişiklik olmuyor; sahne bir sonraki hamleni bekliyor.'
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Şehirde kızılhanı arıyorum', packet='explore')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'kızılhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Şehirde kızılhanı arıyorum', packet='investigation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'kızılhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Şehirde kızılhanı arıyorum', packet='dialogue')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'kızılhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Kızılhanı bulmak için sokak tabelalarına bakıyorum', packet='explore')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'kızılhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Kızılhanı bulmak için sokak tabelalarına bakıyorum', packet='investigation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'kızılhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Kızılhanı bulmak için sokak tabelalarına bakıyorum', packet='dialogue')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'kızılhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Şehirde gümüşhanı arıyorum', packet='explore')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'gümüşhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Şehirde gümüşhanı arıyorum', packet='investigation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'gümüşhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Şehirde gümüşhanı arıyorum', packet='dialogue')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'gümüşhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Gümüşhanı bulmak için sokak tabelalarına bakıyorum', packet='explore')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'gümüşhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Gümüşhanı bulmak için sokak tabelalarına bakıyorum', packet='investigation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'gümüşhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_d_place_named_by_an_npc_keeps_its_reference (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_d_place_named_by_an_npc_keeps_its_reference) (message='Gümüşhanı bulmak için sokak tabelalarına bakıyorum', packet='dialogue')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 238, in test_d_place_named_by_an_npc_keeps_its_reference
+    self.assertIn(place.casefold(), text.casefold(), text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'gümüşhan' not found in 'yakınlarda garrick hanı adlı küçük bir han buluyorsun. sokağa açılan kapısı kapalı ve kilitli.' : Yakınlarda Garrick Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+
+======================================================================
+FAIL: test_e_npc_does_not_flatly_deny_what_it_really_said (api.tests.test_lr00_human_regression_map.Lr00HumanRegressionMapTests.test_e_npc_does_not_flatly_deny_what_it_really_said)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/root/work/base033/ai-dnd/api/tests/test_lr00_human_regression_map.py", line 260, in test_e_npc_does_not_flatly_deny_what_it_really_said
+    self.assertNotIn(text, denials, receipt)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Marek omuz silkiyor. “Yanlış kapıyı çalıyorsun, dostum. Ben böyle bir şey söylemedim.”' unexpectedly found in {'Marek bir an sana bakıp kaşlarını çatıyor. “Öyle bir şey konuştuğumuzu anımsamıyorum. Beni başka biriyle karıştırmış olmalısın.”', 'Marek sesini alçaltıyor. “Söz verdiysem hatırlardım; sözümü tutmayan biri olarak anılmak istemem. Ama bu benim ağzımdan çıkmadı.”', 'Marek başını iki yana sallıyor. “Hayır, öyle bir sözüm yok. Kimden duyduysan iyi düşün, yanılıyorsun.”', 'Marek omuz silkiyor. “Yanlış kapıyı çalıyorsun, dostum. Ben böyle bir şey söylemedim.”'} : {'action': 'dialogue', 'success': True, 'status': 'experimental_attributed_speech', 'state_changes': [], 'npc_id': 'npc_experimental_marek', 'npc_name': 'Marek', 'time_result': {'elapsed_seconds': 0, 'after': {'year': 1501, 'month': 'Mirtul', 'day': 1, 'hour': 9, 'minute': 0, 'second': 0, 'day_index': 0, 'calendar': 'Harptos', 'local_convention': 'Neverwinter local', 'time_of_day': 'day', 'display': '1 Mirtul — Gündüz', 'detail': '1 Mirtul 1501 DR — 09:00:00'}, 'player_known_events': []}}
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.609s
+
+FAILED (failures=27)
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Investigation
+Difficulty: medium
+DC: 15
+D20: 6
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 6
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Investigation
+Difficulty: medium
+DC: 15
+D20: 20
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 20
+Result: BAŞARILI
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Investigation
+Difficulty: medium
+DC: 15
+D20: 20
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 20
+Result: BAŞARILI
+===================================
