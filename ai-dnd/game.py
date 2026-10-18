@@ -5331,6 +5331,13 @@ def resolve_npc_reference(player_input, force_dialogue=False):
     if hidden_identity_reference:
         return {"status": "none", "npc": None}
 
+    if len(matches) > 1:
+        # "Sera, ..." or "sera'ya soruyorum": the person spoken TO wins over
+        # people merely mentioned in the same sentence.
+        addressee = _explicit_addressee(player_input, matches)
+        if addressee is not None:
+            matches = [addressee]
+
     if local_dialogue.unresolved_named_address(player_input, available):
         return {"status": "none", "npc": None}
 
@@ -5342,11 +5349,16 @@ def resolve_npc_reference(player_input, force_dialogue=False):
             player_input.casefold(),
         )
     )
-    if not matches and not explicit_unresolved_reference and (
+    short_followup = _is_short_conversation_continuation(player_input)
+    object_inspection = _is_object_inspection(player_input) and not re.search(
+        r"\b(?:o adam|o kadin|ona|ondan|onunla|kendisine|sana|seni)\b", text
+    )
+    if not matches and not explicit_unresolved_reference and not object_inspection and (
         force_dialogue
         or is_npc_dialogue_input(player_input)
         or re.search(r"\b(?:o adam|o kadın|ona|ondan|onunla|kendisine)\b", text)
         or interaction_adventure.is_focus_followup(world_state, player_input)
+        or short_followup
     ):
         flags = world_state.setdefault("flags", {})
         active_id = flags.get("active_npc_id") or flags.get("last_npc_id")
@@ -5355,6 +5367,9 @@ def resolve_npc_reference(player_input, force_dialogue=False):
         if (active and active.get("location") == world_state.get("location")
                 and flags.get("turn_index", 0) <= active_until):
             matches = [active]
+        elif short_followup and not force_dialogue:
+            # "e sonra" with nobody to continue with is not a call to everyone.
+            matches = []
         elif len(available) == 1:
             matches = available[:]
         elif len(available) > 1:
@@ -5368,6 +5383,103 @@ def resolve_npc_reference(player_input, force_dialogue=False):
     if len(matches) > 1:
         return {"status": "ambiguous", "npcs": matches}
     return {"status": "none", "npc": None}
+
+
+# Social operations need someone to address. Without an addressee (and without
+# the player's own words asking for one) the model's guess cannot hijack a
+# physical action such as reading a book or following someone.
+_ADDRESSEE_OPERATIONS = frozenset({
+    "request", "negotiate", "refuse", "agree", "conditional", "threat", "promise",
+    "information", "switch_side", "betray", "generate",
+})
+
+
+def _interaction_proposal_applies(raw_intent, npc_target, player_input):
+    interaction = raw_intent.get("interaction") if isinstance(raw_intent, dict) else None
+    if not isinstance(interaction, dict) or interaction.get("operation") in (None, "none"):
+        return False
+    if (
+        npc_target is None
+        and interaction.get("operation") in _ADDRESSEE_OPERATIONS
+        and interaction_adventure.hint(player_input) is None
+    ):
+        return False
+    return True
+
+
+def _fold_keep_punctuation(text):
+    folded = str(text).replace("İ", "i").replace("I", "ı").casefold().translate(str.maketrans({
+        "ı": "i", "ş": "s", "ç": "c", "ğ": "g", "ö": "o", "ü": "u",
+        "â": "a", "î": "i", "û": "u",
+    }))
+    return re.sub(r"[’'`]", "", folded)
+
+
+_ADDRESS_VERB = r"(?:sor|don|soyl|diyor|de\b|seslen|konus|anlat|fisild|bagir|cagir|rica|yalvar|danis)"
+
+
+def _explicit_addressee(player_input, candidates):
+    """Return the one candidate the sentence is spoken to, or None."""
+    folded = _fold_keep_punctuation(player_input)
+    words = re.findall(r"[a-z0-9]+", folded)
+
+    def labels(npc):
+        values = [npc.get("name")]
+        if living_world.npc_role_known_to_player(npc):
+            values.append(living_world.public_npc_role(npc))
+        return [
+            re.findall(r"[a-z0-9]+", _fold_keep_punctuation(v))
+            for v in values if isinstance(v, str) and v.strip()
+        ]
+
+    def dative_speech(npc):
+        for label in labels(npc):
+            if len(label) != 1:
+                continue
+            stem = label[0]
+            for index, word in enumerate(words):
+                if word in {stem + "ya", stem + "ye", stem + "a", stem + "e"} and any(
+                    re.match(_ADDRESS_VERB, later) for later in words[index + 1:index + 4]
+                ):
+                    return True
+        return False
+
+    def leading_vocative(npc):
+        for label in labels(npc):
+            name = " ".join(label)
+            if name and re.match(rf"^\s*{re.escape(name)}\s*[,!:]", folded):
+                return True
+        return False
+
+    for test in (dative_speech, leading_vocative):
+        picked = [npc for npc in candidates if test(npc)]
+        if len(picked) == 1:
+            return picked[0]
+    return None
+
+
+_CONTINUATION_TERMS = frozenset({
+    "e", "ee", "ya", "peki", "sonra", "yani", "neden", "niye", "nicin", "nasil",
+    "ne", "zaman", "zamandan", "beri", "nereden", "nereye", "nerede", "kim", "kimden",
+    "kime", "hangi", "hangisi", "kac", "gercekten", "oyle", "mi", "mu", "devam", "et",
+    "anlat", "baska", "hem", "de", "da", "bu", "su", "o", "onu", "bunu", "ki", "acaba",
+})
+
+
+def _is_short_conversation_continuation(player_input):
+    """'e sonra', 'ne zamandan beri', 'gerçekten mi?' - a short nudge to keep talking."""
+    words = re.findall(r"[a-z0-9]+", _normalize_turkish_typos(player_input))
+    return 0 < len(words) <= 4 and all(word in _CONTINUATION_TERMS for word in words)
+
+
+_OBJECT_INSPECTION = re.compile(
+    r"\b(?:bak|incele|yokla|dokun|kokla|tara|elle|kurcala)\w*"
+    r"(?:yorum|iyorum|uyorum|cam|cegim|cagim|ayim|eyim)\b"
+)
+
+
+def _is_object_inspection(player_input):
+    return bool(_OBJECT_INSPECTION.search(_normalize_turkish_typos(player_input)))
 
 
 def record_npc_interaction(npc, npc_reply, player_input, npc_target=None):
@@ -11220,12 +11332,62 @@ def _commit_travel_action(action_result):
     return True
 
 
-_ATTACK_VERB_PATTERN = r"(?:saldir|vur|dov|kes|sapla|bicakla|yumrukla)"
+_ATTACK_VERB_PATTERN = r"(?:saldir|vur|dov|kes|sapla|bicakl|yumrukla)"
+# Folded words that share an attack stem but are not attacks: kesinlikle,
+# keşif/keşfetmek, kestirme (shortcut), vurgulamak, and the instrumental nouns
+# "bıçakla"/"yumrukla" ("with a knife/fist") that only name the means.
+_ATTACK_LOOKALIKE_TOKEN = re.compile(
+    r"^(?:kesin|kesif|kesfe|kesfi|kestirme|vurgu|vurdumduymaz)"
+)
+_ATTACK_INSTRUMENT_TOKENS = frozenset({"bicakla", "yumrukla", "bicaklar", "bicaklarla"})
+# Things one knocks on, rings, cuts or taps. Hitting one of these is knocking,
+# ringing or cutting - never a combat decision - unless a creature is named.
+_INANIMATE_HIT_OBJECT = re.compile(
+    r"\b(?:kapi(?!ci)|pencere|kepenk|panjur|masa|tezgah|duvar|zil|can(?:i|a|in)?\b"
+    r"|sandik|kutu|ip(?:i|in|e)?\b|halat|kilit|cam(?:a|i)?\b|tahta|agac|odun|kaya"
+    r"|kitap|ekmek|sopa|direk|kazik|kumas|bez|dal(?:i|a)?\b|davul|gong|tokmak)\w*"
+)
+_CREATURE_REFERENCE = re.compile(
+    r"\b(?:ona|onu|ondan|onunla|kendisine|adam\w*|kadin\w*|cocug\w*|muhafiz\w*"
+    r"|nobetci\w*|asker\w*|haydut\w*|eskiya\w*|goblin\w*|ork\w*|kurt\w*|yaratig\w*"
+    r"|canavar\w*|dusman\w*|rakib\w*|hirsiz\w*|haydud\w*)\b"
+)
+
+
+def _attack_verb_tokens(text):
+    return [
+        token for token in text.split()
+        if re.match(_ATTACK_VERB_PATTERN, token)
+        and not _ATTACK_LOOKALIKE_TOKEN.match(token)
+        and token not in _ATTACK_INSTRUMENT_TOKENS
+    ]
+
+
+def _names_present_creature(text):
+    if _CREATURE_REFERENCE.search(text):
+        return True
+    try:
+        npcs = _session().world_state.get("npcs", [])
+    except Exception:  # no bound session: stay conservative
+        return True
+    for npc in npcs if isinstance(npcs, list) else []:
+        if not isinstance(npc, dict):
+            continue
+        for label in (npc.get("name"), npc.get("role"), living_world.public_npc_role(npc)):
+            if isinstance(label, str) and label.strip() and _entity_reference_in_text(label, text):
+                return True
+    return False
 
 
 def _has_explicit_attack_verb(player_input):
     text = _normalize_turkish_typos(player_input)
-    return bool(re.search(rf"\b{_ATTACK_VERB_PATTERN}\w*\b", text))
+    if not _attack_verb_tokens(text):
+        return False
+    # "Kapıya vuruyorum", "zili çalıp vuruyorum", "ipi kesiyorum": the struck
+    # thing is an object and nobody is named, so this is not a fight.
+    if _INANIMATE_HIT_OBJECT.search(text) and not _names_present_creature(text):
+        return False
+    return True
 
 
 def _is_explicitly_negated_attack(player_input):
@@ -14147,6 +14309,10 @@ def _run_player_turn_internal(
         resolution = interaction_adventure.resolve_conversation(
             world_state, player_input, interaction, target
         )
+        if resolution is None and not required:
+            # An optional, unresolvable interpretation is ignored, not a veto:
+            # the model's own top-level intent still decides the turn.
+            return None, False
         return resolution, resolution is None
 
     compound = interaction_adventure.compound_plan(player_input)
@@ -15389,7 +15555,7 @@ def _run_player_turn_internal(
         )
         if conversation_rejected:
             return finish_conversation_rejection(npc_target)
-        if isinstance(raw_intent.get("interaction"), dict) and raw_intent["interaction"].get("operation") != "none":
+        if _interaction_proposal_applies(raw_intent, npc_target, player_input):
             action_result = interaction_adventure.resolve(
                 _session(), player_input, raw_intent["interaction"], npc_target,
             )

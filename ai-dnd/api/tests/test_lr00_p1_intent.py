@@ -172,6 +172,25 @@ class Lr00P1IntentTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn(ROBOTIC_WALL, response.json()["narration"])
                 self.assertNotEqual((receipt or {}).get("status"), "proposal_rejected", receipt)
 
+    async def test_named_topic_change_in_default_mode_reaches_npc_speech(self):
+        """The UI default mode is 'do'; naming the NPC must not hit a stricter path."""
+        speech = harness.ScriptedNpcSpeechClient(
+            narration="Kâtiplik yapıyorum; eski kayıtları ayıklıyorum.",
+            # Live shape: plausible but unverifiable classifier guess.
+            conversation={
+                "addressee_id": "npc_experimental_marek", "subject_phrase": "arşiv",
+                "subject_role": "addressee", "meaning": "occupation",
+                "topic_relation": "topic_change", "candidate_evidence_ids": [],
+            },
+        )
+        self.enterContext(patch.object(self.app.state.ollama_adapter, "_client", speech))
+        response, receipt = await self.turn(
+            "neyse bunu boşver marek, sen arşivde ne iş yapıyosun tam olarak"
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)
+        self.assertIn("Kâtiplik yapıyorum", response.json()["narration"])
+
     async def test_negated_and_conditional_entry_never_moves_through_a_locked_door(self):
         location = self.session.world_state["location"]
         before = self.door()
