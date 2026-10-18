@@ -72,6 +72,9 @@ class ManagedSession:
     owner_subject: str = ""
     revoked: bool = False
     usable: bool = True
+    # LR00-P7: the pre-turn capture of the last completed turn, kept in memory
+    # only. After a restart there is no trusted pre-turn state, so no undo.
+    undo_checkpoint: dict[str, Any] | None = None
 
 
 class SessionManager:
