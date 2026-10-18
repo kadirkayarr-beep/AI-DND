@@ -245,6 +245,32 @@ class Lr00P1IntentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)
         self.assertIn("kayıtların yarısı", response.json()["narration"])
 
+    async def test_walking_up_to_a_named_npc_is_an_approach_not_a_question(self):
+        response, receipt = await self.turn("Marek'in yanına yürüyorum.")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual((receipt or {}).get("action"), "approach", receipt)
+        self.assertEqual(receipt.get("target_id"), self.marek["id"])
+
+    async def test_approach_plus_question_keeps_the_question(self):
+        speech = harness.ScriptedNpcSpeechClient(narration="Arşiv, meydanın arkasındaki taş binada.")
+        self.enterContext(patch.object(self.app.state.ollama_adapter, "_client", speech))
+        response, receipt = await self.turn("Marek'e yaklaşıp arşivi soruyorum.")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)
+        self.assertIn("taş binada", response.json()["narration"])
+
+    async def test_compound_knock_does_the_first_step_and_keeps_the_rest(self):
+        response, receipt = await self.turn(
+            "kapıyı çalıyorum, cevap gelmezse pencereden içeri bakıyorum sonra marek'e dönüp soruyorum"
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        text = response.json()["narration"]
+        self.assertIn("kilitli", text)
+        self.assertIn("Sıradaki adımın", text)
+        plan = self.session.world_state["interaction_adventure_v1"]["plan"]
+        self.assertEqual(plan["cursor"], 1)
+        self.assertGreaterEqual(len(plan["steps"]), 2)
+
     async def test_negated_and_conditional_entry_never_moves_through_a_locked_door(self):
         location = self.session.world_state["location"]
         before = self.door()

@@ -13235,7 +13235,20 @@ def plan_living_world_turn(player_input, target_id=None, interaction_mode=None):
                     "direct_response": _scene_look_text(look_location),
                 }
         elif action == "approach":
-            if resolved_npc:
+            speech_part = "?" in str(action_input) or re.search(
+                r"\b(?:sor\w*|selam\w*|anlat\w*|soyle\w*|danis\w*)\b",
+                _normalize_turkish_typos(str(action_input)),
+            )
+            if resolved_npc and speech_part:
+                # "Marek'e yaklaşıp arşivi soruyorum": walking up is the first
+                # half of one compound move; the question must not be dropped.
+                _set_scene_active_npc(resolved_npc, turn_index)
+                living_world.set_player_position(
+                    world_state, current, "standing", resolved_npc["id"]
+                )
+                resolved_npc["distance_ft"] = 5
+                direct = None
+            elif resolved_npc:
                 _set_scene_active_npc(resolved_npc, turn_index)
                 # Approaching a visible NPC is a Python-owned local positioning fact.
                 # Record conversation/melee proximity explicitly so a later hostile
@@ -13475,14 +13488,29 @@ def _everyday_action_turn(player_input):
     if session.character.get("current_hp", 0) <= 0:
         return None
     flags = world.setdefault("flags", {})
+    # "Kapıyı çalıyorum, cevap gelmezse pencereden bakıyorum, sonra ...": do
+    # the first ordinary step now and keep the rest as a plan that waits for
+    # the player - no step is silently dropped (OH1-03).
+    compound = interaction_adventure.compound_plan(player_input)
+    first_step = compound["steps"][0]["quote"] if compound else player_input
     outcome = everyday_actions.resolve(
-        world, player_input, door=_current_door(),
+        world, first_step, door=_current_door(),
         reference=_entity_reference_in_text, turn=int(flags.get("turn_index", 0)) + 1,
     )
     if outcome is None:
         return None
-    flags["turn_index"] = flags.get("turn_index", 0) + 1
     narration = outcome["text"]
+    if compound:
+        recorded = interaction_adventure.resolve(session, player_input, compound)
+        state = world.get(interaction_adventure.KEY)
+        plan = state.get("plan") if isinstance(state, dict) else None
+        if recorded.get("status") != "recorded" or not isinstance(plan, dict):
+            return None
+        if len(plan.get("steps", [])) > 1:
+            plan["cursor"] = 1
+            interaction_adventure.validate(state, world)
+            narration += f" Sıradaki adımın: {plan['steps'][1]['quote']}. Hazır olduğunda söyle."
+    flags["turn_index"] = flags.get("turn_index", 0) + 1
     action_result = {
         "action": "everyday_action",
         "kind": outcome["kind"],

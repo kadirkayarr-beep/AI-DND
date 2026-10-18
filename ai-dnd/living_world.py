@@ -110,6 +110,7 @@ _STAND_RE = re.compile(
 )
 _APPROACH_RE = re.compile(
     r"(?:yaklaş(?:ıyorum|ayım|alım|mak)?|yanına git|yanına yaklaşı|"
+    r"yanına (?:yürü|gel|gid|sokul|var)|(?:'?y?[ae]) doğru (?:yürü|ilerl|git|gid)|sokuluyorum|"
     r"yakınına git|yakınına gid|yakınına yaklaş|"
     r"approach|walk up to|go over to)",
     re.IGNORECASE,
