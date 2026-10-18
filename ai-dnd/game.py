@@ -1232,8 +1232,14 @@ def _handle_query(player_input, query_type, npc_target=None):
         return known_character_answer(player_input)
 
     if query_type == "location":
-        location_id = _location_reference_in_text(player_input) or world_state.get("location")
-        return f"Bulunduğun yer: {location_display_name(location_id)}."
+        # LR00 fix: a place named in the question is not where the player is.
+        named = _location_reference_in_text(player_input)
+        if named and named != world_state.get("location"):
+            import grounded_action
+            hint = grounded_action.place_hint(_session(), named)
+            if hint:
+                return hint
+        return f"Bulunduğun yer: {location_display_name(world_state.get('location'))}."
 
     if query_type == "presence":
         location_id = _location_reference_in_text(player_input) or world_state.get("location")
@@ -5620,6 +5626,10 @@ def record_npc_interaction(npc, npc_reply, player_input, npc_target=None):
     
     # Keep memory bounded (up to 16 structured entries)
     del entries[:-16]
+    # LR00 fix: what this NPC really said (places named, commitments made) is
+    # kept apart from world facts so it is neither forgotten nor promoted.
+    import npc_statements
+    npc_statements.record(_session().world_state, npc, player_input, npc_reply, turn=None)
 
 
 def _remember_owner_locked_tavern_focus(player_input, npc_target, action_id):
@@ -5746,7 +5756,12 @@ def _claim_keywords(text):
 
 
 def npc_memory_supports_claim(npc, player_input):
-    return bool(npc_memory_supporting_entry(npc, player_input))
+    import npc_statements
+    ledger = npc_statements.claim_support(_session().world_state, npc, player_input)
+    if ledger["status"] != "absent":
+        return ledger["status"] == "supported"
+    entry = npc_memory_supporting_entry(npc, player_input)
+    return bool(entry) and npc_statements.legacy_entry_supports(entry, player_input)
 
 
 def npc_memory_supporting_entry(npc, player_input):
@@ -6572,6 +6587,12 @@ def _remember_experimental_npc_speech(npc_id, player_text, npc_text):
     log[npc_id] = entries[-_NPC_SPEECH_KEEP:]
     for stale in list(log)[:-24]:
         del log[stale]
+    # LR00 fix: the short log above is conversation context only; the
+    # statement ledger keeps places and commitments for the whole campaign.
+    import npc_statements
+    npc = next((n for n in world.get("npcs", []) if isinstance(n, dict) and n.get("id") == npc_id), None)
+    if npc is not None:
+        npc_statements.record(world, npc, player_text, npc_text, turn=None)
 
 
 _CLAIM_REJECTION_RE = re.compile(
@@ -12072,6 +12093,18 @@ def execute_intent(intent, player_input, npc_target=None, target_id=None):
             ),
             "state_changes": [],
         })
+    elif intent_type in {"interact", "door"}:
+        # LR00 fix: no owner acted on this. Saying "resolved" here produced
+        # "Çevrede şimdilik belirgin bir değişiklik olmuyor" for a lockpicking
+        # attempt; an unowned act is unresolved and the player is asked.
+        import grounded_action
+        result.update({
+            "action": intent_type,
+            "success": False,
+            "status": "unresolved",
+            "state_changes": [],
+            "direct_response": grounded_action.clarification_text(_session()),
+        })
     else:
         result.update({"action": "dialogue" if intent_type == "dialogue" else intent_type, "state_changes": []})
     return result
@@ -13346,10 +13379,9 @@ def plan_living_world_turn(player_input, target_id=None, interaction_mode=None):
                     "status": "clarification",
                     "success": False,
                     "state_changes": [],
-                    "direct_response": (
-                        "Kime yaklaşmak istediğini anlayamadım. "
-                        + _scene_presence_text(current)
-                    ),
+                    # LR00 fix: a place, door or detail is as valid a target
+                    # as a person; name all of them, not people only.
+                    "direct_response": __import__("grounded_action").clarification_text(_session()),
                 }
         elif action == "sit":
             features = _scene_feature_match(action_input, current)
@@ -13894,6 +13926,15 @@ def _dispatch_player_turn(
         scene = _adventure_scene_turn(player_input)
         if scene is not None:
             return scene
+        # LR00 fix: read a local physical action once, bind it to a real target
+        # and let its owner resolve it (grounded_action). None = older owners.
+        import grounded_action
+        with resolution_action_scope(action_id, session_id):
+            grounded = grounded_action.resolve_turn(
+                _session(), player_input, interaction_mode=interaction_mode, target_id=target_id,
+            )
+        if grounded is not None:
+            return grounded
         local_place = _local_place_turn(player_input)
         if local_place is not None:
             return local_place
@@ -15561,6 +15602,17 @@ def _run_player_turn_internal(
             npc_memory_supporting_entry(claimed_npc, player_input)
             if claimed_npc else None
         )
+        # LR00 fix: a claim about what this NPC said or promised is backed
+        # only by the NPC's own recorded words (npc_statements). A greeting
+        # that shares a word with the claim is not support.
+        import npc_statements
+        ledger = npc_statements.claim_support(world_state, claimed_npc, player_input) if claimed_npc else {"status": "absent"}
+        if ledger["status"] == "supported":
+            supported_entry = f"“{ledger['quote']}”"
+        elif ledger["status"] == "unsupported" or (
+            supported_entry and not npc_statements.legacy_entry_supports(supported_entry, player_input)
+        ):
+            supported_entry = None
         # Unattributed NPC knowledge cannot independently verify past dialogue.
         # Only the speaker-aware memory path may support this response.
         if (
@@ -16014,6 +16066,14 @@ def _run_player_turn_internal(
     if DEBUG_MODE:
         print("[RULE ENGINE]")
         print(json.dumps({key: value for key, value in action_result.items() if key != "direct_response"}, ensure_ascii=False, indent=2))
+
+    if action_result.get("status") == "unresolved":
+        return finish_turn(
+            action_result,
+            action_result.get("direct_response") or _natural_unresolved_action_response(player_input, action_result),
+            is_final=True,
+            safety_handling="python_scene_response",
+        )
 
     if action_result.get("action") in {"attack", "death_save"}:
         # Reuse the existing mechanical renderer. Do not send a not-yet-saved
