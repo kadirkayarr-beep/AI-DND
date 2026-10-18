@@ -14359,9 +14359,12 @@ def _run_player_turn_internal(
         resolution = interaction_adventure.resolve_conversation(
             world_state, player_input, interaction, target
         )
-        if resolution is None and not required:
-            # An optional, unresolvable interpretation is ignored, not a veto:
-            # the model's own top-level intent still decides the turn.
+        if resolution is None and not required and target is None:
+            # With nobody addressed, an optional and unresolvable conversation
+            # reading is ignored, not a veto: the model's own top-level intent
+            # (inspect, walk, read...) still decides the turn. With an
+            # addressee it still rejects, so a malformed packet can never
+            # create a commitment or memory.
             return None, False
         return resolution, resolution is None
 
