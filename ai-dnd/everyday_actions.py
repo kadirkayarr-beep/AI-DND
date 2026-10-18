@@ -28,6 +28,11 @@ _BELL = re.compile(rf"\b(?:zil\w*|can|cani|cana|canin|kampana\w*)\b.{{0,40}}\b(?
 _READ = re.compile(r"\b(?:kitab\w*|kitap|defter\w*|gunlug\w*|parsomen\w*)\b.{0,50}\b(?:oku|ac|karistir|goz gezdir)\w*")
 _PERFORM = re.compile(r"\b(?:islik|sarki|turku|dans|oyna(?:yorum|rim)|zipla)\w*")
 _FOLLOW = re.compile(r"\b(?:pesin\w*|pesine|arkasindan|takip)\b")
+# "Eğer kapı açıksa içeri süzülürüm, değilse beklerim": the condition is checked
+# against the saved door; a closed door means the player waits, nothing moves.
+_CONDITIONAL_ENTRY = re.compile(
+    r"\b(?:eger|sayet)\b.{0,40}\bkapi\w*\b.{0,20}\bacik\w*.{0,40}\b(?:gir|suzul|dal)\w*"
+)
 
 
 def _fold(value: Any) -> str:
@@ -76,6 +81,13 @@ def _named_person(world: dict[str, Any], text: str,
 
 def resolve(world: dict[str, Any], text: str, *, door: dict[str, Any] | None,
             reference: Callable[[str, str], bool], turn: int) -> dict[str, Any] | None:
+    if (isinstance(text, str) and isinstance(door, dict) and not door.get("open")
+            and _CONDITIONAL_ENTRY.search(_fold(text))):
+        state = "kapalı ve kilitli" if door.get("locked") else "kapalı"
+        return {"kind": "conditional_wait", "door_id": door.get("id"), "text": (
+            f"{door.get('name', 'Kapı')} {state}; koşulun gerçekleşmiyor. "
+            "İçeri girmeden kapının önünde bekliyorsun."
+        )}
     kind = classify(text)
     if kind is None:
         return None

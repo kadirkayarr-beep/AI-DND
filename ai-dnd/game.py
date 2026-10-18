@@ -5514,6 +5514,8 @@ def _explicit_addressee(player_input, candidates):
                 re.match(rf"^\s*{re.escape(name)}\s*[,!:]", folded)
                 # "..., merak etme Sera." / "..., Marek!" - name closing a clause
                 or re.search(rf"[,;]\s*(?:\w+\s+){{0,3}}{re.escape(name)}\s*[.!?]", folded)
+                # "Kavga istemiyorum Sera, sadece ..." - name closing a clause
+                or re.search(rf"\b{re.escape(name)}\s*,", folded)
             ):
                 return True
         return False
@@ -6579,7 +6581,11 @@ _CLAIM_REJECTION_RE = re.compile(
 )
 _CLAIM_ACCEPTANCE_RE = re.compile(
     r"\b(?:buyur\w*|iste|veriyorum|verecegim|verelim|tamam|elbette|tabii|"
-    r"evet|dogru|soyledim|hatirliyorum|al|alin)\b"
+    r"evet|dogru|soyledim|hatirliyorum|al|alin|"
+    # Live 18 Oct: "Hayır, unutmadım", "seninle söz verdiklerim var".
+    r"unutmadim|unutmam|unutmadik|hatirladim|hatirlarim|verecektim|vericektim|"
+    r"tutacagim|tutarim|soz\s+verdi\w*|soz\s+vermis\w*|sozum\s+var|"
+    r"soz\s+verdiklerim\w*)\b"
 )
 
 

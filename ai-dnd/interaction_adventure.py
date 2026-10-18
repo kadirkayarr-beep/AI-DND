@@ -839,6 +839,8 @@ def compound_plan(text):
     if not isinstance(text, str):
         return None
     masked = re.sub(r'"[^"]*"|“[^”]*”', lambda m: " " * len(m[0]), text)
+    if re.search(r"\bsadece\b", normalize(masked)):
+        return None  # "kalkmıyorum; sadece kilide bakıyorum": one act, not a plan
     boundaries = list(re.finditer(r"[,;\n]+|\b(?:sonra|ardından|ardindan|ve|then)\b", masked, re.I))
     if not boundaries:
         return None
