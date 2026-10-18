@@ -2139,9 +2139,11 @@ def _owned_single_step(step, conditional_seen: bool = False) -> bool:
         return True
     if step.get("via_pronoun") and kind in {"place", "door", "feature"}:
         return True  # "oraya gidiyorum": the place in play, not a fresh search
-    if verb in {"inspect", "read", "touch"} and step.get("detail") and (
+    if verb in {"inspect", "read", "touch"} and step.get("detail") and kind is None and (
             step["detail"] != "pencere" or conditional_seen or step.get("condition")):
-        return True  # a crate, a sign, a well; the window keeps its own owner unless conditional
+        # An unregistered crate, sign or well; a registered feature and the
+        # window keep their existing owners (sit mechanics, window findings).
+        return True
     if verb == "knock" and conditional_seen:
         return True  # "kapıyı çalıyorum, açan olursa ...": older knock owner drops conditional turns
     return False
