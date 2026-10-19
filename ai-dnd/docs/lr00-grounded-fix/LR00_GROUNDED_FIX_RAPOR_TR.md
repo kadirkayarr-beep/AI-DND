@@ -44,7 +44,7 @@ Merge/push yok; UI/ses entegrasyonu yok. **P6 insan kabulü açık; bu rapor kab
 - LR00 grubu (10 modül, 87 test): **OK**.
 - Tam suite, `base033` (033edc5, git archive kopyası) ile **fix6** (51c0d1b, dizin kopyası): kapılar **5 = 5** aynı kimlikler; API base 104 / fix 84 başarısız; **yeni kırılan yok**. "FIXED" görünen 20 kimlik (lore 1501, kaynak PDF hash, P1 selam) benim düzeltmem değil: git archive kopyasında bulunmayan izlenmeyen dosyalardan kaynaklı ortam farkı; önceki turların normal API tabanı da 84.
 - Ara koşularda yakalanıp düzeltilen gerçek gerilemeler: `resolution_action_scope` boş `action_id` hatası (~100 test), tur başına 2 model çağrısı bütçesini aşma (503), han keşfi/kapı/bina incelemesi sözleşmelerine el koyma, geçmiş zaman ("kırmayı denedim") ve "X demiyorum" cümlelerini eylem sanma, "hedefim araştırmak", "İş arıyorum".
-- Frontend/OpenAPI değişmedi; frontend testleri koşulmadı.
+- Frontend/OpenAPI değişmedi. 19 Ekim sabahı frontend de koşuldu (5aea6a0, Windows): kökten `pnpm run typecheck` **0 hata** (tüm paketler), `artifacts/ai-dnd-experience` `pnpm run test` **142 test: 141 geçti, 1 eski skip, 0 hata**, `pnpm run build` (`PORT`/`BASE_PATH` tanımlı) **başarılı**. Not: uygulama klasöründen tek başına `typecheck` lib `dist` derlenmeden TS6305 verir; kökten çalıştırılmalı.
 
 ## 3. Canlı oynayış (qwen3:8b, yerel Ollama, NPC konuşması açık)
 
