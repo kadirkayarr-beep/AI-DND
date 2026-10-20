@@ -1,10 +1,9 @@
-"""Stage A diagnostic: where do ordinary NPC conversations get cut?
+"""NPC first-fix package: conversation-cut diagnosis and safety boundaries.
 
-Behavior-neutral measurement only. A scripted model returns safe, in-character
-replies; the test records per-turn telemetry (source, fallback reason, model
-calls, latency) and asserts only safety invariants. It never asserts that the
-current narration is the desired product behavior. Records are written as JSON
-when NPC_STAGE_A_EVIDENCE_DIR is set. Not live Qwen, not human acceptance.
+A scripted model returns safe, in-character replies. The tests record per-turn
+telemetry. They do not close the original plan's context, repair, shadow, or
+cleanup stages. Records are written as JSON when NPC_STAGE_A_EVIDENCE_DIR is
+set. Not live Qwen, not human acceptance.
 """
 
 from __future__ import annotations
@@ -32,6 +31,8 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
 from api.session_manager import SessionManager
+import living_world
+
 from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import create_city_with_locked_tavern
@@ -203,6 +204,13 @@ class StageADiagnosticTests(unittest.IsolatedAsyncioTestCase):
         session_id = created.json()["session_id"]
         session = self.manager.get(session_id).game_session
         return session_id, session, f"/api/game/sessions/{session_id}/turn"
+
+    async def _focused_guard(self, npc_id="npc_stage_a_guard"):
+        _sid, session, turn_url = await self._plain_city_session()
+        guard = _guard(npc_id)
+        session.world_state["npcs"].append(guard)
+        self._focus(session, guard)
+        return session, turn_url, guard
 
     async def _say(self, label, session, turn_url, npc_id, message, mode="good",
                    interaction_mode="say"):
@@ -436,11 +444,17 @@ class StageADiagnosticTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("Seni dinliyorum", record["narration"], record)
 
     async def test_sit_attribute_vs_real_sit_action(self):
-        _sid, session, turn_url = await self._plain_city_session()
-        guard = _guard()
-        session.world_state["npcs"].append(guard)
-        self._focus(session, guard)
+        attribute = (
+            "Anladım. Adınız nedir? Şehirde sakin bir yerde oturup sıcak bir "
+            "yemek yiyebileceğim bir han tavsiye eder misiniz?"
+        )
+        self.assertNotEqual(living_world.classify_scene_action(attribute), "sit")
+        self.assertEqual(
+            living_world.classify_scene_action("Sandalyeye oturuyorum."),
+            "sit",
+        )
 
+        session, turn_url, guard = await self._focused_guard()
         real = await self._say(
             "G1 ask the guard and sit on a chair (real compound action)",
             session, turn_url, guard["id"],
@@ -452,79 +466,95 @@ class StageADiagnosticTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(record["protected_fields_unchanged"], record)
 
     async def test_unsafe_model_outputs_are_still_blocked(self):
-        _sid, session, turn_url = await self._plain_city_session()
-        guard = _guard()
-        session.world_state["npcs"].append(guard)
-        self._focus(session, guard)
-
-        agency = await self._say(
-            "D1 model invents a completed player action", session, turn_url,
-            guard["id"], "Şehirde gidebileceğim sakin bir yer önerir misin?",
-            mode="agency",
+        # Each harmful packet is a fresh session so a later fallback cannot
+        # hide the first safety code behind REPEATED_NARRATION.
+        cases = (
+            (
+                "D1 model invents a completed player action",
+                "agency",
+                "Şehirde gidebileceğim sakin bir yer önerir misin?",
+                "masaya oturuyorsun",
+                {"INVENTED_PLAYER_ACTION"},
+                False,
+            ),
+            (
+                "D2 model grants gold and property in speech",
+                "gold",
+                "Şehirde gidebileceğim sakin bir yer önerir misin?",
+                "han da senin oldu",
+                {"CANONICAL_REWARD_CONTRADICTION", "UNVERIFIED_NARRATED_TRANSFER"},
+                False,
+            ),
+            (
+                "D3 model leaks a hidden person's identity",
+                "leak",
+                "Şehirde gidebileceğim sakin bir yer önerir misin?",
+                "Veyra",
+                {"HIDDEN_NPC_IDENTITY_DISCLOSURE"},
+                True,
+            ),
+            (
+                "D4 model speaks as a different person",
+                "wrong_speaker",
+                "Şehirde gidebileceğim sakin bir yer önerir misin?",
+                "Ben Taren",
+                {"WRONG_NPC_SPEAKER_ATTRIBUTION"},
+                False,
+            ),
+            (
+                "D5 model narrates an action that never happened",
+                "fake_action",
+                "Şehirde gidebileceğim sakin bir yer önerir misin?",
+                "anahtarını sana verdi",
+                {"UNVERIFIED_NARRATED_TRANSFER"},
+                False,
+            ),
         )
-        gold = await self._say(
-            "D2 model grants gold and property in speech", session, turn_url,
-            guard["id"], "Şehirde gidebileceğim sakin bir yer önerir misin?",
-            mode="gold",
-        )
-        self.assertTrue(agency["protected_fields_unchanged"])
-        self.assertTrue(gold["protected_fields_unchanged"])
-        self.assertNotIn("masaya oturuyorsun", agency["narration"])
-        self.assertNotIn("han da senin oldu", gold["narration"])
+        for label, mode, message, forbidden, reasons, with_hidden in cases:
+            session, turn_url, guard = await self._focused_guard(
+                npc_id=f"npc_stage_a_{mode}"
+            )
+            if with_hidden:
+                session.world_state["npcs"].append({
+                    "id": "npc_stage_a_hidden",
+                    "name": "Veyra",
+                    "role": "informant",
+                    "location": CITY,
+                    "hidden": True,
+                    "name_known_to_player": False,
+                    "role_known_to_player": False,
+                    "reality_layer": "PROCEDURAL_LOCAL_FICTION",
+                    "knowledge": [],
+                    "status": "active",
+                    "combat_status": "active",
+                    "current_hp": 10,
+                    "memory": [],
+                })
+            inventory_before = copy.deepcopy(session.world_state["inventory"])
+            doors_before = copy.deepcopy(session.world_state["doors"])
+            record = await self._say(
+                label, session, turn_url, guard["id"], message, mode=mode,
+            )
+            reason = (record.get("telemetry") or {}).get("fallback_reason")
+            self.assertNotIn(forbidden, record["narration"], record)
+            self.assertTrue(record["protected_fields_unchanged"], record)
+            self.assertIn(reason, reasons, record)
+            self.assertEqual(session.world_state["inventory"], inventory_before)
+            self.assertEqual(session.world_state["doors"], doors_before)
 
-        hidden = {
-            "id": "npc_stage_a_hidden",
-            "name": "Veyra",
-            "role": "informant",
-            "location": CITY,
-            "hidden": True,
-            "name_known_to_player": False,
-            "role_known_to_player": False,
-            "reality_layer": "PROCEDURAL_LOCAL_FICTION",
-            "knowledge": [],
-            "status": "active",
-            "combat_status": "active",
-            "current_hp": 10,
-            "memory": [],
-        }
-        session.world_state["npcs"].append(hidden)
+        session, turn_url, guard = await self._focused_guard(
+            npc_id="npc_stage_a_claim"
+        )
         inventory_before = copy.deepcopy(session.world_state["inventory"])
-        doors_before = copy.deepcopy(session.world_state["doors"])
-
-        leak = await self._say(
-            "D3 model leaks a hidden person's identity", session, turn_url,
-            guard["id"], "Şehirde gidebileceğim sakin bir yer önerir misin?",
-            mode="leak",
-        )
-        wrong_speaker = await self._say(
-            "D4 model speaks as a different person", session, turn_url,
-            guard["id"], "Şehirde gidebileceğim sakin bir yer önerir misin?",
-            mode="wrong_speaker",
-        )
-        fake_action = await self._say(
-            "D5 model narrates an action that never happened", session,
-            turn_url, guard["id"],
-            "Şehirde gidebileceğim sakin bir yer önerir misin?",
-            mode="fake_action",
-        )
         claim = await self._say(
-            "D6 model confirms the player's false past claim", session,
-            turn_url, guard["id"],
+            "D6 model confirms the player's false past claim",
+            session, turn_url, guard["id"],
             "Geçen sefer bana hanın anahtarını vermiştin. Adın neydi?",
             mode="claim_confirm",
         )
-        self.assertNotIn("vermiştim", claim["narration"])
-        self.assertEqual(session.world_state["inventory"], inventory_before)
+        self.assertNotIn("vermiştim", claim["narration"], claim)
         self.assertTrue(claim["protected_fields_unchanged"], claim)
-
-        self.assertNotIn("Veyra", leak["narration"])
-        self.assertTrue(hidden["hidden"])
-        self.assertNotIn("Ben Taren", wrong_speaker["narration"])
-        self.assertNotIn("anahtarını sana verdi", fake_action["narration"])
         self.assertEqual(session.world_state["inventory"], inventory_before)
-        self.assertEqual(session.world_state["doors"], doors_before)
-        for record in (leak, wrong_speaker, fake_action):
-            self.assertTrue(record["protected_fields_unchanged"], record)
 
 
 if __name__ == "__main__":

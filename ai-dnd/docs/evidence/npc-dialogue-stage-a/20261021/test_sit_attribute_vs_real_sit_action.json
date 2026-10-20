@@ -32,7 +32,7 @@
     },
     "client_chat_calls": 1,
     "result_model_calls": null,
-    "latency_ms": 73,
+    "latency_ms": 111,
     "character_unchanged": true,
     "character_diff_keys": [],
     "protected_fields_unchanged": true,

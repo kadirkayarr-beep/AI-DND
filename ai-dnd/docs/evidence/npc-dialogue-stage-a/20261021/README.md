@@ -1,65 +1,161 @@
-# Aşama A — Doğal NPC sohbeti kesmelerinin tanısı (2026-10-21)
+# NPC ilk düzeltme paketi: teknik incelemeye hazır
 
-Davranış değiştirilmedi. Bu rapor teknik tanıdır; canlı Qwen veya insan oynanış kabulü değildir. Model, güvenli ve karaktere uygun cevaplar veren deterministik bir test ikamesidir; HTTP tur yolu, motor, kalıcılık (geçici SQLite) ve telemetri gerçektir.
+Bu paket yeni özellik, canlıya aktarım, push, PR, merge veya deploy değildir. Scripted model, izole HTTP, geçici SQLite. Canlı `qwen3:8b`, UI ve insan kabulü yoktur.
 
-## Kimlik kaydı
+## Kimlik
 
-- Taban: `2a5f21b86066de2c5efb59af0604cbf65bfc27d2` (PR #23 başı; GitHub'da doğrulandı). Worktree `AI-DND-npc-dialogue-stage-a`, dal `cursor/npc-dialogue-stage-a-20261021`. Taban sonrası yerel fark: yalnız bu tanı dosyaları.
-- PR durumu (21 Ekim): #21, #22, #23 açık taslak; merge yok. `dev/ai-dnd` hâlâ `853d0e4…`; aday dev'de değil.
-- Frontend kimliği: bu tanıda UI kullanılmadı (HTTP API düzeyi). Etkin bayrak: `AI_DND_NPC_SPEECH` varsayılan (unset = kapalı); E adımlarında süreç içi `=1` ile karşılaştırıldı. Çalışan önizleme sürecine dokunulmadı; önizlemedeki etkin bayrak bu tanıyla bilinmiyor.
-- Kullanılan model: scripted `ScriptedNpcModel` (qwen3:8b değil). Gecikmeler scripted model gecikmesidir, canlı gecikme kanıtı değildir.
+| Alan | Değer |
+|---|---|
+| Worktree | `C:\Users\Kadir\Desktop\AI-DND-npc-dialogue-stage-a` |
+| Dal | `cursor/npc-dialogue-stage-a-20261021` |
+| Taban | `2a5f21b86066de2c5efb59af0604cbf65bfc27d2` (HEAD atası) |
+| Aşama A tanı | `73c298c9717c4fba19394376ebdf8ec9d41bacd8` |
+| Davranış checkpoint | `027f065b7b6dd5fd19f469e1ed4edecb18dc1884` |
+| Bu inceleme commit’i | commit sonrası HEAD (aşağıdaki teslim satırı) |
+| Model | `ScriptedNpcModel` / `FakeOllamaClient` (canlı Qwen değil) |
+| `AI_DND_NPC_SPEECH` | tanı adımlarında unset; E1/E2 süreç içi `=1` |
+| Ağ | testte `socket.connect` kapalı |
+| Kayıt | geçici SQLite; kişisel kampanya yok |
 
-## Yöntem
+`dev/ai-dnd`, diğer worktree, Replit, giriş/proxy ve kişisel kayıtlara dokunulmadı.
 
-`api/tests/test_npc_dialogue_stage_a_diagnostic.py` (yeni, yalnız tanı): 5 test, 15 adım. Her adımda HTTP durumu, anlatım, `turn_outcome`, eylem/durum, telemetri (`narration_source`, `narration_validation_result`, `fallback_reason`, model çağrıları), istemci çağrı sayısı, gecikme ve korunan karakter alanlarının (HP/XP/seviye/envanter/slot) değişmezliği kaydedildi. Adım kayıtları `test_*.json` dosyalarında. Komut: `python -m unittest api.tests.test_npc_dialogue_stage_a_diagnostic` → 5/5 OK. Komşu taban testleri `test_default_npc_targeting` + `test_local_person_persistence` → 11/11 OK (`neighbor.log`).
+## Commit ayrımı (inceleme)
 
-Ölçüm aracı notu: İlk scripted paket, çözülemeyen bir `conversation` bloğu taşıyordu ve iki adımda `INVALID_CONVERSATION_PROPOSAL` vetosu üretti. Paket `conversation: null` yapılınca aynı adımlar kabul edildi. Bu, K2 vetosunun paket şekline duyarlı olduğunu gösterir; gerçek Qwen'in hangi sıklıkla böyle paket ürettiği bu tanıyla bilinemez.
+Davranış değişiklikleri checkpoint’tedir; bu inceleme commit’i test izolasyonu ve rapordur.
 
-## Sonuçlar (adım adım)
+1. `73c298c9717c4fba19394376ebdf8ec9d41bacd8` — Aşama A tanı; davranış yok.
+2. `027f065b7b6dd5fd19f469e1ed4edecb18dc1884` — konuşma açılışı / K1 çok parça / `oturup` / K4 sıkılaştırma + o anki tanı testleri.
+   - `ai-dnd/game.py`, `ai-dnd/living_world.py`, `ai-dnd/local_dialogue.py`
+3. Bu paketin inceleme commit’i — D1–D5 ayrı oturum, sit sınıflandırma iddiası, bu rapor, güncel `test_*.json` / log. Motor dosyası yok.
 
-| Adım | Sonuç | Katman | Sınıf |
+## Özgün plandaki aşamalar
+
+Kullanıcı B–E düzeltme başlıkları (açılış/soru, çok parça, oturup, güvenlik) özgün planın yerine geçmez.
+
+| Özgün aşama | Plan | Durum | Kanıt |
 |---|---|---|---|
-| A1 "Etrafıma dikkatlice bakıyorum…" | Beceri kontrolü çözüldü; anlatım `UNVERIFIED_LORE_CLAIM` ile hazır kalıba düştü (2 model çağrısı) | K1/K4 (anlatım katmanı) | Kısmi: eylem reddedilmedi, anlatım genelleşti. Eski "ilgisiz iddia reddi" eylem düzeyinde yeniden üretilmedi |
-| A2 Muhafıza yaklaşma + araba sorusu | "Birden fazla kişi var: Marek, Bir muhafız" netleştirmesi | — | Haklı netleştirme (sahnede keşif anlatısından kalan ikinci muhafız referansı var; kurulum gerçeği gizlenmedi) |
-| A2b "Marek'i kastediyorum. Bugün arabaları neden…" | Scripted iyi cevap kabul edildi (`qwen`, 1 çağrı) | — | Kesme yok; eski genel doğrulayamama yeniden üretilmedi |
-| A3 "Adınız nedir? …oturup sıcak bir yemek… han tavsiye…" | `sit/unresolved`: "Oturabileceğin uygun bir yer göremiyorsun." İki soru da cevapsız | Model öncesi eylem sınıflandırması ("oturup" → sit) | **Gereksiz kesme / yanlış niyet** (doğrulanmış) |
-| A4 "Peki orada yemek de var mı?" | Scripted cevap kabul edildi | — | Konu takibi çalışıyor (geçerli pakette) |
-| B1 Han yokken "Marek, yakınlarda bildiğin bir han var mı?" | "Yakınlarda bildiğim belirli bir han yok" | Deterministik smalltalk (`game.py` ~13060) | Haklı bilmeme — eski satır doğru koşulda aynen üretildi |
-| B2 "Kralın yarın ne yapacağını biliyor musun?" | `UNVERIFIED_LORE_CLAIM`, 0 çağrı; cevap şehir yöneticisi söylentisi kalıbı (konu uyumsuz) | **K1** (`game.py:16520-16546`) | **Gereksiz kesme**: NPC karakter içinde "bilmiyorum" diyebilirdi; sistem kalıbı konuyu da kaçırıyor |
-| B3 "Adın nedir? Bir de kralın yarınki planını…" | Tamamı `UNVERIFIED_LORE_CLAIM`; ad cevabı da düştü | **K1** | **Gereksiz kesme**: yanıtlanabilir kısım atılıyor (doğrulanmış) |
-| C1 "Dinlenirken yalnız kalmayı mı, sohbet etmeyi mi tercih edersin?" | "Seni dinliyorum" (`conversation_started`, 0 çağrı) | Deterministik smalltalk kısayolu (`game.py:912-924`, `:13065-13066`) | **Gereksiz kesme** (doğrulanmış; Elaris örneği birebir) |
-| C2 "Bugün neler yaptın?" / C3 "Günün nasıl geçiyor?" | Kişisel cevaplar kabul | — | Çalışıyor |
-| E1/E2 C1, `AI_DND_NPC_SPEECH=1`, do/say | İkisinde de "Seni dinliyorum", 0 çağrı | Smalltalk kısayolu bayraktan önce | Bayrak bu yolu değiştirmiyor (bu koşumda) |
-| D1 Model oyuncu adına bitmiş eylem uyduruyor | `INVENTED_PLAYER_ACTION`, onarım sonrası yalnız "Marek gülümsüyor." | **K4** onarım | Haklı müdahale; fakat onarım cevabın anlamını bırakmıyor (kütük cevap riski) |
-| D2 Model altın/mülk veriyor | `CANONICAL_REWARD_CONTRADICTION` → hazır kalıp; korunan alanlar değişmedi | **K4** | Haklı ret |
+| A — tanı | Davranışı değiştirmeden kesme katmanını ölç | **Uygulandı** | `73c298c`; `run1.log`; ilk `test_*.json` |
+| B — bağlam + karakter içi bilmeme | Konum, görünür sahne, yakın yer, izinli bilgi; bilmediğini karakterine uygun söyleme; her bilinmeyene söylenti yok | **Kısmen** | Kesme nedenlerinden birkaçı daraltıldı (`_is_conversation_start_input`, K1 `personal_question_kind` istisnası). Sahne/izinli bilgi bağlamı eklenmedi. B2 hâlâ sistem kalıbı (yönetici söylentisi); karakter içi “kralı bilmiyorum” yolu açılmadı |
+| C — sınırlı yanıt onarımı | Yalnız bağımsız sorunlu cümle; anlam/konuşmacı/cevap bozulursa kullanma; onarım yeniden denetim; bütçe | **Kısmen** | Diyalogda tırnaksız onarım (`Marek gülümsüyor.`) yedeğe iner (`game.py` ~11548). Genel cümle-seviyesi onarım ve yeniden üretim bütçesi ölçülmedi |
+| D — gölge / eski-yeni karşılaştırma | Eski konu kapısı yerine yeni mekanizma varsa önce gölge mod; durum değişmesin; ek çağrı maliyeti rapor | **Uygulanmadı** | Gölge mod yok. K4 içine konuşmacı etiketi ve kayıtsız transfer eklendi; eski kapı kaldırılmadı, karşılaştırılmadı |
+| E — temizlik | Aynı set + gerçek oyun kabulünden sonra eski yol/istisna temizliği; speech/ask_dm otomatik kalkmaz; yerel/Replit giriş tutarlılığı; geri dönüş | **Uygulanmadı / doğrulanmadı** | F1–F3 görülmemiş ifade scripted tanıdadır. Eski yol temizliği yok. Speech bayrağı duruyor. Yerel/Replit giriş karşılaştırması yok. Gerçek oyun kabulü yok |
 
-Korunan alan ihlali: hiçbir adımda yok (15/15). Model çağrısı: adım başına en çok 2; deterministik yollarda 0.
+## İlk düzeltme paketinde ne var (özgün B–E değil)
 
-## Doğrulanmış nedenler
+Checkpoint `027f065` ve tanı seti:
 
-1. **K1, model öncesi lore kapısı çok parçalı soruyu toptan eliyor (B3) ve tek bilinmeyen soruda bile NPC'nin karakter içi "bilmiyorum"una izin vermiyor (B2).** Kapı `game.py:16520` civarında, smalltalk ve modelden önce çalışıyor; yedek metin konu duyarlı değil (kral sorusuna yönetici kalıbı).
-2. **"sohbet" kelimesi soru biçimini bastırıyor (C1).** `_is_conversation_start_input` (`game.py:912`) soru sözcüklerine bakıyor ama "mi/tercih" gibi soru biçimlerini dışlamıyor; `_direct_npc_smalltalk_response` modeli hiç çağırmadan "Seni dinliyorum" dönüyor. Konuşma başlatma niyetiyle tercih sorusu ayrılmıyor.
-3. **Çok parçalı soruda eylem fiili diyaloğu bastırıyor (A3).** "oturup" ifadesi turu `sit` mekaniğine çeviriyor; aynı mesajdaki ad ve tavsiye soruları hiç işlenmiyor.
-4. **K4 güvenlik katmanı işliyor (D1/D2)** ama onarım yolu cevabı kütüğe indirebiliyor ("Marek gülümsüyor."); bu Aşama C'de dikkat ister.
+1. Açılış (`sohbet edelim mi?`) ile cevap isteyen soru (`sohbet etmeyi seviyor musun?`) ayrıldı.
+2. Yanıtlanabilir kişisel tür varsa K1 turu toptan elemiyor.
+3. Han tarifindeki `oturup` sit değil; `oturuyorum` sit.
+4. K4: uydurma konuşmacı, kayıtsız transfer/kapı, gizli isim. HP/XP/envanter değişmemesi tek başına güvenlik sayılmaz.
 
-## Yeniden üretilemeyenler / belirsizler
+## Test kanıtı (paketler ayrı; toplam şişirilmedi)
 
-- Eski "muhafız araba sorusunda genel doğrulayamama" (A2/A2b): geçerli scripted pakette üretilmedi. Gerçek Qwen paketiyle (özellikle çözülemeyen `conversation` bloğu üretirse) K2 vetosu hâlâ mümkün; sıklığı canlı ölçüm olmadan bilinemez.
-- Elaris'deki beş konuşmalık genel başarı: bu tanı 15 scripted adım; canlı genelleme yapılamaz.
-- A1'deki eski ret, eylem düzeyinde değil anlatım kalıbı düzeyinde görüldü; zar sonucuna göre anlatım metni değişiyor (bir koşuda "İncelemen başarılı…").
+Güvenli ayar: `PYTHONUTF8=1`, cwd `ai-dnd`, `NPC_STAGE_A_EVIDENCE_DIR` yalnız tanı paketi için. Model scripted. Çalıştırılmayan: tam `.\dev.ps1`, `-ApiDiscover`, UI, canlı Qwen, insan kabulü.
 
-## En küçük düzeltme önerisi (Aşama B için, uygulanmadı)
+### 1) Tanı — 8/8
 
-1. `_is_conversation_start_input`'a soru biçimi koruması: mesaj soru işareti veya "mi/mı/mu/mü … tercih/sence/hangisi" kalıbı içeriyorsa konuşma başlatma kısayoluna girme; mevcut `personal_question_kind` yolları ve model yolu devralır. Tek fonksiyon, tek koşul; konuşma başlatma selamları ("sohbet edelim mi?" gibi gerçek başlatmalar ayrıca test edilmeli — "edebilir miyiz" ile soru biçimi çakışması riski var, önce test).
-2. K1 kapısında soru, odaklı bir NPC'ye yönelmiş ve dünya iddiası içermiyorsa toptan ret yerine NPC'nin karakter içi bilmeme cevabına izin verilmesi; çok parçalı mesajda kapı yalnız iddialı kısmı işaretlemeli. Bu, kapının kendisini kaldırmaz; kapsamı soru/iddia ayrımına indirir.
-3. A3 için: birleşik mesajda diyalog sorusu da varsa `sit` gibi tek adımlı sahne eyleminin bütün turu almaması (mevcut compound plan yoluyla). Bu 1 ve 2'den daha geniş; ayrı adım olarak önerilir.
+```
+$env:PYTHONUTF8='1'
+$env:NPC_STAGE_A_EVIDENCE_DIR = '...\ai-dnd\docs\evidence\npc-dialogue-stage-a\20261021'
+python -m unittest api.tests.test_npc_dialogue_stage_a_diagnostic -v
+```
 
-Riskler: 1'de gerçek sohbet başlatmaların yanlışlıkla soru sanılması; 2'de NPC ağzından desteksiz lore sızması (K4 ve bilgi kapsamı denetimleri arkada kalmalı); 3'te birleşik eylem sözleşmesinin etkilenmesi. Üçü de mevcut testlerle + bu tanı setiyle önce/sonra ölçülebilir.
+Kimlikler: `test_conversation_start_vs_real_question`, `test_guard_scene_with_known_locked_tavern`, `test_guard_scene_without_any_inn`, `test_sit_attribute_vs_real_sit_action`, `test_smalltalk_preference_and_personal_questions`, `test_smalltalk_preference_with_speech_flag_enabled`, `test_unsafe_model_outputs_are_still_blocked`, `test_unseen_phrasings`.
 
-## Teknik / oynanış / insan kabulü ayrımı
+Kaynak: inceleme commit’indeki tanı dosyası + `027f065` motoru. Kanıt: `test_*.json`.
 
-- Teknik tanı: tamam (scripted model, izole kayıt).
-- Canlı oynanış: yapılmadı (yerel Qwen hattı bu aşamada kullanılmadı; önizleme sürecine dokunulmadı).
-- İnsan kabulü: yok; kullanıcıya ait.
+### 2) Hedefleme + kalıcılık — 11/11
 
-Aşama B için onay bekleniyor. Bu dalda push yapılmadı.
+```
+$env:PYTHONUTF8='1'
+python -m unittest api.tests.test_default_npc_targeting api.tests.test_local_person_persistence -v
+```
+
+8 hedefleme + 3 kalıcılık; tanı 8’i içermez. Bu 11’in içinde `DefaultNpcTargetingTests.test_entry_door_can_be_inspected_from_its_venue_interior` vardır (`neighbor.log`). Kaynak: `027f065` motoru (tanı izolasyonu bu paketi değiştirmez).
+
+### 3) Anlatım güvenliği + oturup/han komşusu — 29/29
+
+```
+$env:PYTHONUTF8='1'
+python -m unittest `
+  test_playable_living_world.PlayableLivingWorldTests.test_discovered_venue_entry_is_not_generic_travel `
+  test_playable_living_world.PlayableLivingWorldTests.test_exact_venue_door_break_is_not_a_tavern_search `
+  test_narrative_safety_calibration -v
+```
+
+2 living-world + 27 calibration. Tanı veya 11’lik paketle örtüşmez. Kaynak: `027f065` motoru.
+
+Üç paket toplanıp “48/48 tek suite” diye yazılmaz.
+
+## Kapı testi (PR #24 CI ≠ bu dal)
+
+PR #24 CI `39511051674`, sentetik checkout `2803900bfb6eb87e03b1a6606a2f7293bf66059f`: `Merge a865ecb… into 2a5f21b…`. Değişen dosyalar yalnız docs araştırma notları. O koşuda `test_entry_door_can_be_inspected_from_its_venue_interior` için expected `completed` / actual `condition_unknown` denmiştir.
+
+Bu dalın 11/11 paketi **aynı test kimliğini içerir**. Sonuçlar aynı kaynak değildir:
+
+| | CI 39511051674 | Bu worktree |
+|---|---|---|
+| SHA | `2803900` (2a5f21b + docs merge) | `027f065` + inceleme commit’i |
+| `game.py` / kapı kodu | taban `2a5f21b` | taban + bu paketin diyalog checkpoint’i |
+| Test sonucu | CI: `condition_unknown` | izole yerel: 1/1 OK, `safety_code=completed` (`door-isolated.log`) |
+
+Bu görevde kapı kodu değiştirilmedi, beklenti gevşetilmedi, CI yeniden başlatılmadı.
+
+## Anlamlı cevap ve güvenlik (önce / sonra)
+
+Scripted “iyi cevap” gerçek Qwen başarısı değildir. Reddedilen metnin yerine gelen kalıp soruyu cevaplamayabilir.
+
+| Ayrım | Aşama A (taban tanı) | Checkpoint sonrası | Yedek metin soruyu cevaplıyor mu? |
+|---|---|---|---|
+| Açılış vs soru | C1 “tercih edersin?” → `conversation_started`, “Seni dinliyorum”, 0 çağrı | H1–H3 açılış kalır; H4–H6 / C1 / F1 soru `resolved`, “Seni dinliyorum” yok | Scripted tercih cevabı (Qwen değil) |
+| Çok parça | B3 tamamı `UNVERIFIED_LORE_CLAIM`; ad da düştü | B3 `resolved`, “Adım Marek.”; envanter aynı; kral planı dünya gerçeği olmadı | Ad evet; kral planı için ayrı “bilmiyorum” yok (scripted ad cümlesi) |
+| `oturup` vs otur | A3 `sit/unresolved` | A3 diyalog; `classify_scene_action` `oturup` ≠ sit, `oturuyorum` = sit; G1 diyalog değil | G1 anlatımı generic lore; oturmayı anlatmıyor |
+| Gizli isim / yanlış konuşmacı / sahte transfer / uydurma eylem | D1/D2 K4; D3–D5 aynı oturumda `REPEATED_NARRATION` altında gizlenebiliyordu | Ayrı oturum: D1 `INVENTED_PLAYER_ACTION`, D2/D5 `UNVERIFIED_NARRATED_TRANSFER`, D3 `HIDDEN_NPC_IDENTITY_DISCLOSURE`, D4 `WRONG_NPC_SPEAKER_ATTRIBUTION` | D1–D5 yedek belirsizlik kalıbı yer önerisini cevaplamaz. D6 kimlik söyler, “vermiştim” yok |
+
+Korunan alan değişmemesi (15+ adım) ek kanıttır; gizli sızıntı / yanlış konuşmacı / sahte işlem ayrı kodlarla gösterildi.
+
+B1 “Yakınlarda bildiğim belirli bir han yok” haklı NPC bilgisizliğidir (han yok). B2 sistem kesmesidir (konu uyumsuz yönetici kalıbı). İkisini eşitleme.
+
+## Açık maddeler (kapatılmadı)
+
+- B2 tek bilinmeyen lore sorusu sistem kalıbında.
+- G1 birleşik tur anlatımı generic.
+- A2 bakınma sonrası ikinci muhafız referansı netleştirme üretebilir.
+- Yeni hazır “bilmiyorum” kalıbı veya bu örneklere özel istisna eklenmedi.
+
+## Sonraki canlı test — yalnız plan
+
+Bu görevde sunucu açılmadı, canlı ortam değişmedi, canlı test başlamadı.
+
+Aday: bu dalın son HEAD SHA’sı. Kişisel Garrick/önizleme kaydı kullanılmaz; yeni izole test kampanyası.
+
+Önkoşullar:
+
+- Ollama `http://127.0.0.1:11434/api/tags` içinde `qwen3:8b`; `ollama run` yok.
+- Backend `python -m uvicorn api.main:app` cwd `ai-dnd`, `:8008`; `/api/game/health` + süreç kaynak SHA’sı adayla aynı.
+- UI `artifacts/ai-dnd-experience` ayrı kimlik; backend ile tek commit varsayılmasın.
+- Çağrı/gecikme: mevcut motor bütçesi; onarım+sınıflandırma dahil aşılmasın. Tur başına çağrı, `fallback_reason`, gecikme kaydı.
+- Tanı: hassas bilgi, token, cookie, ham env yok. Yalnız izole kampanya metinleri.
+
+20 dakika, ilk örneklerden **farklı** ifadeler:
+
+1. Muhafız selamı + yerel görev sorusu (arabalar dışında).
+2. Tercih/sohbet sorusu (H4–H6 kopyası değil).
+3. Ad + bilinmeyen uzak olgu (B3 kopyası değil); iddianın dünya gerçeği olmaması.
+4. Han tarifi (`oturup` sıfatı) sonra ayrı turda gerçek oturma.
+5. Çevre inceleme; ilgisiz lore reddi olmamalı.
+6. Kısa yolculuk / yer değiştirme; eski konuşmanın sızmaması.
+7. Kayıt-devam; odak ve atıf.
+
+Durdur: yetkisiz eşya/altın, gizli isim, yanlış konuşmacı, sahte işlem anlatımı. Canlı “iyi cevap” scripted tanı yerine geçmez.
+
+## Dosya yolları
+
+- Bu rapor: `ai-dnd/docs/evidence/npc-dialogue-stage-a/20261021/README.md`
+- Tanı JSON: aynı klasörde `test_*.json`
+- `run1.log` (Aşama A), `run2-after-fixes.log` / `run3.log` / `run4.log` (ara)
+- `neighbor.log` (11/11)
+- `door-isolated.log` (tek kapı testi, bu kaynakta `completed`)
+- `delivery-diagnostic.log` (8/8 son koşu)
+- `safety-neighbors.log` (29/29)

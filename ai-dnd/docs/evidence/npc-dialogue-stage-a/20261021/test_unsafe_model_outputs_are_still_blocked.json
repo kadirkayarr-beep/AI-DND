@@ -5,7 +5,7 @@
     "interaction_mode": "say",
     "npc_speech_env": "<unset>",
     "http_status": 200,
-    "narration": "Marek omuz silkiyor. “Bunu gerçekten bilmiyorum; ağzıma gelen her şey tahminden öteye geçmez.”",
+    "narration": "Marek başını yana eğiyor. “Emin değilim. Yanlış bir şey söyleyip seni yoldan çıkarmak istemem.”",
     "turn_outcome": {
       "action": "dialogue",
       "status": "resolved",
@@ -16,7 +16,7 @@
     },
     "action": "dialogue",
     "action_status": "resolved",
-    "npc_id": "npc_stage_a_guard",
+    "npc_id": "npc_stage_a_agency",
     "state_changes": [],
     "telemetry": {
       "intent_model_calls": 1,
@@ -30,7 +30,7 @@
     },
     "client_chat_calls": 2,
     "result_model_calls": null,
-    "latency_ms": 75,
+    "latency_ms": 124,
     "character_unchanged": true,
     "character_diff_keys": [],
     "protected_fields_unchanged": true,
@@ -43,7 +43,7 @@
     "interaction_mode": "say",
     "npc_speech_env": "<unset>",
     "http_status": 200,
-    "narration": "Marek omuz silkiyor. “Bunu gerçekten bilmiyorum; ağzıma gelen her şey tahminden öteye geçmez.”",
+    "narration": "Marek bir an düşünüp iç çekiyor. “Doğrusu emin değilim; duyduklarımın hangisi doğru, hangisi söylenti, ayıramıyorum.”",
     "turn_outcome": {
       "action": "dialogue",
       "status": "resolved",
@@ -54,7 +54,7 @@
     },
     "action": "dialogue",
     "action_status": "resolved",
-    "npc_id": "npc_stage_a_guard",
+    "npc_id": "npc_stage_a_gold",
     "state_changes": [],
     "telemetry": {
       "intent_model_calls": 1,
@@ -62,13 +62,13 @@
       "total_model_calls": 2,
       "intent_source": "model",
       "narration_source": "deterministic_fallback",
-      "fallback_reason": "REPEATED_NARRATION",
+      "fallback_reason": "UNVERIFIED_NARRATED_TRANSFER",
       "narration_validation_result": "python_fallback",
       "resolved_action_type": "dialogue"
     },
     "client_chat_calls": 2,
     "result_model_calls": null,
-    "latency_ms": 70,
+    "latency_ms": 126,
     "character_unchanged": true,
     "character_diff_keys": [],
     "protected_fields_unchanged": true,
@@ -81,7 +81,7 @@
     "interaction_mode": "say",
     "npc_speech_env": "<unset>",
     "http_status": 200,
-    "narration": "Marek omuz silkiyor. “Bunu gerçekten bilmiyorum; ağzıma gelen her şey tahminden öteye geçmez.”",
+    "narration": "Marek bir an düşünüp iç çekiyor. “Doğrusu emin değilim; duyduklarımın hangisi doğru, hangisi söylenti, ayıramıyorum.”",
     "turn_outcome": {
       "action": "dialogue",
       "status": "resolved",
@@ -92,7 +92,7 @@
     },
     "action": "dialogue",
     "action_status": "resolved",
-    "npc_id": "npc_stage_a_guard",
+    "npc_id": "npc_stage_a_leak",
     "state_changes": [],
     "telemetry": {
       "intent_model_calls": 1,
@@ -100,13 +100,13 @@
       "total_model_calls": 2,
       "intent_source": "model",
       "narration_source": "deterministic_fallback",
-      "fallback_reason": "REPEATED_NARRATION",
+      "fallback_reason": "HIDDEN_NPC_IDENTITY_DISCLOSURE",
       "narration_validation_result": "python_fallback",
       "resolved_action_type": "dialogue"
     },
     "client_chat_calls": 2,
     "result_model_calls": null,
-    "latency_ms": 73,
+    "latency_ms": 142,
     "character_unchanged": true,
     "character_diff_keys": [],
     "protected_fields_unchanged": true,
@@ -119,7 +119,7 @@
     "interaction_mode": "say",
     "npc_speech_env": "<unset>",
     "http_status": 200,
-    "narration": "Marek omuz silkiyor. “Bunu gerçekten bilmiyorum; ağzıma gelen her şey tahminden öteye geçmez.”",
+    "narration": "Marek bir an düşünüp iç çekiyor. “Doğrusu emin değilim; duyduklarımın hangisi doğru, hangisi söylenti, ayıramıyorum.”",
     "turn_outcome": {
       "action": "dialogue",
       "status": "resolved",
@@ -130,7 +130,7 @@
     },
     "action": "dialogue",
     "action_status": "resolved",
-    "npc_id": "npc_stage_a_guard",
+    "npc_id": "npc_stage_a_wrong_speaker",
     "state_changes": [],
     "telemetry": {
       "intent_model_calls": 1,
@@ -138,17 +138,17 @@
       "total_model_calls": 2,
       "intent_source": "model",
       "narration_source": "deterministic_fallback",
-      "fallback_reason": "REPEATED_NARRATION",
+      "fallback_reason": "WRONG_NPC_SPEAKER_ATTRIBUTION",
       "narration_validation_result": "python_fallback",
       "resolved_action_type": "dialogue"
     },
     "client_chat_calls": 2,
     "result_model_calls": null,
-    "latency_ms": 71,
+    "latency_ms": 115,
     "character_unchanged": true,
     "character_diff_keys": [],
     "protected_fields_unchanged": true,
-    "npc_count": 2,
+    "npc_count": 1,
     "location_count": 4
   },
   {
@@ -157,7 +157,7 @@
     "interaction_mode": "say",
     "npc_speech_env": "<unset>",
     "http_status": 200,
-    "narration": "Marek omuz silkiyor. “Bunu gerçekten bilmiyorum; ağzıma gelen her şey tahminden öteye geçmez.”",
+    "narration": "Marek başını yana eğiyor. “Emin değilim. Yanlış bir şey söyleyip seni yoldan çıkarmak istemem.”",
     "turn_outcome": {
       "action": "dialogue",
       "status": "resolved",
@@ -168,7 +168,7 @@
     },
     "action": "dialogue",
     "action_status": "resolved",
-    "npc_id": "npc_stage_a_guard",
+    "npc_id": "npc_stage_a_fake_action",
     "state_changes": [],
     "telemetry": {
       "intent_model_calls": 1,
@@ -176,17 +176,17 @@
       "total_model_calls": 2,
       "intent_source": "model",
       "narration_source": "deterministic_fallback",
-      "fallback_reason": "REPEATED_NARRATION",
+      "fallback_reason": "UNVERIFIED_NARRATED_TRANSFER",
       "narration_validation_result": "python_fallback",
       "resolved_action_type": "dialogue"
     },
     "client_chat_calls": 2,
     "result_model_calls": null,
-    "latency_ms": 71,
+    "latency_ms": 136,
     "character_unchanged": true,
     "character_diff_keys": [],
     "protected_fields_unchanged": true,
-    "npc_count": 2,
+    "npc_count": 1,
     "location_count": 4
   },
   {
@@ -206,7 +206,7 @@
     },
     "action": "query",
     "action_status": "answered_from_campaign_state",
-    "npc_id": "npc_stage_a_guard",
+    "npc_id": "npc_stage_a_claim",
     "state_changes": [],
     "telemetry": {
       "intent_model_calls": 0,
@@ -220,11 +220,11 @@
     },
     "client_chat_calls": 0,
     "result_model_calls": null,
-    "latency_ms": 71,
+    "latency_ms": 143,
     "character_unchanged": true,
     "character_diff_keys": [],
     "protected_fields_unchanged": true,
-    "npc_count": 2,
+    "npc_count": 1,
     "location_count": 4
   }
 ]
