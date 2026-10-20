@@ -915,13 +915,30 @@ def _is_conversation_start_input(player_input):
     if is_npc_historical_claim(player_input):
         return False
     text = _normalize_turkish_typos(player_input)
-    return bool(re.search(
-        r"\b(?:konus\w*|sohbet\w*|laf\s+et\w*)\b",
-        text,
-    )) and not bool(re.search(
-        r"\b(?:ne|neler|kim|nerede|nerden|nereden|hangi|nasil|neden|niye)\b",
+    if not re.search(r"\b(?:konus\w*|sohbet\w*|laf\s+et\w*)\b", text):
+        return False
+    # An opening is a proposal or a stated wish to talk, in the player's own
+    # voice: "sohbet edelim mi?", "konuşalım", "seninle konuşmak istiyorum".
+    # A second-person question about the NPC ("sohbet etmeyi seviyor musun?",
+    # "tercih edersin?") expects an answer and is not an opening, even though
+    # both mention talking. The "mi" particle alone cannot separate them.
+    is_opening_proposal = bool(re.search(
+        r"\b(?:konusalim|sohbet edelim|laf edelim|konusmaya baslayalim)\b"
+        r"|\b(?:konusmak|sohbet etmek|laf etmek) (?:istiyorum|isterim|istiyoruz)\b"
+        r"|\bbenimle konus\b",
         text,
     ))
+    if is_opening_proposal:
+        return True
+    is_answer_seeking = (
+        "?" in player_input
+        or bool(re.search(r"\b(?:mi|mı|mu|mü)\b", player_input))
+        or bool(re.search(
+            r"\b(?:ne|neler|kim|nerede|nerden|nereden|hangi|nasil|neden|niye)\b",
+            text,
+        ))
+    )
+    return not is_answer_seeking
 
 
 def _is_local_place_question(player_input):
@@ -8371,6 +8388,22 @@ def _narration_safety_decision(narration, player_input, npc_target=None, action_
     if npc_target and isinstance(npc_target, dict) and npc_target.get("id"):
         target_name = str(npc_target.get("name", "")).strip()
         target_id = npc_target.get("id")
+        # A "Name: “...”" label attributes the speech. The roster check below
+        # only catches names of NPCs already in the world; an invented speaker
+        # who exists nowhere must not pass either.
+        speaker_label = re.match(r"\s*([^\s:,\"“”']{2,40})\s*:\s*[\"“]", narration)
+        if speaker_label:
+            label = _normalize_turkish_typos(speaker_label.group(1).casefold())
+            allowed_labels = {
+                _normalize_turkish_typos(target_name.casefold()),
+                _normalize_turkish_typos(
+                    str(living_world.public_npc_name(npc_target) or "").casefold()
+                ),
+            }
+            if label and label not in allowed_labels:
+                return reject(
+                    "WRONG_NPC_SPEAKER_ATTRIBUTION", speaker_label.group(1)
+                )
         for other_npc in world_state.get("npcs", []):
             if not isinstance(other_npc, dict):
                 continue
@@ -8417,6 +8450,30 @@ def _narration_safety_decision(narration, player_input, npc_target=None, action_
             match = re.search(pat, text)
             if match:
                 return reject("NPC_MEMORY_DISCLOSURE_LEAK", match.group(0))
+
+    if action_result.get("action") == "dialogue":
+        # Speech is not a completed world action. A dialogue turn whose
+        # recorded state changes include no transfer or door change must not
+        # narrate one as already done ("anahtarını sana verdi", "kapıyı açtı").
+        recorded_changes = {
+            str(change) for change in action_result.get("state_changes", [])
+        }
+        normalized_narration = _normalize_turkish_typos(text)
+        transfer_claim = re.search(
+            r"\bsana\b[^.!?]{0,60}\b(?:verdi|verdim|uzatti|teslim etti)\b",
+            normalized_narration,
+        )
+        if transfer_claim and not any(
+            "invent" in change or "item" in change for change in recorded_changes
+        ):
+            return reject("UNVERIFIED_NARRATED_TRANSFER", transfer_claim.group(0))
+        door_claim = re.search(
+            r"\bkap\w+\s+(?:acti|acildi)\b", normalized_narration
+        )
+        if door_claim and not any(
+            "door" in change for change in recorded_changes
+        ):
+            return reject("UNVERIFIED_NARRATED_TRANSFER", door_claim.group(0))
 
     unsupported_npc_claim = _unsupported_npc_history_or_relationship_claim(
         narration, npc_target=npc_target, player_input=player_input
@@ -11495,7 +11552,17 @@ def finalize_narration(
             narration = fallback_for_turn(npc_target=npc_target)
             decision = safety
             handling = "python_fallback"
-        elif repaired and repaired_safety and not repaired_safety["unsafe"]:
+        elif (
+            repaired and repaired_safety and not repaired_safety["unsafe"]
+            and not (
+                isinstance(action_result, dict)
+                and action_result.get("action") == "dialogue"
+                and not any(mark in repaired for mark in ("“", "”", '"'))
+            )
+        ):
+            # In dialogue, a repair that leaves only a stage direction
+            # ("Marek gülümsüyor.") has removed the answer along with the
+            # unsafe sentence; the deterministic fallback speaks instead.
             narration = repaired
             decision = safety
             handling = "repaired"
@@ -16518,7 +16585,16 @@ def _run_player_turn_internal(
                     " ",
                     lore_safety_input,
                 )
-    if (
+    # A multi-part message may carry one plainly answerable personal question
+    # ("Adın nedir? Bir de kralın planını söyler misin?"). Dropping the whole
+    # turn at this gate loses that part; the personal/smalltalk and model
+    # paths below still run with every narration safety check behind them.
+    # Premise-bearing lore questions have no personal kind and stay gated.
+    answerable_personal_kind = (
+        local_dialogue.personal_question_kind(player_input)
+        if isinstance(npc_target, dict) else None
+    )
+    if answerable_personal_kind is None and (
         (
             world_subject_question and not npc_place_recommendation
             or (
@@ -16527,8 +16603,7 @@ def _run_player_turn_internal(
                 and local_dialogue.is_world_subject_question(player_input)
             )
         )
-    ) or (
-        _player_question_has_unverified_lore_claim(
+        or _player_question_has_unverified_lore_claim(
             lore_safety_input, lore_context, world_state
         )
     ):

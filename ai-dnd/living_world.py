@@ -361,7 +361,10 @@ def classify_scene_action(value: Any) -> str | None:
         return "wait"
     if _EXIT_RE.search(text):
         return "exit"
-    if _SIT_RE.search(text):
+    sit_match = _SIT_RE.search(text)
+    # "oturup sıcak bir yemek yiyebileceğim bir yer" names a place to sit in a
+    # subordinate clause; the gerund "oturup" is not an affirmative sit action.
+    if sit_match and text[sit_match.end():sit_match.end() + 2].casefold() != "up":
         return "sit"
     if _STAND_RE.search(text):
         return "stand"

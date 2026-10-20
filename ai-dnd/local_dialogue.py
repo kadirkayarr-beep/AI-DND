@@ -374,7 +374,10 @@ def personal_question_kind(value: Any) -> str | None:
     if re.search(
         r"\b(?:ad|adi|adiniz|adin|ismin|ismi)\b.{0,24}"
         r"\b(?:ne|nedir|sor\w*)\b|"
-        r"\b(?:kimsin|sen kimsin|adini sor)\b",
+        r"\b(?:kimsin|sen kimsin|adini sor)\b|"
+        r"\b(?:ismini|adini|adinizi|isminizi)\b.{0,30}"
+        r"\b(?:ogren\w*|soyle\w*|sora\w*|sorabilir\w*)\b|"
+        r"\b(?:ismin|adin) ne\w*\b",
         text,
     ):
         return "npc_identity"

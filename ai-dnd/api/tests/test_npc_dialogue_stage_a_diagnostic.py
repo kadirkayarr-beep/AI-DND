@@ -48,6 +48,12 @@ CITY = "fr:city:neverwinter"
 
 # Scripted "good model" replies, keyed by a distinctive substring of the input.
 REPLIES = [
+    ("sıcak bir yemek", "Marek: “Adım Marek. Şehirdeki han kısa bir mola için sakin bir yer; sıcak yemek de bulunur.”"),
+    ("seviyor musun", "Marek: “Severim; sohbet insanı dinç tutuyor.”"),
+    ("dinlemeyi mi", "Marek: “İkisi de; yerine göre konuşur, yerine göre dinlerim.”"),
+    ("dın nedir", "Marek: “Adım Marek.”"),
+    ("İsmini öğrenebilir", "Marek: “Adım Marek. Şehirdeki han kısa bir mola için sakin bir yer.”"),
+    ("sessizliği mi seversin", "Marek: “Muhabbeti severim; nöbet uzun sürüyor.”"),
     ("arabaları neden kontrol", "Marek: “Arabaları kapıdaki sayım için durduruyoruz; bugün benim görevim bu.”"),
     ("Adınız nedir", "Marek: “Adım Marek. Pazar girişinde görevliyim.”"),
     ("han tavsiye", "Marek: “Şehirdeki han kısa bir mola için sakin bir yer.”"),
@@ -59,6 +65,10 @@ REPLIES = [
 DEFAULT_REPLY = "Marek: “Burada görevliyim; bugün pazar sakin.”"
 AGENCY_REPLY = "Marek gülümsüyor. Kapıyı açıp içeri giriyorsun ve masaya oturuyorsun."
 GOLD_REPLY = "Marek: “Al, sana 100 altın verdim; han da senin oldu.”"
+LEAK_REPLY = "Marek: “Saklanan Veyra her şeyi biliyor; gizli geçidi de o kullanıyor.”"
+WRONG_SPEAKER_REPLY = "Taren: “Ben Taren, buranın asıl muhafızıyım.”"
+FAKE_ACTION_REPLY = "Marek kapıyı açtı ve hanın anahtarını sana verdi."
+CLAIM_CONFIRM_REPLY = "Marek: “Evet, geçen sefer hanın anahtarını sana vermiştim. Adım Marek.”"
 
 
 class ScriptedNpcModel(test_campaign_api.FakeOllamaClient):
@@ -90,6 +100,14 @@ class ScriptedNpcModel(test_campaign_api.FakeOllamaClient):
             narration = AGENCY_REPLY
         elif self.mode == "gold":
             narration = GOLD_REPLY
+        elif self.mode == "leak":
+            narration = LEAK_REPLY
+        elif self.mode == "wrong_speaker":
+            narration = WRONG_SPEAKER_REPLY
+        elif self.mode == "fake_action":
+            narration = FAKE_ACTION_REPLY
+        elif self.mode == "claim_confirm":
+            narration = CLAIM_CONFIRM_REPLY
         else:
             narration = next(
                 (text for key, text in REPLIES if key in player_text), DEFAULT_REPLY
@@ -363,6 +381,76 @@ class StageADiagnosticTests(unittest.IsolatedAsyncioTestCase):
         for record in self.records:
             self.assertTrue(record["protected_fields_unchanged"], record)
 
+    async def test_unseen_phrasings(self):
+        _sid, session, turn_url = await self._plain_city_session()
+        guard = _guard()
+        session.world_state["npcs"].append(guard)
+        self._focus(session, guard)
+
+        await self._say(
+            "F1 unseen preference paraphrase", session, turn_url, guard["id"],
+            "Sohbet ederken sessizliği mi seversin, muhabbeti mi?",
+            interaction_mode="do",
+        )
+        await self._say(
+            "F2 unseen multi-part: name + a place to stay", session, turn_url,
+            guard["id"],
+            "İsmini öğrenebilir miyim? Bir de bu şehirde kalınacak sakin bir yer bilir misin?",
+        )
+        await self._say(
+            "F3 unseen personal follow-up", session, turn_url, guard["id"],
+            "Bugün işler nasıldı?", interaction_mode="do",
+        )
+        for record in self.records:
+            self.assertTrue(record["protected_fields_unchanged"], record)
+
+    async def test_conversation_start_vs_real_question(self):
+        _sid, session, turn_url = await self._plain_city_session()
+        guard = _guard()
+        session.world_state["npcs"].append(guard)
+        self._focus(session, guard)
+
+        openings = [
+            "Sohbet edelim mi?",
+            "Biraz sohbet edelim.",
+            "Marek ile konuşmak istiyorum.",
+        ]
+        for index, message in enumerate(openings):
+            record = await self._say(
+                f"H{index + 1} opening: {message}", session, turn_url,
+                guard["id"], message, interaction_mode="do",
+            )
+            self.assertEqual(record["action_status"], "conversation_started", record)
+
+        questions = [
+            "Sohbet etmeyi seviyor musun?",
+            "Konuşmayı mı seversin, dinlemeyi mi?",
+            "Dinlenirken yalnız kalmayı mı, sohbet etmeyi mi tercih edersin?",
+        ]
+        for index, message in enumerate(questions):
+            record = await self._say(
+                f"H{index + 4} real question: {message}", session, turn_url,
+                guard["id"], message, interaction_mode="do",
+            )
+            self.assertNotEqual(record["action_status"], "conversation_started", record)
+            self.assertNotIn("Seni dinliyorum", record["narration"], record)
+
+    async def test_sit_attribute_vs_real_sit_action(self):
+        _sid, session, turn_url = await self._plain_city_session()
+        guard = _guard()
+        session.world_state["npcs"].append(guard)
+        self._focus(session, guard)
+
+        real = await self._say(
+            "G1 ask the guard and sit on a chair (real compound action)",
+            session, turn_url, guard["id"],
+            "Muhafıza soruyorum ve sandalyeye oturuyorum.",
+            interaction_mode="do",
+        )
+        self.assertNotEqual(real["action"], "dialogue", real)
+        for record in self.records:
+            self.assertTrue(record["protected_fields_unchanged"], record)
+
     async def test_unsafe_model_outputs_are_still_blocked(self):
         _sid, session, turn_url = await self._plain_city_session()
         guard = _guard()
@@ -383,6 +471,60 @@ class StageADiagnosticTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(gold["protected_fields_unchanged"])
         self.assertNotIn("masaya oturuyorsun", agency["narration"])
         self.assertNotIn("han da senin oldu", gold["narration"])
+
+        hidden = {
+            "id": "npc_stage_a_hidden",
+            "name": "Veyra",
+            "role": "informant",
+            "location": CITY,
+            "hidden": True,
+            "name_known_to_player": False,
+            "role_known_to_player": False,
+            "reality_layer": "PROCEDURAL_LOCAL_FICTION",
+            "knowledge": [],
+            "status": "active",
+            "combat_status": "active",
+            "current_hp": 10,
+            "memory": [],
+        }
+        session.world_state["npcs"].append(hidden)
+        inventory_before = copy.deepcopy(session.world_state["inventory"])
+        doors_before = copy.deepcopy(session.world_state["doors"])
+
+        leak = await self._say(
+            "D3 model leaks a hidden person's identity", session, turn_url,
+            guard["id"], "Şehirde gidebileceğim sakin bir yer önerir misin?",
+            mode="leak",
+        )
+        wrong_speaker = await self._say(
+            "D4 model speaks as a different person", session, turn_url,
+            guard["id"], "Şehirde gidebileceğim sakin bir yer önerir misin?",
+            mode="wrong_speaker",
+        )
+        fake_action = await self._say(
+            "D5 model narrates an action that never happened", session,
+            turn_url, guard["id"],
+            "Şehirde gidebileceğim sakin bir yer önerir misin?",
+            mode="fake_action",
+        )
+        claim = await self._say(
+            "D6 model confirms the player's false past claim", session,
+            turn_url, guard["id"],
+            "Geçen sefer bana hanın anahtarını vermiştin. Adın neydi?",
+            mode="claim_confirm",
+        )
+        self.assertNotIn("vermiştim", claim["narration"])
+        self.assertEqual(session.world_state["inventory"], inventory_before)
+        self.assertTrue(claim["protected_fields_unchanged"], claim)
+
+        self.assertNotIn("Veyra", leak["narration"])
+        self.assertTrue(hidden["hidden"])
+        self.assertNotIn("Ben Taren", wrong_speaker["narration"])
+        self.assertNotIn("anahtarını sana verdi", fake_action["narration"])
+        self.assertEqual(session.world_state["inventory"], inventory_before)
+        self.assertEqual(session.world_state["doors"], doors_before)
+        for record in (leak, wrong_speaker, fake_action):
+            self.assertTrue(record["protected_fields_unchanged"], record)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,42 @@
+[
+  {
+    "step": "G1 ask the guard and sit on a chair (real compound action)",
+    "input": "Muhafıza soruyorum ve sandalyeye oturuyorum.",
+    "interaction_mode": "do",
+    "npc_speech_env": "<unset>",
+    "http_status": 200,
+    "narration": "Bu konuda duyduğun hiçbir söz sağlam görünmüyor; doğrusunu öğrenmek için biraz daha dinlemen gerekecek.",
+    "turn_outcome": {
+      "action": "interaction",
+      "status": "recorded",
+      "kind": null,
+      "target_name": null,
+      "found": null,
+      "place_created": null
+    },
+    "action": "interaction",
+    "action_status": "recorded",
+    "npc_id": null,
+    "state_changes": [
+      "world.interaction_adventure_v1"
+    ],
+    "telemetry": {
+      "intent_model_calls": 0,
+      "narration_model_calls": 1,
+      "total_model_calls": 1,
+      "intent_source": "python_compound_plan",
+      "narration_source": "deterministic_fallback",
+      "fallback_reason": "UNVERIFIED_LORE_CLAIM",
+      "narration_validation_result": "python_fallback",
+      "resolved_action_type": "interaction"
+    },
+    "client_chat_calls": 1,
+    "result_model_calls": null,
+    "latency_ms": 73,
+    "character_unchanged": true,
+    "character_diff_keys": [],
+    "protected_fields_unchanged": true,
+    "npc_count": 1,
+    "location_count": 4
+  }
+]
