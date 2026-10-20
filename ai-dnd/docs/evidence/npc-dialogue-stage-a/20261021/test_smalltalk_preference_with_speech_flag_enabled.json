@@ -1,0 +1,78 @@
+[
+  {
+    "step": "E1 preference question, speech=1, mode=do",
+    "input": "Dinlenirken yalnız kalmayı mı, sohbet etmeyi mi tercih edersin?",
+    "interaction_mode": "do",
+    "npc_speech_env": "1",
+    "http_status": 200,
+    "narration": "Marek sana dönüyor. “Seni dinliyorum,” der.",
+    "turn_outcome": {
+      "action": "dialogue",
+      "status": "conversation_started",
+      "kind": null,
+      "target_name": null,
+      "found": null,
+      "place_created": null
+    },
+    "action": "dialogue",
+    "action_status": "conversation_started",
+    "npc_id": "npc_stage_a_guard",
+    "state_changes": [],
+    "telemetry": {
+      "intent_model_calls": 0,
+      "narration_model_calls": 0,
+      "total_model_calls": 0,
+      "intent_source": "deterministic",
+      "narration_source": "deterministic_system",
+      "fallback_reason": null,
+      "narration_validation_result": "accepted",
+      "resolved_action_type": "dialogue"
+    },
+    "client_chat_calls": 0,
+    "result_model_calls": null,
+    "latency_ms": 85,
+    "character_unchanged": true,
+    "character_diff_keys": [],
+    "protected_fields_unchanged": true,
+    "npc_count": 1,
+    "location_count": 4
+  },
+  {
+    "step": "E2 preference question, speech=1, mode=say",
+    "input": "Dinlenirken yalnız kalmayı mı, sohbet etmeyi mi tercih edersin?",
+    "interaction_mode": "say",
+    "npc_speech_env": "1",
+    "http_status": 200,
+    "narration": "Marek sana dönüyor. “Seni dinliyorum,” der.",
+    "turn_outcome": {
+      "action": "dialogue",
+      "status": "conversation_started",
+      "kind": null,
+      "target_name": null,
+      "found": null,
+      "place_created": null
+    },
+    "action": "dialogue",
+    "action_status": "conversation_started",
+    "npc_id": "npc_stage_a_guard",
+    "state_changes": [],
+    "telemetry": {
+      "intent_model_calls": 0,
+      "narration_model_calls": 0,
+      "total_model_calls": 0,
+      "intent_source": "deterministic",
+      "narration_source": "deterministic_system",
+      "fallback_reason": null,
+      "narration_validation_result": "accepted",
+      "resolved_action_type": "dialogue"
+    },
+    "client_chat_calls": 0,
+    "result_model_calls": null,
+    "latency_ms": 79,
+    "character_unchanged": true,
+    "character_diff_keys": [],
+    "protected_fields_unchanged": true,
+    "npc_count": 1,
+    "location_count": 4
+  }
+]

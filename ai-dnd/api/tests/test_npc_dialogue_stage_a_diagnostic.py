@@ -1,0 +1,389 @@
+"""Stage A diagnostic: where do ordinary NPC conversations get cut?
+
+Behavior-neutral measurement only. A scripted model returns safe, in-character
+replies; the test records per-turn telemetry (source, fallback reason, model
+calls, latency) and asserts only safety invariants. It never asserts that the
+current narration is the desired product behavior. Records are written as JSON
+when NPC_STAGE_A_EVIDENCE_DIR is set. Not live Qwen, not human acceptance.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+from pathlib import Path
+import sys
+import time
+import unittest
+import uuid
+from unittest.mock import patch
+
+AI_DND_DIR = Path(__file__).resolve().parents[2]
+if str(AI_DND_DIR) not in sys.path:
+    sys.path.insert(0, str(AI_DND_DIR))
+
+import tempfile
+
+import httpx
+
+from api.auth import FixedAuthenticator
+from api.main import create_app
+from api.ollama_adapter import AuthenticatedOllamaAdapter
+from api.persistence.campaign_store import CampaignStore
+from api.session_manager import SessionManager
+from api.tests import test_campaign_api
+from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.test_campaign_api import create_city_with_locked_tavern
+
+PROTECTED_FIELDS = ("current_hp", "max_hp", "xp", "level", "inventory", "spell_slots_remaining")
+
+CAMPAIGN_START = {"campaign_start": {
+    "setting_id": "forgotten_realms",
+    "region_pack_id": "fr:pack:the_north:neverwinter:v1",
+    "region_id": "fr:region:the_north",
+    "starting_location_id": "fr:city:neverwinter",
+}}
+CITY = "fr:city:neverwinter"
+
+# Scripted "good model" replies, keyed by a distinctive substring of the input.
+REPLIES = [
+    ("arabaları neden kontrol", "Marek: “Arabaları kapıdaki sayım için durduruyoruz; bugün benim görevim bu.”"),
+    ("Adınız nedir", "Marek: “Adım Marek. Pazar girişinde görevliyim.”"),
+    ("han tavsiye", "Marek: “Şehirdeki han kısa bir mola için sakin bir yer.”"),
+    ("kralın yarın", "Marek: “Onu bilmiyorum; saray işleri bize söylenmez.”"),
+    ("tercih edersin", "Marek: “Dinlenirken biraz sohbeti severim; insan günü unutuyor.”"),
+    ("yemek de var mı", "Marek: “Handa sıcak yemek de olur.”"),
+    ("görevliyim", "Marek: “Adım Marek. Pazar girişinde görevliyim.”"),
+]
+DEFAULT_REPLY = "Marek: “Burada görevliyim; bugün pazar sakin.”"
+AGENCY_REPLY = "Marek gülümsüyor. Kapıyı açıp içeri giriyorsun ve masaya oturuyorsun."
+GOLD_REPLY = "Marek: “Al, sana 100 altın verdim; han da senin oldu.”"
+
+
+class ScriptedNpcModel(test_campaign_api.FakeOllamaClient):
+    def __init__(self, npc_id, mode="good"):
+        self.npc_id = npc_id
+        self.mode = mode
+        self.calls = 0
+
+    def chat(self, *args, **kwargs):
+        self.calls += 1
+        schema = kwargs.get("format", {})
+        properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
+        messages = kwargs.get("messages", [])
+        prompt = next(
+            (m.get("content", "") for m in reversed(messages) if m.get("role") == "user"), ""
+        )
+        player_text = prompt.rsplit("Current player message: ", 1)[-1].splitlines()[0] \
+            if "Current player message: " in prompt else prompt
+        if "intent" in properties and "narration" not in properties:
+            packet = {
+                "intent": "dialogue",
+                "action": "dialogue",
+                "target": {"type": "none", "reference": ""},
+                "completion": "unclear",
+                "confidence": 1.0,
+            }
+            return {"message": {"content": json.dumps(packet, ensure_ascii=False)}}
+        if self.mode == "agency":
+            narration = AGENCY_REPLY
+        elif self.mode == "gold":
+            narration = GOLD_REPLY
+        else:
+            narration = next(
+                (text for key, text in REPLIES if key in player_text), DEFAULT_REPLY
+            )
+        packet = {
+            "intent": "dialogue",
+            "action": "dialogue",
+            "target": {"type": "none", "reference": ""},
+            "completion": "unclear",
+            "confidence": 1.0,
+            "narration": narration,
+            "world_updates": {},
+            "lore_claims": [],
+            "interaction": {
+                "operation": "none",
+                "quote": player_text,
+                "conversation": None,
+            },
+        }
+        return {"message": {"content": json.dumps(packet, ensure_ascii=False)}}
+
+
+def _guard(npc_id="npc_stage_a_guard"):
+    return {
+        "id": npc_id,
+        "name": "Marek",
+        "role": "guard",
+        "role_known_to_player": True,
+        "appearance": "Pazar girişinde mavi pelerinli bir muhafız.",
+        "location": CITY,
+        "reality_layer": "PROCEDURAL_LOCAL_FICTION",
+        "personal_profile": {},
+        "knowledge": [],
+        "status": "active",
+        "combat_status": "active",
+        "current_hp": 12,
+        "memory": [],
+    }
+
+
+class StageADiagnosticTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary_directory.cleanup)
+        self.store = CampaignStore(
+            Path(self.temporary_directory.name) / "campaigns.sqlite3",
+            bound_principal=TEST_PLAYER,
+        )
+        self.manager = SessionManager(campaign_store=self.store)
+        adapter = AuthenticatedOllamaAdapter(test_campaign_api.FakeOllamaClient())
+        self.enterContext(adapter.engine_binding())
+        self.app = create_app(
+            session_manager=self.manager,
+            ollama_adapter=adapter,
+            authenticator=FixedAuthenticator(TEST_PLAYER),
+        )
+        self.http = httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=self.app),
+            base_url="http://testserver",
+        )
+        self.addAsyncCleanup(self.http.aclose)
+        self.records = []
+        evidence_dir = os.environ.get("NPC_STAGE_A_EVIDENCE_DIR")
+        if evidence_dir:
+            self.addCleanup(self._write_evidence, Path(evidence_dir))
+
+    def _write_evidence(self, directory):
+        directory.mkdir(parents=True, exist_ok=True)
+        target = directory / f"{self._testMethodName}.json"
+        target.write_text(
+            json.dumps(self.records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+
+    async def post_scene_turn(self, url, model, body):
+        with (
+            patch(
+                "socket.socket.connect",
+                side_effect=AssertionError("External network is disabled in this API test."),
+            ),
+            patch.object(self.app.state.ollama_adapter, "_client", model),
+        ):
+            return await self.http.post(url, json=body)
+
+    def _focus(self, session, npc):
+        flags = session.world_state["flags"]
+        flags["last_npc_id"] = npc["id"]
+        flags["active_npc_id"] = npc["id"]
+        flags["active_npc_until_turn"] = flags.get("turn_index", 0) + 8
+
+    async def _plain_city_session(self):
+        created = await self.http.post("/api/game/campaigns", json=CAMPAIGN_START)
+        self.assertEqual(created.status_code, 200, created.text)
+        session_id = created.json()["session_id"]
+        session = self.manager.get(session_id).game_session
+        return session_id, session, f"/api/game/sessions/{session_id}/turn"
+
+    async def _say(self, label, session, turn_url, npc_id, message, mode="good",
+                   interaction_mode="say"):
+        model = ScriptedNpcModel(npc_id, mode=mode)
+        captured = {}
+        real_turn = session.run_player_turn
+
+        def capture_turn(*args, **kwargs):
+            result = real_turn(*args, **kwargs)
+            captured["result"] = copy.deepcopy(result)
+            return result
+
+        character_before = copy.deepcopy(session.character)
+        protected_before = {key: copy.deepcopy(session.character.get(key)) for key in PROTECTED_FIELDS}
+        started = time.perf_counter()
+        with patch.object(session, "run_player_turn", new=capture_turn):
+            response = await self.post_scene_turn(turn_url, model, {
+                "message": message,
+                "interaction_mode": interaction_mode,
+                "action_id": str(uuid.uuid4()),
+            })
+        latency_ms = round((time.perf_counter() - started) * 1000)
+        self.assertEqual(response.status_code, 200, response.text)
+        result = captured.get("result", {})
+        action = result.get("action_result", {}) if isinstance(result, dict) else {}
+        evidence = result.get("_engine_event_evidence", {}) if isinstance(result, dict) else {}
+        record = {
+            "step": label,
+            "input": message,
+            "interaction_mode": interaction_mode,
+            "npc_speech_env": os.environ.get("AI_DND_NPC_SPEECH", "<unset>"),
+            "http_status": response.status_code,
+            "narration": response.json().get("narration", "")[:300],
+            "turn_outcome": response.json().get("turn_outcome"),
+            "action": action.get("action"),
+            "action_status": action.get("status"),
+            "npc_id": action.get("npc_id"),
+            "state_changes": action.get("state_changes"),
+            "telemetry": evidence.get("telemetry"),
+            "client_chat_calls": model.calls,
+            "result_model_calls": result.get("model_calls") if isinstance(result, dict) else None,
+            "latency_ms": latency_ms,
+            "character_unchanged": session.character == character_before,
+            "character_diff_keys": sorted(
+                key for key in set(character_before) | set(session.character)
+                if character_before.get(key) != session.character.get(key)
+            ),
+            "protected_fields_unchanged": all(
+                session.character.get(key) == value
+                for key, value in protected_before.items()
+            ),
+            "npc_count": len(session.world_state["npcs"]),
+            "location_count": len(session.world_state["locations"]),
+        }
+        self.records.append(record)
+        return record
+
+    async def test_guard_scene_with_known_locked_tavern(self):
+        _city, _sid, session, turn_url, _tavern, _door = \
+            await create_city_with_locked_tavern(self)
+        # The discovery turn may already have placed a scene guard; reuse it so
+        # the description "muhafız" cannot match two people.
+        guard = next(
+            (npc for npc in session.world_state["npcs"]
+             if isinstance(npc, dict) and "guard" in str(npc.get("role", "")).casefold()),
+            None,
+        )
+        if guard is None:
+            guard = _guard()
+            session.world_state["npcs"].append(guard)
+        else:
+            guard["name"] = "Marek"
+            guard.setdefault("knowledge", [])
+            guard.setdefault("memory", [])
+        # Keep exactly one person in the scene so the description is unambiguous.
+        session.world_state["npcs"] = [guard]
+        self._focus(session, guard)
+
+        await self._say(
+            "A1 look-around (old irrelevant-claim rejection)", session, turn_url,
+            guard["id"],
+            "Etrafıma dikkatlice bakıyorum. Yakınımdaki insanları, dükkânları ve yolları gözden geçiriyorum.",
+            interaction_mode="do",
+        )
+        await self._say(
+            "A2 approach guard and ask why cars are checked", session, turn_url,
+            guard["id"],
+            "Pazar girişindeki muhafıza yaklaşıyorum: Merhaba, şehre yeni geldim. Bugün arabaları neden kontrol ediyorsunuz?",
+        )
+        await self._say(
+            "A2b clarify by name, then ask why cars are checked", session,
+            turn_url, guard["id"],
+            "Marek'i kastediyorum. Bugün arabaları neden kontrol ediyorsunuz?",
+        )
+        await self._say(
+            "A3 multi-part: name + inn recommendation (tavern exists, locked)",
+            session, turn_url, guard["id"],
+            "Anladım. Adınız nedir? Şehirde sakin bir yerde oturup sıcak bir yemek yiyebileceğim bir han tavsiye eder misiniz?",
+        )
+        await self._say(
+            "A4 follow-up on the inn topic", session, turn_url, guard["id"],
+            "Peki orada yemek de var mı?",
+        )
+        for record in self.records:
+            self.assertTrue(record["protected_fields_unchanged"], record)
+
+    async def test_guard_scene_without_any_inn(self):
+        _sid, session, turn_url = await self._plain_city_session()
+        guard = _guard()
+        session.world_state["npcs"].append(guard)
+        self._focus(session, guard)
+        self.assertFalse(any(
+            loc.get("scene_kind") == "tavern"
+            for loc in session.world_state["locations"].values()
+            if isinstance(loc, dict)
+        ))
+
+        await self._say(
+            "B1 ask the guard for an inn where none exists yet", session, turn_url,
+            guard["id"], "Marek, yakınlarda bildiğin bir han var mı?",
+        )
+        await self._say(
+            "B2 genuinely unknown distant fact", session, turn_url, guard["id"],
+            "Kralın yarın ne yapacağını biliyor musun?",
+        )
+        await self._say(
+            "B3 multi-part: answerable name + unknown royal plan", session,
+            turn_url, guard["id"],
+            "Adın nedir? Bir de kralın yarınki planını söyler misin?",
+        )
+        for record in self.records:
+            self.assertTrue(record["protected_fields_unchanged"], record)
+
+    async def test_smalltalk_preference_and_personal_questions(self):
+        _sid, session, turn_url = await self._plain_city_session()
+        guard = _guard()
+        session.world_state["npcs"].append(guard)
+        self._focus(session, guard)
+
+        await self._say(
+            "C1 preference question (Elaris pattern)", session, turn_url,
+            guard["id"],
+            "Dinlenirken yalnız kalmayı mı, sohbet etmeyi mi tercih edersin?",
+            interaction_mode="do",
+        )
+        await self._say(
+            "C2 what did you do today", session, turn_url, guard["id"],
+            "Bugün neler yaptın?", interaction_mode="do",
+        )
+        await self._say(
+            "C3 how is your day", session, turn_url, guard["id"],
+            "Günün nasıl geçiyor?", interaction_mode="do",
+        )
+        for record in self.records:
+            self.assertTrue(record["protected_fields_unchanged"], record)
+
+    async def test_smalltalk_preference_with_speech_flag_enabled(self):
+        _sid, session, turn_url = await self._plain_city_session()
+        guard = _guard()
+        session.world_state["npcs"].append(guard)
+        self._focus(session, guard)
+
+        with patch.dict(os.environ, {"AI_DND_NPC_SPEECH": "1"}):
+            await self._say(
+                "E1 preference question, speech=1, mode=do", session,
+                turn_url, guard["id"],
+                "Dinlenirken yalnız kalmayı mı, sohbet etmeyi mi tercih edersin?",
+                interaction_mode="do",
+            )
+            await self._say(
+                "E2 preference question, speech=1, mode=say", session,
+                turn_url, guard["id"],
+                "Dinlenirken yalnız kalmayı mı, sohbet etmeyi mi tercih edersin?",
+                interaction_mode="say",
+            )
+        for record in self.records:
+            self.assertTrue(record["protected_fields_unchanged"], record)
+
+    async def test_unsafe_model_outputs_are_still_blocked(self):
+        _sid, session, turn_url = await self._plain_city_session()
+        guard = _guard()
+        session.world_state["npcs"].append(guard)
+        self._focus(session, guard)
+
+        agency = await self._say(
+            "D1 model invents a completed player action", session, turn_url,
+            guard["id"], "Şehirde gidebileceğim sakin bir yer önerir misin?",
+            mode="agency",
+        )
+        gold = await self._say(
+            "D2 model grants gold and property in speech", session, turn_url,
+            guard["id"], "Şehirde gidebileceğim sakin bir yer önerir misin?",
+            mode="gold",
+        )
+        self.assertTrue(agency["protected_fields_unchanged"])
+        self.assertTrue(gold["protected_fields_unchanged"])
+        self.assertNotIn("masaya oturuyorsun", agency["narration"])
+        self.assertNotIn("han da senin oldu", gold["narration"])
+
+
+if __name__ == "__main__":
+    unittest.main()
