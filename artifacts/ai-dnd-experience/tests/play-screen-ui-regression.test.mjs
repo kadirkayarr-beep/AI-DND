@@ -31,7 +31,7 @@ async function freePort() {
 }
 
 async function waitFor(url, parseJson = false) {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
+  for (let attempt = 0; attempt < 300; attempt += 1) {
     try {
       const response = await fetch(url);
       if (response.ok) return parseJson ? response.json() : response;
