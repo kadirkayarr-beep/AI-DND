@@ -1,0 +1,211 @@
+/* A2.2 draft A. Every colour, face and size comes from the [data-kitap-*] tokens in src/index.css; no literals.
+   Unlayered like kitap.css, so it wins over the Tailwind utilities of src/components/ui. */
+
+.a22 { min-height: 100vh; background: var(--masa-zemin); color: var(--murekkep); font-family: var(--kitap-yazi); }
+.a22-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Draft control (not part of the design) ---------- */
+/* A closed one-line row above the book, top right; opened, it pushes the book down instead of covering it. */
+.a22-denetim-sira { display: flex; justify-content: flex-end; padding: var(--bosluk-2) var(--bosluk-4) 0; }
+.a22-denetim { max-width: 100%; color: var(--masa-yazi); font-size: var(--etiket-boy); background-color: var(--masa-zemin); border: 1px dashed var(--masa-yazi); border-radius: var(--kose); }
+.a22-denetim-dugme { display: flex; align-items: center; gap: var(--bosluk-2); min-height: var(--dokunma); padding: 0 var(--bosluk-3); margin-left: auto; font: inherit; color: var(--masa-yazi); background: none; border: 0; cursor: pointer; }
+.a22-denetim-dugme svg { width: 16px; height: 16px; }
+.a22-denetim-dugme[data-state='open'] svg { transform: rotate(180deg); }
+.a22-denetim-dugme:focus-visible { outline: 2px solid var(--masa-yazi); outline-offset: 2px; }
+.a22-denetim-icerik { display: grid; gap: var(--bosluk-1); padding: 0 var(--bosluk-3) var(--bosluk-3); }
+.a22-denetim-satir { display: flex; align-items: center; gap: var(--bosluk-2); flex-wrap: wrap; }
+.a22-denetim-satir > span { min-width: 72px; }
+.a22-denetim .kitap-secici { flex-wrap: wrap; }
+.a22-denetim .kitap-secenek { color: var(--masa-yazi); font-size: var(--etiket-boy); }
+.a22-denetim .kitap-secenek:hover, .a22-denetim .kitap-secenek[data-state='on'] { color: var(--masa-yazi); border-bottom-color: var(--masa-yazi); }
+.a22-denetim .kitap-secenek:focus-visible { outline-color: var(--masa-yazi); }
+
+/* ---------- Book: grows with the step, the window scrolls (no scroll trap inside a page) ---------- */
+.a22-kitap { position: relative; }
+.a22 .kitap-cilt { height: auto; min-height: clamp(560px, calc(100dvh - 150px), 1120px); }
+.a22 .kitap-cilt { display: flex; flex-direction: column; }
+.a22 .kitap-sayfalar { flex: 1 0 auto; height: auto; }
+.a22 .kitap-sayfa-ic { flex: 1 0 auto; min-height: auto; }
+.a22 .kitap-sayfa-sol .kitap-sayfa-ic { padding-bottom: var(--bosluk-7); }
+
+/* Night lamp: the eight step tabs reach the spine, so the lamp stands over the left page instead of covering them. */
+.a22 .kitap-lamba { left: calc(22% - var(--lamba-en) * 0.692); }
+
+/* Step strip: the bookmark tabs, one row. */
+.a22-serit { flex-wrap: nowrap; }
+.a22-ayrac { display: inline-flex; align-items: center; gap: var(--bosluk-1); padding: 0 var(--bosluk-2); white-space: nowrap; }
+.a22-ayrac-simge { width: 14px; height: 14px; }
+.a22-ayrac-bitti .a22-ayrac-simge { color: var(--hakem); }
+.a22-ayrac-kilitli[data-disabled], .a22-ayrac-kilitli:disabled { opacity: 1; color: var(--soluk); border-style: dashed; cursor: not-allowed; }
+
+/* ---------- Left page: character summary ---------- */
+.a22-ozet { position: sticky; top: var(--bosluk-4); display: flex; flex-direction: column; gap: var(--bosluk-5); }
+.a22-ozet-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bosluk-3) var(--bosluk-6); }
+.a22-ozet-dort { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.a22-alan { min-width: 0; }
+.a22-alan-deger { display: flex; align-items: flex-end; min-height: 38px; padding-bottom: 2px; border-bottom: 1px solid var(--cizgi); }
+.a22-sonra { font-size: var(--etiket-boy); font-style: italic; line-height: 1.25; color: var(--soluk); }
+.a22-can { display: flex; align-items: center; gap: var(--bosluk-2); min-width: 0; }
+.a22-yetenekler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--bosluk-3); }
+.a22-yetenek { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding-top: var(--bosluk-1); border-top: 1px solid var(--cizgi); }
+.a22-yetenek-puan { font-size: calc(var(--el) * 1.3); line-height: 1.15; white-space: nowrap; }
+.a22-yetenek-artis { color: var(--hakem); }
+.a22-yetenek-deg { font-size: var(--etiket-boy); color: var(--soluk); }
+.a22-ozet-liste { display: flex; flex-direction: column; gap: var(--bosluk-1); }
+.a22-ozet-liste p { margin: 0; }
+.a22-ozet-alt { margin: 0; font-size: var(--kenar-boy); color: var(--soluk); }
+.a22-ozet-buyuler { display: grid; gap: calc(var(--bosluk-1) / 2); margin: 0; padding: 0; list-style: none; }
+.a22-ozet-buyuler li { display: flex; align-items: baseline; gap: var(--bosluk-3); }
+.a22-ozet-sv { min-width: 2.6em; font-size: var(--etiket-boy); color: var(--soluk); }
+
+/* ---------- Right page: the step ---------- */
+.a22-adim { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--bosluk-5); }
+.a22-giris { margin-top: calc(var(--bosluk-2) * -1); }
+.a22-bolum, .a22-seviye-bolumu { display: flex; flex-direction: column; gap: var(--bosluk-5); }
+.a22-seviye-bolumu { padding-top: var(--bosluk-3); }
+.a22-seviye { display: flex; align-items: center; gap: var(--bosluk-3); margin: 0; font-weight: 400; }
+.a22-seviye-el { font-family: var(--el-aile); font-size: calc(var(--el) * 1.45); line-height: 1.1; }
+.a22-seviye::after { content: ''; flex: 1 1 auto; border-top: 1px solid var(--cizgi); }
+
+.a22-blok { display: flex; flex-direction: column; gap: var(--bosluk-3); margin: 0 calc(var(--bosluk-3) * -1); padding: var(--bosluk-2) var(--bosluk-3); border-radius: var(--kose); scroll-margin-top: var(--bosluk-4); }
+.a22-blok:focus { outline: none; }
+.a22-blok-vurgu { background-color: var(--sayfa2); box-shadow: inset 3px 0 0 var(--mum); }
+.a22-blok-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--bosluk-1) var(--bosluk-4); padding-bottom: var(--bosluk-1); border-bottom: 1px solid var(--cizgi); }
+.a22-blok-baslik { margin: 0; font-size: calc(var(--govde) * 1.08); font-weight: 600; line-height: 1.25; }
+.a22-sayac { display: inline-flex; align-items: center; gap: var(--bosluk-1); font-family: var(--el-aile); font-size: var(--el); white-space: nowrap; color: var(--soluk); }
+.a22-sayac svg { width: 18px; height: 18px; }
+.a22-sayac-tam { color: var(--hakem); }
+.a22-not { margin: 0; font-size: var(--kenar-boy); line-height: 1.45; color: var(--soluk); }
+.a22-kenar { margin: 0; font-size: var(--kenar-boy); font-style: italic; color: var(--hakem); }
+.a22-kenar .kitap-rozet { display: inline-flex; margin-right: var(--bosluk-1); vertical-align: -2px; }
+.a22-sinir { margin: 0; padding: 2px 0 2px var(--bosluk-3); font-size: var(--kenar-boy); border-left: 2px solid var(--cizgi); }
+.a22-sinir-uyari { border-left-color: var(--muhur); background-color: var(--sayfa2); }
+.a22-eksik { display: flex; align-items: center; gap: var(--bosluk-1); margin: 0; font-size: var(--kenar-boy); color: var(--mum); }
+.a22-eksik svg { flex: 0 0 auto; width: 16px; height: 16px; }
+.a22-sessiz { margin: 0; font-family: var(--el-aile); font-size: var(--el); line-height: 1.35; color: var(--soluk); }
+.a22-bos { margin: 0; font-style: italic; font-size: var(--kenar-boy); color: var(--soluk); }
+
+/* Search and filter for long spell lists. */
+.a22-araclar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bosluk-2) var(--bosluk-5); }
+.a22-arama { display: flex; align-items: center; gap: var(--bosluk-2); flex: 1 1 200px; min-height: var(--dokunma); border-bottom: 1px solid var(--soluk); color: var(--soluk); }
+.a22-arama svg { flex: 0 0 auto; width: 18px; height: 18px; }
+.a22-arama:focus-within { outline: 2px solid var(--murekkep); outline-offset: 3px; }
+.a22-arama-girdi { height: var(--dokunma); padding: 0; font-family: var(--kitap-yazi); font-size: var(--kenar-boy); color: var(--murekkep); background: none; border: 0; border-radius: 0; box-shadow: none; }
+.a22-arama-girdi:focus-visible { outline: none; box-shadow: none; }
+.a22-arama-girdi::placeholder { color: var(--soluk); opacity: 1; }
+.a22-suzgec { flex-wrap: wrap; }
+
+/* ---------- Selection cards: paper slips; the chosen one carries the wax stamp ---------- */
+.a22-kartlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bosluk-3); }
+.a22-kart {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: calc(var(--bosluk-1) / 2);
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: calc(var(--dokunma) + var(--bosluk-3));
+  padding: var(--bosluk-2) var(--bosluk-4) var(--bosluk-3) var(--bosluk-3);
+  font-family: var(--kitap-yazi);
+  font-size: var(--govde);
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  color: var(--murekkep);
+  background-color: var(--sayfa);
+  background-image: var(--tane);
+  background-size: 256px 256px;
+  background-blend-mode: var(--tane-karisim);
+  border: 1px solid var(--cizgi);
+  border-radius: var(--kose);
+  box-shadow: 0 1px 0 var(--kenar-koyu);
+  cursor: pointer;
+}
+.a22-kart:hover, .a22-kart[data-state='on'] { color: var(--murekkep); background-color: var(--sayfa); border-color: var(--soluk); }
+.a22-kart:focus-visible, .a22-kart:has(:focus-visible) { outline: 2px solid var(--murekkep); outline-offset: 3px; box-shadow: none; }
+.a22-kart-secili, .a22-kart-secili:hover { border-color: var(--murekkep); box-shadow: inset 0 0 0 1px var(--murekkep), 0 1px 0 var(--kenar-koyu); }
+.a22-kart-radyo { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; border-radius: 0; cursor: pointer; }
+.a22-kart-ad { padding-right: var(--bosluk-3); font-size: calc(var(--govde) * 0.95); font-weight: 600; line-height: 1.25; }
+.a22-kart-aciklama { font-size: var(--kenar-boy); line-height: 1.35; color: var(--soluk); }
+.a22-kart-secili .a22-kart-aciklama { color: var(--murekkep); }
+.a22-kart-alt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bosluk-1) var(--bosluk-2); margin-top: 2px; }
+.a22-kart-kilit, .a22-kart-neden { display: inline-flex; align-items: center; gap: var(--bosluk-1); font-size: var(--kenar-boy); font-style: italic; color: var(--hakem); }
+.a22-kart .a22-kart-kilit svg { width: 14px; height: 14px; }
+/* "Henüz oyunda işlemiyor": a quiet pencil note with an hourglass, not a boxed label on 23 cards. */
+.a22-kart .kitap-rozet, .a22-kenar .kitap-rozet { gap: var(--bosluk-1); max-width: 100%; padding: 0; white-space: normal; text-align: left; font-style: italic; color: var(--soluk); border: 0; }
+.a22-kart .kitap-rozet svg, .a22-kenar .kitap-rozet svg { flex: 0 0 auto; width: 13px; height: 13px; }
+/* A one-spell level pick, folded to the chosen card. */
+.a22-katli { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bosluk-3) var(--bosluk-4); }
+.a22-katli .a22-kart-sabit { flex: 0 1 280px; cursor: default; }
+.a22-kart-damga { position: absolute; top: -12px; right: -10px; transform: rotate(-12deg); pointer-events: none; }
+.a22-kart-damga:empty { display: none; }
+.a22-kart .kitap-damga { width: 34px; height: 34px; }
+/* Owned already: printed into the page, not a choice. */
+.a22-kart-kilitli, .a22-kart-kilitli:hover { background-color: var(--sayfa2); background-image: none; border-color: var(--cizgi); box-shadow: none; cursor: default; }
+/* Faded: limit full, or a conflict whose reason is written on the card. */
+.a22-kart-soluk, .a22-kart-cakisma, .a22-kart-soluk:hover, .a22-kart-cakisma:hover { background-color: var(--saydam); background-image: none; border-style: dashed; border-color: var(--soluk); box-shadow: none; cursor: not-allowed; }
+.a22-kart-soluk .a22-kart-ad, .a22-kart-cakisma .a22-kart-ad, .a22-kart-soluk .a22-kart-aciklama, .a22-kart-cakisma .a22-kart-aciklama { color: var(--soluk); }
+.a22-kart-uyari, .a22-kart-uyari:hover { border-style: solid; border-color: var(--muhur); }
+.a22-onay-sira { display: flex; }
+.a22-onay-karti { width: 100%; max-width: 560px; }
+.a22-asi-kip { max-width: 560px; }
+
+/* Loading and error, inside the block; the rest of the page stays usable. */
+.a22-iskelet { display: flex; flex-direction: column; gap: var(--bosluk-3); }
+.a22-kart-iskelet, .a22-kart-iskelet:hover { gap: var(--bosluk-2); min-height: 72px; border-color: var(--cizgi); cursor: default; }
+.a22-iskelet-cizgi { width: 70%; height: 14px; background-color: var(--sayfa2); border-radius: 2px; }
+.a22-iskelet-kisa { width: 45%; }
+.a22-hata { display: flex; flex-direction: column; align-items: flex-start; gap: var(--bosluk-2); padding: var(--bosluk-3) var(--bosluk-4); border: 1px dashed var(--soluk); border-radius: var(--kose); }
+.a22-hata .kitap-p { display: flex; align-items: center; }
+.a22-hata-simge { flex: 0 0 auto; width: 18px; height: 18px; margin-right: var(--bosluk-2); color: var(--muhur); }
+
+.a22-kapsam { padding: var(--bosluk-1) 0 var(--bosluk-1) var(--bosluk-4); border-left: 2px solid var(--hakem); }
+
+/* Footer: what is missing is written beside the button and leads to its block. */
+.a22-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bosluk-3) var(--bosluk-5); margin-top: auto; padding-top: var(--bosluk-4); border-top: 3px double var(--cizgi); }
+.a22-alt-dugmeler { display: flex; gap: var(--bosluk-2); margin-left: auto; }
+.a22-eksik-bag { min-height: var(--dokunma); padding: 0 2px; font: inherit; font-size: var(--kenar-boy); text-align: left; color: var(--mum); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.a22-eksik-bag:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 2px; }
+.a22-eksik-daha { color: var(--soluk); }
+.a22-tamam { display: flex; align-items: center; gap: var(--bosluk-1); margin: 0; font-size: var(--kenar-boy); font-style: italic; color: var(--hakem); }
+.a22-tamam svg { width: 16px; height: 16px; }
+
+/* Phone summary: closed by default at the top of the step. */
+.a22-dar-ozet { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .a22-dokunuldu .a22-kart-damga .kitap-damga { animation: a22-damga-bas 200ms ease-out both; }
+  .a22-blok { transition: background-color 300ms ease-out; }
+}
+@keyframes a22-damga-bas { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .a22-iskelet-cizgi { animation: none; }
+}
+
+@media (max-width: 1179px) {
+  .a22-kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .a22-denetim-sira { padding: var(--bosluk-1) var(--bosluk-2) 0; }
+  .a22 .kitap-cilt { height: auto; min-height: 600px; }
+  .a22-serit { left: 8px; right: 8px; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .a22-ayrac { flex: 0 0 auto; }
+  .a22-kartlar { grid-template-columns: minmax(0, 1fr); }
+  .a22-ozet { position: static; }
+  .a22-ozet-dort { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a22-yetenekler { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .a22-dar-ozet { display: block; border: 1px solid var(--cizgi); border-radius: var(--kose); }
+  .a22-dar-ozet-dugme { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--dokunma); padding: 0 var(--bosluk-3); font: inherit; font-size: var(--govde); font-style: italic; color: var(--murekkep); background: none; border: 0; cursor: pointer; }
+  .a22-dar-ozet-dugme svg { width: 18px; height: 18px; }
+  .a22-dar-ozet-dugme[data-state='open'] svg { transform: rotate(180deg); }
+  .a22-dar-ozet-dugme:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 2px; }
+  .a22-dar-ozet-icerik { padding: var(--bosluk-1) var(--bosluk-3) var(--bosluk-4); }
+  .a22-alt { flex-direction: column; align-items: stretch; }
+  .a22-alt-dugmeler { flex-direction: column; margin-left: 0; }
+  .a22-alt-dugmeler .kitap-dugme { width: 100%; justify-content: center; }
+}

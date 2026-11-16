@@ -1,4 +1,5 @@
 import { ClerkProvider } from "@clerk/react";
+import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App";
@@ -9,6 +10,11 @@ import "./index.css";
 
 const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const clerkReturn = clerkReturnUrl(import.meta.env.BASE_URL, window.location.href);
+// A2.2 draft A: development only, opened with ?taslak=a22 before sign-in; the game flow never reaches it.
+const TaslakA22 =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get("taslak") === "a22"
+    ? lazy(() => import("./taslak/a22/taslak-denetimi"))
+    : null;
 
 createRoot(document.getElementById("root")!, {
   // Keeps caught errors off reportError(), which would raise the dev overlay.
@@ -17,7 +23,9 @@ createRoot(document.getElementById("root")!, {
   },
 }).render(
   <ErrorBoundary>
-    {clerkPublishableKey ? (
+    {TaslakA22 ? (
+      <Suspense fallback={null}><TaslakA22 /></Suspense>
+    ) : clerkPublishableKey ? (
       <ClerkProvider
         publishableKey={clerkPublishableKey}
         signInFallbackRedirectUrl={clerkReturn}
