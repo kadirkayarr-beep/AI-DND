@@ -14,6 +14,8 @@
 
 **Gates in this plan:** G0 = spec TM0 (Task 10); G1 = a gate after T1 that the spec does not have (Task 13); G2 = spec TM1, the go/no-go gate (Task 21). The controller's brief calls the last gate "TM2"; the spec's own TM2 (after T3) belongs to Plan 2.
 
+**Owner approval (Kadir, 2026-11-17: "Onaylıyorum"):** this plan; execution method subagent-driven; baselines stored in `C:/Users/Kadir/Desktop/AI-DND-TOOLS/measure/engine-split/`; dev-only install of `coverage` and `ruff` from PyPI plus the slot-venv `.pth` probe (feasibility measured first in Task 9). Execution starts only after Kadir's BM play gate (≥10 min).
+
 ## Global Constraints
 
 - **Precondition 1:** Kadir has played BM for at least 10 minutes and said so. Until then no task starts; the ledger says "oynayış bekliyor".
