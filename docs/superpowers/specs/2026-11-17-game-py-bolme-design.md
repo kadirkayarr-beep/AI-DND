@@ -1,7 +1,7 @@
 # game.py'yi güvenle bölme — tasarım
 
 Tarih: 2026-11-17 (revizyon 2, aynı gün). Taban: `origin/main` 088011b3, `ai-dnd/game.py` 25 050 satır.
-Durum: tasarım; kod değişmedi, test koşulmadı, commit yok. Sahibin onayını bekliyor.
+Durum: tasarım ONAYLANDI (Kadir, 2026-11-17: "Hepsini onaylıyorum" — 14. bölümdeki 11 kararın hepsi öneri yönünde). Kod değişmedi, test koşulmadı.
 İşaretler: **[D]** = kodda satırına bakılarak ya da betikle doğrulandı. **[Y]** = doğrulanmadı.
 
 **Revizyon 2 özeti.** Bağımsız eleştirinin 11 bulgusu kodda tek tek sınandı; **11'i de doğru çıktı ve uygulandı**. Üç sayı benim ölçümümle biraz farklı (regex farkı): işlev içi içe alma 338 / 127 işlev (eleştiri: 347 / 128); para sözcüğü içeren 34 işlevin 26'sının adında para yok (eleştiri: 25); `legacy_debug` altında `game.py`'yi `exec` eden 25 betik (eleştiri: ~20). Kesin sayıları T0 betikleri üretir. Aşama adları değişti: eski taslaktaki A0-A7 → **T0-T7**, M0-M5 → **TM0-TM5** (yeniden tasarım planının A1/A2.2 adlarıyla karışmasın diye).
@@ -300,7 +300,7 @@ Bugünkü adaylar (yalnız ad taramasıyla, 5 işlev, 44 satır): `_filter_unsup
 | Plan uzar, `main`'den uzaklaşır | aşama başına kısa dal ve PR |
 | Beklenti: "spagetti bitti" sanılır | Bu plan yalnız taşır; parçalama sonraki dilimdir (karar 4) |
 
-## 14. Sahibin vermesi gereken kararlar
+## 14. Sahibin kararları (Kadir 2026-11-17: hepsi öneri yönünde onaylandı)
 
 1. **Terminal oyunu ve ikinci kopyalar.** `python game.py` tek gerçek motoru kullansın; "motor dosyası düz `exec`/`runpy` ile ikinci kopya olarak çalıştırılabilir" sözleşmesi **kaldırılsın** mı? Sonuç: terminal giriş kodu küçük bir değişiklik alır, 1 test yeniden yazılır, 1 testin sözleşmesi kalkar (onay listesine "gevşetme" diye girer), `legacy_debug` altındaki 25 eski betik güvenilmez sayılır. **Öneri: evet.** Hayır denirse merkez kuralı güvenli değildir.
 2. **Zamanlama.** Taşıma BM merge'i ve BM oynayışından sonra başlasın. T0 BM beklerken **yalnız birleştirilmemiş dalda** yazılsın; kilitler (boyut mandalı, ad listesi, yama sayımı) `main`'e ancak BM'den sonra ve yeniden üretilerek girsin mi? **Öneri: evet.** Tersi BM'yi CI'da kırar.
