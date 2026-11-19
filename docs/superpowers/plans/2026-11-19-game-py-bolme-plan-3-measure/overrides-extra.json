@@ -64,5 +64,8 @@
  "_has_session": "turn",
  "_SOMEONE_ELSES_PURSE": "coin",
  "_EXPERIMENTAL_NPC_SPEECH_SCHEMA": "schemas",
- "_EXPERIMENTAL_NPC_SPEECH_OPTIONS": "schemas"
+ "_EXPERIMENTAL_NPC_SPEECH_OPTIONS": "schemas",
+ "create_npc_from_ai": "held_plan4",
+ "commit_location_change": "held_plan4",
+ "advance_campaign_time": "held_plan4"
 }

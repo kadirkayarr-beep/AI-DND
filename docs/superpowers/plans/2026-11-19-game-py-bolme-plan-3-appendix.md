@@ -4,22 +4,25 @@ Companion to `docs/superpowers/plans/2026-11-19-game-py-bolme-plan-3.md`. Everyt
 
 ## A. How the lists were made (commands)
 
-The four measurement scripts are committed next to this file in `docs/superpowers/plans/2026-11-19-game-py-bolme-plan-3-measure/`. They are read-only: they never write into `ai-dnd/`. `<AI>` = an `ai-dnd` root, `<M>` = that measure folder, `<OUT>` = an output folder outside `ai-dnd/`.
+The measurement scripts (`module_map.py`, `batches.py`, `t4_checks.py`; fix wave: `money_scan.py`, `walrus_probe.py`) and `overrides-extra.json` are committed next to this file in `docs/superpowers/plans/2026-11-19-game-py-bolme-plan-3-measure/`. They are read-only: they never write into `ai-dnd/`. `<AI>` = an `ai-dnd` root, `<M>` = that measure folder, `<OUT>` = an output folder outside `ai-dnd/`.
 
 ```
 python <M>/module_map.py <AI> <OUT>/map.json <M>/overrides-extra.json --apply-misfits
 python <M>/batches.py    <AI> <OUT>/map.json <OUT>/batches.json 1000
 python <M>/t4_checks.py  <AI> <OUT>/map.json <OUT>/t4-checks.json        # about 2 min
+python <M>/money_scan.py <AI>/.. <OUT>/batches.json                        # two-hop money/death calls (fix wave)
+python <M>/walrus_probe.py <AI>                                            # D-349 M9 shapes (fix wave)
 ```
 
 Under the plan these run as `SLOTPY` script files with the slot's Python 3.13 against `WTROOT` (`/mnt/c/Users/Kadir/Desktop/<WT>/ai-dnd`). `t4_checks.py` reads `docs/engine-split/source-readers.md`, which `slot.sh` does not sync, so the slot copy is not enough.
 
-**Rule (Ruling R1 of the plan).** `game.py` is ordered by topic. `module_map.py` walks the top-level names in file order. An *anchor* name starts a region that runs to the next anchor (the `REGIONS` table in the script: 57 anchors mapped to spec §5 modules). `OVERRIDES` (26, in the script) and `overrides-extra.json` (66) name single exceptions. `NEVER_MOVED` names stay. Then measurement corrects the region guess:
+**Rule (Ruling R1 of the plan).** `game.py` is ordered by topic. `module_map.py` walks the top-level names in file order. An *anchor* name starts a region that runs to the next anchor (the `REGIONS` table in the script: 57 anchors mapped to spec §5 modules). `OVERRIDES` (26, in the script) and `overrides-extra.json` (69: 66 topic exceptions plus the three fix-wave holds below) name single exceptions. `NEVER_MOVED` names stay. Then measurement corrects the region guess:
 - a constant follows its readers' module when every reader sits in one module (`const_moves`; 0 on `b1150df8`);
-- a *misfit* is a non-sensitive function whose engine callers all sit in one other module; with `--apply-misfits` it moves there (18 applied, list at the end of section E);
+- a *misfit* is a non-sensitive function whose engine callers all sit in one other module; with `--apply-misfits` it moves there (19 applied, list at the end of section E);
 - a misfit whose callers are all in `turn` or `new_game` keeps its topic module (`overrides-extra.json`): topic wins over "only the turn core calls it", because Plan 5 moves the turn core and every helper would otherwise land in `turn.py`;
 - `_has_session` → `turn` (session core, Plan 5); `_SOMEONE_ELSES_PURSE` → `coin` (money); `_EXPERIMENTAL_NPC_SPEECH_SCHEMA`, `_EXPERIMENTAL_NPC_SPEECH_OPTIONS` → `schemas`;
 - `sensitive.json` (87 functions) decides the tier: a sensitive name never moves in Plan 3 (Plan 4/5, strong).
+- **Fix-wave holds (2026-11-19, review finding 1; measured with `money_scan.py` in the measure folder):** `create_npc_from_ai` (calls `equipment_economy.give_person_purse`, which writes `world["currency"][npc_id]`), `commit_location_change` (calls `economic_actions.cancel_prepared`) and `advance_campaign_time` (calls `equipment_economy.process_supply_days`, which can return `condition_death`; it also reads `ensure_death_state`, `heal_player`, `stabilize_player`, `_resolve_player_death_turn`) map to `held_plan4` in `overrides-extra.json`. N8 sees only a function's own text, so these two-hop money/death writers pass it (D-355 class). The misfit rule then sends their only-callee helpers `generate_npc_id` and `_ensure_location_entities` to `held_plan4` too. `held_plan4` is not a T4 module, so `batches.py` leaves all five in `game.py` for Plan 4 (strong).
 
 `batches.py` cuts each module's non-sensitive names, in `game.py` file order, into batches of at most 1 000 lines (CAP); a name over CAP is a batch of its own. For each batch it lists three things: the `game.py` import statements the batch's code reads (header); the census `import`/`absent` targets the mover prefixes as `game.<x>` instead; the census targets among the moved names.
 
@@ -30,15 +33,16 @@ Under the plan these run as `SLOTPY` script files with the slot's Python 3.13 ag
 | Module (spec §5) | Plan 3 moves (non-sensitive) | lines | stays for later (sensitive) | lines |
 |---|---|---|---|---|
 | character_rules | 19 | 427 | 1 | 22 |
-| places | 65 | 1 436 | 3 | 119 |
+| places | 61 | 1 305 | 3 | 119 |
 | intent | 46 | 1 182 | 4 | 573 |
 | dialogue | 66 | 1 250 | 7 | 195 |
 | lore | 14 | 999 | 1 | 54 |
 | narration | 25 | 665 | 10 | 1 358 |
 | narration_safety | 15 | 1 480 | 0 | 0 |
-| living_world_turn | 5 | 304 | 1 | 725 |
+| living_world_turn | 4 | 216 | 1 | 725 |
 | new_game | 1 | 197 | 0 | 0 |
-| **T4 total** | **256** | **7 940** | 27 | 3 046 |
+| **T4 total** | **251** | **7 721** | 27 | 3 046 |
+| held for Plan 4 (fix wave: money/death two-hop writers and their only-callee helpers) | 5 | 219 | — | — |
 | schemas (`_EXPERIMENTAL_NPC_SPEECH_OPTIONS`, D-376 live proof) | 1 | 15 | — | — |
 | combat_flow (Plan 4) | 52 | 1 656 | 9 | 473 |
 | coin (Plan 4) | 5 | 28 | 10 | 189 |
@@ -46,15 +50,15 @@ Under the plan these run as `SLOTPY` script files with the slot's Python 3.13 ag
 | turn (Plan 5) | 38 | 815 | 31 | 5 362 |
 | never | 16 | 576 | 2 | 42 |
 
-Expected `game.py` after Plan 3: about 22 670 − 7 955 + re-export lines ≈ 14 800 lines. This is an estimate; `size_budget.json` takes the real count.
+Expected `game.py` after Plan 3: about 22 670 − 7 736 + re-export lines ≈ 15 000 lines. This is an estimate; `size_budget.json` takes the real count.
 
 ## C. Batches (CAP 1 000 lines; one move commit each)
 
 | Batch | Part | Names | Lines | Task |
 |---|---|---|---|---|
 | `cr` | character_rules (exists) | 19 | 427 | 7 |
-| `places-1` | places (new) | 41 | 984 | 8 |
-| `places-2` | places | 24 | 452 | 8 |
+| `places-1` | places (new) | 43 | 984 | 8 |
+| `places-2` | places | 18 | 321 | 8 |
 | `intent-1` | intent (new) | 40 | 989 | 9 |
 | `intent-2` | intent | 6 | 193 | 9 |
 | `schemas-options` | schemas (exists) | 1 | 15 | 9 |
@@ -64,7 +68,7 @@ Expected `game.py` after Plan 3: about 22 670 − 7 955 + re-export lines ≈ 14
 | `narration` | narration (new) | 25 | 665 | 12 |
 | `nsafety-1` | narration_safety (new) | 14 | 426 | 13 |
 | `nsafety-2` | narration_safety | 1 | 1 054 | 13 |
-| `lwt` | living_world_turn (new) | 5 | 304 | 14 |
+| `lwt` | living_world_turn (new) | 4 | 216 | 14 |
 | `newgame` | new_game (new) | 1 | 197 | 15 |
 
 Name lists in `game.py` file order. The batch files of Task 4 copy them, one name per line.
@@ -75,13 +79,13 @@ Name lists in `game.py` file order. The batch files of Task 4 copy them, one nam
 - census import targets the mover prefixes (`game.<x>`, no header line): none
 - census targets moved: `roll_attack`, `roll_damage`, `roll_initiative`, `roll_initiative_npc`, `roll_initiative_player`
 
-**places-1** (`places`, 41 names, 984 lines): `_tavern_door_notice`, `_venue_door_id`, `_venue_door_for`, `_venue_entry_door`, `_locked_door_refusal`, `_mark_lock_seen`, `_lock_known_to_player`, `_current_door`, `_normalize_ground_items`, `location_features`, `feature_descriptions`, `active_npcs`, `generate_npc_id`, `_clean_world_text_list`, `_has_unregistered_person_name`, `validate_npc_proposal`, `create_npc_from_ai`, `create_local_feature`, `_valid_local_feature_parent_id`, `_legacy_hidden_feature_name_collision`, `_local_detail_claims_unsupported_mechanics`, `_feature_proposal_conflicts_with_canonical_door`, `location_display_name`, `_location_alias_values`, `_reference_token_matches`, `_entity_reference_in_text`, `resolve_location_reference`, `_location_reference_in_text`, `normalize_location_id`, `validate_location_proposal`, `commit_location_change`, `_local_place_recommendation_options`, `_local_place_access`, `_attributed_place_note`, `_ground_local_place_recommendation_reply`, `_ground_local_place_recommendation_stage`, `_ensure_location_entities`, `_explicit_sword_drop`, `update_inventory_from_player`, `apply_check_outcome_to_world_state`, `_commit_travel_action`
+**places-1** (`places`, 43 names, 984 lines): `_tavern_door_notice`, `_venue_door_id`, `_venue_door_for`, `_venue_entry_door`, `_locked_door_refusal`, `_mark_lock_seen`, `_lock_known_to_player`, `_current_door`, `_normalize_ground_items`, `location_features`, `feature_descriptions`, `active_npcs`, `_clean_world_text_list`, `_has_unregistered_person_name`, `validate_npc_proposal`, `create_local_feature`, `_valid_local_feature_parent_id`, `_legacy_hidden_feature_name_collision`, `_local_detail_claims_unsupported_mechanics`, `_feature_proposal_conflicts_with_canonical_door`, `location_display_name`, `_location_alias_values`, `_reference_token_matches`, `_entity_reference_in_text`, `resolve_location_reference`, `_location_reference_in_text`, `normalize_location_id`, `validate_location_proposal`, `_local_place_recommendation_options`, `_local_place_access`, `_attributed_place_note`, `_ground_local_place_recommendation_reply`, `_ground_local_place_recommendation_stage`, `_explicit_sword_drop`, `update_inventory_from_player`, `apply_check_outcome_to_world_state`, `_commit_travel_action`, `_names_current_local_exit`, `_engine_location_parent`, `_existing_local_tavern`, `_resolve_explicit_local_scene_parent`, `_scene_detail_parent`, `_anchored_structure_features`
 
-- header (as game.py spells it): `import attributed_claims` ; `import equipment_economy` ; `import held_weapon` ; `import living_world` ; `import local_dialogue` ; `import npc_statements` ; `import re` ; `import scheduled_events` ; `import talk_mode` ; `import timed_gameplay`
+- header (as game.py spells it): `import attributed_claims` ; `import equipment_economy` ; `import held_weapon` ; `import living_world` ; `import local_dialogue` ; `import npc_statements` ; `import re` ; `import scheduled_events` ; `import timed_gameplay`
 - census import targets the mover prefixes (`game.<x>`, no header line): none
-- census targets moved: `_current_door`, `active_npcs`, `commit_location_change`, `_local_place_recommendation_options`, `apply_check_outcome_to_world_state`
+- census targets moved: `_current_door`, `active_npcs`, `_local_place_recommendation_options`, `apply_check_outcome_to_world_state`
 
-**places-2** (`places`, 24 names, 452 lines): `_names_current_local_exit`, `_engine_location_parent`, `_existing_local_tavern`, `_resolve_explicit_local_scene_parent`, `_scene_detail_parent`, `_anchored_structure_features`, `_ensure_local_tavern`, `_scene_feature_match`, `_scene_names`, `_variation_index`, `_look_opening`, `_scene_look_text`, `_look_scene_changed`, `_keep_people_in_look`, `_set_scene_active_npc`, `_promote_scene_referent`, `_reopen_public_doors`, `_adventure_travel_reply`, `_a_walk`, `_walked_there`, `_may_propose_local_place`, `_accepted_local_place`, `_settle_local_place`, `_is_canonical_city_id`
+**places-2** (`places`, 18 names, 321 lines): `_ensure_local_tavern`, `_scene_feature_match`, `_scene_names`, `_variation_index`, `_look_opening`, `_scene_look_text`, `_look_scene_changed`, `_keep_people_in_look`, `_set_scene_active_npc`, `_promote_scene_referent`, `_reopen_public_doors`, `_adventure_travel_reply`, `_a_walk`, `_walked_there`, `_may_propose_local_place`, `_accepted_local_place`, `_settle_local_place`, `_is_canonical_city_id`
 
 - header (as game.py spells it): `import copy` ; `import living_world` ; `import local_dialogue` ; `import name_catalog` ; `import re` ; `import talk_mode` ; `import timed_gameplay`
 - census import targets the mover prefixes (`game.<x>`, no header line): none
@@ -135,11 +139,11 @@ Name lists in `game.py` file order. The batch files of Task 4 copy them, one nam
 - census import targets the mover prefixes (`game.<x>`, no header line): none
 - census targets moved: `_narration_safety_decision`
 
-**lwt** (`living_world_turn`, 5 names, 304 lines): `ensure_campaign_clock`, `advance_campaign_time`, `_living_world_prompt_context`, `_observe_anchored_structure`, `resolve_scene_seating`
+**lwt** (`living_world_turn`, 4 names, 216 lines): `ensure_campaign_clock`, `_living_world_prompt_context`, `_observe_anchored_structure`, `resolve_scene_seating`
 
-- header (as game.py spells it): `import adventure.play as adventure_play` ; `import campaign_time` ; `import event_order` ; `import interaction_adventure` ; `import json` ; `import living_world`
-- census import targets the mover prefixes (`game.<x>`, no header line): `effect_lifecycle`, `uuid4`
-- census targets moved: `advance_campaign_time`
+- header (as game.py spells it): `import campaign_time` ; `import interaction_adventure` ; `import json` ; `import living_world`
+- census import targets the mover prefixes (`game.<x>`, no header line): none
+- census targets moved: none
 
 **newgame** (`new_game`, 1 names, 197 lines): `initialize_game`
 
@@ -154,7 +158,7 @@ Name lists in `game.py` file order. The batch files of Task 4 copy them, one nam
 
 **Header notes.**
 - `cr`: `routing_audit` R3 refuses a part that imports a census-target name. The `api.core_resolution` statement binds `resolve_saving_throw` (census kind `import`). The batch reads only `resolve_skill_check` from it (measured). The plan's M5 Ruling: copy a multi-name `from X import (...)` in the same form and order, with only the names the batch reads, and never a census target.
-- `dialogue-1` reads `os` (census `import`, in `_npc_speech_enabled`). `lwt` reads `effect_lifecycle` and `uuid4` (census `import`, in `advance_campaign_time`). The mover writes `game.os`, `game.effect_lifecycle`, `game.uuid4`. They get no header line.
+- `dialogue-1` reads `os` (census `import`, in `_npc_speech_enabled`). The mover writes `game.os`. (`effect_lifecycle` and `uuid4` were read only by `advance_campaign_time`, now held.) They get no header line.
 
 ## D. Risk checks on the T4 move set (`t4_checks.py`, b1150df8)
 
@@ -173,34 +177,38 @@ Absent (0 found):
 
 Present:
 - **Non-constant defaults:** `_has_unregistered_person_name` (`()`), `initialize_game` (`input`, `print`: builtins, not engine names).
-- **`_session` reads:** 119 T4 functions read `_session` (NEVER_MOVED, census target). Each read becomes `game._session()`, one `_GameModule.__getattribute__` call per read. This is a speed risk (plan Review Focus 1). One T4 function reads `RULE_ORDER`.
-- **In-function imports:** 68 functions hold them. They move with the function, untouched.
-- **Census targets that move (27), with their patch sites** (`patch_census.scan`):
+- **`_session` reads:** 114 T4 functions read `_session` (NEVER_MOVED, census target). Each read becomes `game._session()`, one `_GameModule.__getattribute__` call per read. This is a speed risk (plan Review Focus 1). One T4 function reads `RULE_ORDER`.
+- **In-function imports:** 63 functions hold them. They move with the function, untouched.
+- **Census targets that move (25), with their patch sites** (`patch_census.scan`):
   - `roll_attack` 131, `roll_damage` 65, `roll_initiative` 59, `roll_initiative_player` 55;
-  - `advance_campaign_time` 12, `_experimental_npc_dialogue_context` 8, `roll_initiative_npc` 6;
-  - 4 each: `_current_door`, `apply_check_outcome_to_world_state`, `validate_intent`, `resolve_npc_reference`, `active_npcs`, `commit_location_change`;
+  - `_experimental_npc_dialogue_context` 8, `roll_initiative_npc` 6;
+  - 4 each: `_current_door`, `apply_check_outcome_to_world_state`, `validate_intent`, `resolve_npc_reference`, `active_npcs`;
+  - held by the fix wave (not moved): `advance_campaign_time` 12, `commit_location_change` 4;
   - `_narration_safety_decision` 3;
   - 2 each: `initialize_game`, `_promote_scene_referent`, `_direct_npc_smalltalk_response`;
   - 1 each: `_local_place_recommendation_options`, `_fallback_narration`, `_is_stock`, `record_npc_interaction`, `_is_door_inspection_request`, `_conversation_npcs`, `should_generate_npcs`, `primal_knowledge_check_admission`, `_active_interlocutor`, `_remember_owner_locked_tavern_focus`.
 - **Patch sites on the 27 sensitive leftovers** (they stay; listed for Plan 4): `ask_dungeon_master` 42, `parse_player_intent` 30, `perform_skill_check` 24, `plan_living_world_turn` 8, `finalize_narration` 6, `normalize_intent` 4, `_bind_world_update_mentions` 2, `execute_intent` 2, `validate_world_updates` 2, `build_world_context` 1, `_job_fallback` 1.
-- **Money/Undo test files that patch a moved name** (reviewer check in the move task):
-  - `test_economic_room` patches `commit_location_change` (places-1);
+- **Money/save/death/Undo test files that patch a moved name** (`review_patch_scan.py`, rerun in the fix wave; reviewer check in the move task, named in its M10):
+  - `test_persistence_idempotency` patches `_promote_scene_referent` (places-2), `roll_attack`, `roll_damage` (cr);
+  - `test_death_system` and `test_dilim4a_death_audit` patch `roll_damage` (cr); `test_roadmap_k07_condition_persistence` patches `roll_attack` (cr);
+  - `test_d207_written_purse` calls `create_npc_from_ai` and `give_person_purse` (the name is held; the file stays in Task 8's M10 as the purse guard);
+  - held, so no longer a moved-name patch: `test_economic_room` (`commit_location_change`), `test_death_bounded` (`advance_campaign_time`);
   - `test_shops` patches `validate_intent` (intent-2);
   - `test_equipment_economy` patches `resolve_npc_reference` (dialogue-1);
   - `test_action_economy*` patch `roll_attack`/`roll_damage`; this is combat action economy, not money.
 - **Touching test modules** (`inventory.touching_tests`) per module:
   - character_rules 114, places 300, intent 10, dialogue 301, lore 306, narration 7, narration_safety 296;
-  - living_world_turn 19 (includes `test_economic_undo`, `test_economic_dialogue`);
+  - living_world_turn 6 after the holds (`api.tests.test_attack_narration_api_integration`, `api.tests.test_f04_frozen_narrator_faults`, `api.tests.test_identity_entity_acceptance`, `api.tests.test_model_isolation`, `test_regression`, `test_sessions`); 19 before, and the 13 dropped ones, among them `test_economic_dialogue` and `test_death_bounded`, read only `advance_campaign_time`;
   - new_game 2 (`test_sessions`, `test_startup`).
   - Over 60 modules → M10 runs through `slot_gate.sh` (Plan 2 rule).
-- **`session=` callers:** 42 engine names are called with `session=` from outside `game.py` (192 calls). 16 of them move in Plan 3 (plan Review Focus 4):
+- **`session=` callers:** 42 engine names are called with `session=` from outside `game.py` (192 calls). 15 of them move in Plan 3 (plan Review Focus 4; `commit_location_change` is held):
   - character_rules: `initialize_species_trait_state`, `roll_stat`;
-  - places: `_walked_there`, `commit_location_change`, `resolve_location_reference`, `update_inventory_from_player`;
+  - places: `_walked_there`, `resolve_location_reference`, `update_inventory_from_player`;
   - intent: `is_npc_historical_claim`, `known_character_answer`;
   - dialogue: `_direct_npc_smalltalk_response`, `_npc_speech_is_claim_refusal`, `record_npc_interaction`, `resolve_npc_reference`;
   - narration: `_generic_no_change_response`, `_inspection_findings`;
   - living_world_turn: `_living_world_prompt_context`, `ensure_campaign_clock`.
-- **`game.X` reads outside `game.py`:** 84 T4 movers are read this way.
+- **`game.X` reads outside `game.py`:** 84 T4 movers are read this way (counted before the five fix-wave holds; Task 4 Step 2 measures it again).
 - **Production rebinding of a moved name:**
   - `trace_ai_pipeline.py` assigns `game.validate_intent`. Its caller `_run_player_turn_internal` stays; its callers `analyze_player_action` and `update_world_state_from_player` move to `intent`.
   - `api/narrative_director.install_narrative_context_adapter` wraps only sensitive names that stay.
@@ -248,7 +256,7 @@ Present:
 
 **schemas** sensitive (0): 
 
-**misfits applied:** `_claimed_completed_outcome` intent->dialogue, `_conversation_opening_line` places->dialogue, `_drop_absent_counter_sentences` dialogue->narration, `_ensure_location_entities` intent->places, `_experimental_speech_final_line` dialogue->intent, `_local_place_recommendation_guidance` places->intent, `_narration_contradicts_supported_name_memory` dialogue->narration, `_observe_anchored_structure` places->living_world_turn, `_rejected_lore_narration` lore->narration, `_repair_attributed_speech` narration_safety->narration, `_travel_destination_reference_in_text` places->intent, `_unseen_speaker_repaired` narration_safety->narration, `_unsupported_available_quest_claim` places->narration_safety, `_validate_species_trait_state` character_rules->savefile, `create_location_from_proposal` places->narration, `long_rest_gap_seconds` savefile->combat_flow, `named_by_sight` places->dialogue, `resolve_scene_seating` places->living_world_turn
+**misfits applied:** `_claimed_completed_outcome` intent->dialogue, `_conversation_opening_line` places->dialogue, `_drop_absent_counter_sentences` dialogue->narration, `_ensure_location_entities` intent->places (fix wave: ->held_plan4, its only caller `commit_location_change` is held), `generate_npc_id` places->held_plan4 (fix wave; only caller `create_npc_from_ai`), `_experimental_speech_final_line` dialogue->intent, `_local_place_recommendation_guidance` places->intent, `_narration_contradicts_supported_name_memory` dialogue->narration, `_observe_anchored_structure` places->living_world_turn, `_rejected_lore_narration` lore->narration, `_repair_attributed_speech` narration_safety->narration, `_travel_destination_reference_in_text` places->intent, `_unseen_speaker_repaired` narration_safety->narration, `_unsupported_available_quest_claim` places->narration_safety, `_validate_species_trait_state` character_rules->savefile, `create_location_from_proposal` places->narration, `long_rest_gap_seconds` savefile->combat_flow, `named_by_sight` places->dialogue, `resolve_scene_seating` places->living_world_turn
 
 `COIN_LEFT_BEHIND` lands in the `turn` region by file position, but Plan 2's held table sends it to Plan 4 (money); Plan 4's own M2 decides.
 
@@ -261,4 +269,5 @@ Present:
 
 **Still held after Plan 3:**
 - Plan 5: `turn_source_key`, `_intent_infrastructure_result`, `_dynamic_engine_transitions`, `DEBUG_MODE`, `_has_session`;
-- Plan 4: `_EXPERIMENTAL_NPC_SPEECH_SCHEMA` and the savefile, death and money rows.
+- Plan 4: `_EXPERIMENTAL_NPC_SPEECH_SCHEMA` and the savefile, death and money rows;
+- Plan 4 (fix-wave holds, money/death two-hop writers): `create_npc_from_ai`, `commit_location_change`, `advance_campaign_time`, with their only-callee helpers `generate_npc_id`, `_ensure_location_entities`.
