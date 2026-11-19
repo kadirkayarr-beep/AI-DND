@@ -11,7 +11,7 @@ python <M>/module_map.py <AI> <OUT>/map.json <M>/overrides-extra.json --apply-mi
 python <M>/batches.py    <AI> <OUT>/map.json <OUT>/batches.json 1000
 python <M>/t4_checks.py  <AI> <OUT>/map.json <OUT>/t4-checks.json        # about 2 min
 python <M>/money_scan.py <AI>/.. <OUT>/batches.json                        # direct calls into equipment_economy/economic_actions/bold_acts; module-level walrus
-python <M>/writer_scan.py <AI>/.. <OUT>/batches.json                       # transitive money/death/save writer reach (fix wave 2); expected SUMMARY held=0
+python <M>/writer_scan.py <AI>/.. <OUT>/batches.json                       # transitive money/death/save writer reach (fix wave 2); expected SUMMARY held=0 missing=0 clean=241; also takes one-name-per-line batch files (fix wave 3)
 python <M>/walrus_probe.py <AI>                                            # D-349 M9 shapes (fix wave)
 ```
 
@@ -31,7 +31,7 @@ Under the plan these run as `SLOTPY` script files with the slot's Python 3.13 ag
   - `update_world_state_from_player` → `execute_intent` (runtime snapshot and restore: Undo);
   - `_settle_spoken_commitment` → `town_knowledge.settle_reply` → `economic_actions.npc_gift` → `apply_resolution` (coin from an NPC purse to the player; `api/tests/test_money_path_repair.py` names it);
   - `_fallback_for_action_result`, `_states_the_failed_check` → `_combat_narration` → `_death_closing` → `ensure_death_state` (writes the default death state into the world).
-  Misfit rule: `_fallback_narration` (only caller `_fallback_for_action_result`) goes to `held_plan4` by `--apply-misfits`; `_stands_by_their_words` (only caller `_fallback_narration`, same module, so one misfit pass does not catch it) is mapped by hand (Ruling: a helper whose callers are all held waits with them). Totals: 15 held names, 577 lines. Rerun on the measured batches: `SUMMARY held=0 clean=241`. Blind spots: calls through `getattr`/strings, callbacks stored in data, methods whose name is a builtin container method or is defined in more than three classes.
+  Misfit rule: `_fallback_narration` (only caller `_fallback_for_action_result`) goes to `held_plan4` by `--apply-misfits`; `_stands_by_their_words` (only caller `_fallback_narration`, same module, so one misfit pass does not catch it) is mapped by hand (Ruling: a helper whose callers are all held waits with them). Totals: 15 held names, 577 lines. Rerun on the measured batches: `SUMMARY held=0 missing=0 clean=241`. Blind spots: calls through `getattr`/strings, callbacks stored in data, methods whose name is a builtin container method or is defined in more than three classes.
 
 `batches.py` cuts each module's non-sensitive names, in `game.py` file order, into batches of at most 1 000 lines (CAP); a name over CAP is a batch of its own. For each batch it lists three things: the `game.py` import statements the batch's code reads (header); the census `import`/`absent` targets the mover prefixes as `game.<x>` instead; the census targets among the moved names.
 

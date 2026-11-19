@@ -6,7 +6,12 @@
 # docs, *_test.py); edges from names, module attributes (imports at module level and inside functions, game.X too),
 # self/cls methods, and a by-name fallback for a called `obj.meth(...)` (GameSession.__getattr__ -> game.meth; meth not a builtin-container method, defined in at
 # most FALLBACK_MAX classes). Blind spots: getattr/strings, callbacks stored in data, methods with common names.
-# Usage: python writer_scan.py <repo root> <batches.json>
+# A batch name starts where it is defined: in game.py, or (after a move) in the game_parts module its game.py re-export
+# names. A name defined nowhere prints MISSING and counts as missing, never as clean.
+# Usage: python writer_scan.py <repo root> <batch file> [<batch file> ...]
+#   a .json batch file is a {batch: {"names": [...]}} dict (batches.py output); any other file is one name per line
+#   (the committed ai-dnd/scripts/engine_split/batches/<B>.txt; blank and # lines skipped; batch = file stem).
+# Exit 1 when any name is HELD or MISSING; the pass line is `SUMMARY held=0 missing=0 clean=<names>`.
 import ast
 import json
 import pathlib
@@ -15,7 +20,14 @@ import sys
 from collections import deque
 
 ROOT = pathlib.Path(sys.argv[1]) / "ai-dnd"
-batches = json.load(open(sys.argv[2], encoding="utf-8"))
+batches = {}
+for arg in sys.argv[2:]:
+    bf = pathlib.Path(arg)
+    if bf.suffix == ".json":
+        batches.update(json.loads(bf.read_text(encoding="utf-8")))
+    else:
+        batches[bf.stem] = {"names": [x.strip() for x in bf.read_text(encoding="utf-8").splitlines()
+                                      if x.strip() and not x.strip().startswith("#")]}
 FALLBACK_MAX = 3
 SKIP_DIRS = {"tests", "scripts", "legacy_debug", "docs", "node_modules", "__pycache__", "class_progression_data"}
 MONEY_KEYS = {"currency", "purse", "purses", "coins", "coin", "gold", "gp", "sp", "cp", "ep", "pp", "copper",
@@ -114,6 +126,16 @@ def aliases_of(m, nodes):
 mod_alias = {m: aliases_of(m, [n for n in t.body if isinstance(n, (ast.Import, ast.ImportFrom))]) for m, t in files.items()}
 
 
+def defining(mod, name):
+    """(module, name) that defines `name` of `mod`, following `from X import name` re-exports; None if undefined."""
+    if mod_defs.get(mod, {}).get(name):
+        return mod, name
+    a = mod_alias.get(mod, {}).get(name)
+    if a and a[0] == "name" and a[1] != mod:
+        return defining(a[1], a[2])
+    return None
+
+
 def target_of(mod, name):
     kind = mod_defs.get(mod, {}).get(name)
     if kind in ("f", "a"):
@@ -187,8 +209,9 @@ def edges(uid):
                 continue
             if x.attr not in COMMON and 0 < len(meth_index.get(x.attr, [])) <= FALLBACK_MAX:
                 add(meth_index[x.attr], "method-by-name")
-            if x.attr not in COMMON and mod_defs["game"].get(x.attr) == "f":  # session.X -> GameSession.__getattr__
-                add([f"game:{x.attr}"], "session-getattr")
+            d = defining("game", x.attr) if x.attr not in COMMON else None
+            if d and mod_defs[d[0]][d[1]] == "f":  # session.X -> GameSession.__getattr__ -> game.X (or its re-export)
+                add([f"{d[0]}:{d[1]}"], "session-getattr")
     return out
 
 
@@ -297,16 +320,19 @@ def nb(u):
     return graph[u]
 
 
-held, clean = {}, []
+held, clean, missing = {}, [], []
 for b, d in batches.items():
     for name in d["names"]:
-        starts = [f"game:{name}"] if f"game:{name}" in units else [u for u in units if u.startswith(f"game:{name}.")]
+        where = defining("game", name)
+        if not where:
+            print("MISSING", b, name)
+            missing.append(name)
+            continue
+        uid = f"{where[0]}:{where[1]}"
+        starts = [uid] if uid in units else [u for u in units if u.startswith(f"{uid}.")]
         if not starts:
-            if mod_defs["game"].get(name) == "c":
-                print("NO_CODE", b, name, "(class with no methods)")
-                clean.append(name)
-            else:
-                print("MISSING", b, name)
+            print("NO_CODE", b, name, "(class with no methods)")
+            clean.append(name)
             continue
         prev, q, found = {s: None for s in starts}, deque(starts), None
         while q:
@@ -332,5 +358,6 @@ for name, (b, w, path) in held.items():
     cat = "+".join(sorted({x.split(":")[0] for x in w}))
     cats[cat] = cats.get(cat, 0) + 1
     print("HELD", b, name, w, "hops=%d" % (len(path) - 1), " -> ".join(path))
-print("SUMMARY held=%d clean=%d" % (len(held), len(clean)), cats)
+print("SUMMARY held=%d missing=%d clean=%d" % (len(held), len(missing), len(clean)), cats)
 print("PY", sys.version.split()[0])
+sys.exit(1 if held or missing else 0)
