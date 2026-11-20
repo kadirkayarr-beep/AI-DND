@@ -60,6 +60,7 @@ Scripts and raw outputs are in `docs/superpowers/plans/2026-11-20-game-py-bolme-
     - a plan so broken that every path is a guess.
 - **Ruling A (controller): speed first.**
   - Task 1 is the speed task: the `_GameModule` hook cut, red-first, behaviour unchanged, strong review.
+  - Ruling (spec §7 deviation, controller I4): spec §7 marks the `__class__` mechanism (`_GameModule`) "Dokunulmaz". The mechanism stays: the class and its name, the swap only when `__name__ != "__main__"`, the `__class__` assignment, and the aliases mirroring the default session. Only its implementation changes: the per-read `__getattribute__`/`__setattr__` hook becomes 22 class properties. Task 1's tests prove the unchanged behaviour (alias read and write through the default session, `__main__` path untouched, N3 green). Approval §22 row 9 records it — the hook costs every `game.X` read a Python call and Plan 4 moves the hottest callers — if wrong: Task 1's pins and Task 16 Fault 7 show it; revert one commit.
   - No move task starts before Task 1 is reviewed and its cumulative check passed.
 - **Ruling B (controller): cumulative speed baseline.** Wherever this plan says "cumulative A/B":
   - OLD = the `TM0BASE` tree (worktree `p4o`); NEW = the tree under test.
@@ -76,6 +77,9 @@ Scripts and raw outputs are in `docs/superpowers/plans/2026-11-20-game-py-bolme-
   - Pass: median(NEW five) / median(OLD five) ≤ 1.10.
   - The absolute 23.13 / 23.25 ms limits are information only (Plan 3 G4a Ruling).
   - Every raw `RESULT` and `TURN_BENCH` line goes to the ledger.
+  - Per series, record the OLD sha and the NEW tree identity (`git rev-parse HEAD` and `git write-tree` of the staged tree).
+  - A single run with `RESULT exit≠0` or no `TURN_BENCH` line is rerun once at the same position; the series is never rerun.
+  - After a speed STOP: Stage A net tasks may finish and commit locally; no PR, no push and no move task until Kadir's answer.
 - **Ruling C (controller): full suites.**
   - Shard timeout 4 500 s: `slot_gate.sh <FSLOT> <WT> <label> 3 4500 '.'`. This is carried from Plan 3 Task 17 and is already marked in D-448.
   - Suite speed is read as wall clock.
@@ -101,9 +105,10 @@ Scripts and raw outputs are in `docs/superpowers/plans/2026-11-20-game-py-bolme-
   - Debt rows have exactly 8 `|`.
   - Keys and `.env` are never read.
   - No branch deletion, no force push.
-- **Foreign load (D-448).** `run-gatewait.sh` gains a Windows-side line from Git Bash:
-  - `MSYS_NO_PATHCONV=1 typeperf "\Processor(_Total)\% Processor Time" -sc 5` averaged as `FOREIGN_CPU_PCT=<n>`;
-  - `MSYS_NO_PATHCONV=1 tasklist /FI "IMAGENAME eq node.exe" /NH | grep -c node.exe` as `NODE_PROCS=<n>`.
+- **Foreign load (D-448).** A separate Git Bash script `<ledger dir>/run-foreignload.sh` (Windows side; `run-gatewait.sh` stays a WSL script) runs next to every gate wait and prints:
+  - `MSYS_NO_PATHCONV=1 typeperf "\Processor(_Total)\% Processor Time" -sc 5 | awk -F'"' '$4 ~ /^[0-9.]+$/ {s+=$4; n++} END {printf "FOREIGN_CPU_PCT=%.0f\n", n ? s/n : -1}'`;
+  - `MSYS_NO_PATHCONV=1 tasklist /FI "IMAGENAME eq node.exe" /NH | grep -c node.exe | sed 's/^/NODE_PROCS=/'`.
+  - `FOREIGN_CPU_PCT=-1` means the read failed: fix the script before the series.
   - Before a bench series or a full suite, `FOREIGN_CPU_PCT` must be ≤ 25. Otherwise poll every 5 minutes for at most 35 minutes, then go and write "yük altında" next to the result.
   - Ruling: go after 35 minutes rather than stop — ABBA order spreads steady load over both trees, and a stop under load is still a stop (no retake) — if wrong: a load spike can fake a speed stop; the recorded load line lets Kadir see it.
 - **Ruling G: two stages, two PRs.**
@@ -141,6 +146,7 @@ Scripts and raw outputs are in `docs/superpowers/plans/2026-11-20-game-py-bolme-
   - `ENGINE_SET` = Plan 3's eight modules plus two (Ruling: stricter; sensitive names now move, so the sensitivity lock and the alias cost test run every time — if wrong: about 5 s more per run):
     - Plan 3's: `api.tests.test_engine_parts_pilot api.tests.test_engine_routing api.tests.test_engine_surface api.tests.test_engine_patch_census api.tests.test_engine_size_budget api.tests.test_engine_hash_parts api.tests.test_engine_sources api.tests.test_engine_split_inventory`;
     - added: `api.tests.test_engine_sensitivity api.tests.test_engine_module_alias` (the second is created in Task 1).
+- **`WTROOT`** = `/mnt/c/Users/Kadir/Desktop/AI-DND-k2-bolme-p4n/ai-dnd` in Stage A (Tasks 0-6) and `/mnt/c/Users/Kadir/Desktop/AI-DND-k2-bolme-p4m/ai-dnd` in Stage B (Tasks 7-17). Where a step says "slot copy", it means `/root/aidnd-env-<SLOT>/src/ai-dnd` after a sync.
 - **Scripts that are not tests (`SLOTPY`).** After a `slot.sh` call has synced the tree, run them with the slot's Python 3.13 as a script file: `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-24.04 -- bash <ledger dir>/run-<name>.sh`.
   - Never `bash -c '...'` (D-351).
   - Never Windows Python 3.14 for the mover or the checker (D-358).
@@ -163,7 +169,7 @@ Scripts and raw outputs are in `docs/superpowers/plans/2026-11-20-game-py-bolme-
 - **Speed rule 1 (overlapping review)** applies only in Stage A and only between tasks with disjoint file lists. The controller writes each task's debt rows after its review. Stage B runs strictly one task after another.
 - **Tools.** Stdlib only in CI.
   - Forbidden: `ast.unparse`, formatters, `ruff --fix`, `ruff format`, rope, libcst codegen, import-linter, desloppify.
-  - Moved source is edited in place only. The single allowed hand edit inside moved code is spec T5.3's logger name (Task 9).
+  - Moved source is edited in place only, and never by hand inside a move. Spec T5.3's logger name is changed in `game.py` in its own red-green commit before the save move (Task 9 Step 2), so the move stays pure.
   - `sensitivity.py --write` is never run. `sensitive.json` grows only by hand under a strong review and never shrinks.
 - **Centre rule (spec §4).**
   - A part never calls another engine function or class bare. It writes `game.X` (R9).
@@ -184,7 +190,7 @@ Scripts and raw outputs are in `docs/superpowers/plans/2026-11-20-game-py-bolme-
 Definitions:
 - `B` = batch, `P` = part file.
 - `NAMES` = `WTROOT/scripts/engine_split/batches/<B>.txt` (written in Task 4).
-- `WTROOT` = `/mnt/c/Users/Kadir/Desktop/AI-DND-k2-bolme-p4m/ai-dnd`.
+- `WTROOT` = the Stage B path (Global Constraints).
 - Labels `p4t<N>-<B>-<off|fon>`. `STORE` is Plan 4's.
 
 - **M2 (changed).**
@@ -193,21 +199,21 @@ Definitions:
     - still a top-level name of `game.py`;
     - in the batch file's order.
   - Sensitive names move. Batch notes list them, and the count must match `sensitive.json` (appendix D, column S). A mismatch → `Ruling`.
-  - Surprises → hold the name and write a `Ruling`. Surprises are: a decorator, a non-constant default that names an engine name, a module-level mutation, a top-level `if`/`try` around the name (D-363), or an identity name. The one exception is the `__name__` in `_repair_dilim1_fields`/`_repair_dilim2_fields`: Task 9 owns it.
+  - Surprises → hold the name and write a `Ruling`. Surprises are: a decorator, a non-constant default that names an engine name, a module-level mutation, a top-level `if`/`try` around the name (D-363), or an identity name (`move_block` itself refuses `__name__`/`__file__`). The two `__name__` reads in `_repair_dilim1_fields`/`_repair_dilim2_fields` are gone before `save-1` (Task 9 Step 2).
 - **M3** red membership test: as Plan 3. Plus the task's behaviour tests, which are pinned on `BASE_SHA` before the move.
 - **M4, M5, M6** as Plan 3, with these changes:
   - M5 header per appendix D / `out/p4-batches.out`, under Plan 3's M5 Ruling: a multi-name `from X import (...)` keeps its form and lists only the names read, never a census target.
   - M6 `_PART_MODULES` gains `"game_parts.combat_flow"`, `"game_parts.coin"`, `"game_parts.savefile"` in each part's first batch, and the tuple stays sorted.
-- **M7:** `move_check.py ... --tier strong` always. Expected `CHANGED 0` (Task 9's two logger lines are named `--manual` exemptions) and `COMMENTS base=<C> now=<C>`, with `<C>` measured in Task 0.
+- **M7:** `move_check.py ... --tier strong` always. Expected `CHANGED 0` with no `--manual` entry other than the `_PART_MODULES` pair, and `COMMENTS base=<C> now=<C>`, with `<C>` measured in Task 0.
 - **M8, M9** as Plan 3. M9's `PROBE ok parts=` must list `P`.
 - **M10:** module list = `ENGINE_SET` + `SLOTPY inventory.py --touching <NAMES>` (since Task 3 this includes session readers, D-446) + the task's named modules + `NEIGHBOURS`, in both flags.
   - In the flag-on run, `test_the_fon_token_turns_the_flag_on_inside_the_child` reads `ok`.
   - Every money, save, death or Undo test the task names must be unchanged since `BASE_SHA` and green in both flags. The reviewer confirms it.
 - **M10b (once per task, after its last batch):** fair A/B, OLD = the Stage A tip (`p4n`, unmoved), NEW = the `p4m` working tree, prefix `p4t<N>`. Above 1.10 → speed stop.
 - **M11** commit: one batch, one commit.
-- **M12 (changed: a reading list, not a clean count).** The reviewer runs `SLOTPY <M3>/writer_scan.py <ARCH> <ARCH>/ai-dnd/scripts/engine_split/batches/<B>.txt`.
-  - Pass: `missing=0`, exit 0, and the set of `HELD` names equals `STORE/writer-expected-<B>.txt` (recorded in Task 4).
-  - The reviewer reads every `HELD` path's writer in the moved code and confirms a test in M10 covers it.
+- **M12 (changed: a reading list, not a clean count; approval §22 row 8, "gevşetme olabilir").** The reviewer runs `SLOTPY <M3>/writer_scan.py <ARCH> <ARCH>/ai-dnd/scripts/engine_split/batches/<B>.txt`.
+  - Pass: `missing=0`; the set of `HELD` names equals `STORE/writer-expected-<B>.txt` (recorded in Task 4) exactly; exit code 1 when that file is non-empty and 0 when it is empty (the script exits 1 on any `HELD`).
+  - The reviewer reads every `HELD` path's writer in the moved code and confirms that the test Task 4 recorded for that writer kind (`STORE/writer-tests-<B>.txt`) is named in the task's M10 list and green.
   - A `HELD` name not in the expected file is a new writer reach: hold it, write a `Ruling` and a debt row.
 
 ## Review Focus
@@ -271,7 +277,7 @@ Only Task 1 changes `ai-dnd/game.py`, and only in `_GameModule`.
   - `git worktree add --detach ../AI-DND-k2-bolme-p4o 2e576967dda2fbfdf6a47d22d9313fbc76c195f8`.
   - Bring the plan into `p4n`: `git checkout task/game-py-bolme-p4 -- docs/superpowers/plans/2026-11-20-game-py-bolme-plan-4.md docs/superpowers/plans/2026-11-20-game-py-bolme-plan-4-appendix.md docs/superpowers/plans/2026-11-20-game-py-bolme-plan-4-measure`.
   - Add one line to `docs/design/INDEX.md`. Create the ledger.
-  - Copy Plan 3's `run-gatewait.sh` and add the foreign-load lines (Global Constraints).
+  - Copy Plan 3's `run-gatewait.sh` unchanged and write `run-foreignload.sh` (Global Constraints).
 - [ ] **Step 3: Locks on `P4BASE`** (Plan 3 Task 0 Step 4 routine, run in `p4n`):
   - targeted runs `p4t0-base-off`/`-fon`, `ENGINE_SET` minus `test_engine_module_alias` (it does not exist yet) + `NEIGHBOURS`: `RESULT exit=0` twice;
   - with `SLOTPY` into `STORE`: `surface.py --write`, `patch_census.py --write --lock STORE/census-p4base.json --report STORE/census-p4base.md`, `wc -l game.py`, `move_check.py --comments-only` (gives `<C>`), `M4/classify_all.py WTROOT`.
@@ -285,6 +291,7 @@ Only Task 1 changes `ai-dnd/game.py`, and only in `_GameModule`.
   - Gate wait. Start `slot_gate.sh 4 AI-DND-k2-bolme-p4n p4t0-detach-off 3 4500 '^(test_engine_sources|test_engine_hash_parts)$'` with the `Start-Process` form.
   - Poll in foreground loops.
   - Expected: the `.out` file ends with `PAR_EXIT=0` and `modules=2`. Record the method that worked.
+  - Run `run-foreignload.sh` once: `FOREIGN_CPU_PCT=<0..100>` and `NODE_PROCS=<n>`.
 - [ ] **Step 6: Speed bases.**
   - Cumulative A/B: OLD `p4o`, NEW `p4a`, prefix `p4t0cum`. This is information only, not a stop; it is the split's cost before Plan 4.
   - Bench `p4t0bench-fon` on `p4a` (`gate_boot` first): recorded, not a limit.
@@ -307,6 +314,7 @@ Only Task 1 changes `ai-dnd/game.py`, and only in `_GameModule`.
   - `game._CHARACTER_GLOBALS` (22 names → character keys);
   - `game._DEFAULT_SESSION`, `game._ACTIVE_SESSION`, `game.create_session`;
   - the prototype `git show b4b1cd11 -- ai-dnd/game.py` (Plan 3 rehearsal, measured `ALTPROBE _GameModule 22 bad []`).
+- **Ruling:** see Ruling A's spec §7 line: only the hook's form changes; the mechanism stays. The controller writes in `kadir-notes.md`: "Görev 1, tasarımda 'dokunulmaz' denen `_GameModule` mekanizmasının yalnız uygulama biçimini değiştirdi: karakter adları (`game.max_hp` gibi) yine varsayılan oturuma okunup yazılıyor, `python game.py` yolu aynı; yalnız her okumada çalışan yavaş kanca kalktı. Testler davranışın aynı kaldığını gösteriyor; yanlışsa tek commit geri alınır."
 - **Produces:**
   - `type(game)` is `_GameModule`, with no `__getattribute__` or `__setattr__` in its `__dict__`;
   - one `property` per `_CHARACTER_GLOBALS` name, with getter and setter on `_DEFAULT_SESSION.character[<key>]`;
@@ -318,13 +326,14 @@ Only Task 1 changes `ai-dnd/game.py`, and only in `_GameModule`.
   - `<name> in dir(game)`;
   - `<name> in vars(game)` after `setattr`.
 
-  Write the output in the ledger. These are the pins of Step 2: today's behaviour, whatever it is.
+  Write the output in the ledger. These are the pins of Step 2: today's behaviour, whatever it is. Pin an exception by its class, not its message. A pin that changes under the property form is a behaviour change: fix the implementation (for example a deleter that raises the same class), never the pin.
 - [ ] **Step 2: Write the tests** (new module; one `fixed_town` seed per test, `20261301`-`20261304`):
 
 ```python
 def test_reading_an_engine_name_through_the_module_runs_no_python_code(self):   # red today: 300 hook calls
     # sys.setprofile collects co_qualname of every "call" event while reading game.roll_d20, game._session and
-    # game.world_state 100 times each; assert the list is empty
+    # game.world_state 100 times each; assert the list is empty; also assertNotIn("__getattribute__", type(game).__dict__)
+    # and assertNotIn("__setattr__", type(game).__dict__)
 def test_every_character_alias_reads_and_writes_the_default_character(self):
     # for each name, key in game._CHARACTER_GLOBALS.items(): getattr(game, name) == _DEFAULT_SESSION.character[key];
     # setattr(game, name, sentinel) -> character[key] is sentinel; restore the character in place in finally
@@ -338,7 +347,7 @@ def test_the_alias_shapes_tests_use_are_unchanged(self):
   Run `api.tests.test_engine_module_alias` + `ENGINE_SET` + `NEIGHBOURS` (labels `p4t1-red-off`, `p4t1-red-fon`). Expected: only the first test fails, with the hook's qualname in the list; the pins are green.
 - [ ] **Step 3: Implement** the property form from the prototype. Do not change `_CHARACTER_GLOBALS`, the `__main__` guard or the `__class__` assignment. Update `size_budget.json`.
   - Run again (`p4t1-off`, `p4t1-fon`): `RESULT exit=0` twice. Also run `test_sessions test_startup` (they hold the alias assignments of appendix C; census `absent` sites), both flags, `RESULT exit=0`.
-- [ ] **Step 4: Prove the cut.** `M4/hook_profile.py` on the new slot copy: `MODULE_CLASS _GameModule HOOK False`, `HOOK_CALLS_PER_TURN 0.0`. Then `SLOTPY outside_probe.py`: `PROBE ok`.
+- [ ] **Step 4: Prove the cut and the unchanged mechanism.** `M4/hook_profile.py` on the new slot copy: `MODULE_CLASS _GameModule HOOK False`, `HOOK_CALLS_PER_TURN 0.0`. `SLOTPY outside_probe.py`: `PROBE ok`, including its `python game.py` dice turn (`__main__` path untouched). `SLOTPY routing_audit.py`: `clean` (N3). Add approval §22 row 9.
 - [ ] **Step 5: Speed.**
   - Task A/B: OLD `p4a`, NEW `p4n`, prefix `p4t1`. Pass ≤ 1.10.
   - Cumulative A/B (binding): OLD `p4o`, NEW `p4n`, prefix `p4t1cum`. Above 1.10 → STOP, tell Kadir, no move task starts.
@@ -412,14 +421,14 @@ def test_a_modules_own_open_is_still_not_r11(self):         # guard: green today
   - `test_t5_batches_are_movable` (red: no batch files);
   - `test_the_identity_check_sees_through_the_narrative_adapter`. Install the real adapter on a fresh `types.ModuleType` holding three bound fakes made the way `_bind_session_engine` makes them, then run `_assert_part_object` on each. Red today: `AttributeError: __wrapped__` (D-349 false red).
   - Guard `test_the_identity_check_still_fails_a_wrong_original` (an adapter around another function → `AssertionError`).
-- [ ] **Step 2: Measure on `P4BASE` with the slot Python** (appendix A steps 2-5 and 8 against `WTROOT`, outputs to `STORE`). Compare with appendix C-F:
+- [ ] **Step 2: Measure on `P4BASE` with the slot Python** (appendix A steps 1-5 and 8, outputs to `STORE`): step 1 on a fresh `git archive 5ea18cc7 ai-dnd` copy with `M4/overrides-p4.json` (it makes `topic-map.json`), steps 2-5 and 8 against `WTROOT`. Compare with appendix C-F:
   - equal names, and lines within ±5 % per batch → "appendix holds";
   - otherwise measurement wins, with a `Ruling` per changed name;
   - a batch over 1 000 lines is re-cut with `batches4.py`;
   - a name inside a top-level `if`/`try` (D-363) is held.
 - [ ] **Step 3:** Write the 15 batch files from `STORE/p4-batches.json`, in file order (`COIN_LEFT_BEHIND` last in `coin`).
   - Ruling: `COIN_LEFT_BEHIND` goes to `coin` — it is a one-line alias of `money_owner.COIN_LEFT_BEHIND` on D-378's money list, read by `test_economic_room` and `test_money_cards` — if wrong: one name in another part, no behaviour change.
-  - Run `SLOTPY <M3>/writer_scan.py WTROOT/.. <batch>` once per batch and save each `HELD` name set as `STORE/writer-expected-<B>.txt`. Expected `missing=0` for all 15; record the `SUMMARY` lines.
+  - Run `SLOTPY <M3>/writer_scan.py WTROOT/.. <batch>` once per batch and save each `HELD` name set as `STORE/writer-expected-<B>.txt` (exit 1 when the set is non-empty, by design). For each writer kind in it, record at least one existing test that drives that writer through a batch name in `STORE/writer-tests-<B>.txt`; the move task adds those tests to its M10 named list. Expected `missing=0` for all 15; record the `SUMMARY` lines.
 - [ ] **Step 4: D-349 recheck.** With the `p4_checks.py` output, check each of Plan 3's carried items against the 139 names:
   - `builtins.eval/exec`, `__builtins__.open`, the two-step chain, `getattr(<module>, "uuid4")`, an assignment-bound function, the R8 static gap, a missing `__init__.py`, an import-time `game.X` in another module.
   - Measured on `bdeddf2a`: only `__import__("grounded_action")` inside `plan_living_world_turn`. It is an in-function import, not an engine name, and moves untouched.
@@ -434,7 +443,7 @@ def test_a_modules_own_open_is_still_not_r11(self):         # guard: green today
 
 - [ ] **Step 1: Move everything.**
   - Sync the slot from `p4p`.
-  - Then, for the 15 batches in appendix D's order: M4, M5 (headers from `out/p4-batches.out`), the `_PART_MODULES` edits, and the Task 9 logger edit.
+  - First apply Task 9 Step 2's logger edit in `game.py` (local commit). Then, for the 15 batches in appendix D's order: M4, M5 (headers from `out/p4-batches.out`), the `_PART_MODULES` edits, and M7 per batch against that batch's parent commit (`CHANGED 0` expected; any other result is a tool gap, fixed red-first in Stage A).
   - Every `REFUSED` name and every header gap goes in the ledger as a hold.
 - [ ] **Step 2: Static and outside checks.**
   - `routing_audit.py` → `clean`;
@@ -449,7 +458,7 @@ def test_a_modules_own_open_is_still_not_r11(self):         # guard: green today
 
 **Review tier:** strong (whole-branch review on Opus). It reads Task 1's session core and Task 2's `sensitive.json` edit.
 
-- [ ] **Step 1:** `git fetch origin`. If `origin/main` moved: merge it, rerun Tasks 1-4's modules + `ENGINE_SET` + `NEIGHBOURS` in both flags, and if `game.py` changed, repeat Task 4 Steps 2-3 and Task 1 Step 5's cumulative A/B.
+- [ ] **Step 1:** `git fetch origin`. If `origin/main` moved: merge it, rerun Tasks 1-4's modules + `ENGINE_SET` + `NEIGHBOURS` in both flags, and if `game.py` changed, repeat Task 4 Steps 2-3 and Task 1 Step 5's cumulative A/B. These reruns are binding: the same pass rules and stops apply.
 - [ ] **Step 2: Whole-branch review** of `$(git merge-base origin/main HEAD)..HEAD`. One fix wave, red-first (Opus); scoped re-review (Opus). Remaining minors become debt rows.
 - [ ] **Step 3: Checks without a suite:**
   - `outside_probe.py` → `PROBE ok`;
@@ -471,7 +480,7 @@ Each task is a pure move under the Move procedure. Every task is strong. Behavio
 **Files:**
 - Create: `ai-dnd/game_parts/combat_flow.py`
 - Modify: `ai-dnd/game.py` (`_PART_MODULES` gains `"game_parts.combat_flow"` in `combat-1`), `surface.json`, `size_budget.json`
-- Test: `ai-dnd/api/tests/test_engine_parts_pilot.py`
+- Test: `ai-dnd/api/tests/test_engine_parts_pilot.py`; in `combat-1`, `test_both_import_orders_work_in_a_fresh_interpreter` gains one `combat_flow` function in its expected output (§22 row 6)
 
 **Batch notes:**
 - Headers per appendix D. `combat-2` uses the M5 Ruling for `from api.core_resolution import (...)` without `resolve_saving_throw`.
@@ -480,7 +489,7 @@ Each task is a pure move under the Move procedure. Every task is strong. Behavio
 - `end_combat` is named in `docs/engine-split/source-readers.md`: the test that reads its source must still find it (read the row; update the reader path only if it reads `game.py` text, with an approval row).
 - `_restore_combat_death_checkpoint` reads `game.GameSession` (never moved).
 
-- [ ] **Step 1: Tests for `combat-1`** (seed `20261310`):
+- [ ] **Step 1: Tests for `combat-1`** (seeds `20261310`-`20261319`, one per test):
   - `test_combat_1_lives_in_the_part` (red).
   - `test_the_player_cannot_act_error_is_one_class`: `game.PlayerCannotAct` is the class caught by the staying handlers (graphify: "who catches PlayerCannotAct").
   - `test_a_patched_uuid4_reaches_moved_combat_code`: `patch.object(game, "uuid4", ...)` with a fixed value; `_apply_player_damage` (or `_migrate_legacy_combat_state` if simpler) records it.
@@ -499,19 +508,19 @@ Each task is a pure move under the Move procedure. Every task is strong. Behavio
 **Files:**
 - Create: `ai-dnd/game_parts/coin.py`
 - Modify: `ai-dnd/game.py` (`_PART_MODULES` gains `"game_parts.coin"`), `surface.json`, `size_budget.json`
-- Test: `ai-dnd/api/tests/test_engine_parts_pilot.py`
+- Test: `ai-dnd/api/tests/test_engine_parts_pilot.py`; `test_both_import_orders_work_in_a_fresh_interpreter` gains one `coin` function (§22 row 6)
 
 **Batch notes:**
 - Header `import money_owner`, `import re`.
-- The five `_SHOP_*` regex constants stay bare inside the part.
+- The four `_SHOP_*` regex constants and `_SOMEONE_ELSES_PURSE` stay bare inside the part.
 - `create_shop_from_proposal` is a census target.
 
-- [ ] **Step 1: Tests** (seed `20261320`):
+- [ ] **Step 1: Tests** (seeds `20261320`-`20261329`, one per test):
   - `test_coin_lives_in_the_part` (red).
   - `test_the_coin_left_behind_alias_is_money_owners_object`: `game.COIN_LEFT_BEHIND is money_owner.COIN_LEFT_BEHIND`.
   - `test_a_patched_create_shop_from_proposal_reaches_its_staying_caller`: graphify "who calls create_shop_from_proposal".
   - `test_shop_requests_answer_as_before`: `_shop_economy_request`, `_explicit_campaign_shop_negative_request`, `_shop_presence_question`, with Turkish inputs, pinned.
-- [ ] **Step 2:** M1-M10. M10 is a pattern run of about 294 touching modules plus the named money modules: `test_coin_writers test_money_cards test_economic_room test_money_path_repair test_d207_written_purse test_money_owner test_front_money test_dilim3d_money test_coin_never_works test_d096_dead_coin_card test_economic_undo test_shops`. `test_coin_writers` names its writers by `file:function` and none is in `game.py` (measured): it stays byte-unchanged and green. A coin writer found inside a moved name is a new writer in the part: hold it, `Ruling`, debt row. The K2 tests (graphify: "K2 unbacked money stop tests") are named too.
+- [ ] **Step 2:** M1-M10. M10 is a pattern run of about 294 touching modules plus the named money modules: `test_coin_writers test_money_cards test_economic_room test_money_path_repair test_d207_written_purse test_money_owner test_front_money test_dilim3d_money test_coin_never_works test_d096_dead_coin_card test_economic_undo test_shops`. `test_coin_writers` names its writers by `file:function` and none is in `game.py` (measured): it stays byte-unchanged and green. A coin writer found inside a moved name is a new writer in the part: hold it, `Ruling`, debt row. The K2 money-text tests are named too: `test_d5_money_text test_d142_false_purse_line`.
 - [ ] **Step 3:** M10b. M11 `game.py split T5.2: shop and purse helpers live in game_parts/coin.py`. D-429 stays with its Task 0 Ruling (not in this move).
 
 ### Task 9: `savefile.py` — batches `save-1` (18, 862), `save-2` (`load_game`, 186) (spec T5.3)
@@ -520,28 +529,29 @@ Each task is a pure move under the Move procedure. Every task is strong. Behavio
 
 **Files:**
 - Create: `ai-dnd/game_parts/savefile.py`
-- Modify: `ai-dnd/game.py` (`_PART_MODULES` gains `"game_parts.savefile"`), `surface.json`, `size_budget.json`
-- Test: `ai-dnd/api/tests/test_engine_parts_pilot.py`
+- Modify: `ai-dnd/game.py` (Step 2 logger edit; `_PART_MODULES` gains `"game_parts.savefile"`), `surface.json`, `size_budget.json`
+- Test: `ai-dnd/api/tests/test_engine_parts_pilot.py`; `test_both_import_orders_work_in_a_fresh_interpreter` gains one `savefile` function (§22 row 6)
 
 **Batch notes:**
 - `save_game` reads `os` (census `import`): it becomes `game.os`.
 - `_validate_save_payload` reads `game.INITIAL_WORLD_STATE`.
-- Spec T5.3 hand edit: `logging.getLogger(__name__)` in `_repair_dilim1_fields` and `_repair_dilim2_fields` becomes `logging.getLogger("game")` after M4. M7 takes two `--manual "game_parts/savefile.py:<line>:logger name kept as game (spec T5.3)"` exemptions.
+- Spec T5.3 logger edit: `move_block` refuses `__name__` (N3 rule 6) and `move_check` ignores `--manual` inside moved spans, so the edit cannot ride in the move. Step 2 changes `logging.getLogger(__name__)` to `logging.getLogger("game")` in both repair functions in `game.py`, as its own commit. It is behaviour-neutral: `game.py` re-imports itself as `game` when run as `__main__`, so `__name__` is always `"game"` in these functions. `save-1` is then a pure move.
 - `logging` must be in the header if the part reads it.
 
-- [ ] **Step 1: Pin first** (green on `BASE_SHA`, seed `20261330`):
+- [ ] **Step 1: Pin first** (green on the Task 9 base, seeds `20261330`-`20261339`, one per test):
   - `test_the_save_repair_warnings_log_under_game`: `assertLogs("game", "WARNING")` around a load that triggers each repair (graphify: "test_dilim1_save_repair payload").
   - `test_save_round_trip_after_the_move` (Review Focus 3): `s = game.create_session(seed=31)`; `game.save_game(path, session=s)` into a temp dir; load; `serialize_game_state(session=loaded)` equals the saved payload.
-  - `test_a_patched_os_reaches_the_moved_save_game`: `patch.object(game, "os", wraps=os)` sees `replace`.
+  - `test_a_patched_os_reaches_the_moved_save_game`: with `patch.object(game, "os", wraps=os)`, one `save_game` call calls `game.os.fsync` once (the replace is pathlib's, not `os`).
   - `test_save_session_helpers_use_the_given_session` for `serialize_game_state`.
   - Run: green.
-- [ ] **Step 2: `save-1`.**
+- [ ] **Step 2: Logger edit in `game.py` (red-green, own commit, strong review).** Edit both functions. Run the Step 1 pins + `ENGINE_SET` + `NEIGHBOURS`, both flags: green. Commit `game.py split T5.3 prep: save repair warnings name the game logger explicitly (spec T5.3)`.
+- [ ] **Step 3: `save-1` (pure move).**
   - `test_save_1_lives_in_the_part` (red).
-  - M4. Run the logger pin once before the hand edit: red, logger `game_parts.savefile`. Paste the line.
-  - Hand edit; pin green.
-  - M5-M10. M10 is 34 touching modules plus the named modules: `test_dilim1_save_repair test_dilim2_save_repair test_save_migration test_persistence test_persistence_idempotency test_d258_real_format3_save test_campaign_persistence test_lr00_p4_persistence test_journey_reload_continuation test_d110_undo_after_lost_ack test_d112_ironman_undo test_d162_undo_status_contract` (over 60 → pattern run).
+  - M1-M9 with `BASE_SHA` = the Step 2 commit; M7 `CHANGED 0` with only the `_PART_MODULES` pair.
+  - Red proof after M4 (pre-plant rule): put `logging.getLogger(__name__)` back in `savefile.py`'s `_repair_dilim1_fields`; the logger pin goes red (`game_parts.savefile`); restore and check the sha256.
+  - M10: 34 touching modules plus the named modules (count the list; ≤ 60 → `slot.sh`, otherwise a pattern run): `test_dilim1_save_repair test_dilim2_save_repair test_save_migration test_persistence test_persistence_idempotency test_d258_real_format3_save test_campaign_persistence test_lr00_p4_persistence test_journey_reload_continuation test_d110_undo_after_lost_ack test_d112_ironman_undo test_d162_undo_status_contract`, plus `STORE/writer-tests-save-1.txt`.
   - M11 `game.py split T5.3a: save validation, repair and writing live in game_parts/savefile.py (logger kept as game)`.
-- [ ] **Step 3: `save-2`.** `test_save_2_lives_in_the_part` (red). M1-M10, same named modules. M10b. M11 `game.py split T5.3b: load_game lives in game_parts/savefile.py`.
+- [ ] **Step 4: `save-2`.** `test_save_2_lives_in_the_part` (red). M1-M10, same named modules. M10b. M11 `game.py split T5.3b: load_game lives in game_parts/savefile.py`.
 
 ### Task 10: Small sensitive leftovers — `schemas-schema` (52), `cr-s` (`perform_skill_check`, 22), `lore-s` (`_lore_entity_names`, 54) (spec T5.4)
 
@@ -562,34 +572,34 @@ Each task is a pure move under the Move procedure. Every task is strong. Behavio
 
 **Review tier:** strong. Purse via `create_npc_from_ai` → `give_person_purse`; travel death and supply paths; quest gold.
 
-- [ ] **Step 1: Tests** (seed `20261340`):
+- [ ] **Step 1: Tests** (seeds `20261340`-`20261349`, one per test):
   - `test_places_s_lives_in_the_part` (red).
   - `test_places_session_helpers_use_the_given_session` gains `commit_location_change`, `create_npc_from_ai`.
   - `test_a_created_npc_gets_its_written_purse_from_the_part`: the `test_d207_written_purse` shape, called through `game.create_npc_from_ai(..., session=s)`; the purse is in `s.world_state["currency"]` only.
   - `test_grounded_action_still_reaches_create_npc_from_ai`: `grounded_action.py` calls it with `session=` in production; `patch.object(game, "create_npc_from_ai", wraps=...)` sees the call.
-- [ ] **Step 2:** M1-M10 (named `test_economic_room test_d207_written_purse test_persistence_idempotency test_scene_transaction_contract test_table_absence_trigger`). M10b. M11 `game.py split T5.4d: NPC creation, location commit and travel replies live in game_parts/places.py`.
+- [ ] **Step 2:** M1-M10 (named `test_economic_room test_d207_written_purse test_persistence_idempotency test_scene_transaction_contract test_table_absence_trigger`; the travel-death, supply and quest-gold writers `test_exploration_boundaries test_roadmap_k04 test_local_place_travel test_quest_reward_units test_quest_delivery`; plus `STORE/writer-tests-places-s.txt`). M10b. M11 `game.py split T5.4d: NPC creation, location commit and travel replies live in game_parts/places.py`.
 
 ### Task 12: `intent.py` — batch `intent-s` (6, 635) (spec T5.4)
 
 **Review tier:** strong. `execute_intent` holds runtime snapshot and restore (Undo); `parse_player_intent` calls the model (`ollama` → `game.ollama`).
 
-- [ ] **Step 1: Tests** (seed `20261350`):
+- [ ] **Step 1: Tests** (seeds `20261350`-`20261359`, one per test):
   - `test_intent_s_lives_in_the_part` (red).
   - `test_intent_session_helpers_use_the_given_session` gains `execute_intent`.
   - `test_a_rebound_execute_intent_reaches_its_moved_caller` (Review Focus 5): `patch.object(game, "execute_intent", side_effect=record)`, then `game.update_world_state_from_player(...)` with the shape `test_shops.py` uses; `record` sees one call.
   - `test_a_patched_ollama_reaches_the_moved_parse`: `patch.object(game, "ollama")` whose `chat` returns a fixed intent JSON; `parse_player_intent` returns it parsed.
-- [ ] **Step 2:** M1-M10 (pattern run of about 326 modules; named `test_shops api.tests.test_lr00_p1_intent test_sessions`). M10b. M11 `game.py split T5.4e: intent parsing and execution live in game_parts/intent.py`.
+- [ ] **Step 2:** M1-M10 (pattern run of about 326 modules; named `test_shops test_lr00_p1_intent test_sessions test_combat_lifecycle test_lr00_grounded_human`; the Undo tests `test_lr00_p7_undo test_d110_undo_after_lost_ack test_economic_undo test_undo_names_turn`; plus `STORE/writer-tests-intent-s.txt`. Task 4's writer-tests file names at least one Undo test that reaches `execute_intent`; the reviewer confirms it). M10b. M11 `game.py split T5.4e: intent parsing and execution live in game_parts/intent.py`.
 
 ### Task 13: `dialogue.py` — batch `dialogue-s` (8, 218) (spec T5.4)
 
 **Review tier:** strong. NPC coin through `economic_actions.npc_gift`; spoken commitments; backed-money checks.
 
-- [ ] **Step 1: Tests** (seed `20261360`):
+- [ ] **Step 1: Tests** (seeds `20261360`-`20261369`, one per test):
   - `test_dialogue_s_lives_in_the_part` (red).
   - `test_dialogue_session_helpers_use_the_given_session` gains `_experimental_speech_note`.
   - `test_coin_persuasion_answers_as_before`: two inputs, pinned.
   - The `test_talk_mode_writers` file-set pin is checked: if a moved name passes a people list to `current`, the pin gains nothing new (measure). Any change gets an approval row.
-- [ ] **Step 2:** M1-M10 (named `test_money_path_repair test_economic_dialogue test_economic_spoken_consent test_heard_rumours_turn test_coin_ask_persuasion test_d097_coin_to_the_one_talked_to test_talk_mode_writers`). M10b. M11 `game.py split T5.4f: coin talk and spoken commitments live in game_parts/dialogue.py`.
+- [ ] **Step 2:** M1-M10 (named `test_money_path_repair test_economic_dialogue test_economic_spoken_consent test_heard_rumours_turn test_coin_ask_persuasion test_d097_coin_to_the_one_talked_to test_talk_mode_writers test_dialogue_commitments test_d5_money_text`, plus `STORE/writer-tests-dialogue-s.txt`). M10b. M11 `game.py split T5.4f: coin talk and spoken commitments live in game_parts/dialogue.py`.
 
 ### Task 14: `narration.py` — batches `narration-s-1` (8, 585), `narration-s-2` (6, 954) (spec T5.4)
 
@@ -614,14 +624,14 @@ def test_a_patched_ollama_reaches_the_moved_ask(self):
 ```
 
   - Add `finalize_narration`, `ask_dungeon_master` to the session test.
-  - M1-M10 (named as Step 1, plus `test_narrative_rebalance test_playable_living_world test_ai_pipeline_port` and the K2 money-narration tests, graphify "K2 unbacked money stop tests").
+  - M1-M10 (named as Step 1, plus `test_narrative_rebalance test_playable_living_world test_ai_pipeline_port` and the K2 money-text tests `test_d5_money_text test_d142_false_purse_line test_dialogue_commitments`, plus `STORE/writer-tests-narration-s-<1|2>.txt`).
   - M10b. M11 `game.py split T5.4h: the model call and narration finalizing live in game_parts/narration.py`.
 
 ### Task 15: `living_world_turn.py` — batch `lwt-s` (2, 813) (spec T5.4/T5.5)
 
 **Review tier:** strong. `advance_campaign_time` reaches supply days (`condition_death`), healing and death turns.
 
-- [ ] **Step 1: Tests** (seed `20261370`):
+- [ ] **Step 1: Tests** (seeds `20261370`-`20261379`, one per test):
   - `test_lwt_s_lives_in_the_part` (red).
   - `test_a_patched_uuid4_reaches_the_moved_clock` (Plan 3 handed this to Plan 4).
   - `test_living_world_session_helpers_use_the_given_session` gains `advance_campaign_time`, with an input only `s` has.
@@ -642,12 +652,12 @@ Routine: apply one fault alone, run the named check, see the stated red, `git ch
 - [ ] **Fault 1 — a part binds a patched name.** `combat_flow.py` gains `from uuid import uuid4` and `_apply_player_damage` calls bare `uuid4()`. Expected red: `test_engine_routing` (R3).
 - [ ] **Fault 2 — missing `_PART_MODULES` entry.** Remove `"game_parts.coin"`. Expected red: `test_every_re_export_is_the_parts_own_object`, R2.
 - [ ] **Fault 3 — checkpoint on the wrong session.** `_restore_combat_death_checkpoint` reads `game._DEFAULT_SESSION`. Expected red: `test_combat_death_checkpoint_round_trips_from_the_part`.
-- [ ] **Fault 4 — frozen adapter alias.** In `narration.py`, `ask_dungeon_master` reads a module-level `_BUILD = game.build_world_context` captured at import. Expected red: R4, and `test_the_narrative_adapter_reaches_the_moved_ask`.
-- [ ] **Fault 5 — logger name lost.** Revert the T5.3 hand edit. Expected red: `test_the_save_repair_warnings_log_under_game`.
+- [ ] **Fault 4 — frozen adapter alias.** In `narration.py`, add `_BUILD = build_world_context` right after that def (a same-part bare capture; import still works), and `ask_dungeon_master` calls `_BUILD(...)` in place of `game.build_world_context(...)`. Expected red: R9 and `test_the_narrative_adapter_reaches_the_moved_ask`.
+- [ ] **Fault 5 — logger name lost.** Put `logging.getLogger(__name__)` back in `savefile.py`'s `_repair_dilim2_fields`. Expected red: `test_the_save_repair_warnings_log_under_game`.
 - [ ] **Fault 6 — session dropped.** `execute_intent` reads `game._DEFAULT_SESSION` where it read `game._session()`. Expected red: `test_intent_session_helpers_use_the_given_session`.
 - [ ] **Fault 7 — the hook comes back.** Restore the old `_GameModule.__getattribute__`. Expected red: `test_reading_an_engine_name_through_the_module_runs_no_python_code`.
 - [ ] **Fault 8 — sensitive name hidden in a part.** Add a function writing `world["currency"]` to `coin.py` that is not in `sensitive.json`. Expected red: Task 2's whole-file-set test.
-- [ ] **Final step:** `git status` clean on `p4m`; `ENGINE_SET` + `NEIGHBOURS` green in both flags. A fault that stayed green stops the plan before the gate: fix the check red-first, then repeat the exam.
+- [ ] **Final step:** `p4x` restored and clean, `p4m` untouched; `ENGINE_SET` + `NEIGHBOURS` green in both flags. A fault that stayed green stops the plan before the gate: fix the check red-first, then repeat the exam.
 
 ### Task 17: Gate TM4 (spec TM4), PR B
 
@@ -655,13 +665,15 @@ Routine: apply one fault alone, run the named check, see the stated red, `git ch
 - the Stage B diff;
 - the money, save, death and Undo tests named in Tasks 7-15;
 - M7 for all 15 batches, each against its move commit's parent;
-- `writer_scan.py` on the gate tree with all 15 batch files: `missing=0`, `HELD` sets equal to the `writer-expected` files.
+- `writer_scan.py` on the gate tree with all 15 batch files: `missing=0`, `HELD` sets equal to the `writer-expected` files exactly, exit 1 by design.
 
 - [ ] **Step 1:** `git fetch origin`; merge `origin/main` if it moved (`MAIN_SHA`). If `game.py` or a part changed underneath: rerun M7 for every batch against a fresh base and regenerate the locks.
 - [ ] **Step 2: Whole-branch review before the suites.** One fix wave, red-first (Opus); scoped re-review (Opus). From Step 3 on, only the ledger, debt rows and PR text change; any change to code, tests or locks reruns Steps 3-6.
 - [ ] **Step 3: N4/N7 bases.**
+  - Ruling (Plan 3 Task 0 Ruling (a) carried; spec §6 says the N7 base is measured at TM0): the N4/N7 bases are taken here, on the Stage A tip merged with the gate's `MAIN_SHA`, in a detached worktree — this keeps full suites only at the gate and gives a like-for-like base — if wrong: a pre-existing flag-on red shows only here; it is traced and handled by the `F_fon` rule.
   - `git worktree add --detach ../AI-DND-k2-bolme-p4b <Stage A tip>`; in it, `git merge --no-ff --no-edit <MAIN_SHA>` (local, never pushed).
   - Check: `git diff <p4b HEAD> <Stage B tip> --stat -- . ':!ai-dnd/game.py' ':!ai-dnd/game_parts'` lists only Stage B's own tests, locks and docs.
+  - Check: `git diff --quiet <P4BASE> <Stage B tip> -- <every money, save, death and Undo test named in Tasks 7-15>`: RC 0. `test_engine_parts_pilot.py` is the one expected change and is not in that list.
   - Four suites, one at a time, each after the gate wait, the foreign-load check and an empty `pgrep -af slot_gate`, `WT` = `p4b`: `p4g0-off-n4-n7-b`, `p4g0-off-n4-n7-c`, `p4g0-fon-n4-n7-b`, `p4g0-fon-n4-n7-c`. Started detached (Ruling E).
   - Ruling: at most two suites per agent — about 50 min each plus the waits stays under 150 minutes — if wrong: an agent hands over mid-wait with the label and `.out` path.
   - Pass and probe completeness as Plan 3 Task 17 Step 3: every shard has a ledger and line files; `selectors` start with `gate_boot`; the fon token reads `ok` in the fon ledgers and `skip` in the off ledgers.
@@ -711,6 +723,8 @@ Routine: apply one fault alone, run the named check, see the stated red, `git ch
 | 5 | `test_every_re_export_is_the_parts_own_object` | the adapter wrapper is accepted when its captured original passes the same check | gevşetme olabilir (sınır yeniden tanımlandı) |
 | 6 | `test_both_import_orders_work_in_a_fresh_interpreter` | expected output gains one function each from `combat_flow`, `coin`, `savefile` (Task 7, 8, 9 as each part arrives) | iddia eklendi |
 | 7 | Shard timeout 4 500 s, wall clock | carried from Plan 3 (D-448, already marked) | taşındı |
+| 8 | M12 writer scan | `held=0` becomes: the HELD set equals Task 4's recorded set exactly, and every path is read and covered by a named M10 test (spec T5 moves sensitive code) | gevşetme olabilir (sınır yeniden tanımlandı) |
+| 9 | `_GameModule` (spec §7 "Dokunulmaz") | mekanizma aynı (sınıf değişimi yalnız `__name__ != "__main__"` iken, adlar varsayılan oturuma yansır); kanca yerine 22 sınıf özelliği (Task 1) | spec sapması: mekanizma aynı, yalnız uygulama biçimi değişir (güçlü inceleme) |
 
 ## Debt rows this plan owns (trigger names Plan 4, T5 or TM4) and what happens to each
 
@@ -776,7 +790,7 @@ Carried unchanged: D-343 (T7), D-344/D-345 (Plan 5), D-351, D-379 and D-380(3) (
    - A/B series: Task 0, Task 1 (×2), Task 5 (×2), Task 17, plus 9 M10b runs; each is 12 bench runs of about 2 min.
 6. **Loosening check.**
    - No Ruling loosens a controller or CLAUDE.md rule.
-   - Two test-boundary rows are marked "gevşetme olabilir" as CLAUDE.md requires: §22 rows 4 (required by spec T5) and 5 (the adapter-aware identity check).
+   - Three boundary rows are marked "gevşetme olabilir" as CLAUDE.md requires: §22 rows 4 (required by spec T5), 5 (the adapter-aware identity check) and 8 (M12 reading list). Row 9 records the controller-approved spec §7 implementation change.
    - The 4 500 s timeout and wall clock are carried from Plan 3 (row 7).
 
 ## Execution
