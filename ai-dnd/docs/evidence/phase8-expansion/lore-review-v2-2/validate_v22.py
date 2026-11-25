@@ -3,7 +3,7 @@
 import hashlib
 import json
 import re
-import subprocess
+import subprocess  # nosec B404 - subprocess with fixed argv lists only, no shell
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -244,11 +244,11 @@ prod = [
     "ai-dnd/api/lore_authority/packs/baldurs_gate_v1.extraction.json",
     "ai-dnd/game.py",
 ]
-diff = subprocess.run(["git", "diff", "--", *prod], capture_output=True, text=True)
+diff = subprocess.run(["git", "diff", "--", *prod], capture_output=True, text=True)  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
 check("production and profile diff is empty", diff.stdout == "" and diff.returncode == 0)
-branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
-head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-status = subprocess.run(["git", "status", "--short"], capture_output=True, text=True).stdout
+branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
+head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
+status = subprocess.run(["git", "status", "--short"], capture_output=True, text=True).stdout  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
 check("branch and HEAD match the reported baseline", branch == "phase8/emergent-storytelling-expansion" and head == "f63d952506064cd59e960f1e3efa6627d4e52053", branch + " " + head)
 
 print("\n".join(notes + fails))

@@ -2,7 +2,7 @@
 from pathlib import Path
 
 helpers = Path(".local/closeout-http.py").read_text().split("\ntry:\n", 1)[0]
-exec(compile(helpers, ".local/closeout-http.py:helpers", "exec"))
+exec(compile(helpers, ".local/closeout-http.py:helpers", "exec"))  # nosec B102 - archived evidence script loads its own local helper file
 record["kind"] = "real development HTTP / existing native ground-loot producer and consumer"
 record["model_use"] = "none requested; confirm zero adapter calls in server logs"
 
@@ -29,7 +29,7 @@ try:
     identity = npc["equipment"]["main_hand"]
     turn(sid, f'/item request {identity} {npc["id"]}')
     w = world(cid)
-    assert sum(i["item_id"] == identity for i in w["inventory"]) == 1
+    assert sum(i["item_id"] == identity for i in w["inventory"]) == 1  # nosec B101 - dev/evidence script check, not runtime input validation
     baseline_wallets = w["currency"]
     record["before"] = loot_snapshot(cid)
     for verb in ("drop", "take"):
@@ -39,15 +39,15 @@ try:
         player_count = sum(i["item_id"] == identity for i in w["inventory"])
         ground = w["ground_items_by_location"].get(w["location"], [])
         ground_count = sum(i["item_id"] == identity for i in ground)
-        assert (player_count, ground_count) == ((0, 1) if verb == "drop" else (1, 0))
-        assert w["currency"] == baseline_wallets
+        assert (player_count, ground_count) == ((0, 1) if verb == "drop" else (1, 0))  # nosec B101 - dev/evidence script check, not runtime input validation
+        assert w["currency"] == baseline_wallets  # nosec B101 - dev/evidence script check, not runtime input validation
         owned = {i["item_id"] for i in w["inventory"]}
-        assert all(ref is None or ref in owned for ref in w["equipment"].values())
+        assert all(ref is None or ref in owned for ref in w["equipment"].values())  # nosec B101 - dev/evidence script check, not runtime input validation
         saved = loot_snapshot(cid)
-        assert request("POST", f"/sessions/{sid}/turn", body) == accepted
-        assert loot_snapshot(cid) == saved
+        assert request("POST", f"/sessions/{sid}/turn", body) == accepted  # nosec B101 - dev/evidence script check, not runtime input validation
+        assert loot_snapshot(cid) == saved  # nosec B101 - dev/evidence script check, not runtime input validation
         request("POST", f"/sessions/{sid}/turn", {**body, "message": "/item list"}, expect=409)
-        assert loot_snapshot(cid) == saved
+        assert loot_snapshot(cid) == saved  # nosec B101 - dev/evidence script check, not runtime input validation
         record.setdefault("operations", []).append({
             "verb": verb, "item_id": identity, "action_id": body["action_id"],
             "player_count": player_count, "local_ground_count": ground_count,
