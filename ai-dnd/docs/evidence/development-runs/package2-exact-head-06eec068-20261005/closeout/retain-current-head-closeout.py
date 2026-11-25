@@ -4,32 +4,32 @@ import json
 from pathlib import Path
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 - subprocess with fixed argv lists only, no shell
 import sys
 
 sys.path.insert(0, "ai-dnd/scripts")
 from run_regression_evidence import now, source_snapshot
 
-start = json.loads(Path("/tmp/package2-exact-head-start.json").read_text())
+start = json.loads(Path("/tmp/package2-exact-head-start.json").read_text())  # nosec B108 - archived one-off evidence script from a throwaway Linux container
 root = Path(start["archive_root"])
 out = root / "closeout"
 out.mkdir(exist_ok=True)
-assert not any(out.iterdir()), "Never overwrite a retained closeout"
-head = subprocess.check_output(["git", "--no-optional-locks", "rev-parse", "HEAD"], text=True).strip()
+assert not any(out.iterdir()), "Never overwrite a retained closeout"  # nosec B101 - dev/evidence script check, not runtime input validation
+head = subprocess.check_output(["git", "--no-optional-locks", "rev-parse", "HEAD"], text=True).strip()  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
 final = source_snapshot(root)
-assert head == start["head"] == final["revision"]
-assert final["working_tree_sha256"] == start["source"]["working_tree_sha256"]
+assert head == start["head"] == final["revision"]  # nosec B101 - dev/evidence script check, not runtime input validation
+assert final["working_tree_sha256"] == start["source"]["working_tree_sha256"]  # nosec B101 - dev/evidence script check, not runtime input validation
 records = []
 for path in sorted(root.glob("*/run.json")):
     row = json.loads(path.read_text())
-    assert row["status"] == "completed"
-    assert row["source_start"]["revision"] == row["source_end"]["revision"] == head
-    assert row["source_changed_during_run"] is False
-    assert row["source_start"]["working_tree_sha256"] == final["working_tree_sha256"]
-    assert row["source_end"]["working_tree_sha256"] == final["working_tree_sha256"]
+    assert row["status"] == "completed"  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert row["source_start"]["revision"] == row["source_end"]["revision"] == head  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert row["source_changed_during_run"] is False  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert row["source_start"]["working_tree_sha256"] == final["working_tree_sha256"]  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert row["source_end"]["working_tree_sha256"] == final["working_tree_sha256"]  # nosec B101 - dev/evidence script check, not runtime input validation
     if row["evidence_kind"] == "suite_run":
-        assert row["exit_status"] == 0 and row["aggregate"]["failures"] == 0
-        assert row["aggregate"]["errors"] == row["aggregate"]["skips"] == 0
+        assert row["exit_status"] == 0 and row["aggregate"]["failures"] == 0  # nosec B101 - dev/evidence script check, not runtime input validation
+        assert row["aggregate"]["errors"] == row["aggregate"]["skips"] == 0  # nosec B101 - dev/evidence script check, not runtime input validation
     records.append({"path": str(path.relative_to(root)), "kind": row["evidence_kind"],
                     "source_revision": row["source_start"]["revision"],
                     "started_at": row["started_at"], "ended_at": row["ended_at"],
@@ -37,30 +37,30 @@ for path in sorted(root.glob("*/run.json")):
                     "result": row.get("result")})
 gate_path = next(root / r["path"] for r in records if r["kind"] == "final_gate")
 gate = json.loads(gate_path.read_text())
-assert all(x["status"] == "PASS" for x in gate["checks"] if x["name"].startswith("frontend_"))
+assert all(x["status"] == "PASS" for x in gate["checks"] if x["name"].startswith("frontend_"))  # nosec B101 - dev/evidence script check, not runtime input validation
 frontend_log = (gate_path.parent / "output.log").read_text()
-assert re.search(r"tests 57\b", frontend_log) and re.search(r"pass 57\b", frontend_log)
-assert sorted(r["aggregate"]["tests_run"] for r in records if r["aggregate"]) == [78, 161, 299]
+assert re.search(r"tests 57\b", frontend_log) and re.search(r"pass 57\b", frontend_log)  # nosec B101 - dev/evidence script check, not runtime input validation
+assert sorted(r["aggregate"]["tests_run"] for r in records if r["aggregate"]) == [78, 161, 299]  # nosec B101 - dev/evidence script check, not runtime input validation
 for name in ("targeted", "integration", "regression"):
     count = {"targeted": 78, "integration": 299, "regression": 161}[name]
-    assert sum(r["aggregate"] is not None and r["aggregate"]["tests_run"] == count for r in records) == 1
+    assert sum(r["aggregate"] is not None and r["aggregate"]["tests_run"] == count for r in records) == 1  # nosec B101 - dev/evidence script check, not runtime input validation
 
-shutil.copyfile("/tmp/package2-exact-head-start.json", out / "initial-source.json")
+shutil.copyfile("/tmp/package2-exact-head-start.json", out / "initial-source.json")  # nosec B108 - archived one-off evidence script from a throwaway Linux container
 (out / "final-source.json").write_text(json.dumps(final, indent=2))
-for label, src in (("natural-transfer", "/tmp/package2-current-head-http"),
-                   ("ground-loot", "/tmp/package2-current-head-loot")):
+for label, src in (("natural-transfer", "/tmp/package2-current-head-http"),  # nosec B108 - archived one-off evidence script from a throwaway Linux container
+                   ("ground-loot", "/tmp/package2-current-head-loot")):  # nosec B108 - archived one-off evidence script from a throwaway Linux container
     shutil.copytree(src, out / label)
     data = json.loads((out / label / "live-http.json").read_text())
-    assert data["head"] == head and data["status"] == "PASS"
-    assert all(c["status"] == "PASS" for c in data["cleanup"])
+    assert data["head"] == head and data["status"] == "PASS"  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert all(c["status"] == "PASS" for c in data["cleanup"])  # nosec B101 - dev/evidence script check, not runtime input validation
 for src in (".local/closeout-http.py", ".local/current-head-ground-loot.py",
             ".local/retain-current-head-closeout.py"):
     shutil.copyfile(src, out / Path(src).name)
-shutil.copyfile("/tmp/replit-screenshots/ai-dnd-experience_T9Vp.jpg", out / "current-head-preview.jpg")
+shutil.copyfile("/tmp/replit-screenshots/ai-dnd-experience_T9Vp.jpg", out / "current-head-preview.jpg")  # nosec B108 - archived one-off evidence script from a throwaway Linux container
 
-raw_log = Path("/tmp/logs/artifactsai-dnd-web_AI-DND_FastAPI_20261005_121133_886_e826c335.log")
+raw_log = Path("/tmp/logs/artifactsai-dnd-web_AI-DND_FastAPI_20261005_121133_886_e826c335.log")  # nosec B108 - archived one-off evidence script from a throwaway Linux container
 text = raw_log.read_text()
-assert "Started server process [8715]" in text
+assert "Started server process [8715]" in text  # nosec B101 - dev/evidence script check, not runtime input validation
 shutil.copyfile(raw_log, out / "current-server.log")
 natural = json.loads((out / "natural-transfer/live-http.json").read_text())
 loot = json.loads((out / "ground-loot/live-http.json").read_text())
@@ -80,9 +80,9 @@ for line in text.splitlines():
             telemetry.append({"session_id": access.group(1), "http_status": int(access.group(2)),
                               "completion_model_calls": pending, "actual_chat_starts": starts})
         pending, starts = None, 0
-assert all(t["actual_chat_starts"] <= 2 for t in telemetry)
-assert sum(t["actual_chat_starts"] for t in telemetry) == 4
-assert sum(t["actual_chat_starts"] == 2 for t in telemetry) == 2
+assert all(t["actual_chat_starts"] <= 2 for t in telemetry)  # nosec B101 - dev/evidence script check, not runtime input validation
+assert sum(t["actual_chat_starts"] for t in telemetry) == 4  # nosec B101 - dev/evidence script check, not runtime input validation
+assert sum(t["actual_chat_starts"] == 2 for t in telemetry) == 2  # nosec B101 - dev/evidence script check, not runtime input validation
 pid = "8715"
 identity = {"pid": int(pid), "cwd": str(Path("/proc", pid, "cwd").resolve()),
             "cmdline": Path("/proc", pid, "cmdline").read_bytes().replace(b"\0", b" ").decode(),
@@ -91,10 +91,10 @@ identity = {"pid": int(pid), "cwd": str(Path("/proc", pid, "cwd").resolve()),
                       "runtime stayed exact-HEAD identical; own-session proxied access and adapter "
                       "logs independently tie live requests to this process.",
             "published_server": "NOT VERIFIED"}
-assert identity["cwd"].endswith("/ai-dnd") and "--port 8008" in identity["cmdline"]
-git_status = subprocess.check_output(
+assert identity["cwd"].endswith("/ai-dnd") and "--port 8008" in identity["cmdline"]  # nosec B101 - dev/evidence script check, not runtime input validation
+git_status = subprocess.check_output(  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
     ["git", "--no-optional-locks", "status", "--porcelain=v1", "--untracked-files=all"], text=True)
-assert all(line[3:].startswith(str(root) + "/") for line in git_status.splitlines())
+assert all(line[3:].startswith(str(root) + "/") for line in git_status.splitlines())  # nosec B101 - dev/evidence script check, not runtime input validation
 
 manifest = {
     "created_at": now(), "evidence_kind": "NEW current exact-HEAD Package2 bounded V1 closeout",
@@ -118,7 +118,7 @@ manifest = {
     "gate_path": str(gate_path.relative_to(root)),
     "gate_blocking_checks": [x for x in gate["checks"] if x["required"] and x["status"] != "PASS"],
     "gate_live_checks": "NOT RUN by gate; separate NEW live records above",
-    "git_history_actions_this_pass": "No commit/checkpoint/push/merge/rebase/force-push/amend",
+    "git_history_actions_this_pass": "No commit/checkpoint/push/merge/rebase/force-push/amend",  # nosec B105 - evidence note text, not a password
     "final_working_tree": "Only newly requested evidence under archive root; no cleanup or ignore edits",
     "unverified": ["GitHub Actions", "published-server revision", "excluded future gameplay"],
     "no_future_scope_started": True,

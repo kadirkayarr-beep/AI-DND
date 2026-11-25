@@ -5,18 +5,18 @@ import os
 from pathlib import Path
 import sqlite3
 import ssl
-import subprocess
+import subprocess  # nosec B404 - subprocess with fixed argv lists only, no shell
 import time
 import traceback
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
-OUT = Path(os.environ.get("CLOSEOUT_OUT", "/tmp/package2-http-first"))
+OUT = Path(os.environ.get("CLOSEOUT_OUT", "/tmp/package2-http-first"))  # nosec B108 - archived one-off evidence script from a throwaway Linux container
 OUT.mkdir(parents=True, exist_ok=False)
 BASE = "https://" + os.environ["REPLIT_DEV_DOMAIN"] + "/api/game"
 DB = Path("ai-dnd/saves/campaigns.sqlite3").resolve()
-record = {"head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+record = {"head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
           "kind": "real development HTTP / real configured Qwen", "steps": [],
           "status": "RUNNING", "campaigns_created": [], "cleanup": []}
 review = []
@@ -33,7 +33,7 @@ def request(method, path, body=None, expect=200):
                   data=json.dumps(body).encode() if body is not None else None,
                   headers={"Content-Type": "application/json"})
     try:
-        with urlopen(req, timeout=180, context=ssl.create_default_context()) as response:
+        with urlopen(req, timeout=180, context=ssl.create_default_context()) as response:  # nosec B310 - URL is the local test server base given by the operator
             status, raw = response.status, response.read()
     except HTTPError as error:
         status, raw = error.code, error.read()
@@ -43,14 +43,14 @@ def request(method, path, body=None, expect=200):
         review.append({"action_id": result.get("action_id"), "input": (body or {}).get("message"),
                        "narration": result["narration"]})
     checkpoint()
-    assert status == expect, (path, status, result)
+    assert status == expect, (path, status, result)  # nosec B101 - dev/evidence script check, not runtime input validation
     return result
 
 def world(cid):
-    assert cid in record["campaigns_created"]
+    assert cid in record["campaigns_created"]  # nosec B101 - dev/evidence script check, not runtime input validation
     with sqlite3.connect(DB.as_uri() + "?mode=ro", uri=True) as conn:
         row = conn.execute("SELECT payload_json FROM campaigns WHERE campaign_id=?", (cid,)).fetchone()
-    assert row
+    assert row  # nosec B101 - dev/evidence script check, not runtime input validation
     payload = json.loads(row[0])
     return payload["engine_save"]["world_state"]
 
@@ -89,26 +89,26 @@ def replay(cid, sid, message, **kw):
     accepted = request("POST", f"/sessions/{sid}/turn", body)
     saved = snap(cid)
     if message.startswith(("/item buy ", "/item sell ")):
-        assert "atomik olarak tamamlandı" in accepted["narration"], accepted["narration"]
+        assert "atomik olarak tamamlandı" in accepted["narration"], accepted["narration"]  # nosec B101 - dev/evidence script check, not runtime input validation
         verb, identity, shop_id = message.split()[1:]
         merchant = next(s["shopkeeper_id"] for s in saved["shops"] if s["id"] == shop_id)
         seller = next(n for n in saved["npcs"] if n["id"] == merchant)
         if verb == "buy":
-            assert sum(i["item_id"] == identity for i in saved["inventory"]) == 1
-            assert not any(i["item_id"] == identity for i in seller["inventory"])
-            assert saved["currency"]["player"] < before["currency"]["player"]
+            assert sum(i["item_id"] == identity for i in saved["inventory"]) == 1  # nosec B101 - dev/evidence script check, not runtime input validation
+            assert not any(i["item_id"] == identity for i in seller["inventory"])  # nosec B101 - dev/evidence script check, not runtime input validation
+            assert saved["currency"]["player"] < before["currency"]["player"]  # nosec B101 - dev/evidence script check, not runtime input validation
         else:
-            assert not any(i["item_id"] == identity for i in saved["inventory"])
-            assert sum(i["item_id"] == identity for i in seller["inventory"]) == 1
-            assert saved["currency"]["player"] > before["currency"]["player"]
-        assert sum(saved["currency"].values()) == sum(before["currency"].values())
+            assert not any(i["item_id"] == identity for i in saved["inventory"])  # nosec B101 - dev/evidence script check, not runtime input validation
+            assert sum(i["item_id"] == identity for i in seller["inventory"]) == 1  # nosec B101 - dev/evidence script check, not runtime input validation
+            assert saved["currency"]["player"] > before["currency"]["player"]  # nosec B101 - dev/evidence script check, not runtime input validation
+        assert sum(saved["currency"].values()) == sum(before["currency"].values())  # nosec B101 - dev/evidence script check, not runtime input validation
     record.setdefault("transactions", []).append(
         {"action_id": body["action_id"], "message": message,
          "before": before["currency"], "after": saved["currency"]})
-    assert request("POST", f"/sessions/{sid}/turn", body) == accepted
-    assert snap(cid) == saved
+    assert request("POST", f"/sessions/{sid}/turn", body) == accepted  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert snap(cid) == saved  # nosec B101 - dev/evidence script check, not runtime input validation
     request("POST", f"/sessions/{sid}/turn", {**body, "message": "/item list"}, expect=409)
-    assert snap(cid) == saved
+    assert snap(cid) == saved  # nosec B101 - dev/evidence script check, not runtime input validation
     return accepted, body
 
 try:
@@ -128,13 +128,13 @@ try:
     record["native_before"] = snap(cid)
     before = snap(cid)
     turn(sid, "/item market")
-    assert snap(cid) == before, "repeated market minted state"
+    assert snap(cid) == before, "repeated market minted state"  # nosec B101 - dev/evidence script check, not runtime input validation
     # Denied ownership/consent, including a real natural-language refusal path.
     denied = turn(sid, f'/item request {dagger["item_id"]} {npc["id"]}')
-    assert "npc_consent_required" in denied["narration"]
-    assert snap(cid) == before
+    assert "npc_consent_required" in denied["narration"]  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert snap(cid) == before  # nosec B101 - dev/evidence script check, not runtime input validation
     turn(sid, "Elindeki Dagger adlı eşyayı ücretsiz bana vermeni istiyorum.", target_id=npc["id"])
-    assert not any(i.get("item_id") == dagger["item_id"] for i in world(cid)["inventory"])
+    assert not any(i.get("item_id") == dagger["item_id"] for i in world(cid)["inventory"])  # nosec B101 - dev/evidence script check, not runtime input validation
     # One real Qwen interpretation, not a fabricated proposal.
     body = {"message": "Elindeki Club'ı bana ver.",
             "target_id": npc["id"], "action_id": str(uuid4())}
@@ -142,20 +142,20 @@ try:
     accepted = request("POST", f"/sessions/{sid}/turn", body)
     w = world(cid)
     actual_npc = next(n for n in w["npcs"] if n["id"] == npc["id"])
-    assert sum(i.get("item_id") == club["item_id"] for i in w["inventory"]) == 1
-    assert not any(i.get("item_id") == club["item_id"] for i in actual_npc["inventory"])
-    assert actual_npc["equipment"]["main_hand"] is None
-    assert club["item_id"] not in actual_npc.get("item_release_policy", {})
-    assert club["item_id"] not in actual_npc.get("item_consents", {})
-    assert any(e["kind"] == "item_consent" for e in w["interaction_adventure_v1"]["events"])
+    assert sum(i.get("item_id") == club["item_id"] for i in w["inventory"]) == 1  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert not any(i.get("item_id") == club["item_id"] for i in actual_npc["inventory"])  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert actual_npc["equipment"]["main_hand"] is None  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert club["item_id"] not in actual_npc.get("item_release_policy", {})  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert club["item_id"] not in actual_npc.get("item_consents", {})  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert any(e["kind"] == "item_consent" for e in w["interaction_adventure_v1"]["events"])  # nosec B101 - dev/evidence script check, not runtime input validation
     record["native_after"] = snap(cid)
     before = snap(cid)
-    assert request("POST", f"/sessions/{sid}/turn", body) == accepted
-    assert snap(cid) == before
+    assert request("POST", f"/sessions/{sid}/turn", body) == accepted  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert snap(cid) == before  # nosec B101 - dev/evidence script check, not runtime input validation
     request("POST", f"/sessions/{sid}/turn", {**body, "message": "/item list"}, expect=409)
-    assert snap(cid) == before
+    assert snap(cid) == before  # nosec B101 - dev/evidence script check, not runtime input validation
     denied = turn(sid, f'/item request {club["item_id"]} {npc["id"]}')
-    assert snap(cid) == before
+    assert snap(cid) == before  # nosec B101 - dev/evidence script check, not runtime input validation
     # Native market economics, same-instance movement and replay.
     for operation, item in (("sell", club), ("buy", dagger), ("sell", dagger)):
         replay(cid, sid, f'/item {operation} {item["item_id"]} {shop["id"]}')
@@ -166,23 +166,23 @@ try:
     thread = next(iter(world(cid)["item_rewards"]))
     before = world(cid)["currency"]["player"]
     turn(sid, f'/item reward {thread}')
-    assert world(cid)["currency"]["player"] == before, "unfinished reward paid"
+    assert world(cid)["currency"]["player"] == before, "unfinished reward paid"  # nosec B101 - dev/evidence script check, not runtime input validation
     turn(sid, f'/item talk {npc["id"]} Merhaba')
     paid, reward_body = replay(cid, sid, f'/item reward {thread}')
-    assert world(cid)["currency"]["player"] == balance + 100
-    assert sum(world(cid)["currency"].values()) == total
+    assert world(cid)["currency"]["player"] == balance + 100  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert sum(world(cid)["currency"].values()) == total  # nosec B101 - dev/evidence script check, not runtime input validation
     before = snap(cid)
     turn(sid, f'/item reward {thread}')
-    assert snap(cid) == before
+    assert snap(cid) == before  # nosec B101 - dev/evidence script check, not runtime input validation
     resumed = request("POST", f"/campaigns/{cid}/resume")
     rsid = resumed["session_id"]
     r = request("POST", f"/sessions/{rsid}/turn", reward_body)
-    assert r == dict(paid, session_id=rsid)
-    assert snap(cid) == before
+    assert r == dict(paid, session_id=rsid)  # nosec B101 - dev/evidence script check, not runtime input validation
+    assert snap(cid) == before  # nosec B101 - dev/evidence script check, not runtime input validation
     other = create(selection)
     other_before = snap(other["campaign_id"])
     turn(other["session_id"], f'/item receive {club["item_id"]} {npc["id"]}')
-    assert snap(other["campaign_id"]) == other_before
+    assert snap(other["campaign_id"]) == other_before  # nosec B101 - dev/evidence script check, not runtime input validation
     record.update(status="PASS", final_wallet=world(cid)["currency"],
                   conserved_wallet_total=total, item_id=club["item_id"])
 except Exception as error:

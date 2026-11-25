@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 - subprocess with fixed argv lists only, no shell
 import sys
 
 sys.path.insert(0, "ai-dnd/scripts")
@@ -13,7 +13,7 @@ from run_regression_evidence import source_snapshot, now
 ROOT = Path("ai-dnd/docs/evidence/development-runs/package2-closeout-20261005")
 OUT = ROOT / "closeout"
 OUT.mkdir(exist_ok=False)
-start = json.loads(Path("/tmp/package2-closeout-start.json").read_text())
+start = json.loads(Path("/tmp/package2-closeout-start.json").read_text())  # nosec B108 - archived one-off evidence script from a throwaway Linux container
 (OUT / "initial-source.json").write_text(json.dumps(start, indent=2))
 snap = source_snapshot(ROOT)
 (OUT / "final-tested-source.json").write_text(json.dumps(snap, indent=2))
@@ -21,7 +21,7 @@ shutil.copyfile(".local/closeout-http.py", OUT / "verify-http.py")
 shutil.copyfile(".local/retain-closeout.py", OUT / "retain-evidence.py")
 attempts = []
 for name in ("first", "natural", "native-qwen", "fixed", "final", "accepted", "validated"):
-    src = Path("/tmp/package2-http-" + name)
+    src = Path("/tmp/package2-http-" + name)  # nosec B108 - archived one-off evidence script from a throwaway Linux container
     if not src.exists():
         continue
     dest = OUT / ("http-" + name)
@@ -38,7 +38,7 @@ for name in ("first", "natural", "native-qwen", "fixed", "final", "accepted", "v
                          else "Canonical movement, explicit consent, actual payments and receipts checked")})
 
 # Only this pass's drained FastAPI workflow logs, never user save exports.
-logs = sorted(Path("/tmp/logs").glob("artifactsai-dnd-web_AI-DND_FastAPI_20261005_11*.log"))
+logs = sorted(Path("/tmp/logs").glob("artifactsai-dnd-web_AI-DND_FastAPI_20261005_11*.log"))  # nosec B108 - archived one-off evidence script from a throwaway Linux container
 telemetry = []
 for src in logs:
     shutil.copyfile(src, OUT / src.name)
@@ -68,8 +68,8 @@ gates = sorted((r for r in records if r["kind"] == "final_gate"), key=lambda r: 
 gate = json.loads((ROOT / gates[-1]["path"]).read_text())
 changed = [f for f in snap["files"] if
            {i["path"]: i["sha256"] for i in gate["source_end"]["files"]}.get(f["path"]) != f["sha256"]]
-assert not changed, [r["path"] for r in changed]
-assert start["head"] == snap["revision"], "HEAD changed during closeout"
+assert not changed, [r["path"] for r in changed]  # nosec B101 - dev/evidence script check, not runtime input validation
+assert start["head"] == snap["revision"], "HEAD changed during closeout"  # nosec B101 - dev/evidence script check, not runtime input validation
 runtime = [f for f in snap["files"] if
            f["path"].startswith(("ai-dnd/", "artifacts/ai-dnd-experience/src/")) and
            f["path"].endswith((".py", ".ts", ".tsx")) and "/docs/" not in f["path"]]
@@ -77,7 +77,7 @@ manifest = {
     "evidence_kind": "Package2 bounded V1 exact-HEAD closeout", "created_at": now(),
     "historical_certification": False, "initial_head": start["head"], "final_head": snap["revision"],
     "initial_branch": start["branch"], "initial_tree_clean": not start["status_porcelain"],
-    "final_git_status_before_docs": subprocess.check_output(
+    "final_git_status_before_docs": subprocess.check_output(  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
         ["git", "--no-optional-locks", "status", "--porcelain=v1"], text=True),
     "source_stability": {
         "final_source_matches_last_gate": True,
