@@ -638,6 +638,7 @@ def _everyday_action_turn(player_input):
         "action_result": action_result,
     }
 
+
 def _which_place_reply(session, player_input, same_kind):
     """D-299, D-610: the generic word fits several places (heard or real): the question that asks which."""
     import local_places

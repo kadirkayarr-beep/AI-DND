@@ -2361,50 +2361,6 @@ def _places_of_kind(run: _Run, settlement: str, kind: str, *, noun: str | None =
     ]
 
 
-def _unnamed_kind_places(run: _Run, kind: str | None, text: str) -> list[dict[str, Any]]:
-    """Return the several places of the kind when the line names none of them, else none."""
-    import local_places
-    settlement = _settlement(run.world)
-    if not settlement or not kind or kind == "generic":
-        return []
-    places = [run.world["locations"][lid] for lid in _places_of_kind(run, settlement, kind)]
-    words = fold(text).split()
-    if any(_name_hits(place, words) for place in places) or local_places.resident_visit(run.world, settlement, text):
-        return []
-    return places if len(places) > 1 else []
-
-
-def _which_of_the_kind(run: _Run, kind: str | None, text: str) -> tuple[list[dict[str, Any]], str] | None:
-    """D-299, D-610: the question when the line says only the kind word and the town holds several."""
-    import local_places
-    places = _unnamed_kind_places(run, kind, text)
-    inside = next((place for place in places if place["id"] == run.here), None)
-    if not places or (inside and local_places.goes_further_in(run.world, run.here, text)):
-        return None  # inside one of them, "içeri" is its inner room
-    options = [{"id": place["id"], "kind": "place", "label": place.get("name"), "record": place}
-               for place in places]
-    return options, local_places.which_place_question(places)
-
-
-def _walk_kind(step: dict[str, Any]) -> str | None:
-    """Return the kind a bare walk step means: its noun's kind, or the one kind it could not choose from."""
-    if step["place_noun"]:
-        return step["place_noun"][1]
-    kinds = {c["record"].get("place_kind") or c["record"].get("scene_kind") for c in step["ambiguous"]}
-    return next(iter(kinds)) if len(kinds) == 1 else None
-
-
-def _generic_walk_question(run: _Run, steps: list[dict[str, Any]], text: str):
-    """D-610: a walk that says only a kind word, with several places of the kind, is asked, never guessed."""
-    walks = [s for s in steps if s["verb"] in {"go", "enter", "approach"} and s["target"] is None
-             and not (s["other"] or s["negated"] or s.get("condition"))]
-    for step in walks:
-        asked = _which_of_the_kind(run, _walk_kind(step), text)
-        if asked is not None:
-            return "clarify", (run, *asked)
-    return None
-
-
 def _found_place(run: _Run, record, *, how: str, move: bool, step) -> dict[str, Any]:
     place = {"id": record["id"], "kind": "place", "label": record.get("name"), "record": record,
              "door_id": f"venue-door:{record['id']}" if run.door_for(record["id"]) else None,
@@ -3623,8 +3579,7 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
             return defer  # a named venue door already has its owner and contract
     except Exception:
         logging.getLogger(__name__).exception("venue door check failed; grounded_action keeps the line")
-    asked = _generic_walk_question(run, steps, player_input)
-    if asked is not None:
+    if (asked := grounded_places._generic_walk_question(run, steps, player_input)) is not None:
         return asked
     if first["target"] is None and first["place_noun"] and not first["other"] and not first.get("requires_open_place") \
             and first["verb"] in {"search", "go", "enter", "wander"}:
@@ -3656,9 +3611,7 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
         # contract (enter/exit with door checks, knocking, forcing, building
         # inspection with scene-detail proposals): keep it there.
         return defer
-    if first["verb"] == "inspect" and first["target"] is None and not (first["detail"] or first["part"]
-                                                                    or first["place_noun"]) \
-            and (_LOOK_AROUND.search(" ".join(first["tokens"])) or len(first["tokens"]) <= 2):
+    if grounded_places._only_looks_around(first):
         return defer  # "etrafa bakıyorum": the scene owner describes the scene
     if first["verb"] in {"go", "enter"} and first["target"] is None and first["place_noun"] \
             and len(steps) == 1 and not first["other"]:

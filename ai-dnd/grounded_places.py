@@ -62,9 +62,71 @@ def _kind_walk_step(noun: str, kind: str) -> dict[str, Any]:
             "foreign_object": None}
 
 
+def _unnamed_kind_places(run, kind: str | None, text: str) -> list[dict[str, Any]]:
+    """Return the several places of the kind when the line names none of them, else none."""
+    import local_places
+    from grounded_action import _name_hits, _places_of_kind, _settlement, fold
+    settlement = _settlement(run.world)
+    if not settlement or not kind or kind == "generic":
+        return []
+    places = [run.world["locations"][lid] for lid in _places_of_kind(run, settlement, kind)]
+    words = fold(text).split()
+    if any(_name_hits(place, words) for place in places) or local_places.resident_visit(run.world, settlement, text):
+        return []
+    return places if len(places) > 1 else []
+
+
+def _which_of_the_kind(run, kind: str | None, text: str) -> tuple[list[dict[str, Any]], str] | None:
+    """D-299, D-610: the question when the line says only the kind word and the town holds several."""
+    import local_places
+    places = _unnamed_kind_places(run, kind, text)
+    inside = next((place for place in places if place["id"] == run.here), None)
+    if not places or (inside and local_places.goes_further_in(run.world, run.here, text)):
+        return None  # inside one of them, "içeri" is its inner room
+    options = [{"id": place["id"], "kind": "place", "label": place.get("name"), "record": place}
+               for place in places]
+    return options, local_places.which_place_question(places)
+
+
+def _walk_kind(step: dict[str, Any]) -> str | None:
+    """Return the kind a bare walk step means: its noun's kind, or the one kind it could not choose from."""
+    if step["place_noun"]:
+        return step["place_noun"][1]
+    kinds = {c["record"].get("place_kind") or c["record"].get("scene_kind") for c in step["ambiguous"]}
+    return next(iter(kinds)) if len(kinds) == 1 else None
+
+
+def _generic_walk_question(run, steps: list[dict[str, Any]], text: str):
+    """D-610: a walk that says only a kind word, with several places of the kind, is asked, never guessed."""
+    walks = [s for s in steps if s["verb"] in {"go", "enter", "approach"} and s["target"] is None
+             and not (s["other"] or s["negated"] or s.get("condition"))]
+    for step in walks:
+        asked = _which_of_the_kind(run, _walk_kind(step), text)
+        if asked is not None:
+            return "clarify", (run, *asked)
+    return None
+
+
+def _only_looks_around(step: dict[str, Any]) -> bool:
+    """Return whether the step looks at nothing in particular ("etrafa bakıyorum")."""
+    from grounded_action import _LOOK_AROUND
+    return (step["verb"] == "inspect" and step["target"] is None
+            and not (step["detail"] or step["part"] or step["place_noun"])
+            and bool(_LOOK_AROUND.search(" ".join(step["tokens"])) or len(step["tokens"]) <= 2))
+
+
+def _another_place_meant(session, player_input: str, target: dict[str, Any], steps: list[dict[str, Any]]):
+    """Return the decision when the words do not point at the one place the reading picked, else None."""
+    from grounded_action import _a_better_named_place
+    asked = _bare_kind_question(session, player_input, target, steps)
+    if asked is None and target["kind"] == "place" and _a_better_named_place(session, player_input, target):
+        return "defer", None  # "Kanyon Öyküsü Ciltevi'ne": a word shared with the inn is not the library's name
+    return asked
+
+
 def _bare_kind_question(session, player_input: str, target: dict[str, Any], steps: list[dict[str, Any]]):
     """D-610, D-299: the reading picked one place of a kind the line names only by its word, and the town has more."""
-    from grounded_action import _kind_said, _Run, _which_of_the_kind, fold
+    from grounded_action import _kind_said, _Run, fold
     if target["kind"] != "place" or any(s.get("other") for s in steps):
         return None
     if not _kind_said(session.world_state, target["record"], fold(player_input).split()):
@@ -81,7 +143,7 @@ def _bare_kind_question(session, player_input: str, target: dict[str, Any], step
 def _decide_listed_walk(session, player_input: str, place_id: str, inside: bool, *, whole_line: bool = False):
     """The front step chose a listed place; the walk itself is the one a named place gets."""
     from grounded_action import (
-        _DOOR_NOUNS, _RELATIONAL, _SAID_AT_THE_END, _Run, _a_better_named_place, _decide_way_out, _line_names_place,
+        _DOOR_NOUNS, _RELATIONAL, _SAID_AT_THE_END, _Run, _decide_way_out, _line_names_place,
         _walk_to_offer, candidates, fold, plan, spoken_request)
     import front_proposal
     defer = ("defer", None)
@@ -126,11 +188,9 @@ def _decide_listed_walk(session, player_input: str, place_id: str, inside: bool,
                 run.model_calls = 1  # the front reading was spent on this line
                 return "clarify", (run, [target], question)
         return defer  # the reading picked a listed place the line never names ("hana giriyorum" went to a workshop)
-    asked = _bare_kind_question(session, player_input, target, steps)
-    if asked is not None:
-        return asked
-    if target["kind"] == "place" and _a_better_named_place(session, player_input, target):
-        return defer  # "Kanyon Öyküsü Ciltevi'ne": a word shared with the inn is not the library's name
+    decided = _another_place_meant(session, player_input, target, steps)
+    if decided is not None:
+        return decided
     verb = "enter" if inside and target["kind"] != "outside" else "go"
     tokens = fold(player_input).split()
     if (verb == "go" and not steps and target["kind"] != "outside"
