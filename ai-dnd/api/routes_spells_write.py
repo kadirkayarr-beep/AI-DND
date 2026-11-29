@@ -6,6 +6,7 @@ import hashlib
 import json
 from typing import Any
 from fastapi import FastAPI, HTTPException
+import front_proposal
 from api.persistence.campaign_models import (
     CampaignError,
     CampaignStaleError,
@@ -122,6 +123,7 @@ def register_spell_prepare_routes(
                                          "response": response_payload},
                     narration_source="deterministic_system",  # spell_preparation's own result message
                 )
+                front_proposal.log_system_action(session, "spell_prepare")
                 return response_payload
             except HTTPException:
                 restore_command()

@@ -11,6 +11,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+import front_proposal
 import game
 import turn_close
 from api import failure_policy
@@ -156,6 +157,7 @@ def economic_step(record: Any, session: Any, session_id: str, request: TurnReque
             failure_policy.ActionPhase.RESOLVED_UNCOMMITTED, "rolled_back", error,
         )
         raise HTTPException(status_code=decision.status_code, detail=decision.detail()) from None
+    front_proposal.log_system_action(session, "economic")
     if consumed:
         record.undo_checkpoint = undo_point()
     return response_payload
