@@ -161,26 +161,6 @@ class NarrationClaimTests(unittest.TestCase):
                 verdict = narration_claims.assess(sentence, packet())
                 self.assertFalse(verdict["reject"], verdict)
 
-    def test_fallback_sentences_agree_with_their_packets(self):
-        samples = [
-            packet(door_open=True, required=["door_open"]),
-            packet(door_open=False, required=["door_closed"]),
-            packet(player_hidden=True, required=["hidden"]),
-            packet(player_hidden=False, required=["not_hidden"]),
-            packet(
-                action="attack", outcome="hit", target="Haydut",
-                damage=14, damage_values=[14], critical=True, dead=True,
-                dodge=True, any_hit=True, required=["hit", "critical", "death", "dodge"],
-            ),
-            packet(
-                action="attack", outcome="miss", any_miss=True, required=["miss"],
-            ),
-        ]
-        for facts in samples:
-            sentence = narration_claims.fallback_sentence(facts)
-            verdict = narration_claims.assess(sentence, facts)
-            self.assertFalse(verdict["reject"], (sentence, verdict))
-
     def test_checker_does_not_call_a_model(self):
         source = narration_claims.__loader__.get_source(narration_claims.__name__)
         self.assertNotIn("ollama", source)

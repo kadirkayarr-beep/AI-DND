@@ -13,8 +13,6 @@ import turn_close
 from game_errors import GameInputError
 from weapon_catalog import lookup
 
-COIN_VALUES = {"cp": 1, "sp": 10, "ep": 50, "gp": 100, "pp": 1000}
-
 # A refused counter trade tells the player in Turkish, as the shop panel does; the engine code stays in the outcome.
 _COUNTER_REFUSALS = {
     "offer_stale": "Fiyat değişti, yeniden onayla.",
