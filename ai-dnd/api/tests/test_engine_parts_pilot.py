@@ -1835,7 +1835,7 @@ class TurnFrontPart(unittest.TestCase):
                 "same_result": True, "narration": "Kese şıngırdıyor. Kuzey kapısında bir kule var.", "rest_left": "",
                 "all_reads_given": True, "default_unchanged": True})
 
-    def test_the_sleep_after_walk_helper_uses_the_given_session(self):  # T6.1c, Review Focus 5, D-447, D-477 (c)
+    def test_the_sleep_after_walk_helper_uses_the_given_session(self) -> None:  # T6.1c, Review Focus 5, D-447, D-477 (c)
         # its own test so its town does not move with the subtests above: the answer was captured on 25afc54e on seed
         # 20261432, which it took as the third campaign of one test; as the first campaign of this test it is pinned so
         self.assertEqual(_money_helper_outcome(self, "_sleep_after_walk", 20261432), {
