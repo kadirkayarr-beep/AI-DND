@@ -498,9 +498,9 @@ class APassedCheckFindsSomething(SeededTown, FrontTable):
         return [row for row in self.world["features"] if row.get("description") == self.FOUND]
 
     def holders(self, word):
-        """The names of the world's people, places and things that hold ``word`` as a whole word (so it is known)."""
+        """The names of the character, the world's people, places and things that hold ``word`` as a whole word."""
         word = living_world.normalize_text(word)
-        names = [*(npc.get("name") for npc in self.world["npcs"]),
+        names = [self.session.character.get("name"), *(npc.get("name") for npc in self.world["npcs"]),
                  *(place.get("name") for place in self.world["locations"].values() if isinstance(place, dict)),
                  *(row.get("name") for row in self.world["features"] if isinstance(row, dict))]
         return [name for name in names if word in living_world.normalize_text(str(name or "")).split()]
@@ -556,11 +556,18 @@ class APassedCheckFindsSomething(SeededTown, FrontTable):
     async def test_a_finding_carries_no_money_key_figure_or_new_name(self):
         self.first_town = 2731
         await self.begin()
+        self.assertEqual(self.holders("Umerişa"), [])  # the name is new only in a town that does not hold it (D-375)
         for said in ("Masanın altında paslı bir anahtar duruyor.", "Köşede parlayan üç altın sikke duruyor.",
                      "Kâğıtta kâhyanın adı Umerişa diye yazılı duruyor.", "Kutunun dibinde kazınmış 12 sayısı görünüyor."):
             self.session._front_found = (said, "masa")
             self.assertIsNone(self.session._inspection_findings("masanin altina bakiyorum", "success"), said)
             self.assertFalse([row for row in self.world["features"] if row.get("description") == said], said)
+
+    async def test_the_character_s_own_name_is_a_holder_too(self) -> None:
+        """D-391: the game's ``_finding_says_too_much`` counts the character's name as known; so must this helper."""
+        await self.begin()
+        self.session.character["name"] = "Umerişa"
+        self.assertEqual(self.holders("Umerişa"), ["Umerişa"])
 
     async def test_a_new_name_hidden_inside_a_known_name_is_still_new(self):
         await self.begin()
@@ -579,7 +586,9 @@ class APassedCheckFindsSomething(SeededTown, FrontTable):
         self.assertIsNone(self.session._inspection_findings("masanin altina bakiyorum", "success"))  # inside both: new
         said = "Kâğıtta kâhyanın adı Umerişa diye yazılı duruyor."
         self.session._front_found = (said, "masa")
-        self.assertEqual(self.session._inspection_findings("masanin altina bakiyorum", "success")["text"], said)
+        found = self.session._inspection_findings("masanin altina bakiyorum", "success")
+        self.assertIsNotNone(found)  # a regression gives no finding at all: say so, not a TypeError on the index
+        self.assertEqual(found["text"], said)
 
     async def test_a_detail_under_something_is_still_a_finding(self):
         await self.begin()

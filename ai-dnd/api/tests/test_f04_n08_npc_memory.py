@@ -5,15 +5,12 @@ import unittest
 from unittest.mock import patch
 
 import game
-from api.tests.front_reading import with_reading
-from api.tests.speech_double import request_kind
+from api.tests.front_reading import call_kinds as kinds_by_schema, with_reading
 from api.tests.test_stage10a_gameplay_repairs import city_session, place_npc
 
 def request_kinds(requests):
-    """Each request (its chat kwargs) by kind: `front` for the front reading (its schema carries `front`), else
-    the speech double's kind (`intent` for the old classifier, `speech`, `narration`)."""
-    return ["front" if "front" in (kwargs.get("format") or {}).get("properties", {}) else request_kind(kwargs)
-            for kwargs in requests]
+    """Each request (its chat kwargs) by kind, told apart by its schema as every flag-on test does (D-428)."""
+    return kinds_by_schema([kwargs.get("format") for kwargs in requests])
 
 
 def call_kinds(provider):

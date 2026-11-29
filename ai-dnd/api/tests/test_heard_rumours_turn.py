@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import json
 import unittest
 import uuid
 from unittest.mock import patch
@@ -23,33 +22,9 @@ from api.session_manager import SessionManager
 from api.tests import test_campaign_api as fixtures
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.speech_double import routed_chat, speech_packet
 from api.tests.test_world_threads import city
 from api.tests.town_seed import fixed_town
-
-SPOKEN = "Kuzeyde Eski Mahzen diye bir yer varmış, öyle duydum."
-MENTION = {"kind": "place", "name": "Eski Mahzen", "place_kind": "archive", "about": "Kuyunun altında"}
-
-
-class _Client:
-    """Model boundary: answers the one speech call with a fixed packet and keeps the schema it was sent."""
-
-    def __init__(self, mentions, spoken=SPOKEN):
-        self.formats = []
-        self.prompts = []
-
-        def answer(kwargs):
-            self.formats.append(copy.deepcopy(kwargs["format"]))
-            self.prompts.append(json.dumps(kwargs.get("messages"), ensure_ascii=False))
-            return speech_packet(spoken, "", mentions)
-
-        self._chat = routed_chat({"speech": answer})
-
-    def list(self):
-        return {"models": [{"model": "qwen3:8b"}]}
-
-    def chat(self, *args, **kwargs):
-        return self._chat(*args, **kwargs)
+from api.tests.turn_model_doubles import MENTION, SPOKEN, RumourSpeechClient
 
 
 class MentionTurnFixture(unittest.IsolatedAsyncioTestCase):
@@ -78,7 +53,7 @@ class MentionTurnFixture(unittest.IsolatedAsyncioTestCase):
         return [r for r in self.world["locations"].values() if isinstance(r, dict) and r.get("rumoured")]
 
     async def say(self, mentions, action_id=None, spoken=SPOKEN, target_id="npc_t2_edric"):
-        client = _Client(mentions, spoken)
+        client = RumourSpeechClient(mentions, spoken)
         body = {"message": "Buralarda duyduğun bir şey var mı?", "action_id": action_id or str(uuid.uuid4()),
                 "target_id": target_id, "interaction_mode": "say"}
         with patch.object(self.app.state.ollama_adapter, "_client", client):

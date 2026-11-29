@@ -4,6 +4,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -65,6 +66,37 @@ class FullPythonSuite(unittest.TestCase):
         parts = [suite.shard(listed, index, count) for index in range(1, count + 1)]
         self.assertEqual(sorted(name for part in parts for name in part), listed)
         self.assertTrue(all(parts))
+
+    def test_every_shard_loads_the_real_ollama_guard_first_and_once(self) -> None:
+        """D-292: the guard works only in the process that imports it."""
+        listed = suite.modules(ROOT)
+        for count in (1, 2, len(_ci_shards())):
+            for index in range(1, count + 1):
+                part = suite.shard(listed, index, count)
+                run = suite.guarded(part)
+                self.assertEqual(run[0], suite.OLLAMA_GUARD, (index, count))
+                self.assertEqual(run.count(suite.OLLAMA_GUARD), 1, (index, count))
+                self.assertEqual(
+                    {name for name in run if name != suite.OLLAMA_GUARD},
+                    {name for name in part if name != suite.OLLAMA_GUARD},
+                )
+
+    def test_the_guard_module_is_a_real_test_module(self) -> None:
+        """The module the shards load first is one the suite lists too."""
+        self.assertIn(suite.OLLAMA_GUARD, suite.modules(ROOT))
+
+    def test_the_run_command_hands_unittest_the_guard_first(self) -> None:
+        """The command line `main` builds starts with the guard."""
+        argv = ["full_python_suite.py", "--shard", "2", "--of", "6"]
+        with (
+            patch.object(suite.subprocess, "call", return_value=0) as call,
+            patch.object(sys, "argv", argv),
+        ):
+            self.assertEqual(suite.main(), 0)
+        self.assertEqual(
+            call.call_args.args[0][1:4],
+            ["-m", "unittest", suite.OLLAMA_GUARD],
+        )
 
     def test_ci_runs_six_shards_and_tells_each_shard_the_same_count(self):
         # Kadir 2026-11-15: 6 shards instead of 4 to shorten the wait on each PR.

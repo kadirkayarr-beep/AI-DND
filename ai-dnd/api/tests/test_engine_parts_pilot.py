@@ -25,15 +25,19 @@ from api.main import create_app  # noqa: E402
 from api.narrative_director import install_narrative_context_adapter, narrative_turn_context  # noqa: E402
 from api.narrative_memory import empty_narrative_memory  # noqa: E402
 from api.session_manager import SessionManager  # noqa: E402
-from api.tests import test_campaign_api as campaign_api  # noqa: E402
+from api.tests.campaign_api_fixture import CampaignApiFixture  # noqa: E402
 from api.tests import test_front_proposal as front_tests  # noqa: E402
-from api.tests import test_heard_rumours_turn as rumour_turn  # noqa: E402
-from api.tests import test_local_person_persistence as local_person  # noqa: E402
 from api.tests import test_thread_gate as thread_gate_tests  # noqa: E402
 from api.tests.auth_fixture import TEST_PLAYER  # noqa: E402
 from api.tests.engine_sources import batch_names, engine_source_files  # noqa: E402
 from api.tests.guard_bound import CHILD_PROCESS, guard_bound  # noqa: E402
 from api.tests.town_seed import fixed_town  # noqa: E402
+from api.tests.turn_model_doubles import (  # noqa: E402
+    MENTION as RUMOUR_MENTION,
+    SPOKEN as RUMOUR_SPOKEN,
+    LocalPersonModel,
+    RumourSpeechClient,
+)
 from engine_split import routing_audit  # noqa: E402
 
 TABLES = tuple(batch_names("tables"))
@@ -825,8 +829,6 @@ class DialoguePart(unittest.TestCase):
             s.world_state["locations"]["t17_han"] = {"id": "t17_han", "name": "Kuyu Hanı", "type": "tavern",
                                                      "parent_location_id": s.world_state["location"],
                                                      "description": ""}
-            # Plan 4 T5.4f (D-447): the rest of the line only the given session holds; the default session has none
-            s._front_rest = "Kuyu nerede?"
             default_world = json.dumps(game._session().world_state, sort_keys=True, default=str)
             cases = (
                 ("resolve_npc_reference", ("Bela, merhaba",), {"status": "found", "npc": "npc_t10_bela"}),
@@ -855,6 +857,10 @@ class DialoguePart(unittest.TestCase):
                     seen.append(value)
                     return value
 
+                if name == "_experimental_speech_note":
+                    # Plan 4 T5.4f (D-447): the rest of the line only the given session holds; the default session
+                    # has none; set only for the case that reads it, so the cases before run with none left (D-463)
+                    s._front_rest = "Kuyu nerede?"
                 with self.subTest(name=name, text=args[0]), patch.object(game, "_session", side_effect=record):
                     answer = getattr(game, name)(*args, session=s)
                     if isinstance(answer, dict):
@@ -1024,7 +1030,10 @@ class NarrationPart(unittest.TestCase):
             s = game.create_session(seed=11)
             cell.cell_contents = counted
             try:
-                with patch.object(game, "ollama") as model,                         narrative_turn_context(empty_narrative_memory(), "Etrafa bakıyorum.") as frame:
+                with (
+                    patch.object(game, "ollama") as model,
+                    narrative_turn_context(empty_narrative_memory(), "Etrafa bakıyorum.") as frame,
+                ):
                     model.chat.side_effect = ConnectionError("offline")
                     answer = game.ask_dungeon_master([], "Etrafa bakıyorum.", session=s)
             finally:
@@ -1592,11 +1601,17 @@ class SavefilePart(unittest.TestCase):
             flags["active_npc_id"] = "t9_nobody"  # _repair_dilim2_fields: a talk with someone not in the save
             path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
             loaded = game.create_session(seed=32)
-            with self.assertLogs("game", "WARNING") as logged:
+            with (
+                self.assertLogs("economic_actions", "WARNING") as economic,
+                self.assertLogs("game", "WARNING") as logged,
+            ):
                 game.load_game(path, session=loaded)
         self.assertEqual([(record.name, record.levelname, record.getMessage()) for record in logged.records],
                          [("game", "WARNING", "dilim1 load repaired: money_declined.t9_osman"),
                           ("game", "WARNING", "dilim2 load repaired: talk:nobody")])
+        # the repair function's own line, caught here so it does not reach the run output (D-463)
+        self.assertEqual([(record.name, record.getMessage()) for record in economic.records],
+                         [("economic_actions", "repair_declines dropped money_declined.t9_osman")])
 
     def test_save_round_trip_after_the_move(self):  # Review Focus 3
         with fixed_town(self, 20261331), tempfile.TemporaryDirectory() as folder:
@@ -1653,36 +1668,34 @@ NEVERWINTER = {"campaign_start": {
 
 
 class _UnclearFrontReading:
-    """Answers the flag-on front reading (the turn's classifier call) with a valid "unclear" reading, so the old chain
-    stays in charge without the "Classifier unavailable" warning; every other call goes to the client the test uses."""
+    """Answers the turn's classifier call (the flag-on front reading, or the flag-off intent reading) with a valid
+    "unclear" reading, so the old chain stays in charge without the "Classifier unavailable" warning; every other call
+    goes to the client the test uses."""
 
     def __init__(self, inner):
         self.inner = inner
 
     def chat(self, *args, **kwargs):
-        if "front" not in ((kwargs.get("format") or {}).get("properties") or {}):
+        properties = (kwargs.get("format") or {}).get("properties") or {}
+        if "front" not in properties and "intent" not in properties:
             return self.inner.chat(*args, **kwargs)
         front = {"kind": "unclear", "person_id": "none", "place_id": "none", "offer_id": "none", "thing_id": "none",
                  "answer": "none", "inside": False, "timing": "now"}
         packet = {"intent": "narrative", "action": "narrative", "target": {"type": "none", "reference": ""},
-                  "completion": "unclear", "confidence": 0.9, "front": front}
+                  "completion": "unclear", "confidence": 0.9}
+        if "front" in properties:
+            packet["front"] = front
         return {"message": {"content": json.dumps(packet, ensure_ascii=False)}}
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
 
 
-class TurnIdentityNames(unittest.IsolatedAsyncioTestCase):
+class TurnIdentityNames(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
     """Plan 5 Task 2 (Ruling J): turn code hands the engine module, not its own module, to arrival and heard rumours.
 
     Inputs measured on 2f0cc18c in both flags (ledger Task 2 Step 1); the same literals hold with the flag on and off.
     """
-
-    async def asyncSetUp(self):
-        await campaign_api.CampaignApiTests.asyncSetUp(self)
-
-    async def asyncTearDown(self):
-        await campaign_api.CampaignApiTests.asyncTearDown(self)
 
     async def _session_id(self, seed):
         with fixed_town(self, seed):
@@ -1716,7 +1729,7 @@ class TurnIdentityNames(unittest.IsolatedAsyncioTestCase):
         local_dialogue.ensure_personal_profile(npc)
         world["npcs"].append(npc)
         with patch.object(self.app.state.ollama_adapter, "_client",
-                          _UnclearFrontReading(rumour_turn._Client(rumour_turn.MENTION))), \
+                          _UnclearFrontReading(RumourSpeechClient(RUMOUR_MENTION))), \
                 patch.object(heard_rumours, "record_mention", wraps=heard_rumours.record_mention) as record, \
                 self.assertNoLogs("ai_dnd.api.ollama", level="WARNING"):
             await self._turn(session_id, message="Buralarda duyduğun bir şey var mı?", target_id="npc_t2_edric",
@@ -1730,7 +1743,7 @@ class TurnIdentityNames(unittest.IsolatedAsyncioTestCase):
         session_id = await self._session_id(20261403)
         world = self.manager.get(session_id).game_session.world_state
         before = {npc["id"] for npc in world["npcs"]}
-        with patch.object(self.app.state.ollama_adapter, "_client", local_person.LocalPersonModel()):
+        with patch.object(self.app.state.ollama_adapter, "_client", LocalPersonModel()):
             body = await self._turn(session_id, interaction_mode="say",
                                     message="Sahilde bir balıkçı bulup liman söylentilerini onunla konuşmak istiyorum.")
         self.assertEqual((body["turn_outcome"]["action"], body["turn_outcome"]["status"]),
@@ -1821,12 +1834,15 @@ class TurnFrontPart(unittest.TestCase):
                 "said": [("şehirde ne var?", True, "t7_oren", "t7-line", "t7-session", "say", True)],
                 "same_result": True, "narration": "Kese şıngırdıyor. Kuzey kapısında bir kule var.", "rest_left": "",
                 "all_reads_given": True, "default_unchanged": True})
-        with self.subTest(helper="_sleep_after_walk"):  # T6.1c; the third session of this test: seed 20261432
-            self.assertEqual(_money_helper_outcome(self, "_sleep_after_walk", 20261430), {  # captured on 25afc54e
-                "cards": [("prepared", "room", "t8_marek", None, "t8-walk")], "purse": 500,
-                "narration": "Hana giriyorsun. Marek başıyla merdivenleri gösteriyor. “Gecelik 50 bakır.” Marek için "
-                             "teklif hazır: en çok 50 bakır. Onaylarsan işlem yapılır.",
-                "coin_seen_by": None, "rest_left": "", "all_reads_given": True, "default_unchanged": True})
+
+    def test_the_sleep_after_walk_helper_uses_the_given_session(self) -> None:  # T6.1c, Review Focus 5, D-447, D-477 (c)
+        # its own test so its town does not move with the subtests above: the answer was captured on 25afc54e on seed
+        # 20261432, which it took as the third campaign of one test; as the first campaign of this test it is pinned so
+        self.assertEqual(_money_helper_outcome(self, "_sleep_after_walk", 20261432), {
+            "cards": [("prepared", "room", "t8_marek", None, "t8-walk")], "purse": 500,
+            "narration": "Hana giriyorsun. Marek başıyla merdivenleri gösteriyor. “Gecelik 50 bakır.” Marek için "
+                         "teklif hazır: en çok 50 bakır. Onaylarsan işlem yapılır.",
+            "coin_seen_by": None, "rest_left": "", "all_reads_given": True, "default_unchanged": True})
 
     def test_a_coin_without_a_reading_answers_as_before(self):
         # D-429's two lines (its row: the beer twin, the named non-innkeeper with a bed asked for), each in both flags,
@@ -1856,7 +1872,6 @@ class TurnFrontPart(unittest.TestCase):
 
     def test_front_3_lives_in_the_part(self):
         self.assertEqual(set(FRONT_3) - set(routing_audit.re_exports(ROOT).get("turn_front", ())), set())
-
 
 
 def _money_helper_outcome(test, helper, seed):
@@ -2070,6 +2085,7 @@ class TurnPart(unittest.TestCase):
         # part module through sys.modules, routing R2), and the catch above reads game.TurnResolved
         self.assertEqual((game.TurnResolved.__module__, game.ResolvedTurn.__module__),
                          ("game_parts.turn", "game_parts.turn"))
+        self.assertIs(game.TurnResolved, game._dispatch_turn_body.__wrapped__.__globals__["TurnResolved"])  # D-477 (d)
 
     def test_resolved_turn_is_the_same_dataclass(self):  # Ruling L; captured on 8c18ca6b (unmoved)
         missing = dataclasses.MISSING
@@ -2119,13 +2135,11 @@ class TurnPart(unittest.TestCase):
 SPEECH_LINE = "Buralarda duyduğun bir şey var mı?"
 
 
-class TurnCoreRoute(unittest.IsolatedAsyncioTestCase):
+class TurnCoreRoute(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
     """T6.2: one person's speech turn over HTTP (TurnIdentityNames' heard-rumours shape) reaches the speech trail and
     the finalize call of _run_player_turn_internal itself; both flags, captured on f1bc2ad1 (unmoved)."""
 
     maxDiff = None
-    asyncSetUp = TurnIdentityNames.asyncSetUp
-    asyncTearDown = TurnIdentityNames.asyncTearDown
     _session_id = TurnIdentityNames._session_id
     _turn = TurnIdentityNames._turn
 
@@ -2137,7 +2151,8 @@ class TurnCoreRoute(unittest.IsolatedAsyncioTestCase):
                    "reality_layer": "PROCEDURAL_LOCAL_FICTION"}
             local_dialogue.ensure_personal_profile(npc)
             world["npcs"].append(npc)
-            with patch.object(self.app.state.ollama_adapter, "_client", rumour_turn._Client(rumour_turn.MENTION)):
+            speech = _UnclearFrontReading(RumourSpeechClient(RUMOUR_MENTION))
+            with patch.object(self.app.state.ollama_adapter, "_client", speech):
                 return await self._turn(session_id, message=SPEECH_LINE, target_id="npc_t11_edric",
                                         interaction_mode="say")
 
@@ -2188,7 +2203,7 @@ class TurnCoreRoute(unittest.IsolatedAsyncioTestCase):
                 }, {  # the same in both flags: the original finalize ran once, from the turn's own call
                     "calls": [["attributed_speech", "fallback_reason_code", "python_town_response",
                                "supported_player_claims"]],
-                    "turn_call": (SPEECH_LINE, "npc_t11_edric", rumour_turn.SPOKEN),
+                    "turn_call": (SPEECH_LINE, "npc_t11_edric", RUMOUR_SPOKEN),
                 })
 
 
