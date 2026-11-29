@@ -18,3 +18,6 @@ export function turnSendDeclaration(name) {
 
 /** The whole text of the hook, for source-shape assertions. */
 export const turnSendSource = hookSource;
+
+/** The hook's syntax tree and function node, for harnesses that search inside the closures. */
+export { hookAst as turnSendAst, hookFunction as turnSendFunction };

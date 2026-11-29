@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { readGameBrowserSource } from './helpers/read-game-browser-source.mjs';
+import { turnSendAst, turnSendFunction } from './helpers/turn-send-source.mjs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import vm from 'node:vm';
@@ -304,13 +305,14 @@ test('combat start notices clear on later turns and context changes, and ignore 
   assert.deepEqual(resets, [null]);
   let resultBranch;
   function visit(node) {
-    if (ts.isIfStatement(node) && node.expression.getText(ast) === 'stillVisible'
-      && node.thenStatement.getText(ast).includes('combatResult?.combat_started === true')) resultBranch = node;
+    // D-574: the turn result branch lives in submitTurn, which moved to the useTurnSend hook unchanged.
+    if (ts.isIfStatement(node) && node.expression.getText(turnSendAst) === 'stillVisible'
+      && node.thenStatement.getText(turnSendAst).includes('combatResult?.combat_started === true')) resultBranch = node;
     ts.forEachChild(node, visit);
   }
-  visit(browser);
+  visit(turnSendFunction);
   assert.ok(resultBranch, 'notice update is guarded against stale responses');
-  const js = ts.transpileModule(resultBranch.getText(ast), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  const js = ts.transpileModule(resultBranch.getText(turnSendAst), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
   for (const [visible, combatResult, expected] of [[true, { combat_started: true }, ['Sıra: Haydut']],
     [true, { combat_started: false }, [null]], [true, undefined, [null]], [false, { combat_started: true }, []]]) {
     const shown = [];
