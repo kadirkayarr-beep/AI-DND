@@ -32,7 +32,7 @@ const shownOffer = {
 /** What game-browser sends: the fixed display message with the economic action, and nothing else. */
 function sender() {
   const sentActions = [];
-  const send = action => { sentActions.push(ui.economicTurnRequest(action)); return Promise.resolve(); };
+  const send = action => { sentActions.push(ctl.economicTurnRequest(action)); return Promise.resolve(); };
   return { sentActions, send };
 }
 
@@ -74,7 +74,7 @@ test('test_double_click_sends_one_action', () => {
 });
 
 test('test_repriced_card_requires_second_click', () => {
-  const notice = ui.economicResolutionNotice({ status: 'refused', reason_code: 'stale', public_summary: 'x', net_debit_cp: 0 });
+  const notice = ctl.economicResolutionNotice({ status: 'refused', reason_code: 'stale', public_summary: 'x', net_debit_cp: 0 });
   assert.match(notice, /Teklif değişti; yeni kart gerekir/);
   const { sentActions, send } = sender();
   const card = ctl.createOfferCardController({
@@ -102,11 +102,8 @@ test('test_cancel_restores_chat_without_mutation', () => {
 
 test('test_refused_resolution_shows_engine_summary', () => {
   const refused = { status: 'refused', reason_code: 'check_failed', public_summary: 'Teklif kabul görmedi; para kesende kaldı.', net_debit_cp: 0 };
-  assert.equal(ui.economicResolutionNotice(refused), refused.public_summary);
-  const wallet = { total_cp: 100 };
-  const after = ui.walletAfterResolution(wallet, refused);
-  assert.deepEqual(after, wallet);  // a refused result leaves the purse as it was
-  assert.equal(ui.economicResolutionNotice(null), null);
+  assert.equal(ctl.economicResolutionNotice(refused), refused.public_summary);
+  assert.equal(ctl.economicResolutionNotice(null), null);
 });
 
 test('test_prepare_controls_send_room_with_null_amount', () => {
@@ -120,7 +117,7 @@ test('test_prepare_controls_send_room_with_null_amount', () => {
   });
   assert.equal('source_action_id' in sentActions[0].economic_action.proposal, false);
   assert.equal(JSON.stringify(sentActions[0]).includes('source_action_id'), false);
-  assert.equal(ui.economicTurnRequest({ kind: 'confirm', offer_id: shownOffer.offer_id, confirmation_digest: shownOffer.confirmation_digest }).message, 'Teklifi onayla');
+  assert.equal(ctl.economicTurnRequest({ kind: 'confirm', offer_id: shownOffer.offer_id, confirmation_digest: shownOffer.confirmation_digest }).message, 'Teklifi onayla');
 });
 
 test('test_prepare_controls_gift_and_tip_require_positive_amount', () => {

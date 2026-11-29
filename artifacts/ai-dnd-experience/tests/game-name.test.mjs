@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { readCreationSource } from "./helpers/read-creation-source.mjs";
 import { readGameBrowserSource } from "./helpers/read-game-browser-source.mjs";
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
@@ -25,7 +26,7 @@ test("browser tab and share metadata name the game Unwritten", () => {
 
 test("header and character-creation brand say Unwritten", () => {
   const browser = readGameBrowserSource();
-  const creation = read("src/components/character-creation-screen.tsx");
+  const creation = readCreationSource();
   assert.match(browser, /className="brand-name">Unwritten</);
   assert.match(creation, /aria-label="Unwritten"/);
   assert.match(creation, /<strong>Unwritten<\/strong>/);

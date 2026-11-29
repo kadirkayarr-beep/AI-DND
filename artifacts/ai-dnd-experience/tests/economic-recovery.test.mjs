@@ -1,5 +1,6 @@
 import { combatStartInjection } from './support/combat-start-env.mjs';
 import { readGameBrowserSource } from './helpers/read-game-browser-source.mjs';
+import { turnSendDeclaration } from './helpers/turn-send-source.mjs';
 // B3: bounded recovery and panel reconciliation in the REAL GameBrowser source. serverRecovery, blockingMutation and their
 // helpers are selected from src/pages/game-browser.tsx by AST and run in a vm; only hooks, view setters and the transport
 // are replaced. Timers are node:test fake timers, so no test waits on a real clock and nothing touches the network.
@@ -22,6 +23,7 @@ const source = readGameBrowserSource();
 const ast = ts.createSourceFile('game-browser.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const component = ast.statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === 'GameBrowser');
 const pick = (name) => {
+  if (name === 'serverRecovery') return turnSendDeclaration(name); // D-574: the closure lives in useTurnSend
   const found = component.body.statements.find((n) => ts.isVariableStatement(n)
     && n.declarationList.declarations.some((d) => d.name.getText(ast) === name));
   assert.ok(found, `the real ${name} exists in GameBrowser`);

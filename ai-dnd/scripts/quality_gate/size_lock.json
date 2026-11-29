@@ -55,6 +55,6 @@
   "test_combat.py::run_tests": 221
  },
  "ts_files": {
-  "artifacts/ai-dnd-experience/src/components/character-creation-screen.tsx": 2110
+  "artifacts/ai-dnd-experience/src/components/character-creation-screen.tsx": 1121
  }
 }
