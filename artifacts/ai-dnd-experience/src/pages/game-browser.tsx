@@ -84,7 +84,7 @@ import { getTurnInteractionMetadata, type InteractionMode } from '@/lib/action-s
 import { type Drawer, SessionHeader, DrawerSheet } from '@/pages/game/session-chrome';
 import { LOCAL_OWNER, statusCode, friendlyError, OpeningScreen, StateSkeleton } from '@/pages/game/shell-parts';
 import { StoryColumn } from '@/pages/game/story-column';
-import { type WorldTab, type RailPanelId, RailSummary, DetailsPanel } from '@/pages/game/world-panels';
+import { type WorldTab, type RailPanelId, RailSummary } from '@/pages/game/world-panels';
 import { CharacterReveal } from '@/pages/game/character-reveal';
 
 export { DetailsPanel } from '@/pages/game/world-panels';
