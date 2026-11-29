@@ -1009,3 +1009,14 @@ Not (DK2.B icin, DK2.D'den once yazildi): `test_roadmap_b04` slot 2'de 5 ortam h
 | `test_narration_claim_binding.test_multiword_target_sentence_agrees_with_its_packet` (adi degisti) | Cumle artik `fallback_sentence` ciktisi yerine ayni harfiyen yazili sabit; `assess` denetimleri ayni. Islevin cikti esitligi denetimi islevle birlikte kalkti | yeniden yazim, gevsetme olabilir |
 | `engine_split_locks/surface.json` | `character_rules.calculate_attack_bonus` cikarildi (D-653, cagrisi yok), `text_rules_a.ascii_fold` eklendi (D-658, iki Turkce katlama tek adim; R8/R9 kurallari part duzeyi ad ister). Kilit yuzeyi bir ad eksildi, bir ad eklendi; sinir gevsemedi | kilit degisimi, gevsetme olabilir |
 | `test_d245_system_route_rows.py` (yeni, 5 test) | D-245: Geri Al, ekonomik kart, buyu hazirlama ve tur-disi tur yetenegi uclari `front_proposal.log_system_action` ile kaydedildikten sonra rota gunlugune `skipped:system` satiri birakir (yalniz bayrak acikken; kimlik ve tur turu, oyuncu metni yok). Mevcut test sinirina dokunulmadi | ekleme, gevsetme yok |
+
+## K12 (borc-sifirlama): D-410 secenek b, kullanilabilir okuma ikizleri
+
+Dal `task/borc-k12-20261129`. Yalniz test kodu degisti; motor kodu ayni.
+
+| Dosya / test | Ne degisti | Isaret |
+|---|---|---|
+| Yeni `api/tests/test_usable_reading_twins.py` (222 test) | Kayit hatasi, makbuz yeniden oynatma, Geri Al ve geri alma testlerinin her biri ayni govdeyle bayrak acik, okuma kullanilabilir (`unclear`, testin kendi sahte modelinin siniflandirici alanlariyla) kosar. Okuma duserse ya da gecersiz gelirse (`fallback*` rotasi) ikiz kirmizi olur. Adli ikiz: `test_campaign_api...test_npc_conversation_save_failure_rolls_back_and_receipt_replay_skips_model` (okuma kisiyi adlandirir, `PersonReadingClient`) | yeni test (daha sıkı) |
+| `front_reading.with_reading` ve `usable_twin` | Yalniz ikizde okuma siniflandiriciyi da cevaplar: beklenen cagri listesinden `intent` dusulur. Ikiz disinda davranis ayni | gevşetme olabilir (ikizde cagri listesi `intent` icermez; iddia sayisi ayni, liste kullanilabilir okuma yolunun gercek cagri dizisidir) |
+| Adli ikiz `read_first` | `intent` yerine `speech` bekler (okuma kisiyi adlandirinca konusma cagrisi gelir) | gevşetme olabilir (ayni neden) |
+| `test_route_focus_regressions.py` | `LocalPersonModel` ice aktarmasi `turn_model_doubles`ten (K6 onu oraya tasimisti; modul ve `test_stage_profile_contract` ice aktarilamiyordu, yani hic kosmuyordu) | duzeltme, iddia ayni |

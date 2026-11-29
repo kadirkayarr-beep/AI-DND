@@ -2,7 +2,7 @@
 import copy,json,uuid,unittest
 from unittest.mock import patch
 from api.tests import test_campaign_api as api
-from api.tests.test_local_person_persistence import LocalPersonModel
+from api.tests.turn_model_doubles import LocalPersonModel
 import local_dialogue
 from api.tests.town_seed import fixed_town
 
