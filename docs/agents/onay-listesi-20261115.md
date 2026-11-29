@@ -1009,3 +1009,21 @@ Not (DK2.B icin, DK2.D'den once yazildi): `test_roadmap_b04` slot 2'de 5 ortam h
 | `test_narration_claim_binding.test_multiword_target_sentence_agrees_with_its_packet` (adi degisti) | Cumle artik `fallback_sentence` ciktisi yerine ayni harfiyen yazili sabit; `assess` denetimleri ayni. Islevin cikti esitligi denetimi islevle birlikte kalkti | yeniden yazim, gevsetme olabilir |
 | `engine_split_locks/surface.json` | `character_rules.calculate_attack_bonus` cikarildi (D-653, cagrisi yok), `text_rules_a.ascii_fold` eklendi (D-658, iki Turkce katlama tek adim; R8/R9 kurallari part duzeyi ad ister). Kilit yuzeyi bir ad eksildi, bir ad eklendi; sinir gevsemedi | kilit degisimi, gevsetme olabilir |
 | `test_d245_system_route_rows.py` (yeni, 5 test) | D-245: Geri Al, ekonomik kart, buyu hazirlama ve tur-disi tur yetenegi uclari `front_proposal.log_system_action` ile kaydedildikten sonra rota gunlugune `skipped:system` satiri birakir (yalniz bayrak acikken; kimlik ve tur turu, oyuncu metni yok). Mevcut test sinirina dokunulmadi | ekleme, gevsetme yok |
+
+## Denetleyici wontfix kararları (2026-11-29)
+
+| Satır | Karar | Durum |
+| --- | --- | --- |
+| D-226 | konuşma yolunda zar sonradan atılır, sonradan uyum denetimi kalır | denetleyici Ruling, Kadir yeniden açabilir |
+| D-403 | bayrak kapalı eski kipte para sorusu eklenmez | denetleyici Ruling, Kadir yeniden açabilir |
+| D-630 | anlatı büyüsü kapı durumunu değiştirmez | denetleyici Ruling, Kadir yeniden açabilir |
+| D-631 | Light/Prestidigitation hedef ve menzil denetimi yok (modelde nesne ve uzaklık yok) | denetleyici Ruling, Kadir yeniden açabilir |
+| D-632 | Prestidigitation üç etkisi tek kayıt kalır | denetleyici Ruling, Kadir yeniden açabilir |
+| D-508 | game.py:260 ve grounded_action.py:2790 geniş except kalır | denetleyici Ruling, Kadir yeniden açabilir |
+| D-507 | ready_line_share ve ENGINE_OWNERS K-BM-5 oynayışına kadar kalır | denetleyici Ruling, Kadir yeniden açabilir |
+| D-514 | register_executor, restore_resources, bless_max_targets silinmez | denetleyici Ruling, Kadir yeniden açabilir |
+| D-515 | üç bilinçli Türkçe katlama kopyası birleştirilmez | denetleyici Ruling, Kadir yeniden açabilir |
+| D-658 | D-515 ile aynı katlama kararı | denetleyici Ruling, Kadir yeniden açabilir |
+| D-517 | tohumsuz dallar ve npc_*_known_to_player varsayılanları kalır (canlı) | denetleyici Ruling, Kadir yeniden açabilir |
+| D-523 | _narration_is_unsafe ve iki hook test dikişi olarak kalır | denetleyici Ruling, Kadir yeniden açabilir |
+| D-566 | RecklessAttackControl ve MagicMissileControl test-only export kalır | denetleyici Ruling, Kadir yeniden açabilir |
