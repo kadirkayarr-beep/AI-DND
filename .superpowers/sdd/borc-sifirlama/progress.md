@@ -111,3 +111,15 @@ Correction: 37 partial rows, not 46 (46 counted every "kısmen (" occurrence).
 - K0 first: independent review of DK2.C, DK2.D and DK2.E (merged without one; DK2.D changed CI dependency files).
 - Not closable without Kadir (owner list, never closed silently): candidates D-333, D-221, D-428, D-592, D-601 whitelist.
 - Kadir 2026-11-29: "şimdi başla" — lifts the 90% stop line for THIS sweep only. The start-after-reset ruling above and its ~15 point estimate are withdrawn (measured 0.36-0.67 point per task; 3-6 for tasks, 7-11 with gate). If the quota runs out, resume the same workflow after 20:00.
+Task K0: complete (branch task/borc-k0-20261129, head ef58f009, merge d7ae5c92)
+Task K1: complete (branch task/borc-k1-20261129, head a3ad377a, merge 6d0e1624)
+Task K2: complete (branch task/borc-k2-20261129, head 5a557c0c, merge f49079bf)
+Task K6: complete (branch task/borc-k6-20261129, head a49b9a74, merge b905a840)
+Task K3: complete (branch task/borc-k3-20261129, head 85bd22c9, merge 4e8e09d7)
+Task K7: complete (branch task/borc-k7-20261129, head e30ed079, merge 08bd6553)
+- Kadir 2026-11-29: D-333 "hatırlamıyorum, kapat" — close it (no wrong routing could be produced in do mode; mode of play unknown). Apply to the register after the sweep workflow ends (its merge agents are the register's writer now).
+- Ruling (no-approval-questions rule; the reports' recommendations): D-226, D-403 flag-off, D-630, D-631, D-632 close as wontfix with the report-K1/K3 reasons, D-057 closes with its three follow-ups; on the approval list as controller rulings — cost if wrong: reopen the row.
+- Ruling: to do after K5/K8: D-610+D-299 (ask "Hangisine gidiyorsun?", journey 35 rewritten equally strict), D-393+D-292(D-155) one seeded helper + tripwire, D-410 option b (Undo/save-failure tests first), D-297 independent second check, then re-check the D-428 closure.
+- Kadir 2026-11-29 21:20: "hızlandır testleri 1 e indir ram açtım baya, 3. kulvarı da aç ne gerekiyorsa yap." Ruling: one green run per task (flag on), flag-off/long/engine-lock/money sets move to the sweep gate, not dropped; reviewer reruns only for money/save/Undo tasks; written in the plan as "Tek koşu kuralı" — cost if wrong: a flag-off break shows at the gate instead of in the task.
+- Ruling: lane C = worktree AI-DND-borc-C, slot 1 (unused since 2026-11-17, Python tests only; its web copy is stale). Slots 3/4/5 stay banned (the order does not name them). K4 fix and K8 keep the old regime because stopping them loses work; K5 reads the new rule from the plan. Lane C workflow implements and reviews only; merges happen after wf_8333ef9d-952 ends — cost if wrong: later merge conflicts.
+- Task K9: D-467 evidence: run 46082629114 job 140784871572 (bounded-gate) lists all 9 tests (PilotRollD20 both import orders, 4 test_character_identity_persistence, 4 test_f03_fault_chains), each ok; "Ran 9 tests in 13.438s", "OK", no skipped. Register closure with the pending closures.
