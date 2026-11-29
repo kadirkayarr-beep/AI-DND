@@ -3,17 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-from api.tests.fixed_street import use_fixed_street
+from api.tests.campaign_api_fixture import CampaignApiFixture, FakeOllamaClient
 import copy
 from contextlib import closing
 from functools import wraps
-import gc
 import json
 import os
 from pathlib import Path
 import sqlite3
 import sys
-import tempfile
 import threading
 import unittest
 import uuid
@@ -24,7 +22,7 @@ import httpx
 import adventure.templates as adventure_templates
 import adventure.transitions as adventure_transitions
 from api.tests.town_seed import default_town
-from api.tests.front_reading import UnscriptedReadingError, call_kind, with_reading as read_first
+from api.tests.front_reading import call_kind, with_reading as read_first
 
 TOWN_SEED = 8050
 
@@ -138,17 +136,6 @@ class PublicDetailSpeechClient:
         self.kinds.append(call_kind(kwargs.get("format")))
         return {"message": {"content": json.dumps(
             {"spoken_text": self.line, "stage_direction": ""}, ensure_ascii=False)}}
-
-
-class FakeOllamaClient:
-    def list(self):
-        return {"models": [{"model": "qwen3:8b"}]}
-
-    def chat(self, *args, **kwargs):
-        if call_kind(kwargs.get("format")) == "front":
-            # D-410: the engine swallows a failed reading; this one says by name that none was scripted
-            raise UnscriptedReadingError(type(self).__name__)
-        raise AssertionError("Campaign API tests must not call a real model.")
 
 
 class ControlledVenueOllamaClient(FakeOllamaClient):
@@ -513,43 +500,11 @@ UNKNOWN_MARKERS = ("bilmiyorum", "emin değilim", "bilmem", "Bilmem", "bilemeyec
                    "uğraşmıyorum", "anlatmadı", "aklıma", "başkasına sor", "bilsem")
 
 
-class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
+class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
     def _without_intent_guard(self):
         """Race tests below exercise the lower optimistic-revision layer with several sessions on one campaign.
         The play-turn intent guard (test_roadmap_r02_intents) would refuse their concurrent distinct ids first."""
         self.enterContext(patch.object(SessionManager, "claim_action_intent", return_value={"outcome": "claimed"}))
-
-    async def asyncSetUp(self):
-        use_fixed_street(self)
-        self.temporary_directory = tempfile.TemporaryDirectory()
-        self.store = CampaignStore(
-            Path(self.temporary_directory.name) / "campaigns.sqlite3",
-            bound_principal=TEST_PLAYER,
-        )
-        self.manager = SessionManager(campaign_store=self.store)
-        adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
-        self.enterContext(adapter.engine_binding())
-        app_options = {"authenticator": FixedAuthenticator(TEST_PLAYER)}
-        self.app = create_app(
-            session_manager=self.manager,
-            ollama_adapter=adapter,
-            **app_options,
-        )
-        self.http = httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=self.app),
-            base_url="http://testserver",
-        )
-
-    async def asyncTearDown(self):
-        await self.http.aclose()
-        # D-191: an unclosed sqlite connection (``with sqlite3.connect`` only commits) lives in a reference cycle
-        # and keeps the file open until collected; Windows cannot delete an open file (WinError 32).
-        # Collected only when the cleanup met such a file: a full collection in every HTTP test costs time.
-        try:
-            self.temporary_directory.cleanup()
-        except PermissionError:
-            gc.collect()
-            self.temporary_directory.cleanup()
 
     async def create_campaign(self):
         # These tests cover a stored old-mode campaign; the new default has its own test.

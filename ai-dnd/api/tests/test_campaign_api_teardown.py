@@ -41,7 +41,6 @@ class SharedTeardownTests(unittest.TestCase):
     def test_a_clean_teardown_does_not_force_a_full_collection(self):
         # A full collection costs ~0.06 s on a loaded machine and the teardown is shared by every HTTP test;
         # it runs only when the cleanup actually met an open file.
-        from api.tests import test_campaign_api
         from api.tests.test_campaign_api import CampaignApiTests
 
         seen = {}
@@ -51,7 +50,7 @@ class SharedTeardownTests(unittest.TestCase):
                 seen["directory"] = self.temporary_directory.name
 
         result = unittest.TestResult()
-        with unittest.mock.patch.object(test_campaign_api.gc, "collect") as collect:
+        with unittest.mock.patch.object(gc, "collect") as collect:
             ClosesEverything("test_nothing_left_open").run(result)
         self.assertEqual([(str(case), trace) for case, trace in result.errors + result.failures], [])
         self.assertEqual(collect.call_count, 0)

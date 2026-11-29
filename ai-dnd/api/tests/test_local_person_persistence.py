@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import copy
 from pathlib import Path
 import sys
@@ -21,87 +20,9 @@ from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
 from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.turn_model_doubles import LocalPersonModel
 from api.tests.town_seed import fixed_town
 from api.main import create_app
-
-
-class LocalPersonModel:
-    def __init__(self):
-        self.force_proposal = True
-
-    def list(self):
-        return {"models": [{"model": "qwen3:8b"}]}
-
-    def chat(self, *args, **kwargs):
-        properties = kwargs.get("format", {}).get("properties", {})
-        schema = kwargs.get("format", {})
-        npc_ids = schema.get("properties", {}).get("target", {}).get(
-            "properties", {}
-        ).get("npc_id", {}).get("enum", [])
-        npc_id = next((item for item in npc_ids if item), None)
-        if "spoken_text" in properties:
-            # Default NPC route: one structured speech packet for the addressed person.
-            return {"message": {"content": json.dumps({
-                "spoken_text": "Hoş geldin, selamını aldım.", "stage_direction": "",
-            }, ensure_ascii=False)}}
-        if "narration" in properties:
-            packet = {
-                "intent": "dialogue",
-                "action": "dialogue",
-                "target": {
-                    "type": "npc",
-                    "reference": "kıyı balıkçısı",
-                    "npc_id": npc_id,
-                    "evidence_quote": "Yosun lekeli pelerinli balıkçıya",
-                },
-                "completion": "unclear",
-                "confidence": 1.0,
-                "narration": "Balıkçı selamını sıcak bir baş hareketiyle karşılıyor.",
-                "interaction": {
-                    "operation": "none",
-                    "quote": "Yosun lekeli pelerinli balıkçıya selam veriyorum.",
-                    "conversation": None,
-                },
-            }
-            return {"message": {"content": json.dumps(packet, ensure_ascii=False)}}
-        if npc_id is not None and not self.force_proposal:
-            return {"message": {"content": json.dumps({
-                "intent": "dialogue",
-                "action": "dialogue",
-                "target": {
-                    "type": "npc",
-                    "reference": "kıyı balıkçısı",
-                    "npc_id": npc_id,
-                    "evidence_quote": "Yosun lekeli pelerinli balıkçıya",
-                },
-                "completion": "unclear",
-                "confidence": 1.0,
-            }, ensure_ascii=False)}}
-        if "local_person_proposal" not in properties:
-            return {"message": {"content": json.dumps({
-                "intent": "dialogue",
-                "action": "dialogue",
-                "target": {"type": "none", "reference": ""},
-                "completion": "unclear",
-                "confidence": 1.0,
-            }, ensure_ascii=False)}}
-        return {
-            "message": {
-                "content": json.dumps({
-                    "intent": "dialogue",
-                    "action": "dialogue",
-                    "target": {"type": "none", "reference": ""},
-                    "completion": "unclear",
-                    "confidence": 1.0,
-                    "local_person_proposal": {
-                        "name": "Neris",
-                        "role": "kıyı balıkçısı",
-                        "appearance": "Yosun lekeli pelerinli, gümüş sakallı biri",
-                        "reason": "Liman söylentilerini biliyor olabilir.",
-                    },
-                }, ensure_ascii=False),
-            }
-        }
 
 
 class LocalPersonPersistenceTests(unittest.IsolatedAsyncioTestCase):
