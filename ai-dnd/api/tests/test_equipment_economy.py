@@ -62,6 +62,33 @@ class EquipmentEconomyTests(unittest.TestCase):
     def test_natural_inventory_query_never_claims_another_actor(self):
         self.assertIsNone(economy.execute(self.s, "Mira'nın envanterinde ne var?"))
 
+    def test_a_question_about_the_players_own_coin_is_answered_from_the_purse(self):
+        """D-611: "4 bakırım var mı?" has an owner; the answer is the purse, nothing moves, no model call."""
+        self.w["currency"]["player"] = 250
+        for line in ("4 bakırım var mı?", "Kaç bakırım var?", "Ne kadar param var?", "3 altınım var mı"):
+            with self.subTest(line=line):
+                before, turn = copy.deepcopy(self.w), self.w["flags"].get("turn_index", 0)
+                with patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
+                    result = self.s.run_player_turn(line)
+                self.assertEqual(result["model_calls"], 0)
+                self.assertIn("Kesende 2 altın 50 bakır var.", result["narration"])
+                self.assertEqual(self.w["currency"], before["currency"])
+                self.assertEqual(self.w["flags"].get("turn_index", 0), turn)
+
+    def test_an_empty_purse_is_told_to_a_purse_question_and_a_plain_list_stays_as_it_was(self):
+        self.w["currency"]["player"] = 0
+        with patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
+            asked = self.s.run_player_turn("4 bakırım var mı?")
+            listed = self.s.run_player_turn("Envanterimde neler var?")
+        self.assertIn("Kesende hiç para yok.", asked["narration"])
+        self.assertNotIn("Kesende", listed["narration"])
+
+    def test_another_ones_coin_or_a_question_put_to_somebody_is_no_purse_question(self):
+        for line in ("Mira'nın 4 bakırı var mı?", "Hadrik'e 4 bakırım var mı diye soruyorum", "Bakırım var, alır mısın?",
+                     "Muhafızın kaç bakırı var?"):
+            with self.subTest(line=line):
+                self.assertFalse(economy._natural_inventory_query(line))
+
     def unchanged_rejection(self, command, reason):
         before, rng = copy.deepcopy(self.w), self.s.rng.getstate()
         result = self.run_item(command)

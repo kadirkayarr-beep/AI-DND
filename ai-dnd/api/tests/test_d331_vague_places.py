@@ -101,6 +101,7 @@ class TestVaguePlaces(_ArrivalApi):
         self.speaker()
         reply = await self.turn("4 bakırım var mı?")
         self.assertNotIn(LORE, self.narration(reply))
+        self.assertIn("Kesende", self.narration(reply))  # D-611: the purse question has its owner in "do" mode
         reply = await self.turn("Teşekkür edip tavernaya gidiyorum.")
         self.assertNotIn(LORE, self.narration(reply))
         self.assertNotEqual(world["location"], CITY)

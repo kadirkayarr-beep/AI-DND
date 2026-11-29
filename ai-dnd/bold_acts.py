@@ -82,10 +82,10 @@ _NOT_A_TRY = re.compile(
     r"\b(?:zil|kapi|flut|ud|davul|gong|tokmak|sarki|keman|lavta|melodi|kopuz|saz|islik|gitar|ney|arp|turku|muzik|ezgi|"
     r"kaval|boru|alarm|kalp|dikkat)\w*\s+cal(?:mak|maya)"
 )
-# "Zili çalıyorum", "kapıyı çalıyorum", "flüt çalıyorum" are not theft.
+# "Zili çalıyorum", "kapıyı çalıyorum", "flüt çalıyorum" are not theft; nor (D-177) "hırsızı yakalıyorum", "çalıyorum diyorum".
 _NOT_STOLEN = re.compile(
     r"\b(?:(?:zil|kapi|flut|ud|davul|gong|tokmak|sarki|keman|lavta|melodi|kopuz|saz)\w*|can[ia]?)\b"
-    r".*\bcal(?:iyorum|ip)"
+    r".*\bcal(?:iyorum|ip)|\bhirsiz\w*\s+(?:yakal|tut|durdur|enselen|kovala|bagla)\w*|\bcal\w*\W+(?:diyorum|diyerek)\b"
 )
 _ASKS = re.compile(r"\b(?:mi|mu|ne olur)\W*$")  # the owner leaves the question mark out
 _DISTRACTED = re.compile(r"\w+(?:ken|[iu]nc[ae])\b")  # 'bakarken', 'dönünce': the eye is elsewhere

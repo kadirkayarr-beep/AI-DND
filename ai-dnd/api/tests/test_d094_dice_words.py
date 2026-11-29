@@ -87,6 +87,16 @@ class OpenTryToSteal(unittest.TestCase):
                 self.assertFalse(bold_acts.is_theft(SESSION, line))
                 self.assertFalse(bold_acts._steals(SESSION, line, ""))
 
+    def test_a_steal_the_reading_found_on_a_line_that_catches_a_thief_or_only_says_it_moves_no_coin(self):
+        """D-177: the readings the engine could not tell apart; a wrong deed=steal on these lines moves nothing."""
+        for line in ("Kesesini çalmaya çalışan hırsızı yakalıyorum", "kesemi çalmaya çalışan hırsızı yakalıyorum",
+                     "Kesesini çalan hırsızı yakalıyorum", "Cebini çalıyorum diyorum", "Cebini çalıyorum, diyorum",
+                     "Muhafıza kesesini çalıyorum diyorum"):
+            with self.subTest(line=line):
+                self.assertFalse(bold_acts._steals(SESSION, line, "steal"))
+                self.assertFalse(bold_acts._steals(SESSION, line, ""))
+                self.assertFalse(bold_acts.is_theft(SESSION, line))
+
     def test_the_readings_own_steal_is_not_blocked_by_a_door_or_a_bell_nearby(self):
         for line in ("kapının yanındaki muhafızın kesesini çalmak için yaklaşıyorum",
                      "kapıdaki adamın kesesini çalmaya çalışıyorum", "zilin yanındaki keseyi çalmak için uzanıyorum"):

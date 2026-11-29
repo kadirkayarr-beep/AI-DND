@@ -946,3 +946,13 @@ Hepsi "eski kayit kurali (Kadir)": eski kayitlar onemsiz. Yeni kampanyanin kilic
 | `test_roadmap_b04.py` `PythonDependencyDeclarationTests` | `test_locked_certifi_is_past_pysec_2026_4320` degismedi (uv.lock surumunu okur). Yeni: `test_no_unpinned_constraint_reaches_the_hash_pinned_export` (pyproject `[tool.uv] constraint-dependencies` ve uv.lock `[manifest]` olmamali; `--require-hashes` aktarimi bozulmasin) | ekleme |
 
 Not: `test_roadmap_b04` slot 2'de 5 ortam hatasi veriyor (kok dosyalar slota tasinmiyor); kod bozulmasi degil, kok dosyali makinede dogrulanmadi.
+
+## K1 (borc-sifirlama): kismen satirlari
+
+| Dosya / test | Ne degisti | Tur |
+|---|---|---|
+| `test_d331_travel_beyond_list.py` | Yeni: `test_a_figure_with_a_place_to_go_always_ends_at_one`, `test_a_follow_that_finds_no_one_leaves_the_words_to_the_narrator` (D-651, D-243). Mevcut testler degismedi; `follow_route` artik kimse/kapi yoksa None doner ve yazi anlaticiya kalir, sabit "izini kaybediyorsun" satiri ve yuzde 50 rastgele sonuc yok | ekleme + davranis degisikligi (rastgele sonuc sabitlendi) |
+| `test_d317_shopkeeper_purse.py`, `test_front_failed_fallback.py` | Yeni karakterizasyon (D-403): bayrak kapaliyken rakamsiz para tutar sormaz ama para/kart hareket etmez; iki kurtarma sekli (evet, sehirden cikis) rakamsiz parada tutari bir kez sorar. Kirma denemesinde kirmizi (ask kapatildi) | ekleme |
+| `test_d094_dice_words.py` | Yeni: `test_a_steal_the_reading_found_on_a_line_that_catches_a_thief_or_only_says_it_moves_no_coin` (D-177); `bold_acts._NOT_STOLEN` iki kalip ekledi ("hirsizi yakaliyorum", "calıyorum diyorum") | ekleme |
+| `test_equipment_economy.py`, `test_d331_vague_places.py` | Yeni: oyuncunun kendi parasina soru ("4 bakirim var mi?") kese cevabi alir, para/tur hareket etmez; bos kesede "Kesende hic para yok." (D-611). `test_misrouted_lines` bir `assertIn("Kesende")` kazandi (sikilasti) | ekleme |
+| `engine_split_locks/allowed_imports.json` | `follow_front` eklendi (D-651: takip turu `game_parts/turn_front` icinden yeni `follow_front.py` modulune tasindi; `_front_route_turn` radon taban degerini asmasin diye). Yalniz izin listesi buyudu; boyut kilidi, radon tabani, vulture tabani degismedi | kilit buyumesi (izin listesi), gevsetme olabilir |
