@@ -1,6 +1,7 @@
 """G1.2 (D-331 rest, D-335, D-333, D-299, D-297): vague places and persons, mis-owned lines, heard names.
 
 The town is seed 4401 (barracks, market, workshop, harbor, smithy; no tavern, no archive)."""
+import copy
 import os
 import tempfile
 from pathlib import Path
@@ -125,6 +126,27 @@ class TestVaguePlaces(_ArrivalApi):
         self.assertIn("Eski Arşiv", text)
         self.assertIn("Yeni Arşiv", text)
         reply = await self.turn("Yeni Arşiv'e gidiyorum.")  # its own name still walks
+        self.assertEqual(world["location"], second["id"], self.narration(reply))
+
+    async def test_generic_word_asks_when_two_real_places_share_the_kind(self):
+        """D-610: two real places of one kind: the generic word asks and moves nobody."""
+        world = self.session().world_state
+        first = local_places.create_local_place(world, CITY, "archive", name="Eski Arşiv")
+        second = local_places.create_local_place(world, CITY, "archive", name="Yeni Arşiv")
+        if first is None or second is None:
+            self.fail("the two archives were not made")
+        self.assertNotIn("rumoured", second)
+        clock = copy.deepcopy(world.get("campaign_time"))
+        coin = copy.deepcopy(self.session().character.get("inventory"))
+        reply = await self.turn("Arşive gidiyorum.")
+        text = self.narration(reply)
+        self.assertEqual(world["location"], CITY, text)
+        self.assertIn(ASK, text)
+        self.assertIn("Eski Arşiv", text)
+        self.assertIn("Yeni Arşiv", text)
+        self.assertEqual(world.get("campaign_time"), clock)
+        self.assertEqual(self.session().character.get("inventory"), coin)
+        reply = await self.turn("Yeni Arşiv'e gidiyorum.")  # a full name goes at once
         self.assertEqual(world["location"], second["id"], self.narration(reply))
 
     async def test_generic_alias_question_is_recorded_like_other_clarifications(self):

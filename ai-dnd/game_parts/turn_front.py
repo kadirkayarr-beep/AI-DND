@@ -645,9 +645,9 @@ def _the_place_meant(session, world, settlement, kind, person_place, player_inpu
     if record is not None:
         return record, None
     same_kind = local_places.places_of_kind(world, settlement, kind)
-    if len(same_kind) > 1 and any(place.get("rumoured") for place in same_kind):
-        # D-299: a heard place carries the generic word as an alias too, so the word names one place only when
-        # the town holds one; with a heard place beside it, the player is asked.
+    if len(same_kind) > 1:
+        # D-299, D-610: the generic word names one place only when the town holds one; with two of the kind
+        # (heard or real) the player is asked.
         names = [str(place.get("name") or place["id"]) for place in same_kind]
         narration = (f"Burada birden çok yer var: {', '.join(names[:-1])} ve {names[-1]}. "
                      "Hangisine gidiyorsun?")
