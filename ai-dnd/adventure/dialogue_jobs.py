@@ -12,6 +12,7 @@ import local_dialogue
 import local_places
 import relationships
 import scheduled_events
+import turn_close
 from adventure import templates, director
 if TYPE_CHECKING:
     from world_record_types import Thread
@@ -233,7 +234,7 @@ def read_parcel(session,text):
         return None  # a question opens no seal, and with someone there it is theirs to answer
     thread['seal_broken']=True
     flags=world.setdefault('flags',{})
-    flags['turn_index']=flags.get('turn_index',0)+1
+    turn_close.advance(world)
     import world_happenings
     world_happenings.letter_read(world,thread,words,flags['turn_index'])
     if breaks: world_happenings.seal_broken(world,thread)
@@ -269,7 +270,7 @@ def _move_parcel(session,thread,npc,to_player,text='',own_turn=True):
     equipment_economy.validate_world(world)
     flags=world.setdefault('flags',{})
     if own_turn:
-        flags['turn_index']=flags.get('turn_index',0)+1
+        turn_close.advance(world)
     action={'action':'item_transfer','status':'completed','success':True,'npc_id':npc['id'],'action_id':f"turn:{flags.get('turn_index',0)}",
             'state_changes':['inventory','npcs','quests']}
     action['quest_outcomes']=session.evaluate_quest_events(before,action)
@@ -561,7 +562,7 @@ def resolve(session,text,mode):
                                       recipient_id='player' if take else npc_id)
     if moved.status!='applied': equipment_economy.fail(moved.reason_code or 'item_transfer_refused')
     equipment_economy.validate_world(w)
-    flags=w.setdefault('flags',{});flags['turn_index']=flags.get('turn_index',0)+1
+    flags=w.setdefault('flags',{});turn_close.advance(w)
     shown='Teslimat paketini alıyorsun.' if take else f"Paketi {living_world.public_recipient_phrase(npc)} teslim ediyorsun."
     action={'action':'item_transfer','status':'completed','success':True,'npc_id':npc_id,'action_id':f"turn:{flags['turn_index']}",
       'state_changes':['inventory','npcs','quests'],'direct_response':shown}

@@ -9,6 +9,7 @@ import weapon_attack
 import character_progression
 import rogue_features
 import spatial_rules
+import turn_close
 from contextlib import contextmanager
 from contextvars import ContextVar
 from uuid import uuid4
@@ -1044,7 +1045,7 @@ def _execute(session, command, action_id=None, session_id=None):
                 fail("unsupported_action", "Action-specific mechanic is not configured.")
     if session.world_state["combat"]["active"]:
         session._sync_combat_participant_records(session.world_state["combat"])
-    session.world_state["flags"]["turn_index"] = session.world_state["flags"].get("turn_index", 0) + 1
+    turn_close.advance(session.world_state)
     # A step that ended this fight says so, like every other combat receipt (D-217): the UI notice and the adventure hooks read it.
     ended = ({"combat_ended": True, "end_reason": session.world_state["combat"].get("end_reason")}
              if was_active and not session.world_state["combat"]["active"] else {})

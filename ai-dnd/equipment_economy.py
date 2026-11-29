@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Any, NoReturn
 
 import purse_question
+import turn_close
 from game_errors import GameInputError
 from weapon_catalog import lookup
 
@@ -826,7 +827,7 @@ def execute(session, text, *, advance_turn=True):
         # After the card's restore: a two-handed weapon taken in hand put the shield down (a refused card wrote nothing).
         gear.settle_shield(world, session.character)
         if advance_turn and tokens[1] != "list":
-            world["flags"]["turn_index"] = world["flags"].get("turn_index", 0) + 1
+            turn_close.advance(world)
         success = True
     except _CardNotPrepared:
         success = False
