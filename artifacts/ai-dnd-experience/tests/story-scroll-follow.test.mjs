@@ -125,5 +125,5 @@ test('GameBrowser keeps no scroll internals; they live in use-story-scroll', () 
   assert.doesNotMatch(page, /new ResizeObserver|readerInputAt|storyLayoutRef/);
   assert.match(page, /useStoryScroll\(/);
   assert.match(readFileSync(new URL('../src/pages/game/use-story-scroll.ts', import.meta.url), 'utf8'), /new ResizeObserver/);
-  assert.ok(page.split('\n').length <= 1330, `game-browser.tsx has ${page.split('\n').length} lines; it only shrinks`);
+  assert.ok(page.split('\n').length <= 1180, `game-browser.tsx has ${page.split('\n').length} lines; it only shrinks`);
 });

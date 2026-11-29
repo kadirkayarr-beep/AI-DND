@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+import { test } from 'node:test';
+import ts from 'typescript';
+import { readGameBrowserSource } from './helpers/read-game-browser-source.mjs';
+
+// D-574 (save flow): the Save button's handler is characterised here (browserless, the real closure run in a vm), then it lives in
+// src/pages/game/use-save-campaign.ts and GameBrowser only mounts it.
+const source = readGameBrowserSource();
+const ast = ts.createSourceFile('game-browser.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+let found;
+(function visit(node) {
+  if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'handleSave') found = node;
+  ts.forEachChild(node, visit);
+})(ast);
+assert.ok(found, 'handleSave exists');
+const code = ts.transpileModule(`globalThis.save = ${found.initializer.getText(ast)};`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+
+// Objects made inside the vm have another Object.prototype; compare them by their JSON.
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+function harness({ campaignId = 'campaign-a', isPending = false } = {}) {
+  const calls = { mutate: [], notices: [], invalidated: [] };
+  const env = {
+    campaignId,
+    saveCampaign: { isPending, mutate(variables, options) { calls.mutate.push({ variables, options }); } },
+    setNotice(value) { calls.notices.push(value); },
+    queryClient: { invalidateQueries(query) { calls.invalidated.push(query); return Promise.resolve(); } },
+    getGetCampaignsQueryKey: () => ['campaigns'],
+    friendlyError: (error, fallback) => `${fallback}|${error.message}`,
+  };
+  vm.runInNewContext(code, env);
+  return { calls, save: env.save };
+}
+
+test('save does nothing without a campaign or while a save is already running', () => {
+  for (const options of [{ campaignId: '' }, { isPending: true }]) {
+    const h = harness(options);
+    h.save();
+    assert.deepEqual(h.calls.mutate, []);
+    assert.deepEqual(h.calls.notices, []);
+  }
+});
+
+test('save sends the campaign id once, then says it was saved and refreshes the campaign list', () => {
+  const h = harness();
+  h.save();
+  assert.equal(h.calls.mutate.length, 1);
+  assert.deepEqual(plain(h.calls.mutate[0].variables), { campaignId: 'campaign-a' });
+  assert.deepEqual(h.calls.notices, []);
+  h.calls.mutate[0].options.onSuccess();
+  assert.deepEqual(plain(h.calls.notices), [{ tone: 'success', title: 'Macera kaydedildi', detail: 'Yolculuğunun izleri güvenle saklandı.' }]);
+  assert.deepEqual(plain(h.calls.invalidated), [{ queryKey: ['campaigns'] }]);
+});
+
+test('a failed save shows the friendly error and refreshes nothing', () => {
+  const h = harness();
+  h.save();
+  h.calls.mutate[0].options.onError(new Error('boom'));
+  assert.deepEqual(plain(h.calls.notices), [{ tone: 'error', title: 'Kayıt tamamlanamadı', detail: 'Macera güvenli biçimde kaydedilemedi.|boom' }]);
+  assert.deepEqual(h.calls.invalidated, []);
+});
+
+test('the save flow lives in its own hook and GameBrowser keeps no save mutation of its own', async () => {
+  const hook = await readFile(new URL('../src/pages/game/use-save-campaign.ts', import.meta.url), 'utf8');
+  assert.match(hook, /export function useSaveCampaignAction\(/);
+  assert.match(hook, /saveCampaign\.mutate\(/);
+  const page = await readFile(new URL('../src/pages/game-browser.tsx', import.meta.url), 'utf8');
+  assert.match(page, /useSaveCampaignAction\(/);
+  assert.doesNotMatch(page, /saveCampaign\.mutate\(|useSaveCampaign\(\)/);
+});

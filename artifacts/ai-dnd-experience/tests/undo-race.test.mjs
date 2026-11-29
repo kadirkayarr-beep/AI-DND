@@ -19,7 +19,12 @@ function declaration(name) {
   return component.body.statements.find(n => ts.isVariableStatement(n)
     && n.declarationList.declarations.some(d => d.name.getText(ast) === name));
 }
-const undoCode = declaration('undoLastTurn');
+// D-574: the undo closure lives in the useUndoLastTurn hook; the harness runs it as written, with the hook's free names supplied by the env.
+const hookSource = await readFile(new URL('../src/pages/game/use-undo-last-turn.ts', import.meta.url), 'utf8');
+const hookAst = ts.createSourceFile('use-undo-last-turn.ts', hookSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const hookFunction = hookAst.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'useUndoLastTurn');
+const undoCode = hookFunction.body.statements.find(n => ts.isVariableStatement(n)
+  && n.declarationList.declarations.some(d => d.name.getText(hookAst) === 'undoLastTurn'));
 const submitCode = declaration('submitTurn');
 const blockingCode = declaration('blockingMutation');
 assert.ok(blockingCode);
@@ -28,7 +33,7 @@ assert.ok(submitCode);
 const executable = ts.transpileModule([
   (await readFile(new URL('../src/lib/advisory-cache.ts', import.meta.url), 'utf8')).replace(/^export\s+/gm, ''),
   blockingCode.getText(ast),
-  undoCode.getText(ast),
+  undoCode.getText(hookAst),
   submitCode.getText(ast),
   'globalThis.undo = undoLastTurn; globalThis.submit = submitTurn;',
 ].join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
@@ -493,4 +498,12 @@ test('a rejected or uncertain undo cannot retire a quote as a confirmed undo', a
     assert.equal(h.env.panelEpoch, 0);
     assert.equal(h.env.lastTurnRef.current?.actionId, 'old-action');
   }
+});
+
+// D-574: Undo keeps its in-flight guard now that the closure lives in the hook (a turn still being sent blocks Undo).
+test('undo sends nothing while a turn for the same session is still in flight', () => {
+  const h = harness();
+  h.env.inFlightSessionsRef.current.add('session-a');
+  h.env.undo();
+  assert.equal(h.undoRequests.length, 0);
 });
