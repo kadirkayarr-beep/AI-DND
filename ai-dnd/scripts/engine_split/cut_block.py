@@ -318,7 +318,8 @@ def locate_block(text: str, function: str, anchor: str, occurrence: int | None =
             subs = [subs[sub_occurrence - 1]]
         if len(subs) != 1:
             raise MoveRefused(f"sub-anchor {sub_anchor!r} matches {len(subs)} statements; expected exactly one")
-        body = subs[0].body
+        # the else branch too; an `elif` is an If statement in orelse but starts at the `elif` keyword: never a cut block
+        body = [*subs[0].body, *(s for s in subs[0].orelse if not lines[s.lineno - 1].lstrip().startswith("elif"))]
     matches = [st for st in body if lines[st.lineno - 1].strip().startswith(anchor.strip())]
     if not matches:
         raise MoveRefused(f"anchor {anchor!r} not found")
