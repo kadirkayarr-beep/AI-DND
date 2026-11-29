@@ -3267,6 +3267,12 @@
   "session_bound": true,
   "signature": "(*, final_dict, packet, player_input, rejected_scene_detail_proposal, shown_player_line, validation_result)"
  },
+ "_rpt_absent_npc_return": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, combat, finish_turn, interaction_mode, npc_resolution)"
+ },
  "_rpt_accepted_model_speech": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
@@ -3363,6 +3369,12 @@
   "session_bound": true,
   "signature": "(*, combat, interaction_mode, player_input)"
  },
+ "_rpt_claimed_npc_response": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, claimed_npc, player_input, world_state)"
+ },
  "_rpt_compound_speech_npc": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
@@ -3375,11 +3387,23 @@
   "session_bound": true,
   "signature": "(*, npc_target, player_input, safe_name)"
  },
+ "_rpt_conversation_outcome": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, conversation_resolution, finish_conversation_resolution, npc_target)"
+ },
  "_rpt_conversation_resolution_conversation": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, interaction_hint, npc_target, player_input, raw, world_state)"
+ },
+ "_rpt_deferred_dialogue_fallback": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, dialogue_fallback_deferred, interaction_mode, npc_resolution, player_input, preparsed_scene_intent)"
  },
  "_rpt_deferred_referent_next": {
   "kind": "function",
@@ -3387,11 +3411,35 @@
   "session_bound": true,
   "signature": "(*, current_location, deferred_referent_id, world_state)"
  },
+ "_rpt_deferred_referent_resolution": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, active_conversation_before, deferred_referent_id, flags, npc_resolution, preparsed_scene_intent, world_state, world_subject_question)"
+ },
  "_rpt_experimental_dialogue_npc": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, canonical_profile_question, experimental_unverified_claim, front_talk, interaction_mode, npc_dialogue_route, npc_target)"
+ },
+ "_rpt_explicit_resolution_fallback": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, explicit_dialogue_resolution, focused_npc_before_targeting, interaction_mode, player_input)"
+ },
+ "_rpt_found_dialogue_resolution": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, dialogue_fallback_deferred, explicit_dialogue_resolution, interaction_mode, npc_target, player_input, scene_exploration_question, world_subject_question)"
+ },
+ "_rpt_history_echo_flag": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, invalid_or_empty, player_input, text, told_support)"
  },
  "_rpt_interaction_hint_information": {
   "kind": "function",
@@ -3453,11 +3501,23 @@
   "session_bound": true,
   "signature": "(*, interaction_mode, npc_target, player_input)"
  },
+ "_rpt_object_inspection_not_talk": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, bold_acts, npc_target, player_input, target_id)"
+ },
  "_rpt_person_living_world": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, action_id, messages, person, request, world_state)"
+ },
+ "_rpt_pick_npc_target": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, interaction_mode, planned_npc_id, world_subject_question)"
  },
  "_rpt_planned_direct_planned": {
   "kind": "function",
@@ -3476,6 +3536,12 @@
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, check_feature, interaction_mode, player_input, world_state)"
+ },
+ "_rpt_resolve_dialogue_reference": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, interaction_mode, player_input, scene_exploration_question, world_subject_question)"
  },
  "_rpt_result_action_dialogue": {
   "kind": "function",
@@ -3555,11 +3621,41 @@
   "session_bound": true,
   "signature": "(*, interaction_mode, player_input, world_state)"
  },
+ "_rpt_town_fallback_text": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, npc_target, player_input, python_town_response, text, world_state)"
+ },
  "_rpt_turned_down_what": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, accepted_model_speech, attributed_speech, npc_target, player_input, settled_money, speech_checks, text, turned_down_what_was_paid, world_state)"
+ },
+ "_rpt_unusable_classifier_free_attempt": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, classifier_unusable, npc_target, raw_intent)"
+ },
+ "_rpt_unusable_classifier_intent": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, check_feature, classifier_unusable, intent_model_calls, interaction_mode, npc_target, player_input, preparsed_scene_intent, scene_preparse_model_calls, world_state)"
+ },
+ "_rpt_unverified_dialogue_result": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, claimed_npc, response)"
+ },
+ "_rpt_validate_conversation": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, combat, npc_target, player_input, raw_intent, world_state)"
  },
  "_rpt_walked_up_walked": {
   "kind": "function",

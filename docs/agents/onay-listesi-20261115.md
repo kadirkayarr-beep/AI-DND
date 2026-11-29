@@ -657,6 +657,16 @@ Not: `_PREFIX = r'/api(?:/game)?'` ölü seçeneği c06_early/c06_level5/c10_rec
 | `ai-dnd/api/tests/engine_split_locks/patch_census.json` + `docs/engine-split/patch-census.md` | `patch_census.py --write`: yeni `test_dk1a_split_pins.py` 7 yeni yama hedefi ekledi (`_everyday_action_turn`, `_take_names_a_job`, `_spoken_rest_of_turn`, `_scene_observation_proposal_turn`, `_front_offer_gate`, `_front_consume`, `_front_work`); hedefler 107 -> 114 | gevşetme olabilir (yama yuzeyi 7 ad buyudu; yalniz test, motor degismedi) |
 
 
+## K4-duzeltme (borc-sifirlama): D-530 else-kolu kesimleri
+
+| Degisen | Ne oldu | Sinif |
+|---|---|---|
+| `ai-dnd/scripts/engine_split/cut_block.py` `locate_block` | `--sub-anchor` artik ust ifadenin `else` kolundaki ifadeleri de bulur (`elif` hic sunulmaz); once yalniz `body` aranirdi, bu yuzden `else` kolundaki bloklar araca hic sunulmamisti | gevşetme olabilir (arac daha cok blok bulur; kesim kanit kuralari ayni: sinif C/hazard/kosullu girdi reddi, cut_check CHANGED 0) |
+| `ai-dnd/api/tests/test_engine_cut_tool.py` | 2 yeni test: else kolundaki ifade bulunur ve kesilir; elif hicbir zaman kesim ifadesi olarak sunulmaz | ekleme |
+| `ai-dnd/game_parts/turn.py`, `turn_run_steps.py`, `game.py` | `_run_player_turn_internal`'dan 16 blok (6+ satir, tek `return` olanlar haric) arac + cut_check (CHANGED 0) ile `turn_run_steps.py`ye kesildi; 1154 -> 980 satir | davranis ayni (tasima) |
+| `ai-dnd/api/tests/engine_split_locks/size_budget.json` | `_run_player_turn_internal` 1154 -> 980 ve `game_parts/turn.py` dosya butcesi 1804 -> 1629 (yalniz kuculdu) | kucultme |
+| `ai-dnd/api/tests/engine_split_locks/surface.json` | 16 yeni `_rpt_*` ad (yuzey kilidi 16 ad buyudu) | gevşetme olabilir (yuzey kilidi buyudu) |
+
 ## G2.1 (borc-sifirlama): bayrak acik test duzeni (D-410, D-415, D-421, D-423, D-428, D-411, D-390, D-389)
 
 Dal `task/borc-g21-20261126`. Yalniz test kodu degisti; motor kodu ayni.
