@@ -29,8 +29,12 @@ for(const [name,response] of [['canonical',PlayGameTurnResponse]]){
  });
 }
 for(const [name,parser] of [['canonical',PlayGameTurnParams]]){
- test(`${name} session parameter retains inherited string coercion`,()=>{
+ // zod 4 regeneration (G1.5) emits zod.uuid() for this path parameter: a String
+ // object is no longer coerced (D-663). Nothing in src uses these params.
+ test(`${name} session parameter accepts a uuid string and rejects anything else`,()=>{
   const id='5df78dbd-3908-4a4d-bd91-1888fe1ccc0c';
-  assert.equal(parser.parse({session_id:new String(id)}).session_id,id);
+  assert.equal(parser.parse({session_id:id}).session_id,id);
+  assert.equal(parser.safeParse({session_id:'not-a-uuid'}).success,false);
+  assert.equal(parser.safeParse({session_id:new String(id)}).success,false);
  });
 }
