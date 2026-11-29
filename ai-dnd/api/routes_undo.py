@@ -12,6 +12,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 
+import front_proposal
 import game
 from api.history_view import UNDO_HISTORY_MARKER, undo_narration
 from api.persistence.campaign_models import CampaignError
@@ -165,4 +166,5 @@ def register_undo_routes(application: FastAPI, *, get_record: Any, ensure_usable
                 raise
             # One step only: a second undo needs a new completed turn first.
             record.undo_checkpoint = None
+            front_proposal.log_system_action(session, "undo")
             return payload
