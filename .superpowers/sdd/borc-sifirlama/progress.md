@@ -128,3 +128,4 @@ Task K8: complete (branch task/borc-k8-20261129, head c53d8108, merge 6ab19ca5)
 Task K5: complete (branch task/borc-k5-20261129, head 64ae3f16, merge 2c50d8bd)
 - Ruling: after wf_8333ef9d-952, workflow borc-kismen-d runs lane A K12 (D-410 b) then K16 (D-530 a, follows S17 a) and lane B K14 (D-165 B, D-667, D-659, D-660, D-661, D-666) then K15 (D-662..D-665); follow-ups opened by the sweep close in the sweep (no new debt). Lane C branches merge after it ends — cost if wrong: one more merge round.
 - Register closure 2026-11-29: closed D-333, D-467, D-057, D-601; wontfix (proofs checked in code and K1/K3/K5/K7/K8 reports): D-226, D-403, D-630, D-631, D-632, D-508, D-507, D-514, D-515, D-658, D-517, D-523, D-566; all on the approval list. Ruling: wontfix by controller under the no-approval rule, Kadir may reopen any row — cost if wrong: one reopened row.
+Task K14: complete (branch task/borc-k14-20261129, head a2944d55, merge 694fd83b)
