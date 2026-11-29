@@ -10,12 +10,12 @@ import authored_dungeon as owner
 from combat_lifecycle import CombatRequestError
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore, CampaignStorageError
-from api.session_manager import SessionManager
 from api.tests.test_bounded_encounter import NativeBase
 
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 class DungeonTests(NativeBase):
     def state(self):
         return copy.deepcopy((self.session.serialize_game_state(),
@@ -86,7 +86,7 @@ class DungeonTests(NativeBase):
             **body, "message": "/dungeon exit hall_entry"})
         self.assertEqual(conflict.status_code, 409)
         self.assertEqual(self.state(), before)
-        manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         with TestClient(create_app(session_manager=manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))) as client:
             resumed = client.post(f"/api/campaigns/{self.campaign['campaign_id']}/resume")
             self.assertEqual(resumed.status_code, 200, resumed.text)

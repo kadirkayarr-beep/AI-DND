@@ -70,12 +70,12 @@ class RoutineHttpTests(unittest.IsolatedAsyncioTestCase):
   self.assertIn('daily_routine',self.npc)
  async def test_cold_resume_retains_schedule_and_does_not_catch_up(self):
   await self.setup_free();await self.send('Nasılsın?');await self.http.post(f'/api/game/campaigns/{self.campaign_id}/save')
-  from api.session_manager import SessionManager
   from api.main import create_app
   from api.auth import FixedAuthenticator
   from api.tests.auth_fixture import TEST_PLAYER
+  from api.tests.town_seed import seeded_manager
   from api.ollama_adapter import AuthenticatedOllamaAdapter
-  fresh=SessionManager(campaign_store=self.store);app=create_app(session_manager=fresh,ollama_adapter=AuthenticatedOllamaAdapter(self.reply),authenticator=FixedAuthenticator(TEST_PLAYER))
+  fresh=seeded_manager(campaign_store=self.store);app=create_app(session_manager=fresh,ollama_adapter=AuthenticatedOllamaAdapter(self.reply),authenticator=FixedAuthenticator(TEST_PLAYER))
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as http:
    r=await http.post(f'/api/game/campaigns/{self.campaign_id}/resume')
   self.assertEqual(r.status_code,200,r.text);restored=fresh.get(r.json()['session_id']).game_session.world_state

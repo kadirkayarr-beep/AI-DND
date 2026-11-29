@@ -26,8 +26,7 @@ from api.auth import (
 )
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8710
 
@@ -156,7 +155,7 @@ class OidcHttpTests(unittest.IsolatedAsyncioTestCase):
         path = (Path(directory.name) / "campaigns.sqlite3").resolve()
         if path == _LIVE:
             raise RuntimeError("Refusing to use the live campaign database.")
-        manager = SessionManager(campaign_store=CampaignStore(path))
+        manager = seeded_manager(campaign_store=CampaignStore(path))
         app = create_app(
             session_manager=manager,
             ollama_adapter=None,

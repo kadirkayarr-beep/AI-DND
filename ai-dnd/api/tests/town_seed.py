@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import uuid
 from collections.abc import Mapping
 from contextlib import AbstractContextManager, nullcontext
@@ -10,6 +11,7 @@ from typing import Any
 from unittest.mock import patch
 
 from api import session_manager
+from api.session_manager import SessionManager
 from api.tests.journeys.schema import ScenarioError
 
 
@@ -43,3 +45,18 @@ def default_town(test: Any, first_seed: int) -> AbstractContextManager[Any]:
     if session_manager.uuid is not uuid:
         return nullcontext()
     return fixed_town(test, first_seed)
+
+
+def seeded_manager(
+    *, cls: type[SessionManager] = SessionManager, seed: int = 1, **options: object,
+) -> SessionManager:
+    """Build a manager whose sessions roll from a fixed seed (``seed``, one more each).
+
+    A session a manager makes (new, reloaded, over HTTP) rolls random dice unless it
+    has a factory. ``cls`` is a manager subclass; ``options`` go to it.
+    """
+    seeds = itertools.count(seed)
+    return cls(
+        session_factory=lambda: session_manager.game.create_session(seed=next(seeds)),
+        **options,
+    )

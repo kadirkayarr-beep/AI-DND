@@ -1010,6 +1010,16 @@ Not (DK2.B icin, DK2.D'den once yazildi): `test_roadmap_b04` slot 2'de 5 ortam h
 | `engine_split_locks/surface.json` | `character_rules.calculate_attack_bonus` cikarildi (D-653, cagrisi yok), `text_rules_a.ascii_fold` eklendi (D-658, iki Turkce katlama tek adim; R8/R9 kurallari part duzeyi ad ister). Kilit yuzeyi bir ad eksildi, bir ad eklendi; sinir gevsemedi | kilit degisimi, gevsetme olabilir |
 | `test_d245_system_route_rows.py` (yeni, 5 test) | D-245: Geri Al, ekonomik kart, buyu hazirlama ve tur-disi tur yetenegi uclari `front_proposal.log_system_action` ile kaydedildikten sonra rota gunlugune `skipped:system` satiri birakir (yalniz bayrak acikken; kimlik ve tur turu, oyuncu metni yok). Mevcut test sinirina dokunulmadi | ekleme, gevsetme yok |
 
+## K11 (borc-sifirlama): D-393 yonetici ile kurulan oturumlar, D-292 kalan (D-155 kapsami)
+
+| Dosya / test | Ne degisti | Tur |
+|---|---|---|
+| ai-dnd/api/tests/town_seed.py `seeded_manager` | Yeni ortak yardimci: `SessionManager` (ya da alt sinifi, `cls=`) kurar; kurdugu her oturumun zari 1, 2, 3... tohumuyla sabit (yeni, yeniden yuklenen ve HTTP ile kurulan oturum). | ekleme |
+| 133 test dosyasi (tum `SessionManager(...)` ve `TestPlayerSessionManager(...)` kurulumlari, fabrika vermeyenler) | Betikle `seeded_manager(...)` oldu; hicbir iddia, beklenen sayi ya da test adi degismedi. Onceden bu oturumlar rastgele zar atiyordu; simdi sabit tohum: beklenen sayilar tohumdan etkilenebilirdi, yesil kosu bunu gostermedi. | gevsetme olabilir (zar tohumu sabitlendi; iddialar ayni) |
+| ai-dnd/api/tests/journeys/runner.py | Yeniden acilan yonetici (`fresh`) `seeded_manager` ile kuruluyor; `SessionManager` ice aktarimi yalniz tur ipucu icin `TYPE_CHECKING` altina alindi. | gevsetme olabilir (yeniden acma sonrasi zar sabit) |
+| ai-dnd/api/tests/test_job6_compound_trace.py | `game.create_session` yamasi artik `seed` bagimsiz degiskenini kabul ediyor (`lambda *_,**__`) ve gene 2108 tohumunu sabitliyor. | ayni davranis |
+| ai-dnd/api/tests/test_unseeded_sessions.py | Iki testin icine yonetici taramasi eklendi: fabrikasiz ya da tohumsuz fabrikali `SessionManager` ve alt sinifi, ve oturum rotasina POST eden islevde `session_manager` vermeyen `create_app()` hata verir. Eski tarama ayni. | ekleme, sikilastirma |
+
 ## Denetleyici wontfix kararları (2026-11-29)
 
 | Satır | Karar | Durum |

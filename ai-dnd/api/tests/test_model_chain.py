@@ -27,6 +27,7 @@ from model_phase import classifier_call
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.tests.auth_fixture import TEST_PLAYER, TestPlayerSessionManager
 from api.tests.slot_guard import GUARDED
+from api.tests.town_seed import seeded_manager
 
 KEY = "test-key-not-real-7f3a"
 SCHEMA = {
@@ -1014,11 +1015,11 @@ class TheCharacterNote(unittest.TestCase):
 
     def test_the_app_routes_notes_through_the_chain_only_when_it_is_on(self):
         adapter = AuthenticatedOllamaAdapter(EngineStub(), model_name="gemma4-fast")
-        off = create_app(session_manager=TestPlayerSessionManager(), ollama_adapter=adapter,
+        off = create_app(session_manager=seeded_manager(cls=TestPlayerSessionManager), ollama_adapter=adapter,
                          authenticator=FixedAuthenticator(TEST_PLAYER))
         self.assertIs(off.state.identity_suggestions._provider, identity_suggestion.local_ollama_provider)
         adapter = AuthenticatedOllamaAdapter(EngineStub(), model_name="gemma4-fast", chain=chain_for(FakeCloud()))
-        on = create_app(session_manager=TestPlayerSessionManager(), ollama_adapter=adapter,
+        on = create_app(session_manager=seeded_manager(cls=TestPlayerSessionManager), ollama_adapter=adapter,
                         authenticator=FixedAuthenticator(TEST_PLAYER))
         self.assertIsNot(on.state.identity_suggestions._provider, identity_suggestion.local_ollama_provider)
 
@@ -1426,7 +1427,7 @@ class TheHttpSurface(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.adapter = AuthenticatedOllamaAdapter(EngineStub(), model_name="gemma4-fast")
         self.enterContext(self.adapter.engine_binding())
-        self.manager = TestPlayerSessionManager()
+        self.manager = seeded_manager(cls=TestPlayerSessionManager)
         app = create_app(session_manager=self.manager, ollama_adapter=self.adapter,
                          authenticator=FixedAuthenticator(TEST_PLAYER))
         self.http = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver")

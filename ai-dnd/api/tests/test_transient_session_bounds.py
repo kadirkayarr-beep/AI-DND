@@ -25,6 +25,7 @@ from api.main import create_app
 from api.persistence.campaign_models import CampaignStaleError
 from api.session_manager import ManagedSession, UnknownSessionError
 from api.tests.auth_fixture import PLAYER_A, PLAYER_B, TEST_PLAYER, TestPlayerSessionManager, authenticator_for
+from api.tests.town_seed import seeded_manager
 
 
 def _receipt(action_id: str) -> dict:
@@ -33,7 +34,7 @@ def _receipt(action_id: str) -> dict:
 
 class TransientSessionCapTests(unittest.TestCase):
     def setUp(self):
-        self.manager = TestPlayerSessionManager()
+        self.manager = seeded_manager(cls=TestPlayerSessionManager)
         cap = patch.object(session_manager_module, "MAX_TRANSIENT_SESSIONS_PER_OWNER", 3)
         cap.start()
         self.addCleanup(cap.stop)
@@ -107,7 +108,7 @@ class TransientSessionCapTests(unittest.TestCase):
 
 class TransientReceiptCapTests(unittest.TestCase):
     def setUp(self):
-        self.manager = TestPlayerSessionManager()
+        self.manager = seeded_manager(cls=TestPlayerSessionManager)
         cap = patch.object(session_manager_module, "MAX_TRANSIENT_TURN_RECEIPTS", 3)
         cap.start()
         self.addCleanup(cap.stop)
@@ -149,7 +150,7 @@ class DroppedReplyOverHttpTests(unittest.TestCase):
         cap = patch.object(session_manager_module, "MAX_TRANSIENT_TURN_RECEIPTS", 1)
         cap.start()
         self.addCleanup(cap.stop)
-        self.manager = TestPlayerSessionManager()
+        self.manager = seeded_manager(cls=TestPlayerSessionManager)
         self.client = TestClient(
             create_app(session_manager=self.manager, ollama_adapter=None, authenticator=authenticator_for(TEST_PLAYER)),
             raise_server_exceptions=False,

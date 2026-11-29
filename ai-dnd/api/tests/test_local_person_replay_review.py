@@ -29,9 +29,8 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStorageError, CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import PLAYER_A, PLAYER_B
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 _LIVE = (Path(game.__file__).resolve().parent / "saves" / "campaigns.sqlite3").resolve()
 
@@ -170,7 +169,7 @@ class LocalPersonReplayReviewTests(unittest.IsolatedAsyncioTestCase):
     def _boot(self):
         """One process: store + manager + one HTTP client per signed-in player."""
         store = CampaignStore(self.db_path)
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         adapter = AuthenticatedOllamaAdapter(self.model)
         clients = {}
         for key, principal in PRINCIPALS.items():

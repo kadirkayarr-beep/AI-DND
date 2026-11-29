@@ -2,9 +2,9 @@
 import copy,json,uuid,unittest
 from unittest.mock import patch
 from api.tests import test_campaign_api as api
-from api.tests.test_local_person_persistence import LocalPersonModel
+from api.tests.turn_model_doubles import LocalPersonModel
 import local_dialogue
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 TOWN_SEED=2801  # a new campaign's town (its people too) comes from its id; unpinned, a seeded person could join the people list
 
@@ -53,7 +53,6 @@ class RouteFocusRegressionTests(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(row['before']['location'],row['after']['location']);self.assertEqual(row['before']['inventory'],row['after']['inventory']);self.assertEqual(row['before']['rng'],row['after']['rng'])
  async def replay_cold(self,body,original):
   from api.tests.auth_fixture import TEST_PLAYER
-  from api.session_manager import SessionManager
   from api.main import create_app
   from api.auth import FixedAuthenticator
   from api.ollama_adapter import AuthenticatedOllamaAdapter
@@ -61,7 +60,7 @@ class RouteFocusRegressionTests(unittest.IsolatedAsyncioTestCase):
   sid=self.url.split('/')[-2];cid=self.manager.get(sid).campaign_id
   before=copy.deepcopy(self.session.serialize_game_state());calls=len(self.client.calls)
   save=await self.http.post(f'/api/game/campaigns/{cid}/save');self.assertEqual(save.status_code,200,save.text)
-  manager=SessionManager(campaign_store=self.store);app=create_app(session_manager=manager,ollama_adapter=AuthenticatedOllamaAdapter(self.client),authenticator=FixedAuthenticator(TEST_PLAYER))
+  manager=seeded_manager(campaign_store=self.store);app=create_app(session_manager=manager,ollama_adapter=AuthenticatedOllamaAdapter(self.client),authenticator=FixedAuthenticator(TEST_PLAYER))
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as http:
    resumed=await http.post(f'/api/game/campaigns/{cid}/resume');self.assertEqual(resumed.status_code,200,resumed.text)
    fresh=manager.get(resumed.json()['session_id']).game_session

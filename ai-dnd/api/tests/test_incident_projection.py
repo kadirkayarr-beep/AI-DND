@@ -23,10 +23,9 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
 from api.serializers import serialize_session_state
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_incident_models import _incident
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8270
 
@@ -75,7 +74,7 @@ class HiddenCauseProjectionTests(unittest.IsolatedAsyncioTestCase):
             Path(self.temporary_directory.name) / "campaigns.sqlite3",
             bound_principal=TEST_PLAYER,
         )
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(_SilentModel())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(

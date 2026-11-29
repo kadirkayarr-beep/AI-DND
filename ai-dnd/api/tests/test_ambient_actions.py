@@ -13,10 +13,10 @@ from unittest.mock import patch
 import living_world
 from api.main import _state_fingerprint
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_lr00_grounded_human import CITY
 from api.tests.test_owner_play1 import OwnerPlayBase
+from api.tests.town_seed import seeded_manager
 
 EVENT = "İki esnaf kısa bir tartışmaya tutuşur; biri avucunu tezgâha vurur."
 
@@ -124,7 +124,7 @@ class AmbientActionsTests(OwnerPlayBase):
 
     def reloaded_observed(self):
         store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=store)
+        fresh = seeded_manager(campaign_store=store)
         reloaded_id, *_ = fresh.resume_campaign(self.record.campaign_id)
         return {**self.observed_in(fresh.get(reloaded_id), live=False), "story": self.story(store)}
 

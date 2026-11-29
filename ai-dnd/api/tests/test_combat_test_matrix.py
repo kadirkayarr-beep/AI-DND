@@ -11,7 +11,6 @@ import monster_combat
 import spell_scope
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as campaigns
 from api.tests import test_campaign_time as clocks
 from api.tests import test_death_system as death
@@ -20,6 +19,7 @@ from api.tests import test_spell_scope as spells
 
 
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 class CombatMatrixEngineTests(unittest.TestCase):
     def test_spell_lethal_damage_preserves_surviving_opponent_and_cursor(self):
         s, victim = spells.caster(clocks.scene())
@@ -148,7 +148,7 @@ class CombatMatrixApiTests(unittest.IsolatedAsyncioTestCase):
         snapshot = s.serialize_game_state()
         rng = s.rng.getstate()
         self.manager.save_campaign(a["campaign_id"])
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, record, *_ = fresh.resume_campaign(a["campaign_id"])
         resumed = record.game_session
         self.assertEqual(resumed.rng.getstate(), rng)

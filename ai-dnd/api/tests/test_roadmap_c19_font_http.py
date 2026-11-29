@@ -11,7 +11,7 @@ import equipment_economy
 from api.persistence.campaign_store import CampaignStore
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests import test_roadmap_c19_quickened_http as quickened_fixtures
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8550
 
@@ -216,7 +216,6 @@ class FontHttpTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_foreign_owner_and_stale_revision_cannot_convert(self):
         from api.auth import FixedAuthenticator
-        from api.session_manager import SessionManager
         from api.tests.auth_fixture import PLAYER_B
         a, r, command = await self.conversion(outside=True); before = self.snapshot(r)
         self.app.state.authenticator = FixedAuthenticator(PLAYER_B)
@@ -226,7 +225,7 @@ class FontHttpTests(unittest.IsolatedAsyncioTestCase):
         finally:
             self.app.state.authenticator = FixedAuthenticator(TEST_PLAYER)
         self.assertEqual(self.snapshot(r), before)
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         fresh.resume_campaign(a['campaign_id']); fresh.save_campaign(a['campaign_id'])
         before = self.snapshot(r)
         response = await self.post(a, command)

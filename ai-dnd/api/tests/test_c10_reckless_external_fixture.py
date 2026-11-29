@@ -10,13 +10,13 @@ from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.c10_reckless_external_fixture_runtime import _seed_reckless_attack
+from api.tests.town_seed import seeded_manager
 
 class ExternalRecklessFixtureTests(unittest.IsolatedAsyncioTestCase):
     async def test_natural_starting_greataxe_seed_typed_reckless_attack_replay_and_resume(self):
         with tempfile.TemporaryDirectory() as directory:
-            root=Path(directory);store=CampaignStore(root/'campaigns.sqlite3',bound_principal=TEST_PLAYER);manager=SessionManager(campaign_store=store)
+            root=Path(directory);store=CampaignStore(root/'campaigns.sqlite3',bound_principal=TEST_PLAYER);manager=seeded_manager(campaign_store=store)
             try:seed=_seed_reckless_attack(manager,store,root)
             except Exception as error:self.fail(f'Natural fixture must be ready before socket launch: {type(error).__name__}: {error}')
             sid,record,*_=manager.resume_campaign(seed['campaign_id']);session=record.game_session
@@ -39,7 +39,7 @@ class ExternalRecklessFixtureTests(unittest.IsolatedAsyncioTestCase):
                 if not session.world_state['combat']['active']:
                     self.assertFalse(any(e.get('kind')=='reckless_attack' for e in session.world_state.get('attack_effects',[])))
                 else:self.assertTrue(weapon_attack.reckless_state(session)['active'])
-            fresh=SessionManager(campaign_store=CampaignStore(store.path,bound_principal=TEST_PLAYER));_,restored,*_=fresh.resume_campaign(seed['campaign_id'])
+            fresh=seeded_manager(campaign_store=CampaignStore(store.path,bound_principal=TEST_PLAYER));_,restored,*_=fresh.resume_campaign(seed['campaign_id'])
             self.assertEqual(restored.game_session.world_state['combat']['active'],session.world_state['combat']['active'])
             self.assertEqual(restored.game_session.world_state.get('attack_effects'),session.world_state.get('attack_effects'))
             self.assertEqual(restored.game_session.rng.getstate(),session.rng.getstate())

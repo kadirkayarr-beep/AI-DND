@@ -15,10 +15,10 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.fixed_street import use_fixed_street
 from api.tests.front_reading import UnscriptedReadingError, call_kind
+from api.tests.town_seed import seeded_manager
 
 
 class FakeOllamaClient:
@@ -40,7 +40,7 @@ class CampaignApiFixture:
             Path(self.temporary_directory.name) / "campaigns.sqlite3",
             bound_principal=TEST_PLAYER,
         )
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         app_options = {"authenticator": FixedAuthenticator(TEST_PLAYER)}

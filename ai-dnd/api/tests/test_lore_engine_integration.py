@@ -16,9 +16,9 @@ from api.lore_authority import (
     PRODUCTION_REGISTRY,
 )
 from api.main import _lore_context_for_turn, _stage_engine_lore_state
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_lore_authority import entity, verified_registry
+from api.tests.town_seed import seeded_manager
 
 
 def bound_lore_state() -> CampaignLoreState:
@@ -112,7 +112,7 @@ class LoreEngineIntegrationTests(unittest.TestCase):
     def test_unbound_session_does_not_receive_setting_canon(self):
         token = bind_principal(TEST_PLAYER)
         try:
-            _, record = SessionManager().create()
+            _, record = seeded_manager().create()
         finally:
             reset_principal(token)
 

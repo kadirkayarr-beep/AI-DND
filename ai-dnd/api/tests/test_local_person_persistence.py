@@ -18,10 +18,10 @@ if str(AI_DND_DIR) not in sys.path:
 from api.auth import FixedAuthenticator
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests import town_seed, turn_model_doubles
 from api.main import create_app
+from api.tests.town_seed import seeded_manager
 
 
 class LocalPersonPersistenceTests(unittest.IsolatedAsyncioTestCase):
@@ -31,7 +31,7 @@ class LocalPersonPersistenceTests(unittest.IsolatedAsyncioTestCase):
             Path(self.tempdir.name) / "campaigns.sqlite3",
             bound_principal=TEST_PLAYER,
         )
-        self.manager = SessionManager(campaign_store=store)
+        self.manager = seeded_manager(campaign_store=store)
         self.model = turn_model_doubles.LocalPersonModel()
         adapter = AuthenticatedOllamaAdapter(self.model)
         # create_app binds this fake model into game.ollama for good; the binding scope puts the engine's own

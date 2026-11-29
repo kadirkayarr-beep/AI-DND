@@ -29,7 +29,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 from uuid import uuid4
 from unittest.mock import patch
 
@@ -47,13 +47,15 @@ from api import serializers
 from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as fixtures
 from api.tests.front_reading import call_kind, schema_properties
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.journeys.report import scenario_outcome
-from api.tests.town_seed import campaign_seeded as _campaign_seeded
+from api.tests.town_seed import campaign_seeded as _campaign_seeded, seeded_manager
 from api.tests.journeys.schema import Scenario, ScenarioError, Step, check_expect, check_invariant, check_start_hour
+
+if TYPE_CHECKING:
+    from api.session_manager import SessionManager
 
 SCENARIO_DIR = Path(__file__).resolve().parent / "scenarios"
 
@@ -1164,7 +1166,7 @@ class JourneyCase(unittest.IsolatedAsyncioTestCase):
         with model.bind(self, step):
             live = read_observed(self, session_id)
             reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-            fresh = SessionManager(campaign_store=reopened_store)
+            fresh = seeded_manager(campaign_store=reopened_store)
             reloaded_id, *_ = fresh.resume_campaign(self.manager.get(session_id).campaign_id)
         saved = read_observed(_Reader(fresh), reloaded_id)
         failures = [f"yenileme: {key}: canlı {_show(live[key])}, kayıttan {_show(saved.get(key))}"

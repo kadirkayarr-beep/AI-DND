@@ -9,7 +9,7 @@ import xp
 import equipment_economy
 from api.tests import test_roadmap_c10_berserker_http as three
 from api.tests import test_roadmap_c06_level4_http as sorcerer
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8400
 
@@ -210,7 +210,6 @@ class BarbarianFourHttpTests(unittest.IsolatedAsyncioTestCase):
         from api.auth import FixedAuthenticator
         from api.tests.auth_fixture import TEST_PLAYER,PLAYER_B
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
         a,r=await self.earned();p=await self.ready(a);command=self.command(a,self.pick(),p);before=self.snapshot(r)
         self.app.state.authenticator=FixedAuthenticator(PLAYER_B)
         try:self.assertEqual((await self.http.post(self.url(a),json=command)).status_code,404)
@@ -220,7 +219,7 @@ class BarbarianFourHttpTests(unittest.IsolatedAsyncioTestCase):
             bad=copy.deepcopy(command);bad.update(action_id=str(uuid4()));bad[key]=value
             response=await self.http.post(self.url(a),json=bad);self.assertEqual(response.status_code,409,response.text);self.assertEqual(response.json()['detail']['code'],code)
             self.assertEqual(r.game_session._capture_runtime_snapshot(),before[0])
-        fresh=SessionManager(campaign_store=CampaignStore(self.store.path,bound_principal=TEST_PLAYER));fresh.resume_campaign(a['campaign_id']);fresh.save_campaign(a['campaign_id'])
+        fresh=seeded_manager(campaign_store=CampaignStore(self.store.path,bound_principal=TEST_PLAYER));fresh.resume_campaign(a['campaign_id']);fresh.save_campaign(a['campaign_id'])
         response=await self.http.post(self.url(a),json=command);self.assertEqual(response.status_code,409,response.text);self.assertEqual(response.json()['detail']['code'],'campaign_stale')
 
     async def test_actual_pre_api_sqlite_oracle_receipts_and_request_hashes_survive_fresh_resume(self):

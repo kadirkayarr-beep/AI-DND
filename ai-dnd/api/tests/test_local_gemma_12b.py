@@ -33,6 +33,7 @@ from api.ollama_adapter import (
 )
 from api.tests.auth_fixture import TEST_PLAYER, TestPlayerSessionManager
 from api.tests.test_local_model_selection import RecordingClient
+from api.tests.town_seed import seeded_manager
 
 DM = 'gemma4-12b-dm'
 FAST = 'gemma4-fast'
@@ -453,7 +454,7 @@ class TheWarmUp(unittest.TestCase):
         quiet = RecordingClient((DM,))
         adapter = AuthenticatedOllamaAdapter(quiet, model_name=DM)
         with adapter.engine_binding():
-            create_app(session_manager=TestPlayerSessionManager(), authenticator=FixedAuthenticator(TEST_PLAYER),
+            create_app(session_manager=seeded_manager(cls=TestPlayerSessionManager), authenticator=FixedAuthenticator(TEST_PLAYER),
                        ollama_adapter=adapter)
         self.assertEqual(quiet.requests, [])
 
@@ -461,7 +462,7 @@ class TheWarmUp(unittest.TestCase):
         adapter = AuthenticatedOllamaAdapter(warm, model_name=DM)
         adapter.warm_up_on_start = True
         with adapter.engine_binding():
-            create_app(session_manager=TestPlayerSessionManager(), authenticator=FixedAuthenticator(TEST_PLAYER),
+            create_app(session_manager=seeded_manager(cls=TestPlayerSessionManager), authenticator=FixedAuthenticator(TEST_PLAYER),
                        ollama_adapter=adapter)
             adapter.wait_for_warm_up(5)
         self.assertEqual([r['model'] for r in warm.requests], [DM])

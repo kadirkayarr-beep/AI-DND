@@ -24,7 +24,6 @@ from api.auth import FixedAuthenticator  # noqa: E402
 from api.main import create_app  # noqa: E402
 from api.narrative_director import install_narrative_context_adapter, narrative_turn_context  # noqa: E402
 from api.narrative_memory import empty_narrative_memory  # noqa: E402
-from api.session_manager import SessionManager  # noqa: E402
 from api.tests.campaign_api_fixture import CampaignApiFixture  # noqa: E402
 from api.tests import test_front_proposal as front_tests  # noqa: E402
 from api.tests import test_thread_gate as thread_gate_tests  # noqa: E402
@@ -39,6 +38,7 @@ from api.tests.turn_model_doubles import (  # noqa: E402
     RumourSpeechClient,
 )
 from engine_split import routing_audit  # noqa: E402
+from api.tests.town_seed import seeded_manager  # noqa: E402
 
 TABLES = tuple(batch_names("tables"))
 SCHEMAS = tuple(batch_names("schemas"))
@@ -203,7 +203,7 @@ class TablesPart(unittest.TestCase):
 
     def test_a_patched_class_table_reaches_the_api_reader(self):
         # GET /api/character-options (api/main.py character_creation_options) reads game.CLASSES at call time
-        app = create_app(session_manager=SessionManager(), ollama_adapter=None,
+        app = create_app(session_manager=seeded_manager(), ollama_adapter=None,
                          authenticator=FixedAuthenticator(TEST_PLAYER))
         reader = next(route.endpoint for route in app.routes if getattr(route, "path", None) == "/api/character-options")
         with patch("game.CLASSES", ["Wizard"]):

@@ -15,6 +15,7 @@ from api.tests.test_phase7_package import bound_state
 
 
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 class _FixedRandom(random.Random):
     def randint(self, a, b):
         return b
@@ -152,9 +153,8 @@ class AdventureReleaseTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self._reward_view(record), after)
 
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
 
-        resumed = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        resumed = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         resumed_id, restored, *_rest = resumed.resume_campaign(campaign["campaign_id"])
         self.assertEqual(self._reward_view(restored), after)
         self.assertNotEqual(resumed_id, "")

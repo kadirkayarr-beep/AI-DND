@@ -10,7 +10,6 @@ from api.main import create_app
 from api.auth import FixedAuthenticator
 import front_proposal
 import npc_told
-from api.session_manager import SessionManager
 from api.persistence.campaign_store import CampaignStore
 from api.persistence.campaign_models import CampaignStorageError
 from api.tests.auth_fixture import TEST_PLAYER
@@ -18,6 +17,7 @@ from api.tests import test_campaign_api as api
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.test_npc_told import ChoosingClient, FACT
 from api.tests.journeys.runner import ScriptedClient
+from api.tests.town_seed import seeded_manager
 
 
 class SaveRepair(unittest.IsolatedAsyncioTestCase):
@@ -39,7 +39,7 @@ class SaveRepair(unittest.IsolatedAsyncioTestCase):
         return self.session.world_state
 
     def fresh(self):
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid, record, *_ = manager.resume_campaign(self.cid, principal=TEST_PLAYER)
         return manager, sid, record
 

@@ -17,7 +17,7 @@ from api.tests.journeys.runner import (SCENARIO_DIR, _NOT_STATE, JourneyCase, Sc
                                        _inventory_counts, _Reader, apply_setup, read_observed)
 from api.tests.journeys.schema import Step, load_scenario
 from api.tests.auth_fixture import TEST_PLAYER
-from api.session_manager import SessionManager
+from api.tests.town_seed import seeded_manager
 
 _OPEN = {"ACTIVE", "BLOCKED"}
 # The turn route takes a UUID action id (the plan named them d2-deliver-1, d2-save-fail, d2-lost, d2-restart).
@@ -100,7 +100,7 @@ class QuestDelivery(JourneyCase):
         return {key: value for key, value in found.items() if key not in _NOT_STATE}
 
     def reloaded_observed(self):
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         reloaded_id, *_ = fresh.resume_campaign(self.campaign_id)
         found = read_observed(_Reader(fresh), reloaded_id)
         return {key: value for key, value in found.items() if key not in _NOT_STATE}

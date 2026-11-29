@@ -14,7 +14,7 @@ import uuid
 from unittest.mock import patch
 
 from api.auth import Principal
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8070
 
@@ -29,7 +29,6 @@ from api.persistence.campaign_models import (
     CampaignValidationError,
 )
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 
 TEST_PRINCIPAL = Principal(
     issuer="https://tests.invalid/ai-dnd",
@@ -60,7 +59,7 @@ class CampaignPersistenceTests(unittest.TestCase):
             self.database_path,
             bound_principal=TEST_PRINCIPAL,
         )
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
 
     def tearDown(self):
         self.temporary_directory.cleanup()
@@ -136,7 +135,7 @@ class CampaignPersistenceTests(unittest.TestCase):
             campaign_id
         ).combat_history
 
-        restarted_manager = SessionManager(
+        restarted_manager = seeded_manager(
             campaign_store=CampaignStore(
                 self.database_path,
                 bound_principal=TEST_PRINCIPAL,
@@ -224,7 +223,7 @@ class CampaignPersistenceTests(unittest.TestCase):
         self.assertNotIn("narrative_memory", stored.payload["engine_save"])
 
         restarted_store = CampaignStore(self.store.path, bound_principal=TEST_PRINCIPAL)
-        restarted_manager = SessionManager(campaign_store=restarted_store)
+        restarted_manager = seeded_manager(campaign_store=restarted_store)
         _, resumed_record, _, _, _ = restarted_manager.resume_campaign(campaign_id)
         self.assertEqual(resumed_record.narrative_memory, memory)
 
@@ -239,7 +238,7 @@ class CampaignPersistenceTests(unittest.TestCase):
         first_record.game_session.character["current_hp"] = 5
         self.manager.save_campaign(first_id)
 
-        restarted = SessionManager(campaign_store=CampaignStore(self.database_path, bound_principal=TEST_PRINCIPAL))
+        restarted = seeded_manager(campaign_store=CampaignStore(self.database_path, bound_principal=TEST_PRINCIPAL))
         _, first_resumed, _, _, _ = restarted.resume_campaign(first_id)
         _, second_resumed, _, _, _ = restarted.resume_campaign(second_id)
         self.assertIn("Only first", first_resumed.game_session.world_state["inventory"])
@@ -412,7 +411,7 @@ class CampaignPersistenceTests(unittest.TestCase):
             stored.combat_history,
         )
 
-        restarted_manager = SessionManager(
+        restarted_manager = seeded_manager(
             campaign_store=CampaignStore(self.database_path, bound_principal=TEST_PRINCIPAL)
         )
         _, resumed, _, _, _ = restarted_manager.resume_campaign(first_id)
@@ -435,7 +434,7 @@ class CampaignPersistenceTests(unittest.TestCase):
             combat_history_entry=completed_entry,
         )
 
-        restarted_manager = SessionManager(
+        restarted_manager = seeded_manager(
             campaign_store=CampaignStore(self.database_path, bound_principal=TEST_PRINCIPAL)
         )
         _, resumed, _, _, _ = restarted_manager.resume_campaign(campaign_id)
@@ -483,7 +482,7 @@ class CampaignPersistenceTests(unittest.TestCase):
             side_effect=[created_at, resumed_at],
         ):
             campaign_id, _, _, _ = self.create_campaign("Played later")
-            restarted = SessionManager(
+            restarted = seeded_manager(
                 campaign_store=CampaignStore(
                     self.database_path,
                     bound_principal=TEST_PRINCIPAL,

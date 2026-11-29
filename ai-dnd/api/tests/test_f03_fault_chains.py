@@ -23,7 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 import httpx
 from api.tests.guard_bound import LISTENER, guard_bound
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8180
 
@@ -45,7 +45,6 @@ def serve(folder, port):
     from api.main import create_app
     from api.ollama_adapter import AuthenticatedOllamaAdapter
     from api.persistence.campaign_store import CampaignStore
-    from api.session_manager import SessionManager
 
     control = lambda: read(folder / "control.json")
     counts = {"synthetic_model_attempts": 0, "real_model_calls": 0}
@@ -61,7 +60,7 @@ def serve(folder, port):
     adapter = AuthenticatedOllamaAdapter(FailedProvider())
     adapter.install_for_engine()
     store = CampaignStore(folder / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-    manager = SessionManager(campaign_store=store)
+    manager = seeded_manager(campaign_store=store)
     if (folder / "campaign.json").exists():
         cid = read(folder / "campaign.json")["campaign_id"]
         sid, record, *_ = manager.resume_campaign(cid)

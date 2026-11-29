@@ -11,9 +11,9 @@ import game
 from api.auth import AuthenticationError, bind_principal, reset_principal
 from api.persistence.campaign_models import CampaignNotFoundError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager, UnknownSessionError
+from api.session_manager import UnknownSessionError
 from api.tests.auth_fixture import PLAYER_A, PLAYER_B, SAME_SUBJECT
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8630
 
@@ -34,7 +34,7 @@ class SessionOwnershipTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.path = _path(self.directory.name)
         self.store = CampaignStore(self.path)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
 
     def _create(self, principal, name: str):
         with default_town(self, TOWN_SEED):
@@ -74,7 +74,7 @@ class SessionOwnershipTests(unittest.TestCase):
 
     def test_delete_revokes_only_the_owner_session(self):
         campaign_id, session_id, record = self._create(PLAYER_A, "A")
-        other = SessionManager(campaign_store=CampaignStore(self.path))
+        other = seeded_manager(campaign_store=CampaignStore(self.path))
         other_sid, stale, *_ = other.resume_campaign(campaign_id, principal=PLAYER_A)
         self.assertTrue(self.manager.delete_campaign(campaign_id, principal=PLAYER_A)["deleted"])
         self.assertTrue(record.revoked)
