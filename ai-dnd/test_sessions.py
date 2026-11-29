@@ -3131,13 +3131,13 @@ class SessionTests(unittest.TestCase):
                     ] = False
                     expected["world_state"]["player_combat_status"] = status
                     if not available:
+                        # D-603: a creature knocked unconscious drops what it holds.
+                        expected["world_state"]["equipment"] = {"main_hand": None, "off_hand": None}
                         expected["world_state"]["death_state"].update(
                             prone=True,
                             noncombat_episode_id=episode_id,
                             noncombat_next_save_at=(
-                                expected["world_state"]["campaign_time"][
-                                    "elapsed_seconds"
-                                ] + 6
+                                expected["world_state"]["campaign_time"]["elapsed_seconds"] + 6
                             ),
                         )
                     self.assertEqual(session.world_state["death_state"],
