@@ -293,6 +293,44 @@ class ClassATests(CutToolCase):
         self.assertIn("        total = game._cut(i=i, total=total)\n", self.turn())
         self.same_behaviour("turn.run([0, 1, 2, 3])")
 
+    def test_a_statement_in_an_else_branch_is_found_and_cut(self):
+        src = '''
+            import game
+
+
+            def run(items):
+                total = 0
+                for i in items:
+                    if i > 1:
+                        total += 1
+                    else:
+                        extra = i * 5
+                        total += extra
+                return total
+        '''
+        code, err = self.cut(src, anchor="extra = i * 5", sub_anchor="if i > 1:")
+        self.assertEqual(code, 0, err)
+        self.assertIn("            extra = game._cut(i=i)\n", self.turn())
+        self.same_behaviour("turn.run([0, 1, 2, 3])")
+
+    def test_an_elif_branch_is_never_offered_as_a_cut_statement(self):
+        src = '''
+            import game
+
+
+            def run(i):
+                if i > 5:
+                    r = 1
+                elif i > 2:
+                    r = 2
+                else:
+                    r = 3
+                return r
+        '''
+        code, err = self.cut(src, anchor="elif i > 2:", sub_anchor="if i > 5:")
+        self.assertEqual(code, 2, err)
+        self.assertEqual(self.turn(), self.source)
+
     def test_a_repeated_sub_anchor_needs_a_sub_occurrence(self):
         src = '''
             import game
