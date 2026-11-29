@@ -148,8 +148,7 @@ def _followed(person: dict[str, Any], seed: str) -> str:
 
 
 def follow_route(world: dict[str, Any], route: dict[str, Any], *, turn: int) -> dict[str, Any] | None:
-    """D-331: the front reading's follow (a listed person by id, or a figure by the word the line used).
-    D-651: nobody found, or no door to go in by: None, so the narrator answers (no stock line, no coin flip)."""
+    """D-331/D-651: follow a listed person or a figure; None (narrator answers) when nobody or no door is found."""
     seed = f"{world.get('location')}|{turn}|follow"
     if route.get("id"):
         person = next((npc for npc in _present_people(world) if npc.get("id") == route["id"]), None)
@@ -169,4 +168,3 @@ def follow_route(world: dict[str, Any], route: dict[str, Any], *, turn: int) -> 
     line = (f"{word} kalabalığın arasından {world['locations'][place]['name']} kapısına kadar gidiyor ve içeri "
             "giriyor. Birkaç adım geride kalıyorsun; kapı önünde.")
     return {"text": line, "npc_id": None, "place_id": place}
-

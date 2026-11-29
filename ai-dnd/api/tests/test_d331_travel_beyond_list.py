@@ -152,6 +152,9 @@ class TravelBeyondTheList(_ArrivalApi):
         reply = await self.turn("Habercinin peşinden gidiyorum.",
                                 front={"kind": "go_to", "place_id": "none", "person_word": "haberci"})
         self.assertNotIn("izini kaybediyorsun", self.narration(reply))
+        reply = await self.turn("Onun peşinden gidiyorum.",
+                                front={"kind": "go_to", "place_id": "none", "person_id": "npc_nobody"})
+        self.assertNotIn("izini kaybediyorsun", self.narration(reply))
 
     async def test_after_following_oraya_goes_to_that_place(self):
         world = self.session().world_state

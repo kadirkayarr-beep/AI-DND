@@ -63,15 +63,17 @@ class EquipmentEconomyTests(unittest.TestCase):
         self.assertIsNone(economy.execute(self.s, "Mira'nın envanterinde ne var?"))
 
     def test_a_question_about_the_players_own_coin_is_answered_from_the_purse(self):
-        """D-611: "4 bakırım var mı?" has an owner; the answer is the purse, nothing moves, no model call."""
+        """D-611: a purse question has an owner; the answer is the purse, nothing moves, no model call."""
         self.w["currency"]["player"] = 250
-        for line in ("4 bakırım var mı?", "Kaç bakırım var?", "Ne kadar param var?", "3 altınım var mı"):
+        for line in ("4 bakırım var mı?", "Kaç bakırım var?", "Ne kadar param var?", "3 altınım var mı",
+                     "Param var mı?", "Param ne kadar?", "Kaç altınım kaldı?"):
             with self.subTest(line=line):
                 before, turn = copy.deepcopy(self.w), self.w["flags"].get("turn_index", 0)
                 with patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
                     result = self.s.run_player_turn(line)
                 self.assertEqual(result["model_calls"], 0)
                 self.assertIn("Kesende 2 altın 50 bakır var.", result["narration"])
+                self.assertNotIn("Envanterinde", result["narration"])
                 self.assertEqual(self.w["currency"], before["currency"])
                 self.assertEqual(self.w["flags"].get("turn_index", 0), turn)
 

@@ -97,6 +97,22 @@ class OpenTryToSteal(unittest.TestCase):
                 self.assertFalse(bold_acts._steals(SESSION, line, ""))
                 self.assertFalse(bold_acts.is_theft(SESSION, line))
 
+    def test_a_theft_that_only_mentions_a_thief_or_a_said_word_is_still_a_theft(self):
+        """D-177 fix round: the guard fires only when catching the thief or saying it is the line's own finished verb."""
+        for line in ("'Hırsızı yakalayın!' diye bağırıp muhafızın kesesini çalıyorum", "Hırsızı tutup kesesini çalıyorum",
+                     "Hırsızı bağlayıp cebindekileri çalıyorum", "Hırsızı yakalayıp kesesini çalıyorum",
+                     "Herkes hırsızı kovalarken tüccarın kesesini çalıyorum",
+                     "Muhafız hırsızı tutarken muhafızın kesesini çalıyorum", "Hırsızı durdurup parasını aşırıyorum",
+                     "Kesesini çalıp diyorum ki teşekkürler"):
+            with self.subTest(line=line):
+                self.assertIsNone(bold_acts._NOT_STOLEN.search(bold_acts.fold(SESSION, line)))
+        for line in ("Hırsızı tutup kesesini çalıyorum", "Hırsızı bağlayıp cebindekileri çalıyorum",
+                     "Hırsızı yakalayıp kesesini çalıyorum", "Herkes hırsızı kovalarken tüccarın kesesini çalıyorum",
+                     "Muhafız hırsızı tutarken muhafızın kesesini çalıyorum", "Hırsızı durdurup parasını aşırıyorum"):
+            with self.subTest(whole=line):  # the other guards (speech words) may still refuse the two lines left out
+                self.assertTrue(bold_acts._steals(SESSION, line, "steal"))
+                self.assertTrue(bold_acts.is_theft(SESSION, line))
+
     def test_the_readings_own_steal_is_not_blocked_by_a_door_or_a_bell_nearby(self):
         for line in ("kapının yanındaki muhafızın kesesini çalmak için yaklaşıyorum",
                      "kapıdaki adamın kesesini çalmaya çalışıyorum", "zilin yanındaki keseyi çalmak için uzanıyorum"):

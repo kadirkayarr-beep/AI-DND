@@ -1,16 +1,19 @@
-"""The front reading's follow turn (D-331, D-651): a listed person or a figure the line named is followed; with nobody
-to follow and no door to go in by it answers nothing, so the narrator does."""
+"""The front reading's follow turn (D-331, D-651): nobody to follow or no door to go in by answers nothing."""
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import everyday_actions
 import front_proposal
 import grounded_action
 import turn_close
 
+if TYPE_CHECKING:
+    from game import GameSession
 
-def turn(session: Any, front: dict[str, Any], player_input: str) -> dict[str, Any] | None:
+
+def turn(session: GameSession, front: dict[str, Any], player_input: str) -> dict[str, Any] | None:
+    """Follow the listed person or figure; None when nobody is found, so the narrator answers."""
     front_proposal.note(session, "front:follow", reached=True)
     world = session.world_state
     flags = world.setdefault("flags", {})
