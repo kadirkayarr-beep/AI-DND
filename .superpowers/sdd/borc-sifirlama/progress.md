@@ -110,3 +110,4 @@ Correction: 37 partial rows, not 46 (46 counted every "kısmen (" occurrence).
 - Lane B (slot 2): K6 D-292 D-380 D-391 D-393 D-410 D-428 D-463 D-477 D-091 test hygiene, Sonnet; K7 D-560 D-566 D-574 UI, Opus (shop/undo/save flows); K8 D-507 D-514 D-515(D-658) D-517 D-523 D-594(D-653) D-601 dead code, Sonnet; K9 D-467 CI log evidence, controller.
 - K0 first: independent review of DK2.C, DK2.D and DK2.E (merged without one; DK2.D changed CI dependency files).
 - Not closable without Kadir (owner list, never closed silently): candidates D-333, D-221, D-428, D-592, D-601 whitelist.
+- Kadir 2026-11-29: "şimdi başla" — lifts the 90% stop line for THIS sweep only. The start-after-reset ruling above and its ~15 point estimate are withdrawn (measured 0.36-0.67 point per task; 3-6 for tasks, 7-11 with gate). If the quota runs out, resume the same workflow after 20:00.
