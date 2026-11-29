@@ -13,6 +13,7 @@ import adventure.dungeon as dungeon
 import adventure.encounters as encounters
 import adventure.followup as followup
 import adventure.rewards as rewards
+import turn_close
 import xp
 from adventure.transitions import TransitionError
 
@@ -171,7 +172,7 @@ def resolve_dungeon_turn(session, text, check):
     before = copy.deepcopy(session.world_state)
     outcome = _commit_dungeon(session, choice, check)
     flags = session.world_state.setdefault("flags", {})
-    flags["turn_index"] = flags.get("turn_index", 0) + 1
+    turn_close.advance(session.world_state)
     action_result = {
         "action": outcome["action"],
         "status": "resolved" if outcome["success"] else "no_effect",

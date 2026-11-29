@@ -39,6 +39,8 @@ TURN_FILES = (
     "api/routes_economic.py", "api/main.py",
     "authored_dungeon.py", "pocket.py", "bound_text.py", "town_knowledge.py",
     "world_threads.py", "bold_acts.py", "grounded_action.py",
+    "action_economy.py", "equipment_economy.py", "adventure/play.py",
+    "adventure/dialogue_jobs.py", "dialogue_runtime.py",
 )
 
 
