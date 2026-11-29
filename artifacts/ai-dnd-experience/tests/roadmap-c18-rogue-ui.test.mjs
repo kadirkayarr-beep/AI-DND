@@ -27,6 +27,7 @@ const preview = (target, counts, extra = {}) => ({ session_id: 'session', campai
 const action_id = '22222222-2222-4222-8222-222222222222';
 
 let helper, ui, controls, levelUp, panel, vite;
+let rageMod, recklessMod, quickenedMod;
 before(async () => {
   helper = await import('../src/lib/simple-class-starting-creation.ts');
   process.env.PORT ||= '4187'; process.env.BASE_PATH ||= '/';
@@ -36,6 +37,9 @@ before(async () => {
   controls = await vite.ssrLoadModule('/src/components/rogue-controls.tsx');
   levelUp = await vite.ssrLoadModule('/src/components/level-up-controls.tsx');
   panel = await vite.ssrLoadModule('/src/components/action-economy-panel.tsx');
+  rageMod = await vite.ssrLoadModule('/src/components/rage-controls.tsx');
+  recklessMod = await vite.ssrLoadModule('/src/lib/reckless-intent.ts');
+  quickenedMod = await vite.ssrLoadModule('/src/lib/quickened-intent.ts');
 });
 after(async () => { await vite?.close(); });
 
@@ -154,12 +158,12 @@ async function panelHarness(state) {
   const source = await readFile(new URL('../src/components/action-economy-panel.tsx', import.meta.url), 'utf8');
   const ast = ts.createSourceFile('panel.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const pick = name => ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name).getText(ast).replace(/^export /, '');
-  const code = ts.transpileModule([...['createQuickenedIntent', 'quickenedProjection', 'ActionEconomyPanel'].map(pick), 'globalThis.Panel = ActionEconomyPanel;'].join('\n'),
+  const code = ts.transpileModule([...['quickenedProjection', 'ActionEconomyPanel'].map(pick), 'globalThis.Panel = ActionEconomyPanel;'].join('\n'),
     { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
   const slots = []; let cursor = 0; const sent = [];
-  const env = { FighterControl: 'FighterControl', MonkControl: 'MonkControl', RogueControl: 'RogueControl', CunningStrikeControl: 'CunningStrikeControl', RageControl: 'RageControl', MagicMissileControl: 'MagicMissileControl',
+  const env = { createQuickenedIntent: quickenedMod.createQuickenedIntent, FighterControl: 'FighterControl', MonkControl: 'MonkControl', RogueControl: 'RogueControl', CunningStrikeControl: 'CunningStrikeControl', RageControl: 'RageControl', MagicMissileControl: 'MagicMissileControl',
     PaladinControl: 'PaladinControl', SacredWeaponChoice: 'SacredWeaponChoice', readPaladinProjection: value => value ?? null, sacredWeaponFields,
-    readRogueProjection: controls.readRogueProjection, cunningStrikeFields: controls.cunningStrikeFields, readRageProjection: panel.readRageProjection, createRecklessIntent: panel.createRecklessIntent, RecklessAttackControl: panel.RecklessAttackControl,
+    readRogueProjection: controls.readRogueProjection, cunningStrikeFields: controls.cunningStrikeFields, readRageProjection: rageMod.readRageProjection, createRecklessIntent: recklessMod.createRecklessIntent, RecklessAttackControl: panel.RecklessAttackControl,
     React: { createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) },
     useRef(value) { const index = cursor++; return slots[index] ??= { current: value }; },
     useState(value) { const index = cursor++; if (!(index in slots)) slots[index] = value; return [slots[index], next => { slots[index] = typeof next === 'function' ? next(slots[index]) : next; }]; } };

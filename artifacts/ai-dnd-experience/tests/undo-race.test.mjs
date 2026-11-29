@@ -10,6 +10,7 @@ import ts from 'typescript';
 import { ReconciliationError, createActionLifetime } from '../src/lib/action-reconciliation.ts';
 import { transcriptFollowsBottom } from '../src/lib/play-viewport.ts';
 import { historyToEntries } from '../src/lib/transcript-history.ts';
+import { economicResolutionNotice } from '../src/lib/shop-controllers.ts';
 
 const source = await readFile(process.env.AI_DND_TEST_SOURCE ?? new URL('../src/pages/game-browser.tsx', import.meta.url), 'utf8');
 const ast = ts.createSourceFile('game-browser.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -87,7 +88,7 @@ function harness() {
       getQueryState(key) { return { dataUpdateCount: this.counts.get(JSON.stringify(key)) ?? 0 }; },
       invalidateQueries() { return Promise.resolve(); },
     },
-    getGetGameSessionStateQueryKey: id => ['state', id], ...gateInjection(), ...primalKnowledgeInjection(),
+    economicResolutionNotice, getGetGameSessionStateQueryKey: id => ['state', id], ...gateInjection(), ...primalKnowledgeInjection(),
     getGetCampaignsQueryKey: () => ['campaigns'],
     panelEpoch: 0, panelResetSnapshots: [],
     setPanelEpoch(update) { env.panelEpoch = typeof update === 'function' ? update(env.panelEpoch) : update; env.panelResetSnapshots.push(env.queryClient.getQueryData(['state', env.sessionId])); },

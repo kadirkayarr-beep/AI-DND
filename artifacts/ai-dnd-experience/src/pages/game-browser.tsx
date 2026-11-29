@@ -4,7 +4,8 @@ import { tacticalMindAvailable } from '@/components/fighter-controls';
 import { LevelUpControls, levelUpEarned, type LevelUpRequest } from '@/components/level-up-controls';
 import { SpellPreparationControls } from '@/components/spell-preparation-screen';
 import { preparesSpells } from '@/lib/spell-preparation';
-import { ECONOMIC_MESSAGES, EconomicOfferCard, EconomicPrepareControls, ShopControls, shopProbeKey } from '@/components/shop-panel';
+import { EconomicOfferCard, EconomicPrepareControls, ShopControls, shopProbeKey } from '@/components/shop-panel';
+import { economicResolutionNotice, economicTurnRequest } from '@/lib/shop-controllers';
 import { reconcileState, useActionLifetime, RETRY_MESSAGE, ReconciliationError } from '@/lib/action-reconciliation';
 import { closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved } from '@/lib/pending-action';
 import { askServer, findUnresolvedOnServer, RecoveryTimeoutError, settlePending, handleAmbientActionError, unresolvedActionFrom, type RecoveryApi, type ServerVerdict } from '@/lib/action-recovery';
@@ -916,12 +917,11 @@ export default function GameBrowser() {
   if (stillVisible && !request.economic_action && (!stored || messageRef.current.trim() === trimmed)) {
     setMessage('');
   }
-  // The engine's own receipt for a card step (same text as economicResolutionNotice; kept inline in this closure).
+  // The engine's own receipt for a card step.
   const receipt = result.economic_resolution;
   if (stillVisible && receipt) {
-    const changed = receipt.reason_code === 'stale';
     setNotice({ tone: receipt.status === 'applied' ? 'success' : 'warning', title: 'Teklif',
-      detail: changed ? 'Teklif değişti; yeni kart gerekir.' : receipt.public_summary });
+      detail: economicResolutionNotice(receipt) ?? '' });
   }
         // Prepare/cancel and non-consuming confirm refusals retain the engine's previous undo checkpoint.
         // Other refusals consume the card and are turns, just like applied confirmations.
@@ -990,6 +990,10 @@ export default function GameBrowser() {
   };
   submitTurnRef.current = submitTurn;
 
+  const submitEconomicStep = (action: EconomicAction) => {
+    const step = economicTurnRequest(action);
+    submitTurn(step.message, undefined, 'do', false, step.economic_action);
+  };
   const submitLevelUp = (fresh?: LevelUpRequest) => {
     if (!sessionId || !campaignId || !accountWriteAllowed(currentAuthEpoch()) || inFlightSessionsRef.current.has(sessionId)
       || undoPendingRef.current.has(sessionId) || undoRequestsRef.current.has(sessionId)) return;
@@ -1243,14 +1247,14 @@ export default function GameBrowser() {
         disabled={turnSending || undoBusy || Boolean(blockingMutation())} />}
       {state.economic_offer && <EconomicOfferCard key={state.economic_offer.offer_id} offer={state.economic_offer}
         disabled={turnSending || undoBusy || Boolean(blockingMutation())}
-        onConfirm={async (offerId, digest) => { submitTurn(ECONOMIC_MESSAGES.confirm, undefined, 'do', false, { kind: 'confirm', offer_id: offerId, confirmation_digest: digest }); }}
-        onCancel={async (offerId) => { submitTurn(ECONOMIC_MESSAGES.cancel, undefined, 'do', false, { kind: 'cancel', offer_id: offerId }); }} />}
+        onConfirm={async (offerId, digest) => { submitEconomicStep({ kind: 'confirm', offer_id: offerId, confirmation_digest: digest }); }}
+        onCancel={async (offerId) => { submitEconomicStep({ kind: 'cancel', offer_id: offerId }); }} />}
       {!state.combat.active && <details className="economic-prepare-drawer" data-testid="economic-prepare-drawer">
         <summary>Para ver ya da teklif hazırla</summary>
         <EconomicPrepareControls
         counterparties={(state.npcs ?? []).filter(npc => npc.location === state.location).map(npc => ({ id: npc.id, label: npc.name }))}
         disabled={Boolean(state.economic_offer) || turnSending || undoBusy || Boolean(blockingMutation())}
-        onPrepare={async (proposal) => { submitTurn(ECONOMIC_MESSAGES.prepare, undefined, 'do', false, { kind: 'prepare', proposal }); }} />
+        onPrepare={async (proposal) => { submitEconomicStep({ kind: 'prepare', proposal }); }} />
       </details>}
       {showsCounter(state, campaignId) && <ShopControls key={`${currentAccountOwner() ?? LOCAL_OWNER}:${campaignId}:${sessionId}:${panelEpoch}`} sessionId={sessionId} campaignId={campaignId}
         disabled={turnSending || undoBusy || Boolean(blockingMutation())} outcome={visibleLastTurn?.outcome ?? null} outcomeKey={visibleLastTurn?.actionId ?? null}

@@ -4,16 +4,17 @@ import assert from 'node:assert/strict';
 import { before, after, test } from 'node:test';
 import path from 'node:path';
 let vite, ui;
+let rageMod,recklessMod,quickenedMod;
 before(async () => {
   process.env.PORT ||= '4184'; process.env.BASE_PATH ||= '/';
   const { createServer } = await import('vite');
   vite = await createServer({ configFile: path.join(process.cwd(), 'vite.config.ts'), server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
-  ui = await vite.ssrLoadModule('/src/components/action-economy-panel.tsx');
+  ui = await vite.ssrLoadModule('/src/components/action-economy-panel.tsx');rageMod=await vite.ssrLoadModule('/src/components/rage-controls.tsx');recklessMod=await vite.ssrLoadModule('/src/lib/reckless-intent.ts');quickenedMod=await vite.ssrLoadModule('/src/lib/quickened-intent.ts');
 });
 after(async () => await vite?.close());
 const projection = { available: true, active: false, reason: null };
 const context = (overrides = {}) => ({ decisionKey: 'combat:1:0', projection, sending: false, attackEnabled: true, continueEnabled: true, reactionEnabled: false, ...overrides });
-function controller(ctx = context()) { assert.equal(typeof ui.createRecklessIntent, 'function', 'real action panel must expose its consent controller'); const value = ui.createRecklessIntent(); value.sync(ctx); return value; }
+function controller(ctx = context()) { assert.equal(typeof recklessMod.createRecklessIntent, 'function', 'real action panel must expose its consent controller'); const value = recklessMod.createRecklessIntent(); value.sync(ctx); return value; }
 function nodes(e) { return Array.isArray(e) ? e.flatMap(nodes) : e && typeof e === 'object' ? [e, ...nodes(e.props?.children)] : []; }
 test('legacy, missing and malformed server projections fail closed', () => {
   for (const value of [undefined, null, {}, {available: 'true', active: false, reason: null}, {available: true, active: 0, reason: null}, {available: true, active: false}, {available:true,active:true,reason:null}]) {
@@ -93,10 +94,10 @@ async function panelHarness(initialState=panelState()) {
  const source=await readFile(new URL('../src/components/action-economy-panel.tsx',import.meta.url),'utf8');
  const ast=ts.createSourceFile('panel.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  const fn=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='ActionEconomyPanel');
- const dependencies=['createQuickenedIntent','quickenedProjection'].map(name=>ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name).getText(ast).replace(/^export /,'')).join('\n');
+ const dependencies=['quickenedProjection'].map(name=>ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name).getText(ast).replace(/^export /,'')).join('\n');
  const code=ts.transpileModule(dependencies+'\n'+fn.getText(ast).replace(/^export /,'')+'\nglobalThis.panel=ActionEconomyPanel;', {compilerOptions:{jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
  const slots=[]; let cursor=0; const sent=[];
- const env={FighterControl:'FighterControl',PaladinControl:'PaladinControl',SacredWeaponChoice:'SacredWeaponChoice',readPaladinProjection:()=>null,sacredWeaponFields:()=>({}),MonkControl:'MonkControl',RogueControl:'RogueControl',CunningStrikeControl:'CunningStrikeControl',readRogueProjection:()=>null,cunningStrikeFields:()=>({}),readRageProjection:ui.readRageProjection,RageControl:ui.RageControl,createRecklessIntent:ui.createRecklessIntent,RecklessAttackControl:ui.RecklessAttackControl,MagicMissileControl:ui.MagicMissileControl,
+ const env={createQuickenedIntent:quickenedMod.createQuickenedIntent,FighterControl:'FighterControl',PaladinControl:'PaladinControl',SacredWeaponChoice:'SacredWeaponChoice',readPaladinProjection:()=>null,sacredWeaponFields:()=>({}),MonkControl:'MonkControl',RogueControl:'RogueControl',CunningStrikeControl:'CunningStrikeControl',readRogueProjection:()=>null,cunningStrikeFields:()=>({}),readRageProjection:rageMod.readRageProjection,RageControl:rageMod.RageControl,createRecklessIntent:recklessMod.createRecklessIntent,RecklessAttackControl:ui.RecklessAttackControl,MagicMissileControl:ui.MagicMissileControl,
   React:{createElement:(type,props,...children)=>({type,props:{...props,children}})},
   useRef(value){const index=cursor++;return slots[index]??=( {current:value} );},
   useState(value){const index=cursor++;if(!(index in slots))slots[index]=value;return[slots[index],next=>{slots[index]=typeof next==='function'?next(slots[index]):next;}];}};
