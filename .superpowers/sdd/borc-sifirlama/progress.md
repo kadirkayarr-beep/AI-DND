@@ -100,3 +100,13 @@ Task DK2.C: complete (head ce135b07aab2492229c5d1953e35e451f06de6ee, merge f4e67
 
 Task DK2.D: complete (head c7a50985, merge 9fc2887d)
 - Task DK2.E: complete (patch census report regenerated after CI red run 46081023223; lock unchanged). Ruling: no separate review — generated file from the repo tool, one test checks it — cost if wrong: CI red again.
+- CI green on PR #180 head df5ba21a (quality gate + bounded verification 46082629114). Earlier reds: 46079890615 (certifi constraint, DK2.D), 46081023223 (patch census report, DK2.E); evidence in AI-DND-TOOLS/gate-20261127-dalga2/ci-red-*. Main merge waits for Kadir's play (oynayış bekliyor: O1-O7).
+
+## Kısmen sweep (Kadir 2026-11-29: "Kısmen kalan satırların temizlik turu bunu bitir")
+Correction: 37 partial rows, not 46 (46 counted every "kısmen (" occurrence).
+- Ruling: agents start after the weekly reset (2026-11-29 20:00 local): usage is 92%, over Kadir's 90% line, and the sweep (~15 points) would hit the hard limit half-way — cost if wrong: ~2.5 hours later.
+- Branch: borc/kismen-20261129 from borc/dalga-2b-20261127 (df5ba21a). Follow-up rows that carry a partial row's remainder close with it.
+- Lane A (slot 9): K1 D-177 D-226 D-243(D-651) D-403 D-297 D-299(D-610) D-333(D-611) speech/reading, Opus; K2 D-502 D-581(D-646) turn end, Opus; K3 D-024(D-603) D-057(D-630,D-631,D-632) D-221 combat/spells, Opus; K4 D-530 D-592 long turn functions, Opus; K5 D-165 D-245 D-508 logging, Sonnet.
+- Lane B (slot 2): K6 D-292 D-380 D-391 D-393 D-410 D-428 D-463 D-477 D-091 test hygiene, Sonnet; K7 D-560 D-566 D-574 UI, Opus (shop/undo/save flows); K8 D-507 D-514 D-515(D-658) D-517 D-523 D-594(D-653) D-601 dead code, Sonnet; K9 D-467 CI log evidence, controller.
+- K0 first: independent review of DK2.C, DK2.D and DK2.E (merged without one; DK2.D changed CI dependency files).
+- Not closable without Kadir (owner list, never closed silently): candidates D-333, D-221, D-428, D-592, D-601 whitelist.
