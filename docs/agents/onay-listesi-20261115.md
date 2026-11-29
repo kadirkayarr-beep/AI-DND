@@ -974,3 +974,17 @@ Not (DK2.B icin, DK2.D'den once yazildi): `test_roadmap_b04` slot 2'de 5 ortam h
 | `test_f04_n08_npc_memory.py` `request_kinds` | Kendi siniflandirmasi yerine `front_reading.call_kinds` (sema ile); bilinmeyen istek turu artik `AssertionError` degil `other` olur ve beklenen listeyle uyusmadigi icin yine duser (D-428); ayrica semasi olmayan bir istek artik `speech_double.request_kind`in turunu almaz, `other` olur (anlam degisti: siniflama yalniz semaya bakar; sema'li istekler eskisi gibi adlanir) | gevsetme olabilir (sinir yeniden tanimlandi: bilinmeyen tur sesli hata yerine liste uyusmazligi); ayni siki: beklenen listeler ayni |
 | `test_front_carries_more.py` | `holders` karakter adini da sayar (yeni test `test_the_character_s_own_name_is_a_holder_too`); `test_a_finding_carries_no_money_key_figure_or_new_name` kasabanin 'Umerisa' tutmadigini sabitler; sonuc `assertIsNotNone` ile denetlenir sonra indekslenir (D-391) | siklastirma, ekleme |
 | `artifacts/ai-dnd-experience/tests/play-screen-ui-regression.test.mjs` | Hikaye yerlesme beklemesi ve olcum tek sayfa-ici cagri; zaman asimi genislikle bildirilir (D-091). Ayni sinir (10 sn, ayni yerlesme kosulu). Tarayicida kosulmadi (Kod-1) | siklastirma |
+
+## K7 (borc-sifirlama): kismen satirlari (D-560, D-566, D-574)
+
+| Dosya / test | Ne degisti | Tur |
+|---|---|---|
+| `economic-card.test.mjs` | `walletAfterResolution` ve onun 3 test satiri silindi: islev uygulamada hic kullanilmiyordu (yalniz test erisiyordu), islev de silindi (D-566) | silme, gevsetme olabilir (kapsam: olu islevin testi; canli kod yolu etkilenmedi) |
+| Kaynak okuyan testler (`roadmap-c06-*`, `starting-armor-class-ui`, `roadmap-c14/c15`, `character-identity-suggestion`, `g221-ui-small`, `roadmap-c10-starting-equipment-ui`) | Yaratim ekrani artik ekran + 8 adim dosyasi; testler yeni `helpers/read-creation-source.mjs` ile hepsini okur, ayni regex ve sayilar (D-560) | tasima, iddia ayni |
+| Ice aktarma yolu degisen testler (`shop-panel`, `d154-hit-dice-ui`, `d233-breath-weapon-ui`, `roadmap-c19-font-ui`, `roadmap-c10-rage-ui`, `roadmap-c19-quickened-ui`, `reckless-attack-ui`, `roadmap-c18-rogue-ui`, `undo-race`) | Test icin disa acilan yardimcilar `src/lib` ya da kendi dosyalarina tasindi; testler oradan alir, `createQuickenedIntent` ve `economicResolutionNotice` kapanis ortamina enjekte edilir. Iddialar ayni | tasima, iddia ayni |
+| `undo-race.test.mjs` | `undoLastTurn` kapanisi artik `use-undo-last-turn.ts` icinden bulunur (govde ayni). Yeni test: ayni oturumda gonderilen tur sürerken Geri Al istek gondermez (kokten mutasyonla kirmizi dogrulandi) | tasima, ekleme |
+| `game-browser-save-flow.test.mjs` (yeni) | Kaydet akisi tarayicisiz karakterize edildi, sonra `use-save-campaign.ts` kancasina tasindi | ekleme |
+| `story-scroll-follow.test.mjs` | `game-browser.tsx` satir siniri 1330 -> 1180 | siki |
+| `creation-screen-split.test.mjs` | 8 adim ayri bilesen; ekran 1200 satirin altinda; satir ici kart/adim isaretleri yok | siki |
+| `test_quality_ratchet.py` `test_ui_baselines_exist_and_are_counts` | fallow taban alt siniri 80 -> 60 (taban 88 -> 69 satira kuculdu; b2a28c8b'deki ayni emsal) | gevsetme olabilir (yalniz bos taban korumasinin alt siniri; buyume korumasi ayni) |
+| `baselines/fallow.json`, `baselines/knip.json`, `size_lock.json` | fallow -19, knip -2 giris (yalniz kuculdu); yaratim ekrani boyut kilidi 2110 -> 1121. Yerelde fallow ve knip kosulmadi (CI'da bakilacak) | kucuilme |
