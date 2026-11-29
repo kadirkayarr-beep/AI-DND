@@ -517,10 +517,6 @@ def _all_symbols(table, kind) -> set[str]:
     return out
 
 
-def _split(data: bytes) -> list[str]:
-    return data.decode("utf-8").split("\n")
-
-
 def _read(files: dict[Path, str], path: Path) -> str:
     if path not in files:
         files[path] = path.read_bytes().decode("utf-8") if path.exists() else ""

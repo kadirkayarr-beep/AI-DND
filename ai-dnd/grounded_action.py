@@ -2279,7 +2279,7 @@ def _do_move(run: _Run, step, verb: str) -> dict[str, Any]:
         return _do_search(run, step, move=True)
     if target is None and step.get("detail"):
         host = _host_place(run, step)
-        feature, decision = _detail_feature(run, step["detail"], host)
+        feature, _ = _detail_feature(run, step["detail"], host)
         if feature:
             run.near(feature["id"])
             return _receipt(verb, "completed", {"id": feature["id"], "label": feature.get("name")},

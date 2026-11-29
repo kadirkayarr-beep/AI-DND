@@ -831,6 +831,12 @@
   "session_bound": true,
   "signature": "(target_id)"
  },
+ "_ascii_fold": {
+  "kind": "function",
+  "module": "game_parts.text_rules_a",
+  "session_bound": true,
+  "signature": "(text: object) -> str"
+ },
  "_ask_about_the_blow": {
   "kind": "function",
   "module": "game_parts.turn_front",
@@ -4709,12 +4715,6 @@
   "module": "game_parts.character_rules",
   "session_bound": true,
   "signature": "(character_class, dexterity_mod, constitution_mod, wisdom_mod)"
- },
- "calculate_attack_bonus": {
-  "kind": "function",
-  "module": "game_parts.character_rules",
-  "session_bound": true,
-  "signature": "()"
  },
  "calculate_hp": {
   "kind": "function",

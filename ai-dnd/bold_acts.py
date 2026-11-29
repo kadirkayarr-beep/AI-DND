@@ -553,13 +553,6 @@ def answer_to_killing(session, result: Any) -> None:
 LOST_SIGHT_TURNS = 4
 
 
-def remembers(world: dict[str, Any], npc: Any) -> bool:
-    """This person saw or was told something the player did, so a question about it is not a false claim."""
-    npc_id = npc.get("id") if isinstance(npc, dict) else None
-    return any(isinstance(deed, dict) and identifies(deed, npc_id)
-               for deed in world.get("flags", {}).get("deeds", []))
-
-
 def answer_to_known_doer(session, result: Any) -> None:
     """A guard who saw it, or heard it from the player's own mouth, goes for them on sight."""
     world = session.world_state

@@ -1142,7 +1142,7 @@ def primal_knowledge_check_admission(player_input, *, interaction_mode='do', com
         r')[.! ]*', text,
     )
     journey = world.get('journey')
-    movement, wait, task, observation = timed_gameplay.input_route_markers(world, text)
+    _, wait, task, observation = timed_gameplay.input_route_markers(world, text)
     timed = ((wait or task or observation) and campaign_time.names_duration(player_input))
     if (not simple or timed or world.get('active_task')
             or (journey and journey.get('status') != 'ARRIVED')
