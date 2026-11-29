@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {emptyStartingDraft,changeStartingLevel} from '../src/lib/sorcerer-starting-creation.ts';
 import {startingCreationPayload} from '../src/lib/starting-creation-payload.ts';
+import { readCreationSource } from './helpers/read-creation-source.mjs';
 
 const SKILLS=['Animal Handling','Athletics','Intimidation','Nature','Perception','Survival'];
 const raw2=()=>({supported_starting_levels:[1,2],level_2:{choices:{},effects_supported:['Danger Sense: weapon/unarmed DEX saves only'],effects_pending:['Rage pending']}});
@@ -161,7 +162,7 @@ test('the screen\'s real shared prune effect leaves a Barbarian start-3 pick alo
 test('wizard wiring: the start components are imported and used (the guards themselves are behavioural tests in roadmap-c06-barbarian-start45-ui)',async()=>{
   // Superseded: the old guard text ([2, 3].includes / === 3) was a source regex. Start 3 reachability, the choices guard and the
   // summary guard are now evaluated from the real screen AST for levels 1-5 in roadmap-c06-barbarian-start45-ui.test.mjs.
-  const source=await readFile('src/components/character-creation-screen.tsx','utf8');
+  const source=readCreationSource();
   assert.match(source,/BarbarianStartingChoices/);
   assert.match(source,/pruneBarbarianDraft/);
   assert.match(source,/BarbarianStartingSummary/);
