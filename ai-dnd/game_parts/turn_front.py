@@ -638,6 +638,21 @@ def _everyday_action_turn(player_input):
         "action_result": action_result,
     }
 
+
+def _which_place_reply(session, player_input, same_kind):
+    """D-299, D-610: the generic word fits several places (heard or real): the question that asks which."""
+    import local_places
+    narration = local_places.which_place_question(same_kind)
+    session.messages.extend([{"role": "user", "content": player_input},
+                             {"role": "assistant", "content": narration}])  # as grounded_action._bookkeeping
+    return {
+        "messages": session.messages, "narration": narration, "model_calls": 0,
+        "action_result": {"action": "travel", "status": "clarification", "success": False,
+                          "candidates": [place["id"] for place in same_kind], "state_changes": [],
+                          "direct_response": narration},
+    }
+
+
 def _the_place_meant(session, world, settlement, kind, person_place, player_input):
     """The place record the line means and no question, or no record and the question that asks which place (D-299)."""
     import local_places
@@ -645,20 +660,11 @@ def _the_place_meant(session, world, settlement, kind, person_place, player_inpu
     if record is not None:
         return record, None
     same_kind = local_places.places_of_kind(world, settlement, kind)
-    if len(same_kind) > 1 and any(place.get("rumoured") for place in same_kind):
-        # D-299: a heard place carries the generic word as an alias too, so the word names one place only when
-        # the town holds one; with a heard place beside it, the player is asked.
-        names = [str(place.get("name") or place["id"]) for place in same_kind]
-        narration = (f"Burada birden çok yer var: {', '.join(names[:-1])} ve {names[-1]}. "
-                     "Hangisine gidiyorsun?")
-        session.messages.extend([{"role": "user", "content": player_input},
-                                 {"role": "assistant", "content": narration}])  # as grounded_action._bookkeeping
-        return None, {
-            "messages": session.messages, "narration": narration, "model_calls": 0,
-            "action_result": {"action": "travel", "status": "clarification", "success": False,
-                              "candidates": [place["id"] for place in same_kind], "state_changes": [],
-                              "direct_response": narration},
-        }
+    inside = next((place for place in same_kind if place["id"] == world.get("location")), None)
+    if len(same_kind) > 1 and inside and local_places.goes_further_in(world, inside["id"], player_input):
+        return inside, None  # inside one of them, "içeri" is its inner room: no question
+    if len(same_kind) > 1:
+        return None, _which_place_reply(session, player_input, same_kind)
     return (same_kind[0] if same_kind else None), None
 
 

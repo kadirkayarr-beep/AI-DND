@@ -335,6 +335,12 @@ def places_of_kind(world: dict[str, Any], settlement_id: str, kind: str) -> list
             and record.get("place_kind") == kind]
 
 
+def which_place_question(places: list[dict[str, Any]]) -> str:
+    """D-299, D-610: the short question the player gets when the generic word fits several places."""
+    names = [str(place.get("name") or place["id"]) for place in places]
+    return f"Burada birden çok yer var: {', '.join(names[:-1])} ve {names[-1]}. Hangisine gidiyorsun?"
+
+
 def named_in(world: dict[str, Any], settlement_id: str, text: Any) -> dict[str, Any] | None:
     """The saved place of this settlement the player called by its name, longest name first."""
     folded = _fold(text)
