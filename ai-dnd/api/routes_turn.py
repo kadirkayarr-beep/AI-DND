@@ -635,6 +635,16 @@ def _engine_kwargs(run: TurnRun, run_parameters: Any) -> dict[str, Any]:
     return run_kwargs
 
 
+def _narration_source(result: object, telemetry: object) -> object:
+    """Return the reported source; with none and 0 engine model calls, the engine's own (D-165)."""
+    reported = None
+    if isinstance(telemetry, dict):
+        reported = telemetry.get("narration_source")
+    if reported is None and isinstance(result, dict) and result.get("model_calls") == 0:
+        return "deterministic_system"  # as front_proposal.log_turn reads the same two facts
+    return reported
+
+
 def _check_engine_answer(run: TurnRun) -> None:
     """Engine evidence, model failures, the call cap, the narration and intent infrastructure failures."""
     main, session, result = run.main, run.session, run.result
@@ -647,7 +657,7 @@ def _check_engine_answer(run: TurnRun) -> None:
     # Who wrote this turn's narration, as the engine reported it; saved beside the history row. A turn
     # the engine reports nothing for stays unrecorded (None): nothing is guessed here.
     engine_telemetry = engine_evidence.get("telemetry") if isinstance(engine_evidence, dict) else None
-    run.narration_source = engine_telemetry.get("narration_source") if isinstance(engine_telemetry, dict) else None
+    run.narration_source = _narration_source(result, engine_telemetry)
     if isinstance(engine_evidence, dict):
         # The API's rollback snapshot is the commit boundary. Derive
         # entity additions from those exact before/after states so

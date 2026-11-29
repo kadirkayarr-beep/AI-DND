@@ -7,6 +7,7 @@ Run: python scripts/engine_split/surface.py --write <surface.json>
 from __future__ import annotations
 
 import argparse
+import importlib
 import inspect
 import json
 import sys
@@ -87,6 +88,14 @@ def diff_rule(old: dict, new: dict, moved: set[str], added: set[str] = frozenset
     return out
 
 
+def provide_missing_ollama() -> None:
+    """D-666: without ollama (the gate venv) a bare module stands in; names only."""
+    try:
+        importlib.import_module("ollama")
+    except ImportError:
+        sys.modules["ollama"] = types.ModuleType("ollama")
+
+
 def _names(text: str) -> set[str]:
     return {n for n in text.split(",") if n}
 
@@ -101,6 +110,7 @@ def main(argv=None) -> int:
     ap.add_argument("--added", default="")
     args = ap.parse_args(argv)
     if args.write:
+        provide_missing_ollama()
         import game
         text = json.dumps(snapshot(game), sort_keys=True, indent=1, ensure_ascii=False) + "\n"
         Path(args.write).write_text(text, encoding="utf-8", newline="\n")

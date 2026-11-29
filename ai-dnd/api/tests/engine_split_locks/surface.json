@@ -2718,8 +2718,8 @@
  "_nsd_outcome_failure_critical": {
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
-  "signature": "(*, action_result, outcome, reject, text)",
-  "session_bound": true
+  "session_bound": true,
+  "signature": "(*, action_result, outcome, reject, text)"
  },
  "_nsd_outcome_success_critical": {
   "kind": "function",

@@ -17,7 +17,6 @@ from typing import Any, Callable
 
 import equipment_economy
 import living_world
-import tr_case
 
 _NEGATED = re.compile(r"\b\w+(?:miyorum|muyorum|mayacagim|meyecegim|mayi|meyi)\b|\bistemiyorum\b")
 _CONDITIONAL = re.compile(r"\b(?:eger|sayet)\b|\b\w+(?:sam|sem|rsa|rse)\b")
@@ -148,23 +147,9 @@ def _followed(person: dict[str, Any], seed: str) -> str:
 
 
 def follow_route(world: dict[str, Any], route: dict[str, Any], *, turn: int) -> dict[str, Any] | None:
-    """D-331/D-651: follow a listed person or a figure; None (narrator answers) when nobody or no door is found."""
-    seed = f"{world.get('location')}|{turn}|follow"
-    if route.get("id"):
-        person = next((npc for npc in _present_people(world) if npc.get("id") == route["id"]), None)
-        if person is not None:
-            return {"text": _followed(person, seed), "npc_id": person.get("id"), "place_id": None}
+    """D-331/D-651/D-659: follow a listed person who is here; None (narrator answers) for a bare word or nobody."""
+    wanted = route.get("id")
+    person = next((npc for npc in _present_people(world) if wanted and npc.get("id") == wanted), None)
+    if person is None:
         return None
-    import local_places
-    settlement = local_places.settlement_of(world, world.get("location")) or world.get("location")
-    places = sorted(key for key, rec in (world.get("locations") or {}).items()
-                    if isinstance(rec, dict) and rec.get("parent_location_id") == settlement
-                    and key != world.get("location") and not rec.get("hidden") and not rec.get("outdoors")
-                    and not rec.get("inner_of") and rec.get("name"))
-    if not places:
-        return None
-    place = _pick(f"{seed}|place", tuple(places))
-    word = tr_case.upper_first(str(route.get("word") or "biri").strip())
-    line = (f"{word} kalabalığın arasından {world['locations'][place]['name']} kapısına kadar gidiyor ve içeri "
-            "giriyor. Birkaç adım geride kalıyorsun; kapı önünde.")
-    return {"text": line, "npc_id": None, "place_id": place}
+    return {"text": _followed(person, f"{world.get('location')}|{turn}|follow"), "npc_id": person.get("id")}

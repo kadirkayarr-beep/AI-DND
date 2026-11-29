@@ -93,7 +93,8 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
     async def turn(self, message="Etrafıma bakıyorum.", *, forced=None, http=None, url=None, session=None):
         """Play one typed turn; return (action id, response, the source the engine reported for it).
 
-        `forced` replaces the engine's reported source ("absent" removes the engine evidence whole).
+        `forced` replaces the engine's reported source ("absent" removes the engine evidence whole,
+        "no_call" has the engine report no source and no model call). A forced turn otherwise counts one call.
         """
         session = session or self.manager.get(self.session_id).game_session
         real_turn = session.run_player_turn
@@ -102,7 +103,11 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         @wraps(real_turn)
         def observed(*args, **kwargs):
             result = real_turn(*args, **kwargs)
-            if forced == "absent":
+            if forced is not None:
+                result["model_calls"] = 0 if forced == "no_call" else 1
+            if forced == "no_call":
+                result["_engine_event_evidence"]["telemetry"].pop("narration_source", None)
+            elif forced == "absent":
                 result.pop("_engine_event_evidence", None)
             elif forced is not None:
                 result["_engine_event_evidence"]["telemetry"]["narration_source"] = forced[0]
@@ -136,14 +141,15 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(detail.status_code, 200, detail.text)
         self.assertEqual(detail.json()["history"][-1]["narration_source"], reported)
 
-    async def test_a_turn_the_engine_reports_no_source_for_saves_none(self):
-        # Some engine routes (this walk among them) hand back no telemetry; nothing is guessed for them.
-        _, played, reported = await self.turn("Tapınağa gidiyorum.")
+    async def test_a_ready_line_with_no_call_or_source_is_system(self) -> None:
+        """D-165 option B: a ready line with no source and no model call is the engine's own."""
+        _, played, reported = await self.turn(forced="no_call")
         self.assertIsNone(reported)
         row = self.history()[-1]
         self.assertEqual(row["narration"], played["narration"])
-        self.assertNotIn("narration_source", row)
-        self.assertIsNone(saved_rows(self.store.path, self.campaign_id)[-1][2])
+        self.assertEqual(row["narration_source"], "deterministic_system")
+        saved = saved_rows(self.store.path, self.campaign_id)[-1][2]
+        self.assertEqual(saved, "deterministic_system")
 
     async def test_a_replayed_action_answers_alike_and_another_body_is_refused_with_rows_unchanged(self):
         action_id, played, reported = await self.turn()
