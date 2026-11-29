@@ -18,7 +18,7 @@ from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.front_reading import RouteWatch, call_kinds, forbid_unscripted, with_reading
 from api.tests.test_campaign_api import create_city_with_locked_tavern
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 
 # A fixed town for the turns that compare the places before and after (a new campaign seeds its town from its id).
@@ -1052,7 +1052,7 @@ class ExperimentalNpcDialogueTests(unittest.IsolatedAsyncioTestCase):
         campaign_id = self.manager.get(session_id).campaign_id
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        resumed_manager = test_campaign_api.SessionManager(campaign_store=self.store)
+        resumed_manager = seeded_manager(campaign_store=self.store)
         resumed_app = test_campaign_api.create_app(
             session_manager=resumed_manager,
             ollama_adapter=test_campaign_api.AuthenticatedOllamaAdapter(client),
@@ -1171,7 +1171,7 @@ class ExperimentalNpcDialogueTests(unittest.IsolatedAsyncioTestCase):
         campaign_id = self.manager.get(session_id).campaign_id
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        resumed_manager = test_campaign_api.SessionManager(campaign_store=self.store)
+        resumed_manager = seeded_manager(campaign_store=self.store)
         resumed_app = test_campaign_api.create_app(
             session_manager=resumed_manager,
             ollama_adapter=test_campaign_api.AuthenticatedOllamaAdapter(client),

@@ -9,16 +9,15 @@ import unittest
 from pathlib import Path
 from api.persistence.campaign_models import CampaignError, InvalidDeathModeError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 
 class CreateCampaignDeathModeError(unittest.TestCase):
     def test_a_bad_death_mode_is_a_campaign_error_and_still_a_value_error(self):
         with tempfile.TemporaryDirectory() as directory:
             store = CampaignStore(Path(directory) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-            manager = SessionManager(campaign_store=store)
+            manager = seeded_manager(campaign_store=store)
             with fixed_town(self, 16301), self.assertRaises(InvalidDeathModeError) as raised:
                 manager.create_campaign("Bad mode", death_mode="BOGUS")
             self.assertIsInstance(raised.exception, CampaignError)

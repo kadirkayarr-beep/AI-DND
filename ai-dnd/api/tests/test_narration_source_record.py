@@ -26,7 +26,6 @@ from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence import campaign_store
 from api.persistence.campaign_models import CampaignStaleError, CampaignStorageError, CampaignValidationError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_ambient_actions as ambient
 from api.tests.engine_sources import engine_source_text
 from api.tests import test_campaign_api
@@ -36,7 +35,7 @@ from api.tests.test_campaign_api import FakeOllamaClient, create_city_with_locke
 from api.tests.test_economic_action_http import TIP, EconomicHttpFixture
 from api.tests.test_owner_play1 import OwnerPlayBase
 from api.tests.test_spell_preparation_4c2 import prepper
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 ENGINE_SOURCES = {"qwen", "python_memory_response", "deterministic_fallback", "deterministic_system"}
 SIDECAR = "campaign_history_sources"
@@ -223,7 +222,7 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         # A reload from disk reads the same story with the same sources.
         reopened = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         self.assertEqual(self.history(reopened), self.history())
-        manager = SessionManager(campaign_store=reopened)
+        manager = seeded_manager(campaign_store=reopened)
         app = create_app(session_manager=manager, ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
                          authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as http:
@@ -263,7 +262,7 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         for row in loaded:
             self.assertNotIn("narration_source", row)
 
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         app = create_app(session_manager=manager, ollama_adapter=adapter,

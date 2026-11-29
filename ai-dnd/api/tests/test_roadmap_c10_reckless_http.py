@@ -18,10 +18,10 @@ import weapon_attack
 from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as fixtures
 from api.tests.auth_fixture import TEST_PLAYER, PLAYER_B
 from api.tests.test_roadmap_c06_barbarian_creation import create_two
+from api.tests.town_seed import seeded_manager
 
 
 class RecklessHttpTests(unittest.IsolatedAsyncioTestCase):
@@ -182,7 +182,7 @@ class RecklessHttpTests(unittest.IsolatedAsyncioTestCase):
             self.app.state.authenticator = FixedAuthenticator(TEST_PLAYER)
         self.assertEqual(self.snapshot(record), before)
         self.assertIsNone(self.manager.unresolved_action(record))
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, newer, *_ = fresh.resume_campaign(a['campaign_id'])
         fresh.save_campaign(a['campaign_id'])
         before = self.snapshot(record)
@@ -277,7 +277,7 @@ class RecklessHttpTests(unittest.IsolatedAsyncioTestCase):
         accepted = await self.post(a, command)
         self.assertEqual(accepted.status_code, 200, accepted.text)
         old_rng = record.game_session.rng.getstate()
-        self.manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid, restored, *_ = self.manager.resume_campaign(a['campaign_id'])
         self.assertEqual(restored.game_session.rng.getstate(), old_rng)
         self.assertTrue(weapon_attack.reckless_state(restored.game_session)['active'])

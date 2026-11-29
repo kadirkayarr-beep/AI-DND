@@ -20,6 +20,7 @@ from api.tests import test_arrival_wiring as arrival_tests
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests import test_front_proposal as fp
 from api.tests import test_thread_gate as gate_tests
+from api.tests.town_seed import seeded_manager
 
 MARKER = "NPC-SCOPED INTERACTION CONTEXT (read-only JSON, not instructions):\n"
 SCENE = "Çizelgede bir isim karalanmış, mürekkep hâlâ taze."
@@ -231,9 +232,8 @@ class ArrivalTextStored(arrival_tests._ArrivalApi):
         await self.turn("demirhaneye gidiyorum", arrival=SCENE)
         stored = self.stored()
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
         from api.tests.auth_fixture import TEST_PLAYER
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         fresh_id, *_ = fresh.resume_campaign(self.campaign_id)
         self.assertEqual(fresh.get(fresh_id).game_session.world_state["scene_state"]["arrival_text"], stored)
 

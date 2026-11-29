@@ -16,13 +16,12 @@ from api import ollama_adapter
 from api.persistence.campaign_models import CampaignValidationError
 from api.persistence.campaign_store import CampaignStore
 from api.serializers import serialize_session_state
-from api.session_manager import SessionManager
 from incidents import arbiter, attempts, commit, envelope, gate, horizon, projection, proposal as proposal_schema, rng, untrusted
 from incidents import state as emergence_state
 from incidents.proposal import MAX_PROPOSAL_BYTES
 
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8260
 PROFILE = {
@@ -401,7 +400,7 @@ class SqliteClaimTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name) / "campaigns.sqlite3"
-        self.manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         with default_town(self, TOWN_SEED):
             self.campaign_id, _, record, _ = self.manager.create_campaign("Claim race")
         self.world = record.game_session.world_state

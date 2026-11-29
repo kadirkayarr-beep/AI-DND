@@ -17,7 +17,7 @@ from api.campaign_journal import empty_campaign_journal
 from api.lore_authority.models import CampaignLoreState
 from api.narrative_memory import empty_narrative_memory
 from api.tests import live_playable_living_world_v1_smoke as telemetry
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8720
 
@@ -449,13 +449,12 @@ class HarnessServerWiringTests(unittest.TestCase):
         import bounded_encounter
         from api.auth import FixedAuthenticator
         from api.tests.auth_fixture import TEST_PLAYER
-        from api.session_manager import SessionManager
         from api.persistence.campaign_store import CampaignStore
 
         with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
             root = Path(directory)
             database = root / "campaign.sqlite3"
-            manager = SessionManager(campaign_store=CampaignStore(database))
+            manager = seeded_manager(campaign_store=CampaignStore(database))
             app = main.create_app(session_manager=manager, ollama_adapter=None,
                                   authenticator=FixedAuthenticator(TEST_PLAYER))
             stack.enter_context(patch.dict("os.environ", {}))

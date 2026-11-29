@@ -12,14 +12,13 @@ import equipment_economy
 from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests import test_roadmap_c06_level4_http as previous
 from api.tests.test_roadmap_c06_creation45_http import request as creation_request
 from api.schemas import LevelUpAsiChoice
 
 from api.tests.test_roadmap_c06_nondex_asi import PATTERNS
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8450
 FIXTURE = Path(__file__).parent/'fixtures/c06_checkpoint13_con_asi_receipt.json'
@@ -70,7 +69,7 @@ class NonDexAsiHttpTests(unittest.IsolatedAsyncioTestCase):
         with sqlite3.connect(path) as connection:
             connection.executescript(fixture['sqlite_dump'])
             connection.execute(f"PRAGMA user_version={fixture['sqlite_user_version']}")
-        store=CampaignStore(path,bound_principal=TEST_PLAYER,allow_schema_migration=True); manager=SessionManager(campaign_store=store)  # D-125: frozen older file, approved migration
+        store=CampaignStore(path,bound_principal=TEST_PLAYER,allow_schema_migration=True); manager=seeded_manager(campaign_store=store)  # D-125: frozen older file, approved migration
         sid,r,*_=manager.resume_campaign(fixture['campaign']['campaign_id'])
         runtime=copy.deepcopy(fixture['runtime']);equipment_economy.give_old_save_gear(runtime['world_state'])  # D-231: the one additive load-time write
         self.assertEqual(r.game_session.serialize_game_state(),runtime)

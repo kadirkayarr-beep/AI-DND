@@ -10,12 +10,12 @@ import httpx
 import interaction_adventure as adventure
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as fixtures
 
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 def npc(identity="gromm", name="Gromm", location="here"):
     return {
         "id": identity, "name": name, "role": "yerel işçi", "location": location,
@@ -553,7 +553,7 @@ class InteractionApiContracts(unittest.IsolatedAsyncioTestCase):
         promise = "Gromm'a söz veriyorum yardım edeceğim"
         response, calls = await self.post(a, promise, envelope("promise", promise))
         self.assertEqual(response.status_code, 200, response.text)
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid, restored, *_ = fresh.resume_campaign(a["campaign_id"])
         self.assertEqual(adventure.public(restored.game_session.world_state),
                          response.json()["state"]["adventure"])

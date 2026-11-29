@@ -14,12 +14,11 @@ import game
 import quest_catalog
 from api.lore_authority.models import CampaignLoreState
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.test_phase7_package import bound_state
 
 
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8040
 def _session():
@@ -366,7 +365,7 @@ class AdventureSessionTests(unittest.TestCase):
     def test_two_campaign_stores_do_not_share_adventures(self):
         with tempfile.TemporaryDirectory() as directory:
             store = CampaignStore(Path(directory) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-            manager = SessionManager(campaign_store=store)
+            manager = seeded_manager(campaign_store=store)
             with default_town(self, TOWN_SEED):
                 first_id, _first_session, first, _meta = manager.create_campaign("Bir")
             with default_town(self, TOWN_SEED):
@@ -388,7 +387,7 @@ class AdventureSessionTests(unittest.TestCase):
             play.traverse(first.game_session, "fork")
             manager.save_campaign(first_id)
             manager.save_campaign(second_id)
-            resumed = SessionManager(campaign_store=CampaignStore(store.path, bound_principal=TEST_PLAYER))
+            resumed = seeded_manager(campaign_store=CampaignStore(store.path, bound_principal=TEST_PLAYER))
             _left_id, left, *_left_rest = resumed.resume_campaign(first_id)
             _right_id, right, *_right_rest = resumed.resume_campaign(second_id)
             self.assertTrue(any(item.get("record_kind") == "dynamic" for item in left.game_session.world_state["quests"]))

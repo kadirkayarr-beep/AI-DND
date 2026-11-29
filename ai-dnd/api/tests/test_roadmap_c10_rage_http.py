@@ -4,12 +4,11 @@ import unittest
 from uuid import uuid4
 from unittest.mock import patch
 from api.auth import FixedAuthenticator
-from api.session_manager import SessionManager
 from api.persistence.campaign_store import CampaignStore
 from api.tests.auth_fixture import TEST_PLAYER, PLAYER_B
 from api.tests import test_roadmap_c19_quickened_http as prior
 from api.tests.test_roadmap_c06_barbarian_creation_http import request
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8480
 
@@ -114,7 +113,7 @@ class RageHttpTests(unittest.IsolatedAsyncioTestCase):
         finally:
             self.app.state.authenticator = FixedAuthenticator(TEST_PLAYER)
         self.assertEqual(self.snapshot(r), before)
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         fresh.resume_campaign(a['campaign_id']); fresh.save_campaign(a['campaign_id'])
         before = self.snapshot(r)
         response = await self.post(a, command)

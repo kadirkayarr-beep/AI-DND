@@ -3,7 +3,7 @@ import copy,importlib.util,json,unittest,uuid
 from unittest.mock import patch
 from api.tests import test_intent_response_consistency as base_fixture
 from api.tests.test_experimental_npc_dialogue import call_kinds,with_reading
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8150
 
@@ -96,12 +96,11 @@ class DialogueRuntimeTests(unittest.IsolatedAsyncioTestCase):
   await self.setup_free();r=await self.send('Nasılsın?');self.assertEqual(r.status_code,200,r.text)
   saved=await self.http.post(f'/api/game/campaigns/{self.campaign_id}/save');self.assertEqual(saved.status_code,200,saved.text)
   import httpx
-  from api.session_manager import SessionManager
   from api.main import create_app
   from api.auth import FixedAuthenticator
   from api.tests.auth_fixture import TEST_PLAYER
   from api.ollama_adapter import AuthenticatedOllamaAdapter
-  fresh_manager=SessionManager(campaign_store=self.store)
+  fresh_manager=seeded_manager(campaign_store=self.store)
   fresh_app=create_app(session_manager=fresh_manager,ollama_adapter=AuthenticatedOllamaAdapter(self.reply),authenticator=FixedAuthenticator(TEST_PLAYER))
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=fresh_app),base_url='http://test') as fresh_http:
    resumed=await fresh_http.post(f'/api/game/campaigns/{self.campaign_id}/resume')

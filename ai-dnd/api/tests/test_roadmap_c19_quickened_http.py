@@ -11,12 +11,12 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.schemas import EconomyStepInput
 from api.serializers import serialize_session_state
-from api.session_manager import SessionManager
 from api.persistence.campaign_store import CampaignStore
 from api.tests import test_campaign_api as fixtures
 from api.tests.auth_fixture import TEST_PLAYER, PLAYER_B
 from api.tests.test_roadmap_c06 import SPEC
 from api.tests.test_roadmap_c06_level3 import TWO
+from api.tests.town_seed import seeded_manager
 
 
 def digest(value):
@@ -110,7 +110,7 @@ class QuickenedHttpTests(unittest.IsolatedAsyncioTestCase):
         return a, r, command
 
     async def reopen(self, a):
-        self.manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid, r, *_ = self.manager.resume_campaign(a['campaign_id'])
         adapter = self.app.state.ollama_adapter
         await self.http.aclose()
@@ -184,7 +184,7 @@ class QuickenedHttpTests(unittest.IsolatedAsyncioTestCase):
         finally:
             self.app.state.authenticator = FixedAuthenticator(TEST_PLAYER)
         self.assertEqual(self.snapshot(r), before)
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         fresh.resume_campaign(a['campaign_id']); fresh.save_campaign(a['campaign_id'])
         before = self.snapshot(r)
         response = await self.post(a, command)

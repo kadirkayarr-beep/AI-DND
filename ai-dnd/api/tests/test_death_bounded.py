@@ -8,14 +8,13 @@ from api.tests import test_death_system as death_fixtures
 from api.tests import test_campaign_api as campaign_fixtures
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 import game
 import campaign_time
 
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8130
 class DeathBoundedTests(unittest.TestCase):
@@ -273,7 +272,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(connection.execute(
                     f"SELECT count(*) FROM {table} WHERE campaign_id=?", (a["campaign_id"],)
                 ).fetchone()[0], 0)
-        restarted = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        restarted = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         self.assertEqual([c["campaign_id"] for c in restarted.list_campaigns()], [b["campaign_id"]])
         other = await self.http.get(f"/api/game/campaigns/{b['campaign_id']}")
         self.assertEqual(other.status_code, 200, other.text)
@@ -315,7 +314,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
             s.stabilize_player()
         self.manager.save_campaign(a["campaign_id"])
         before = s.rng.getstate()
-        restarted = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        restarted = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, record, _, _, _ = restarted.resume_campaign(a["campaign_id"])
         self.assertEqual(record.game_session.rng.getstate(), before)
         self.assertEqual(record.game_session.ensure_death_state()["recovery"], s.ensure_death_state()["recovery"])
@@ -395,7 +394,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
         # A fresh store, manager, and HTTP app ensure replay is disk-backed,
         # not served from the original session's in-memory receipt cache.
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = campaign_fixtures.create_app(
             session_manager=reopened_manager, ollama_adapter=None,
             authenticator=FixedAuthenticator(TEST_PLAYER))
@@ -520,7 +519,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(receipt["response"], first.json())
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = campaign_fixtures.create_app(
             session_manager=reopened_manager, ollama_adapter=None,
             authenticator=FixedAuthenticator(TEST_PLAYER))
@@ -657,7 +656,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
 
         # Reconstruct every owner so replay must retrieve a durable receipt.
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = campaign_fixtures.create_app(
             session_manager=reopened_manager, ollama_adapter=None,
             authenticator=FixedAuthenticator(TEST_PLAYER))
@@ -913,7 +912,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(store.get_turn_action(
             campaign["campaign_id"], request["action_id"],
         ))
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         app = campaign_fixtures.create_app(
             session_manager=manager, ollama_adapter=None,
             authenticator=FixedAuthenticator(TEST_PLAYER))
@@ -1189,7 +1188,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
 
         # New persistence, session and HTTP owners must use the accepted receipt.
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = campaign_fixtures.create_app(
             session_manager=reopened_manager, ollama_adapter=None,
             authenticator=FixedAuthenticator(TEST_PLAYER))
@@ -1421,7 +1420,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
         store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         self.assertEqual(store.get_campaign(a["campaign_id"]), before["stored_campaign"])
         self.assertIsNone(store.get_turn_action(a["campaign_id"], request["action_id"]))
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         app = campaign_fixtures.create_app(session_manager=manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://testserver",
@@ -1602,7 +1601,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
 
         # Reconstruct every HTTP/persistence owner so replay uses the saved receipt.
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = campaign_fixtures.create_app(
             session_manager=reopened_manager, ollama_adapter=None,
             authenticator=FixedAuthenticator(TEST_PLAYER))
@@ -1937,7 +1936,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
 
             original_record, original_session = record, s
             self.store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-            self.manager = SessionManager(campaign_store=self.store)
+            self.manager = seeded_manager(campaign_store=self.store)
             self.app = create_app(session_manager=self.manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
             await self.http.aclose()
             self.http = httpx.AsyncClient(
@@ -2032,7 +2031,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
 
             # Reopen from disk to prove that the successful retry persisted the
             # mode outcome, rather than only repairing the active session.
-            reopened = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+            reopened = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
             _, restored, _, _, _ = reopened.resume_campaign(a["campaign_id"])
             self.assertEqual(restored.game_session.serialize_game_state(), s.serialize_game_state())
             self.assertEqual(restored.game_session.rng.getstate(), s.rng.getstate())
@@ -2090,7 +2089,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
                     self.manager.save_campaign(a["campaign_id"])
                     before_rng = s.rng.getstate()
                     before_death = copy.deepcopy(s.ensure_death_state())
-                    restarted = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+                    restarted = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
                     _, record, _, _, _ = restarted.resume_campaign(a["campaign_id"])
                     self.assertEqual(record.game_session.rng.getstate(), before_rng)
                     self.assertEqual(record.game_session.ensure_death_state(), before_death)

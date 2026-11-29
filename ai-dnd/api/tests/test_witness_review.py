@@ -9,6 +9,7 @@ from api.tests import test_campaign_api as fixtures
 from api.tests.journeys.runner import call_kind
 from api.tests.test_economic_action_http import EconomicHttpFixture
 from api.tests.test_lasting_consequences import WitnessRecallClient
+from api.tests.town_seed import seeded_manager
 
 RECALL = "ben dün burada ne yaptım hatırlıyor musun"
 FAMILY = "Babamın ne iş yaptığını hatırlıyor musun?"
@@ -149,7 +150,7 @@ class WitnessReviewHttp(WitnessReviewSetup):
         await self.recall(RECALL, answer="declines", part="room")
         old = self.manager
         reopened = fixtures.CampaignStore(self.store.path, bound_principal=fixtures.TEST_PLAYER)
-        fresh = fixtures.SessionManager(campaign_store=reopened)
+        fresh = seeded_manager(campaign_store=reopened)
         session_id, *_ = fresh.resume_campaign(self.record.campaign_id)
         adapter = self.app.state.ollama_adapter
         app = fixtures.create_app(session_manager=fresh, ollama_adapter=adapter,

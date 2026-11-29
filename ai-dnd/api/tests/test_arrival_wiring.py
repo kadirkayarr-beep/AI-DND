@@ -24,7 +24,7 @@ import world_threads
 from api.ollama_adapter import _MODEL_CALLS
 from api.tests import test_campaign_api as fixtures
 from api.tests.journeys.runner import ScriptedClient, call_kind
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 START = {"setting_id": "forgotten_realms", "region_pack_id": "fr:pack:the_north:neverwinter:v1",
          "region_id": "fr:region:the_north", "starting_location_id": "fr:city:neverwinter"}
@@ -251,9 +251,8 @@ class ArrivalUndoReplay(_ArrivalApi):
 
     async def reload(self):
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
         from api.tests.auth_fixture import TEST_PLAYER
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         fresh_id, *_ = fresh.resume_campaign(self.campaign_id)
         return fresh.get(fresh_id).game_session
 

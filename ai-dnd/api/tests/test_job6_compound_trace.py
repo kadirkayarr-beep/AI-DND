@@ -30,7 +30,8 @@ class CompoundTrace(unittest.IsolatedAsyncioTestCase):
         # The reused setUp pins its own town (fixed_town) inside this patch and would replace the frozen campaign above.
         self.enterContext(patch.object(original, 'fixed_town', lambda test, seed: contextlib.nullcontext()))
         factory=game.create_session
-        self.enterContext(patch.object(game,'create_session',side_effect=lambda:factory(seed=2108)))
+        self.enterContext(patch.object(
+            game,'create_session',side_effect=lambda *_,**__:factory(seed=2108)))
         self.trace=[]
         for name in ('_narration_safety_decision','_fallback_narration','_direct_npc_smalltalk_response'):
             real=getattr(game,name)

@@ -16,7 +16,7 @@ import local_dialogue
 import talk_mode
 from api.tests import test_campaign_api
 from api.tests.test_experimental_npc_dialogue import ScriptedNpcSpeechClient, call_kinds, with_reading
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 from api.tests.test_campaign_api import (
     create_city_with_locked_tavern,
     unlock_venue_door,
@@ -1748,7 +1748,7 @@ class DefaultNpcTargetingTests(unittest.IsolatedAsyncioTestCase):
         campaign_id = self.manager.get(session_id).campaign_id
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        resumed_manager = test_campaign_api.SessionManager(campaign_store=self.store)
+        resumed_manager = seeded_manager(campaign_store=self.store)
         resumed_app = test_campaign_api.create_app(
             session_manager=resumed_manager,
             ollama_adapter=test_campaign_api.AuthenticatedOllamaAdapter(client),
@@ -2105,7 +2105,7 @@ class DefaultNpcTargetingTests(unittest.IsolatedAsyncioTestCase):
             )).status_code,
             200,
         )
-        cold_manager = test_campaign_api.SessionManager(campaign_store=self.store)
+        cold_manager = seeded_manager(campaign_store=self.store)
         cold_app = test_campaign_api.create_app(
             session_manager=cold_manager,
             ollama_adapter=test_campaign_api.AuthenticatedOllamaAdapter(client),

@@ -18,21 +18,20 @@ from api.narrative_memory import update_narrative_memory
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
 from api.serializers import serialize_session_state
-from api.session_manager import SessionManager
 from api.tests.test_lore_authority import entity, verified_registry
 from api.tests.test_lore_engine_integration import bound_lore_state
 
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8620
 class LegacyDoorResumeTests(unittest.TestCase):
     def test_locked_legacy_door_resumes_without_inventing_an_identity_or_action(self):
         with tempfile.TemporaryDirectory() as directory:
             store = CampaignStore(Path(directory) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-            manager = SessionManager(campaign_store=store)
+            manager = seeded_manager(campaign_store=store)
             with default_town(self, TOWN_SEED):
                 cid, _, record, _ = manager.create_campaign("Legacy doors")
             session = record.game_session
@@ -47,7 +46,7 @@ class LegacyDoorResumeTests(unittest.TestCase):
             manager.save_campaign(cid)
             before = copy.deepcopy(session.serialize_game_state())
             rng_before = session.rng.getstate()
-            restarted = SessionManager(campaign_store=CampaignStore(store.path, bound_principal=TEST_PLAYER))
+            restarted = seeded_manager(campaign_store=CampaignStore(store.path, bound_principal=TEST_PLAYER))
             _, resumed, _, _, _ = restarted.resume_campaign(cid)
             projected = serialize_session_state(resumed.game_session, resumed.journal)
             self.assertEqual(resumed.game_session.serialize_game_state(), before)
@@ -100,7 +99,7 @@ class CheckpointFailureRollbackTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.store = CampaignStore(Path(directory) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
 
         class OfflineClient:
             def list(self):

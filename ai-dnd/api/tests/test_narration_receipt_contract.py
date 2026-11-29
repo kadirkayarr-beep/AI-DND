@@ -11,6 +11,7 @@ from api.tests import test_intent_response_consistency as existing
 from api.tests.auth_fixture import TEST_PLAYER
 from api.persistence.campaign_models import CampaignStorageError
 from api.tests.journeys.runner import call_kind
+from api.tests.town_seed import seeded_manager
 
 TEXT = 'Ahşap raf üzerinde sıradan boş kavanozlar var.'
 
@@ -102,7 +103,7 @@ class ReceiptContractTests(unittest.IsolatedAsyncioTestCase):
         saved = await self.http.post(f'/api/game/campaigns/{self.campaign_id}/save')
         self.assertEqual(saved.status_code, 200, saved.text)
         history = (await self.http.get(f'/api/game/campaigns/{self.campaign_id}')).json()['history']
-        manager = api.SessionManager(campaign_store=self.store)
+        manager = seeded_manager(campaign_store=self.store)
         app = api.create_app(session_manager=manager, ollama_adapter=api.AuthenticatedOllamaAdapter(self.client), authenticator=api.FixedAuthenticator(TEST_PLAYER))
         async with api.httpx.AsyncClient(transport=api.httpx.ASGITransport(app=app), base_url='http://test') as http:
             resumed = await http.post(f'/api/game/campaigns/{self.campaign_id}/resume')

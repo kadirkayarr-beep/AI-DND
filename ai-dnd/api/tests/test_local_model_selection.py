@@ -21,6 +21,7 @@ from api.ollama_adapter import (
     local_context_window,
 )
 from api.schemas import TurnRequest
+from api.tests.town_seed import seeded_manager
 
 NINE = 'qwen3.5:9b-q4_K_M'
 FOUR = 'qwen3.5:4b-q4_K_M'
@@ -276,10 +277,9 @@ class LocalModelHttpTests(unittest.IsolatedAsyncioTestCase):
         from pathlib import Path
         import httpx
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
         from api.tests.auth_fixture import FixedAuthenticator, TEST_PLAYER
         with tempfile.TemporaryDirectory() as tmp:
-            manager = SessionManager(campaign_store=CampaignStore(Path(tmp)/'campaigns.sqlite3', bound_principal=TEST_PLAYER))
+            manager = seeded_manager(campaign_store=CampaignStore(Path(tmp)/'campaigns.sqlite3', bound_principal=TEST_PLAYER))
             client = RecordingClient()
             adapter = AuthenticatedOllamaAdapter(client, model_name=NINE)
             with adapter.engine_binding():

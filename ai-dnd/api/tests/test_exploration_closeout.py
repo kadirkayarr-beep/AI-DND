@@ -12,7 +12,6 @@ import timed_gameplay
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.test_bounded_encounter import NativeBase
 from api.tests import test_exploration_package as baseline
 from fastapi.testclient import TestClient
@@ -20,6 +19,7 @@ from fastapi.testclient import TestClient
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 class CloseoutTests(NativeBase):
     canonical = baseline.ExplorationPackageTests.canonical
     arrive = baseline.ExplorationPackageTests.arrive
@@ -141,7 +141,7 @@ class CloseoutTests(NativeBase):
 
     def test_changed_request_conflicts_and_stale_manager_cannot_overwrite(self):
         self.call("/explore begin")
-        manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         with TestClient(create_app(session_manager=manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))) as client:
             resumed = client.post(f"/api/campaigns/{self.campaign['campaign_id']}/resume").json()
             stale_sid = resumed["session_id"]

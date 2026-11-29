@@ -16,10 +16,10 @@ import equipment_economy
 import game
 import item_transfers
 import pocket
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_step0_ledger_play import coin_in_labels
 from api.tests.test_three_plays import FIGHTER, PlayClient, ThreePlaysTests
+from api.tests.town_seed import seeded_manager
 
 
 def labels(world):
@@ -238,7 +238,7 @@ class SceneOverHttp(ThreePlaysTests):
         self.assertEqual(labels(world).count("Kırık halka"), 1, response.json().get("narration"))
         self.assertEqual(coin(world), coin_before)
 
-        stored = SessionManager(campaign_store=self.store).resume_campaign(campaign_id, principal=TEST_PLAYER)[1]
+        stored = seeded_manager(campaign_store=self.store).resume_campaign(campaign_id, principal=TEST_PLAYER)[1]
         self.assertEqual(labels(stored.game_session.world_state).count("Kırık halka"), 1)
 
         undone = await self.http.post(f"/api/game/sessions/{self.session_id}/undo",
@@ -247,7 +247,7 @@ class SceneOverHttp(ThreePlaysTests):
         world = self.manager.get(self.session_id).game_session.world_state
         self.assertNotIn("Kırık halka", labels(world))
         self.assertEqual(coin(world), coin_before)
-        stored = SessionManager(campaign_store=self.store).resume_campaign(campaign_id, principal=TEST_PLAYER)[1]
+        stored = seeded_manager(campaign_store=self.store).resume_campaign(campaign_id, principal=TEST_PLAYER)[1]
         self.assertNotIn("Kırık halka", labels(stored.game_session.world_state))
 
 

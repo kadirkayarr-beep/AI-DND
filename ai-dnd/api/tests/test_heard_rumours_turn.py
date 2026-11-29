@@ -18,12 +18,11 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as fixtures
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_world_threads import city
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 from api.tests.turn_model_doubles import MENTION, SPOKEN, RumourSpeechClient
 
 
@@ -139,7 +138,7 @@ class MentionOverHttp(MentionTurnFixture):
         self.assertEqual(rumours[0]["speakers"], ["npc_t2_edric", "npc_t2_mara"])
         saved = await self.http.post(f"/api/game/campaigns/{self.campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         app = create_app(session_manager=manager, ollama_adapter=AuthenticatedOllamaAdapter(fixtures.FakeOllamaClient()),
                          authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as http:
@@ -155,7 +154,7 @@ class MentionOverHttp(MentionTurnFixture):
         place = copy.deepcopy(self.world["locations"][place_id])
         saved = await self.http.post(f"/api/game/campaigns/{self.campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         app = create_app(session_manager=manager, ollama_adapter=AuthenticatedOllamaAdapter(fixtures.FakeOllamaClient()),
                          authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as http:

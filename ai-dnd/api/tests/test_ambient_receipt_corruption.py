@@ -13,13 +13,13 @@ from pydantic import ValidationError
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
 from api.schemas import AmbientEventCommandResult
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as fixtures
 from api.tests import test_persistence_idempotency as idempotency
 
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 class AmbientReceiptCorruptionTests(unittest.IsolatedAsyncioTestCase):
     asyncSetUp = fixtures.CampaignApiTests.asyncSetUp
     asyncTearDown = fixtures.CampaignApiTests.asyncTearDown
@@ -175,7 +175,7 @@ class AmbientReceiptCorruptionTests(unittest.IsolatedAsyncioTestCase):
             loaded = fresh_store.get_turn_action(campaign_id, command["action_id"])
             self.assertEqual(loaded["request_hash"], receipt["request_hash"])
             self.assertEqual(loaded["response"], damaged)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://reload",

@@ -9,6 +9,7 @@ import local_places
 from api.tests import test_town_portrait as portrait
 from api.tests.journeys.runner import call_kind
 from api.tests.test_arrival_wiring import _ArrivalApi
+from api.tests.town_seed import seeded_manager
 
 FAR = portrait.FAR
 HOME = portrait.HOME
@@ -64,9 +65,8 @@ class TestArrivalReasonIsSaved(_Story):
         stored = self.session().world_state["scene_state"]["arrival_text"]
         self.assertEqual((stored["source"], stored["reason_code"]), ("python", "model_error"))
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
         from api.tests.auth_fixture import TEST_PLAYER
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         fresh_id, *_ = fresh.resume_campaign(self.campaign_id)
         loaded = fresh.get(fresh_id).game_session.world_state["scene_state"]["arrival_text"]
         self.assertEqual((loaded["source"], loaded["reason_code"]), ("python", "model_error"))

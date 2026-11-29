@@ -1011,6 +1011,16 @@ Not (DK2.B icin, DK2.D'den once yazildi): `test_roadmap_b04` slot 2'de 5 ortam h
 | `test_d245_system_route_rows.py` (yeni, 5 test) | D-245: Geri Al, ekonomik kart, buyu hazirlama ve tur-disi tur yetenegi uclari `front_proposal.log_system_action` ile kaydedildikten sonra rota gunlugune `skipped:system` satiri birakir (yalniz bayrak acikken; kimlik ve tur turu, oyuncu metni yok). Mevcut test sinirina dokunulmadi | ekleme, gevsetme yok |
 | journey `35_narration_form` (adim 3) | Iki gercek liman (Gri Liman Iskelesi + kasabanin kendi limani) varken "iskeleye gidiyorum" artik ilkini secmez: "Hangisine gidiyorsun?" sorar, konum kasaba kalir; yeni adim "Gri Liman Iskelesi'ne gidiyorum" varis konumunu (kurulum yeri) ve "karsina cikiyor" metnini denetler; soru adimi iki adi da ister; ayrica on okuma (front) go_to, zincirli satir ve iki gercek han icin ayni soru (K10 duzeltme turu) (D-610, D-299). Ayrica `test_d331_vague_places` yeni test: iki gercek arsiv sorar, ad tek basina gider | yeniden yazim; sinir yeniden tanimlandi: gevsetme olabilir (yalniz duyulmus degil, iki gercek yer de sorulur) |
 
+## K11 (borc-sifirlama): D-393 yonetici ile kurulan oturumlar, D-292 kalan (D-155 kapsami)
+
+| Dosya / test | Ne degisti | Tur |
+|---|---|---|
+| ai-dnd/api/tests/town_seed.py `seeded_manager` | Yeni ortak yardimci: `SessionManager` (ya da alt sinifi, `cls=`) kurar; kurdugu her oturumun zari 1, 2, 3... tohumuyla sabit (yeni, yeniden yuklenen ve HTTP ile kurulan oturum). | ekleme |
+| 133 test dosyasi (tum `SessionManager(...)` ve `TestPlayerSessionManager(...)` kurulumlari, fabrika vermeyenler) | Betikle `seeded_manager(...)` oldu; hicbir iddia, beklenen sayi ya da test adi degismedi. Onceden bu oturumlar rastgele zar atiyordu; simdi sabit tohum: beklenen sayilar tohumdan etkilenebilirdi, yesil kosu bunu gostermedi. | gevsetme olabilir (zar tohumu sabitlendi; iddialar ayni) |
+| ai-dnd/api/tests/journeys/runner.py | Yeniden acilan yonetici (`fresh`) `seeded_manager` ile kuruluyor; `SessionManager` ice aktarimi yalniz tur ipucu icin `TYPE_CHECKING` altina alindi. | gevsetme olabilir (yeniden acma sonrasi zar sabit) |
+| ai-dnd/api/tests/test_job6_compound_trace.py | `game.create_session` yamasi artik `seed` bagimsiz degiskenini kabul ediyor (`lambda *_,**__`) ve gene 2108 tohumunu sabitliyor. | ayni davranis |
+| ai-dnd/api/tests/test_unseeded_sessions.py | Iki testin icine yonetici taramasi eklendi: fabrikasiz ya da tohumsuz fabrikali `SessionManager` ve alt sinifi, ve oturum rotasina POST eden islevde `session_manager` vermeyen `create_app()` hata verir. Eski tarama ayni. | ekleme, sikilastirma |
+
 ## Denetleyici wontfix kararları (2026-11-29)
 
 | Satır | Karar | Durum |

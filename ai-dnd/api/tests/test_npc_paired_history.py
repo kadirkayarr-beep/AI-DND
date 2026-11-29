@@ -10,6 +10,7 @@ from api.tests import test_campaign_api as api
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.auth_fixture import TEST_PLAYER
 from api.persistence.campaign_models import CampaignStorageError
+from api.tests.town_seed import seeded_manager
 
 
 class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
@@ -87,7 +88,7 @@ class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
         expected_history = detail.json()["history"]
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        manager = api.SessionManager(campaign_store=self.store)
+        manager = seeded_manager(campaign_store=self.store)
         app = api.create_app(session_manager=manager, ollama_adapter=api.AuthenticatedOllamaAdapter(client),
                              authenticator=api.FixedAuthenticator(TEST_PLAYER))
         async with api.httpx.AsyncClient(transport=api.httpx.ASGITransport(app=app), base_url="http://test") as http:
@@ -106,7 +107,7 @@ class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
         campaign_id = self.manager.get(sid).campaign_id
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        manager = api.SessionManager(campaign_store=self.store)
+        manager = seeded_manager(campaign_store=self.store)
         app = api.create_app(session_manager=manager, ollama_adapter=api.AuthenticatedOllamaAdapter(client),
                              authenticator=api.FixedAuthenticator(TEST_PLAYER))
         async with api.httpx.AsyncClient(transport=api.httpx.ASGITransport(app=app), base_url="http://test") as http:

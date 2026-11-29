@@ -20,11 +20,10 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
 from dialogue_runtime import DialogueProviderError
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8560
 
@@ -33,7 +32,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.store = CampaignStore(Path(self.temporary_directory.name) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(session_manager=self.manager, ollama_adapter=adapter,
@@ -137,7 +136,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
         first = await self.turn(body)
         self.assertEqual(first.status_code, 200, first.text)
         # A restart or a second process has no client lock and no in-memory state: it resumes the campaign into a new session (NOT a model of re-login or another principal).
-        reloaded = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        reloaded = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         resumed_id, *_ = reloaded.resume_campaign(self.created["campaign_id"])
         resumed_session = reloaded.get(resumed_id).game_session
         resumed_calls = []
@@ -431,7 +430,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
     # --- the refusal record must be as durable as a receipt: restart, a new session record, a late arrival ---
 
     async def resumed_app(self):
-        reloaded = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        reloaded = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         resumed_id, *_ = reloaded.resume_campaign(self.created["campaign_id"])
         resumed_session = reloaded.get(resumed_id).game_session
         calls = []

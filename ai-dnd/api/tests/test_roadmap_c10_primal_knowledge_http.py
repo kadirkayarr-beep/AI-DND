@@ -19,7 +19,7 @@ from core_resolution import resolution_action_scope
 from api.tests import test_roadmap_c10_berserker_http as prior
 from api.tests.test_roadmap_c10_primal_knowledge import selected
 from api.tests.test_campaign_api import ControlledVenueOllamaClient
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 FIXTURE = Path(__file__).parent / 'fixtures' / 'c10_pre_primal_http_receipt.json'
 HASH = 'fae5bab8973fb30dee0bfbbbc872da54ea13b3b65a32498ffe47d488b3d32cf0'
@@ -206,7 +206,6 @@ class PrimalKnowledgeHttpTests(unittest.IsolatedAsyncioTestCase):
     async def test_foreign_owner_campaign_isolation_and_stale_intent_never_roll(self):
         from api.auth import FixedAuthenticator
         from api.tests.auth_fixture import TEST_PLAYER,PLAYER_B
-        from api.session_manager import SessionManager
         from api.persistence.campaign_store import CampaignStore
         a,r,command=await self.ready();before=self.snapshot(r)
         self.app.state.authenticator=FixedAuthenticator(PLAYER_B)
@@ -217,7 +216,7 @@ class PrimalKnowledgeHttpTests(unittest.IsolatedAsyncioTestCase):
         other,other_r,other_command=await self.ready();other_command['action_id']=command['action_id']
         accepted=await self.post(other,other_command);self.assertEqual(accepted.status_code,200,accepted.text)
         self.assertIsNone(self.manager.get_turn_action(r,command['action_id']))
-        fresh=SessionManager(campaign_store=CampaignStore(self.store.path,bound_principal=TEST_PLAYER))
+        fresh=seeded_manager(campaign_store=CampaignStore(self.store.path,bound_principal=TEST_PLAYER))
         fresh.resume_campaign(a['campaign_id']);fresh.save_campaign(a['campaign_id']);before=self.snapshot(r)
         with patch('game.perform_skill_check',side_effect=AssertionError('stale intent rolled')):
             failed=await self.post(a,command)

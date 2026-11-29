@@ -11,9 +11,8 @@ import httpx
 from api.auth import FailClosedAuthenticator, FixedAuthenticator
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import PLAYER_A, PLAYER_B
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8230
 
@@ -48,7 +47,7 @@ class HttpAuthGateTests(unittest.IsolatedAsyncioTestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.store = CampaignStore(_path(self.directory.name))
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         with default_town(self, TOWN_SEED):
             campaign_id, session_id, record, _ = self.manager.create_campaign(
                 name="Owned", principal=PLAYER_A,
