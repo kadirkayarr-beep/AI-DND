@@ -3579,7 +3579,7 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
             return defer  # a named venue door already has its owner and contract
     except Exception:
         logging.getLogger(__name__).exception("venue door check failed; grounded_action keeps the line")
-    if (asked := grounded_places._generic_walk_question(run, steps, player_input)) is not None:
+    if (asked := grounded_places.generic_walk_question(run, steps, player_input)) is not None:
         return asked
     if first["target"] is None and first["place_noun"] and not first["other"] and not first.get("requires_open_place") \
             and first["verb"] in {"search", "go", "enter", "wander"}:
@@ -3611,7 +3611,7 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
         # contract (enter/exit with door checks, knocking, forcing, building
         # inspection with scene-detail proposals): keep it there.
         return defer
-    if grounded_places._only_looks_around(first):
+    if grounded_places.only_looks_around(first):
         return defer  # "etrafa bakıyorum": the scene owner describes the scene
     if first["verb"] in {"go", "enter"} and first["target"] is None and first["place_noun"] \
             and len(steps) == 1 and not first["other"]:

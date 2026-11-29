@@ -96,7 +96,7 @@ def _walk_kind(step: dict[str, Any]) -> str | None:
     return next(iter(kinds)) if len(kinds) == 1 else None
 
 
-def _generic_walk_question(run, steps: list[dict[str, Any]], text: str):
+def generic_walk_question(run, steps: list[dict[str, Any]], text: str):
     """D-610: a walk that says only a kind word, with several places of the kind, is asked, never guessed."""
     walks = [s for s in steps if s["verb"] in {"go", "enter", "approach"} and s["target"] is None
              and not (s["other"] or s["negated"] or s.get("condition"))]
@@ -107,8 +107,8 @@ def _generic_walk_question(run, steps: list[dict[str, Any]], text: str):
     return None
 
 
-def _only_looks_around(step: dict[str, Any]) -> bool:
-    """Return whether the step looks at nothing in particular ("etrafa bakıyorum")."""
+def only_looks_around(step: dict[str, Any]) -> bool:
+    """Return whether the step looks at nothing in particular."""
     from grounded_action import _LOOK_AROUND
     return (step["verb"] == "inspect" and step["target"] is None
             and not (step["detail"] or step["part"] or step["place_noun"])
