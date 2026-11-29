@@ -62,6 +62,22 @@ def _kind_walk_step(noun: str, kind: str) -> dict[str, Any]:
             "foreign_object": None}
 
 
+def _bare_kind_question(session, player_input: str, target: dict[str, Any], steps: list[dict[str, Any]]):
+    """D-610, D-299: the reading picked one place of a kind the line names only by its word, and the town has more."""
+    from grounded_action import _kind_said, _Run, _which_of_the_kind, fold
+    if target["kind"] != "place" or any(s.get("other") for s in steps):
+        return None
+    if not _kind_said(session.world_state, target["record"], fold(player_input).split()):
+        return None
+    run = _Run(session, player_input)
+    kind = target["record"].get("place_kind") or target["record"].get("scene_kind")
+    asked = _which_of_the_kind(run, kind, player_input)
+    if asked is None:
+        return None
+    run.model_calls = 1  # the front reading was spent on this line
+    return "clarify", (run, *asked)
+
+
 def _decide_listed_walk(session, player_input: str, place_id: str, inside: bool, *, whole_line: bool = False):
     """The front step chose a listed place; the walk itself is the one a named place gets."""
     from grounded_action import (
@@ -110,6 +126,9 @@ def _decide_listed_walk(session, player_input: str, place_id: str, inside: bool,
                 run.model_calls = 1  # the front reading was spent on this line
                 return "clarify", (run, [target], question)
         return defer  # the reading picked a listed place the line never names ("hana giriyorum" went to a workshop)
+    asked = _bare_kind_question(session, player_input, target, steps)
+    if asked is not None:
+        return asked
     if target["kind"] == "place" and _a_better_named_place(session, player_input, target):
         return defer  # "Kanyon Öyküsü Ciltevi'ne": a word shared with the inn is not the library's name
     verb = "enter" if inside and target["kind"] != "outside" else "go"

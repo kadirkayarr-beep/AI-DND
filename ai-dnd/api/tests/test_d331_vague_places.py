@@ -128,26 +128,79 @@ class TestVaguePlaces(_ArrivalApi):
         reply = await self.turn("Yeni Arşiv'e gidiyorum.")  # its own name still walks
         self.assertEqual(world["location"], second["id"], self.narration(reply))
 
-    async def test_generic_word_asks_when_two_real_places_share_the_kind(self):
-        """D-610: two real places of one kind: the generic word asks and moves nobody."""
+    def two_archives(self):
         world = self.session().world_state
         first = local_places.create_local_place(world, CITY, "archive", name="Eski Arşiv")
         second = local_places.create_local_place(world, CITY, "archive", name="Yeni Arşiv")
         if first is None or second is None:
             self.fail("the two archives were not made")
         self.assertNotIn("rumoured", second)
-        clock = copy.deepcopy(world.get("campaign_time"))
-        coin = copy.deepcopy(self.session().character.get("inventory"))
-        reply = await self.turn("Arşive gidiyorum.")
-        text = self.narration(reply)
-        self.assertEqual(world["location"], CITY, text)
+        return first, second
+
+    def standing(self):
+        """Return what a question must leave alone: place, clock and world purse."""
+        world = self.session().world_state
+        return copy.deepcopy(
+            (world["location"], world.get("campaign_time"), world.get("currency")))
+
+    async def asks_which(self, line, front=None):
+        before = self.standing()
+        text = self.narration(await self.turn(line, front=front))
         self.assertIn(ASK, text)
         self.assertIn("Eski Arşiv", text)
         self.assertIn("Yeni Arşiv", text)
-        self.assertEqual(world.get("campaign_time"), clock)
-        self.assertEqual(self.session().character.get("inventory"), coin)
+        self.assertEqual(self.standing(), before, text)
+
+    async def test_generic_word_asks_when_two_real_places_share_the_kind(self):
+        """D-610: two real places of one kind: the generic word asks, moves nobody."""
+        _first, second = self.two_archives()
+        await self.asks_which("Arşive gidiyorum.")
         reply = await self.turn("Yeni Arşiv'e gidiyorum.")  # a full name goes at once
-        self.assertEqual(world["location"], second["id"], self.narration(reply))
+        self.assertEqual(self.session().world_state["location"], second["id"],
+                         self.narration(reply))
+
+    async def test_generic_word_asks_with_a_front_reading_of_one_of_them(self):
+        """D-610, D-299: the front reading picks one listed archive; still only a question."""
+        first, second = self.two_archives()
+        await self.asks_which("Arşive gidiyorum.",
+                              front={"kind": "go_to", "place_id": first["id"]})
+        reply = await self.turn("Yeni Arşiv'e gidiyorum.",
+                                front={"kind": "go_to", "place_id": second["id"]})
+        self.assertEqual(self.session().world_state["location"], second["id"],
+                         self.narration(reply))
+
+    async def test_generic_word_in_a_chained_line_asks_too(self):
+        """D-610: a chain must not take the first archive and spend the search."""
+        self.two_archives()
+        await self.asks_which("Arşive gidip rafa bakıyorum.")
+
+    async def test_generic_word_asks_for_two_real_taverns(self):
+        world = self.session().world_state
+        run = grounded_action._Run(self.session(), "x")
+        for name in ("Kara Kuzgun Hanı", "Gümüş Kadeh Hanı"):
+            made = grounded_action._create_venue(
+                run, CITY, name=name, kind="tavern", provenance={})
+            self.assertIsNotNone(made)
+        before = self.standing()
+        text = self.narration(await self.turn("Hana gidiyorum."))
+        self.assertIn(ASK, text)
+        self.assertIn("Kara Kuzgun Hanı", text)
+        self.assertIn("Gümüş Kadeh Hanı", text)
+        self.assertEqual(self.standing(), before, text)
+        self.assertEqual(world["location"], CITY)
+
+    async def test_standing_in_one_estate_the_inner_room_is_not_a_question(self):
+        """Ruling (D-610): inside one of two, going further in is its inner room."""
+        world = self.session().world_state
+        first = local_places.create_local_place(world, CITY, "estate", name="Eski Konak")
+        second = local_places.create_local_place(world, CITY, "estate", name="Yeni Konak")
+        if first is None or second is None:
+            self.fail("the two estates were not made")
+        await self.turn("Eski Konak'a gidiyorum.")  # the first visit builds the inner room
+        self.assertEqual(world["location"], first["id"])
+        text = self.narration(await self.turn("Konağın içine giriyorum."))
+        self.assertNotIn(ASK, text)
+        self.assertIn("kâhya", text)  # the steward at the inner door answers
 
     async def test_generic_alias_question_is_recorded_like_other_clarifications(self):
         world = self.session().world_state
