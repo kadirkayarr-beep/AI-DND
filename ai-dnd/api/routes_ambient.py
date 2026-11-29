@@ -15,6 +15,7 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException
 
+import front_proposal
 import refusals
 from api import failure_policy
 from api.persistence.campaign_models import (
@@ -363,6 +364,8 @@ def _save(run: AmbientRun) -> None:
         _write_receipt_and_history(run)
     except _SaveFailed as failed:
         _settle_failed_save(run, failed.error)
+    # D-667: a failed save raised above, so only a click whose save stands leaves a row.
+    front_proposal.log_system_action(run.session, "ambient_event")
 
 
 def _write_receipt_and_history(run: AmbientRun) -> None:

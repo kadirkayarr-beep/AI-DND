@@ -6,8 +6,12 @@ click keeps the last turn's undo. Driven through the real HTTP routes on the own
 from __future__ import annotations
 
 import copy
+import json
+import os
+import tempfile
 import unittest
 import uuid
+from pathlib import Path
 from unittest.mock import patch
 
 import living_world
@@ -308,6 +312,38 @@ class AmbientActionsTests(OwnerPlayBase):
                                    "referent_lifecycle": "promoted"})
         for key in ("promoted_npc_present", "active_npc_is_promoted", "referent_lifecycle"):
             self.assertEqual(typed[key], clicked[key], key)
+
+    async def test_a_click_leaves_one_system_route_row_after_the_save(self) -> None:
+        """D-667: a refused click leaves no row, a saved one one, a replay none."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        route_file = Path(directory.name) / "routes.jsonl"
+        self.enterContext(patch.dict(os.environ, {
+            "AI_DND_FRONT_PROPOSAL": "1", "AI_DND_ROUTE_LOG": str(route_file)}))
+
+        def rows() -> list:
+            if not route_file.exists():
+                return []
+            text = route_file.read_text(encoding="utf-8")
+            return [json.loads(line) for line in text.splitlines()]
+
+        async def status(action_id: str | None = None) -> str:
+            click = await self.click("interact", action_id=action_id)
+            return click["result"]["status"]
+
+        await self.state_with_event(turns_later=13)  # expired: refused, nothing saved
+        self.assertEqual(await status(), "REJECTED")
+        self.assertEqual(rows(), [])
+        await self.state_with_event()
+        action_id = str(uuid.uuid4())
+        self.assertEqual(await status(action_id), "APPLIED")
+        self.assertEqual(
+            [(r["route"], r["owner"], r["status"], r["narration_source"],
+              r["model_calls"]) for r in rows()],
+            [("skipped:system", "ambient_event", "completed",
+              "deterministic_system", 0)])
+        self.assertEqual(await status(action_id), "ALREADY_APPLIED")
+        self.assertEqual(len(rows()), 1)  # a replay writes no second row
 
 
 if __name__ == "__main__":
