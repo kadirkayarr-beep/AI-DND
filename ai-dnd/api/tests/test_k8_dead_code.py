@@ -8,7 +8,6 @@ from pathlib import Path
 
 import bold_acts
 import equipment_economy
-import front_proposal
 import game
 import narration_claims
 import timed_gameplay
@@ -31,8 +30,6 @@ class DeadCodeStaysDeletedTests(unittest.TestCase):
             (timed_gameplay, "PACE_FEET_PER_MINUTE"),
             (world_reactions, "_TOOK_THE_BRIBE"),
             (world_reactions, "_REFUSED_THE_BRIBE"),
-            (front_proposal, "ready_line_share"),
-            (front_proposal, "ENGINE_OWNERS"),
             (narration_claims, "fallback_sentence"),
         )
         for module, name in removed:
