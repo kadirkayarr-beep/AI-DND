@@ -124,3 +124,4 @@ Task K7: complete (branch task/borc-k7-20261129, head e30ed079, merge 08bd6553)
 - Ruling: lane C = worktree AI-DND-borc-C, slot 1 (unused since 2026-11-17, Python tests only; its web copy is stale). Slots 3/4/5 stay banned (the order does not name them). K4 fix and K8 keep the old regime because stopping them loses work; K5 reads the new rule from the plan. Lane C workflow implements and reviews only; merges happen after wf_8333ef9d-952 ends — cost if wrong: later merge conflicts.
 - Task K9: D-467 evidence: run 46082629114 job 140784871572 (bounded-gate) lists all 9 tests (PilotRollD20 both import orders, 4 test_character_identity_persistence, 4 test_f03_fault_chains), each ok; "Ran 9 tests in 13.438s", "OK", no skipped. Register closure with the pending closures.
 Task K4: complete (branch task/borc-k4-20261129, head a302e1b4, merge 4fd8a97b)
+Task K8: complete (branch task/borc-k8-20261129, head c53d8108, merge 6ab19ca5)
