@@ -139,9 +139,6 @@ def resolve(world: dict[str, Any], text: str, *, door: dict[str, Any] | None,
     return None
 
 
-_LOST_TRAIL = "Kalabalığın içinde gözünü bir an ayırınca izini kaybediyorsun; kimin peşinde olduğunu artık seçemiyorsun."
-
-
 def _followed(person: dict[str, Any], seed: str) -> str:
     who = living_world.public_npc_name(person)
     return _pick(seed, (
@@ -150,14 +147,14 @@ def _followed(person: dict[str, Any], seed: str) -> str:
     ))
 
 
-def follow_route(world: dict[str, Any], route: dict[str, Any], *, turn: int) -> dict[str, Any]:
-    """D-331: the front reading's follow (a listed person by id, or a figure by the word the line used)."""
+def follow_route(world: dict[str, Any], route: dict[str, Any], *, turn: int) -> dict[str, Any] | None:
+    """D-331/D-651: follow a listed person or a figure; None (narrator answers) when nobody or no door is found."""
     seed = f"{world.get('location')}|{turn}|follow"
     if route.get("id"):
         person = next((npc for npc in _present_people(world) if npc.get("id") == route["id"]), None)
         if person is not None:
             return {"text": _followed(person, seed), "npc_id": person.get("id"), "place_id": None}
-        return {"text": _LOST_TRAIL, "npc_id": None, "place_id": None}
+        return None
     import local_places
     settlement = local_places.settlement_of(world, world.get("location")) or world.get("location")
     places = sorted(key for key, rec in (world.get("locations") or {}).items()
@@ -165,10 +162,9 @@ def follow_route(world: dict[str, Any], route: dict[str, Any], *, turn: int) -> 
                     and key != world.get("location") and not rec.get("hidden") and not rec.get("outdoors")
                     and not rec.get("inner_of") and rec.get("name"))
     if not places:
-        return {"text": _LOST_TRAIL, "npc_id": None, "place_id": None}
+        return None
     place = _pick(f"{seed}|place", tuple(places))
     word = tr_case.upper_first(str(route.get("word") or "biri").strip())
     line = (f"{word} kalabalığın arasından {world['locations'][place]['name']} kapısına kadar gidiyor ve içeri "
             "giriyor. Birkaç adım geride kalıyorsun; kapı önünde.")
-    text = _pick(seed, (_LOST_TRAIL, line))
-    return {"text": text, "npc_id": None, "place_id": place if text == line else None}
+    return {"text": line, "npc_id": None, "place_id": place}

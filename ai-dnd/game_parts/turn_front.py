@@ -2081,22 +2081,8 @@ def _front_route_turn(front, gate, player_input, interaction_mode, action_id, se
                 "action_result": {"action": "travel", "status": "failed", "success": False,
                                   "state_changes": [], "direct_response": text}}
     if front is not None and front["kind"] == "follow" and gate is None and interaction_mode not in {"say", "ask_dm"}:
-        import everyday_actions
-        import front_proposal
-        import grounded_action
-        front_proposal.note(game._session(), "front:follow", reached=True)
-        world = game._session().world_state
-        flags = world.setdefault("flags", {})
-        outcome = everyday_actions.follow_route(world, front, turn=int(flags.get("turn_index", 0)) + 1)
-        if outcome["place_id"]:
-            grounded_action.note_last(world, outcome["place_id"])  # "oraya" now means the door the figure went in by
-        turn_close.advance(world)
-        turn_close.record_exchange(game._session().messages, player_input, outcome["text"])
-        return {"messages": game._session().messages, "narration": outcome["text"], "model_calls": 1,
-                "action_result": {"action": "everyday_action", "kind": "follow", "status": "resolved",
-                                  "success": True, "state_changes": [], "direct_response": outcome["text"],
-                                  **({"npc_id": outcome["npc_id"]} if outcome["npc_id"] else {}),
-                                  **({"place_id": outcome["place_id"]} if outcome["place_id"] else {})}}
+        import follow_front
+        return follow_front.turn(game._session(), front, player_input)
     if front is not None and front["kind"] == "go_to" and gate is None and interaction_mode not in {"say", "ask_dm"}:
         import front_proposal
         import grounded_action

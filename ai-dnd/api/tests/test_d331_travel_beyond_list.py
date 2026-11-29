@@ -134,6 +134,28 @@ class TravelBeyondTheList(_ArrivalApi):
         self.assertNotIn(FAILED_WALK, self.narration(reply))
         self.assertEqual(self.route(), "front:follow")
 
+    async def test_a_figure_with_a_place_to_go_always_ends_at_one(self):
+        """D-651: the walk's end no longer rests on a coin flip; a figure the word names goes in by a real door."""
+        world = self.session().world_state
+        for turn in range(12):
+            outcome = everyday_actions.follow_route(world, {"kind": "follow", "word": "haberci"}, turn=turn)
+            self.assertIn(outcome["place_id"], self.town_places(), turn)
+            self.assertNotIn("izini kaybediyorsun", outcome["text"])
+
+    async def test_a_follow_that_finds_no_one_leaves_the_words_to_the_narrator(self):
+        """D-651/D-243: no listed person and no place to walk in by: no stock line, the reading or narrator answers."""
+        world = self.session().world_state
+        self.assertIsNone(everyday_actions.follow_route(world, {"kind": "follow", "id": "npc_nobody"}, turn=1))
+        for rec in self.town_places().values():
+            rec["hidden"] = True
+        self.assertIsNone(everyday_actions.follow_route(world, {"kind": "follow", "word": "haberci"}, turn=1))
+        reply = await self.turn("Habercinin peşinden gidiyorum.",
+                                front={"kind": "go_to", "place_id": "none", "person_word": "haberci"})
+        self.assertNotIn("izini kaybediyorsun", self.narration(reply))
+        reply = await self.turn("Onun peşinden gidiyorum.",
+                                front={"kind": "go_to", "place_id": "none", "person_id": "npc_nobody"})
+        self.assertNotIn("izini kaybediyorsun", self.narration(reply))
+
     async def test_after_following_oraya_goes_to_that_place(self):
         world = self.session().world_state
         turn = next(t for t in range(1, 20)

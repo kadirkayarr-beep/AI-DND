@@ -949,3 +949,14 @@ Hepsi "eski kayit kurali (Kadir)": eski kayitlar onemsiz. Yeni kampanyanin kilic
 Not (DK2.D icin): yeni bekci testi yerelde slot 2'de kosulamadi (asagidaki ortam notuna bakin); yesil kosu kaydi yok. GitHub'da iki is akisi borc/dalga-2b-20261127 PR'inda yesil (dogrulama kosusu 46082629114) ama b04'un orada kosup kosmadigi kayittan dogrulanmadi.
 
 Not (DK2.B icin, DK2.D'den once yazildi): `test_roadmap_b04` slot 2'de 5 ortam hatasi veriyor (kok dosyalar slota tasinmiyor); kod bozulmasi degil, kok dosyali makinede dogrulanmadi.
+
+
+## K1 (borc-sifirlama): kismen satirlari
+
+| Dosya / test | Ne degisti | Tur |
+|---|---|---|
+| `test_d331_travel_beyond_list.py` | Yeni: `test_a_figure_with_a_place_to_go_always_ends_at_one`, `test_a_follow_that_finds_no_one_leaves_the_words_to_the_narrator` (D-651, D-243). Mevcut testler degismedi; `follow_route` artik kimse/kapi yoksa None doner ve yazi anlaticiya kalir, sabit "izini kaybediyorsun" satiri ve yuzde 50 rastgele sonuc yok | ekleme + davranis degisikligi (rastgele sonuc sabitlendi) |
+| `test_d317_shopkeeper_purse.py`, `test_front_failed_fallback.py` | Yeni karakterizasyon (D-403): bayrak kapaliyken rakamsiz para tutar sormaz ama para/kart hareket etmez; iki kurtarma sekli (evet, sehirden cikis) rakamsiz parada tutari bir kez sorar. Kirma denemesinde kirmizi (ask kapatildi) | ekleme |
+| `test_d094_dice_words.py` | Yeni: `test_a_steal_the_reading_found_on_a_line_that_catches_a_thief_or_only_says_it_moves_no_coin` (D-177); `bold_acts._NOT_STOLEN` iki kalip ekledi, ikisi de satirin SON fiili olarak ("... hirsizi yakaliyorum", "... caliyorum diyorum"; inceleme turu: ilk surum sabitlenmemisti ve "hirsizi yakalayip kesesini caliyorum" gibi gercek hirsizliklari da engelliyordu). Yeni `test_a_theft_that_only_mentions_a_thief_or_a_said_word_is_still_a_theft` bu satirlari hirsizlik olarak korur | ekleme |
+| `test_equipment_economy.py`, `test_d331_vague_places.py` | Yeni: oyuncunun kendi parasina soru ("4 bakirim var mi?") kese cevabi alir, para/tur hareket etmez; bos kesede "Kesende hic para yok." (D-611). `test_misrouted_lines` bir `assertIn("Kesende")` kazandi (sikilasti). Inceleme turu: kese sorusu artik yalniz keseyi cevaplar (cantanin listesi onune konmaz); "Param var mi?", "Param ne kadar?", "Kac altinim kaldi?" eklendi; `purse_question` kendi `narration_claims.fold` ile katlar | ekleme |
+| `engine_split_locks/allowed_imports.json` | `follow_front` eklendi (D-651: takip turu `game_parts/turn_front` icinden yeni `follow_front.py` modulune tasindi; `_front_route_turn` radon taban degerini asmasin diye). Yalniz izin listesi buyudu; boyut kilidi, radon tabani, vulture tabani degismedi | kilit buyumesi (izin listesi), gevsetme olabilir |
