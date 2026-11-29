@@ -22,7 +22,10 @@ def _top_level_functions(relative: str) -> set[str]:
 
 
 class DeadCodeStaysDeletedTests(unittest.TestCase):
-    def test_removed_names_are_gone(self):
+    """Names removed as dead code stay removed."""
+
+    def test_removed_names_are_gone(self) -> None:
+        """Removed names are gone."""
         removed = (
             (bold_acts, "remembers"),
             (game, "calculate_attack_bonus"),
@@ -36,7 +39,8 @@ class DeadCodeStaysDeletedTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertFalse(hasattr(module, name))
 
-    def test_removed_script_functions_are_gone(self):
+    def test_removed_script_functions_are_gone(self) -> None:
+        """Removed script functions are gone."""
         removed = (
             ("acceptance_test.py", "check_contradiction"),
             ("live_integration_test.py", "print_result"),

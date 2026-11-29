@@ -831,12 +831,6 @@
   "session_bound": true,
   "signature": "(target_id)"
  },
- "_ascii_fold": {
-  "kind": "function",
-  "module": "game_parts.text_rules_a",
-  "session_bound": true,
-  "signature": "(text: object) -> str"
- },
  "_ask_about_the_blow": {
   "kind": "function",
   "module": "game_parts.turn_front",
@@ -4682,6 +4676,12 @@
   "module": "game_parts.combat_flow",
   "session_bound": true,
   "signature": "(npc, damage, *, knock_out=False)"
+ },
+ "ascii_fold": {
+  "kind": "function",
+  "module": "game_parts.text_rules_a",
+  "session_bound": true,
+  "signature": "(text: object) -> str"
  },
  "ask_dungeon_master": {
   "kind": "function",

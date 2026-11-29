@@ -366,7 +366,7 @@ _OFFER_MARKER = re.compile(
     r"|ver(?:ir|eb)\w*|ister misin|istiyorum|\w+(?:irsen|irsem|arsan|arsam|ersen|ersem|ursan|ursam|ursen|ursem))\b"
 )
 
-def _ascii_fold(text: object) -> str:
+def ascii_fold(text: object) -> str:
     """Lower-case Turkish text, fold accented letters to ASCII; punctuation stays."""
     text = str(text).replace("İ", "i").replace("I", "ı")
     return text.casefold().translate(str.maketrans({
@@ -377,7 +377,7 @@ def _ascii_fold(text: object) -> str:
     }))
 
 def _fold_keep_punctuation(text):
-    return re.sub(r"[’'`]", "", game._ascii_fold(text))
+    return re.sub(r"[’'`]", "", game.ascii_fold(text))
 
 _ADDRESS_VERB = r"(?:sor|don|soyl|diyor|de\b|seslen|konus|anlat|fisild|bagir|cagir|rica|yalvar|danis)"
 
@@ -867,7 +867,7 @@ def _experimental_speech_recap(interaction_context):
 
 def _normalize_turkish_typos(text):
     """Accent-fold for matching only; retain the original wording for Qwen."""
-    text = re.sub(r"[’'`]+", " ", game._ascii_fold(text))
+    text = re.sub(r"[’'`]+", " ", game.ascii_fold(text))
     text = re.sub(r"[^\w\s]", " ", text, flags=re.UNICODE)
     return " ".join(text.split())
 

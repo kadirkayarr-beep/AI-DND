@@ -219,7 +219,7 @@ class NarrationClaimBindingTests(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 self.assertFalse(narration_claims.assess(sentence, facts)["reject"])
 
-    def test_multiword_target_sentence_agrees_with_its_packet(self):
+    def test_multiword_target_sentence_agrees_with_its_packet(self) -> None:
         facts = attack(target_name="Ork Savaşçısı", damage=4, target_status="dead")
         sentence = "Ork Savaşçısı, bir darbe alır: 4 hasar. Ork Savaşçısı ölür."
         verdict = narration_claims.assess(sentence, facts)

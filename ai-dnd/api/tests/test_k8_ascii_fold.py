@@ -10,19 +10,24 @@ SAMPLE = "İstanbul’un KAPISI`nda Dükkâncı, hâlâ ÇIRAĞI: Şükrü'nün 
 
 
 class AsciiFoldTests(unittest.TestCase):
-    def test_shared_step_folds_letters_and_keeps_punctuation(self):
+    """Both folds keep their output over the shared step."""
+
+    def test_shared_step_folds_letters_and_keeps_punctuation(self) -> None:
+        """Shared step folds letters and keeps punctuation."""
         self.assertEqual(
-            game._ascii_fold(SAMPLE),
+            game.ascii_fold(SAMPLE),
             "istanbul’un kapisi`nda dukkanci, hala ciragi: sukru'nun 'ig' i u!",
         )
 
-    def test_keep_punctuation_drops_only_apostrophes(self):
+    def test_keep_punctuation_drops_only_apostrophes(self) -> None:
+        """Keep punctuation drops only apostrophes."""
         self.assertEqual(
             game._fold_keep_punctuation(SAMPLE),
             "istanbulun kapisinda dukkanci, hala ciragi: sukrunun ig i u!",
         )
 
-    def test_typo_fold_turns_every_mark_into_a_space(self):
+    def test_typo_fold_turns_every_mark_into_a_space(self) -> None:
+        """Typo fold turns every mark into a space."""
         self.assertEqual(
             game._normalize_turkish_typos(SAMPLE),
             "istanbul un kapisi nda dukkanci hala ciragi sukru nun ig i u",
