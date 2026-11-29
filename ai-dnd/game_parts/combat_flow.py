@@ -3,6 +3,7 @@ import action_economy
 import combat_lifecycle
 import copy
 import effect_targeting
+import held_weapon
 import talk_mode
 import weapon_attack
 from core_resolution import (
@@ -435,6 +436,7 @@ def _apply_player_damage(hp_damage, *, critical=False, took_damage=False, resolv
             }
         session.character["current_hp"] = 0
         world_state["player_combat_status"] = "unconscious"
+        held_weapon.drop_held(world_state)
         state["stable"] = False
         state["successes"] = 0
         state["failures"] = 0
