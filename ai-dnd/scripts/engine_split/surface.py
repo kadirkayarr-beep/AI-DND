@@ -2,6 +2,8 @@
 
 Records only names and kinds, never values (no machine paths, no addresses).
 Run: python scripts/engine_split/surface.py --write <surface.json>
+     Write a temp file and diff it; never write over the committed lock from a gate venv
+     (another OS or Python differs in a few entries: path classes, dataclass fields).
      python scripts/engine_split/surface.py --diff --old <a.json> --new <b.json> --moved a,b --added c
 """
 from __future__ import annotations

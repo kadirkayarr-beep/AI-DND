@@ -94,7 +94,8 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         """Play one typed turn; return (action id, response, the source the engine reported for it).
 
         `forced` replaces the engine's reported source ("absent" removes the engine evidence whole,
-        "no_call" has the engine report no source and no model call). A forced turn otherwise counts one call.
+        "no_call" has the engine report no source and no model call, "bare" is the early-return shape: no
+        engine evidence at all and no model call). A forced turn otherwise counts one call.
         """
         session = session or self.manager.get(self.session_id).game_session
         real_turn = session.run_player_turn
@@ -104,10 +105,10 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         def observed(*args, **kwargs):
             result = real_turn(*args, **kwargs)
             if forced is not None:
-                result["model_calls"] = 0 if forced == "no_call" else 1
+                result["model_calls"] = 0 if forced in ("no_call", "bare") else 1
             if forced == "no_call":
                 result["_engine_event_evidence"]["telemetry"].pop("narration_source", None)
-            elif forced == "absent":
+            elif forced in ("absent", "bare"):
                 result.pop("_engine_event_evidence", None)
             elif forced is not None:
                 result["_engine_event_evidence"]["telemetry"]["narration_source"] = forced[0]
@@ -150,6 +151,14 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(row["narration_source"], "deterministic_system")
         saved = saved_rows(self.store.path, self.campaign_id)[-1][2]
         self.assertEqual(saved, "deterministic_system")
+
+    async def test_a_turn_with_no_engine_evidence_and_no_call_is_system(self) -> None:
+        """D-165, early-return shape (the walk): no engine evidence, no model call."""
+        _, played, reported = await self.turn(forced="bare")
+        self.assertIsNone(reported)
+        self.assertEqual(self.history()[-1]["narration"], played["narration"])
+        self.assertEqual(self.history()[-1]["narration_source"], "deterministic_system")
+        self.assertEqual(saved_rows(self.store.path, self.campaign_id)[-1][2], "deterministic_system")
 
     async def test_a_replayed_action_answers_alike_and_another_body_is_refused_with_rows_unchanged(self):
         action_id, played, reported = await self.turn()

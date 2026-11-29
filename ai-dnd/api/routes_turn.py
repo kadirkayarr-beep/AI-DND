@@ -641,7 +641,7 @@ def _narration_source(result: object, telemetry: object) -> object:
     if isinstance(telemetry, dict):
         reported = telemetry.get("narration_source")
     if reported is None and isinstance(result, dict) and result.get("model_calls") == 0:
-        return "deterministic_system"  # as front_proposal.log_turn reads the same two facts
+        return "deterministic_system"  # log_turn reads these facts too (and wants no telemetry)
     return reported
 
 
@@ -654,8 +654,9 @@ def _check_engine_answer(run: TurnRun) -> None:
         else None
     )
     engine_evidence = run.engine_evidence
-    # Who wrote this turn's narration, as the engine reported it; saved beside the history row. A turn
-    # the engine reports nothing for stays unrecorded (None): nothing is guessed here.
+    # Who wrote this turn's narration, as the engine reported it; saved beside the
+    # history row. Nothing reported and no model call: the engine's own line (D-165).
+    # Nothing reported but a model call: unrecorded (None), nothing is guessed here.
     engine_telemetry = engine_evidence.get("telemetry") if isinstance(engine_evidence, dict) else None
     run.narration_source = _narration_source(result, engine_telemetry)
     if isinstance(engine_evidence, dict):
