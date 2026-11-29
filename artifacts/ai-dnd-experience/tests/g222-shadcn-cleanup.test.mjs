@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
+import { economicTurnRequest } from '../src/lib/shop-controllers.ts';
 
 // G2.22: unused shadcn files and their packages are gone (D-557, D-570, D-579), the Radix toast
 // system that nothing calls is gone (D-558, D-572), the book gallery stays development only (D-567).
@@ -87,7 +90,8 @@ test('the shop controllers live in src/lib and shop-panel exports no helper only
   assert.match(read(path.join(src, 'components', 'shop-counter-card.tsx')), /export function ShopCounterCard\b/);
   const page = read(path.join(src, 'pages', 'game-browser.tsx'));
   assert.match(page, /economicTurnRequest\(action\)/);
-  assert.match(page, /economicResolutionNotice\(receipt\)/);
+  // D-574: the receipt notice is written where the turn is sent, in the useTurnSend hook.
+  assert.match(read(path.join(src, 'pages', 'game', 'use-turn-send.ts')), /economicResolutionNotice\(receipt\)/);
   assert.doesNotMatch(page, /kept inline in this closure/);
 });
 
@@ -107,4 +111,32 @@ test('D-566: species, action-economy and spell-slot components export nothing on
   const conversion = read(path.join(components, 'spell-slot-conversion.tsx'));
   assert.doesNotMatch(conversion, /export function (SpellSlotConversionChoice|createConversionDraft)\b/);
   assert.match(read(path.join(components, 'spell-slot-conversion-choice.tsx')), /export function SpellSlotConversionChoice\b/);
+});
+
+// Money path: the card step (prepare, confirm, cancel) reaches submitTurn with the fixed message, the 'do' mode, no retry flag and the economic action.
+test('submitEconomicStep sends prepare, confirm and cancel as card steps through submitTurn', () => {
+  const page = read(path.join(src, 'pages', 'game-browser.tsx'));
+  const ast = ts.createSourceFile('game-browser.tsx', page, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const component = ast.statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === 'GameBrowser');
+  const declaration = component.body.statements.find((n) => ts.isVariableStatement(n)
+    && n.declarationList.declarations.some((d) => d.name.getText(ast) === 'submitEconomicStep'));
+  assert.ok(declaration, 'the real submitEconomicStep exists');
+  const code = ts.transpileModule(`${declaration.getText(ast)}
+globalThis.step = submitEconomicStep;`,
+    { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+  const sent = [];
+  const context = { economicTurnRequest, submitTurn: (...args) => sent.push(args) };
+  context.globalThis = context;
+  vm.runInNewContext(code, context);
+  const actions = [
+    { kind: 'prepare', proposal: { kind: 'buy' } },
+    { kind: 'confirm', offer_id: 'offer-1', confirmation_digest: 'digest-1' },
+    { kind: 'cancel', offer_id: 'offer-1' },
+  ];
+  for (const action of actions) context.step(action);
+  assert.deepEqual(sent, [
+    ['Teklif hazırla', undefined, 'do', false, actions[0]],
+    ['Teklifi onayla', undefined, 'do', false, actions[1]],
+    ['Teklifi iptal et', undefined, 'do', false, actions[2]],
+  ]);
 });

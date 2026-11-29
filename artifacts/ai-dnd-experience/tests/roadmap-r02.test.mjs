@@ -1,6 +1,7 @@
 import { combatStartInjection } from './support/combat-start-env.mjs';
 import { primalKnowledgeInjection } from './support/primal-knowledge-env.mjs';
 import { readGameBrowserSource } from './helpers/read-game-browser-source.mjs';
+import { turnSendDeclaration } from './helpers/turn-send-source.mjs';
 // R02: a technical retry (same action id) is separate from a deliberate new action with identical text.
 // The server here is a test double of the receipt rule (owner + campaign + id); the real backend's
 // ownership and replay rules stay covered by the Python campaign/turn tests.
@@ -164,14 +165,13 @@ import { historyToEntries } from '../src/lib/transcript-history.ts';
 const gameSource = readGameBrowserSource();
 const gameAst = ts.createSourceFile('game-browser.tsx', gameSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const gameComponent = gameAst.statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === 'GameBrowser');
-const submitDeclaration = gameComponent.body.statements.find((n) => ts.isVariableStatement(n)
-  && n.declarationList.declarations.some((d) => d.name.getText(gameAst) === 'submitTurn'));
+const submitDeclaration = turnSendDeclaration('submitTurn'); // D-574: submitTurn lives in the useTurnSend hook
 assert.ok(submitDeclaration, 'the real submitTurn exists');
 const cacheCode = (await readFile(new URL('../src/lib/advisory-cache.ts', import.meta.url), 'utf8')).replace(/^export\s+/gm, '');
 const blockingDeclaration = gameComponent.body.statements.find((n) => ts.isVariableStatement(n)
   && n.declarationList.declarations.some((d) => d.name.getText(gameAst) === 'blockingMutation'));
 assert.ok(blockingDeclaration, 'the real blockingMutation exists');
-const submitCode = ts.transpileModule([cacheCode, blockingDeclaration.getText(gameAst), submitDeclaration.getText(gameAst), 'globalThis.submit = submitTurn;'].join('\n'),
+const submitCode = ts.transpileModule([cacheCode, blockingDeclaration.getText(gameAst), submitDeclaration, 'globalThis.submit = submitTurn;'].join('\n'),
   { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 
 const OWNER_A = 'user-a';

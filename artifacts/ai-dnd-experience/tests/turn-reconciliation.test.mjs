@@ -1,5 +1,6 @@
 import { combatStartInjection } from './support/combat-start-env.mjs';
 import { readGameBrowserSource } from './helpers/read-game-browser-source.mjs';
+import { turnSendDeclaration } from './helpers/turn-send-source.mjs';
 import { primalKnowledgeInjection } from './support/primal-knowledge-env.mjs';
 import { gateInjection } from './support/state-gate-env.mjs';
 import assert from 'node:assert/strict';
@@ -18,12 +19,12 @@ import { historyToEntries } from '../src/lib/transcript-history.ts';
 const source = readGameBrowserSource();
 const ast = ts.createSourceFile('game-browser.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const component = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'GameBrowser');
-const submit = component.body.statements.find(n => ts.isVariableStatement(n) && n.declarationList.declarations.some(d => d.name.getText(ast) === 'submitTurn'));
+const submit = turnSendDeclaration('submitTurn'); // D-574: submitTurn lives in the useTurnSend hook
 assert.ok(submit);
 const cacheCode = (await readFile(new URL('../src/lib/advisory-cache.ts', import.meta.url), 'utf8')).replace(/^export\s+/gm, '');
 const blocking = component.body.statements.find(n => ts.isVariableStatement(n) && n.declarationList.declarations.some(d => d.name.getText(ast) === 'blockingMutation'));
 assert.ok(blocking);
-const code = ts.transpileModule([cacheCode, blocking.getText(ast), submit.getText(ast), 'globalThis.submit = submitTurn;'].join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+const code = ts.transpileModule([cacheCode, blocking.getText(ast), submit, 'globalThis.submit = submitTurn;'].join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 function storage() {
  const values = new Map();
  return { getItem: k => values.get(k) ?? null, setItem: (k,v) => values.set(k,v), removeItem: k => values.delete(k), values };

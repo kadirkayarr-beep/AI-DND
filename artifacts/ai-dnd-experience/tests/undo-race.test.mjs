@@ -11,6 +11,7 @@ import { ReconciliationError, createActionLifetime } from '../src/lib/action-rec
 import { transcriptFollowsBottom } from '../src/lib/play-viewport.ts';
 import { historyToEntries } from '../src/lib/transcript-history.ts';
 import { economicResolutionNotice } from '../src/lib/shop-controllers.ts';
+import { turnSendDeclaration } from './helpers/turn-send-source.mjs';
 
 const source = await readFile(process.env.AI_DND_TEST_SOURCE ?? new URL('../src/pages/game-browser.tsx', import.meta.url), 'utf8');
 const ast = ts.createSourceFile('game-browser.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -25,7 +26,7 @@ const hookAst = ts.createSourceFile('use-undo-last-turn.ts', hookSource, ts.Scri
 const hookFunction = hookAst.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'useUndoLastTurn');
 const undoCode = hookFunction.body.statements.find(n => ts.isVariableStatement(n)
   && n.declarationList.declarations.some(d => d.name.getText(hookAst) === 'undoLastTurn'));
-const submitCode = declaration('submitTurn');
+const submitCode = turnSendDeclaration('submitTurn'); // D-574: submitTurn lives in the useTurnSend hook
 const blockingCode = declaration('blockingMutation');
 assert.ok(blockingCode);
 assert.ok(undoCode);
@@ -34,7 +35,7 @@ const executable = ts.transpileModule([
   (await readFile(new URL('../src/lib/advisory-cache.ts', import.meta.url), 'utf8')).replace(/^export\s+/gm, ''),
   blockingCode.getText(ast),
   undoCode.getText(hookAst),
-  submitCode.getText(ast),
+  submitCode,
   'globalThis.undo = undoLastTurn; globalThis.submit = submitTurn;',
 ].join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 

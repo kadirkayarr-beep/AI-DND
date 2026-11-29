@@ -1,5 +1,6 @@
 import { combatStartInjection } from './support/combat-start-env.mjs';
 import { readGameBrowserSource } from './helpers/read-game-browser-source.mjs';
+import { turnSendDeclaration } from './helpers/turn-send-source.mjs';
 import assert from 'node:assert/strict';
 import { before, after, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -21,7 +22,7 @@ const component = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name
 const declaration = name => component.body.statements.find(n => ts.isVariableStatement(n) && n.declarationList.declarations.some(d => d.name.getText(ast) === name));
 const code = ts.transpileModule([
   (await readFile(new URL('../src/lib/advisory-cache.ts', import.meta.url), 'utf8')).replace(/^export\s+/gm, ''),
-  declaration('blockingMutation').getText(ast), declaration('submitTurn').getText(ast), declaration('serverRecovery').getText(ast),
+  declaration('blockingMutation').getText(ast), turnSendDeclaration('submitTurn'), turnSendDeclaration('serverRecovery'),
   'globalThis.submit = submitTurn; globalThis.recover = serverRecovery;',
 ].join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 let vite, page, card, controls, React, render;
