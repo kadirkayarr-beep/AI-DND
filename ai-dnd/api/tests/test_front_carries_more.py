@@ -563,8 +563,8 @@ class APassedCheckFindsSomething(SeededTown, FrontTable):
             self.assertIsNone(self.session._inspection_findings("masanin altina bakiyorum", "success"), said)
             self.assertFalse([row for row in self.world["features"] if row.get("description") == said], said)
 
-    async def test_the_character_s_own_name_is_a_holder_too(self):
-        # D-391: the game's _finding_says_too_much counts the character's name as known; so must this helper
+    async def test_the_character_s_own_name_is_a_holder_too(self) -> None:
+        """D-391: the game's ``_finding_says_too_much`` counts the character's name as known; so must this helper."""
         await self.begin()
         self.session.character["name"] = "Umerişa"
         self.assertEqual(self.holders("Umerişa"), ["Umerişa"])

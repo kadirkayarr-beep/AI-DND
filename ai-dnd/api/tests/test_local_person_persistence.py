@@ -20,8 +20,7 @@ from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
 from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.turn_model_doubles import LocalPersonModel
-from api.tests.town_seed import fixed_town
+from api.tests import town_seed, turn_model_doubles
 from api.main import create_app
 
 
@@ -33,7 +32,7 @@ class LocalPersonPersistenceTests(unittest.IsolatedAsyncioTestCase):
             bound_principal=TEST_PLAYER,
         )
         self.manager = SessionManager(campaign_store=store)
-        self.model = LocalPersonModel()
+        self.model = turn_model_doubles.LocalPersonModel()
         adapter = AuthenticatedOllamaAdapter(self.model)
         # create_app binds this fake model into game.ollama for good; the binding scope puts the engine's own
         # callbacks back after the test, so a later module never hears this fake's lines.
@@ -50,7 +49,7 @@ class LocalPersonPersistenceTests(unittest.IsolatedAsyncioTestCase):
 
     async def _create_campaign(self):
         # The town is drawn from the campaign id; a random id failed on towns that already hold a fisherman (CI, PR #91 main run).
-        with fixed_town(self, 9401):
+        with town_seed.fixed_town(self, 9401):
             response = await self.http.post(
                 "/api/game/campaigns",
                 json={"campaign_start": {
@@ -165,6 +164,7 @@ class LocalPersonPersistenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(same_key_npcs), 1)
         self.assertEqual(same_key_npcs[0]["id"], first_npc_id)
 
+        self.assertTrue(self.model.force_proposal)  # so far the model proposed
         self.model.force_proposal = False
         conversation = await self.http.post(
             f"/api/game/sessions/{resumed_session_id}/turn",
