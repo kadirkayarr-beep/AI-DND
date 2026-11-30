@@ -6,7 +6,7 @@
     "artifacts/ai-dnd-experience/src/App.tsx"
   ],
   "lockfiles": {
-    "pnpm-lock.yaml": "553395a980c88124f04682a073afe89209a476ffff078c29783cae78d5b5f6b0",
+    "pnpm-lock.yaml": "54f6181b8685f699da6fd28e49a3bfcfca0c565c21912d6eacf6f230569397ee",
     "uv.lock": "bceaa47cf83d8e9fd5525e23122fcc66916e682bc61ce6d936a0237f3fe5684c"
   },
   "test_commands": {
