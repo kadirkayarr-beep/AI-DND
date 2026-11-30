@@ -365,9 +365,10 @@ def name_part_in(name: str | None, folded: str) -> bool:
 
 
 def short_named(world: dict[str, Any], name: str | None, folded: str) -> bool:
-    """Tell if the text says two words of this name, which no person bears (P-K13-1)."""
+    """Tell if the text says two words of a name no person here bears (P-K13-1, K21)."""
     people = (_fold(npc.get(key)) for npc in world.get("npcs", [])
-              if isinstance(npc, dict) for key in ("name", "public_name"))
+              if isinstance(npc, dict) and npc.get("location") == world.get("location")
+              for key in ("name", "public_name"))
     return name_part_in(name, folded) and not any(
         who and f" {who}" in f" {folded}" and who in _fold(name) for who in people)
 

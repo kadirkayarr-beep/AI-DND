@@ -264,13 +264,13 @@ class TestVaguePlaces(_ArrivalApi):
         made = [grounded_action._create_venue(run, CITY, name=name, kind=kind,
                                               provenance={}) for kind, name in named]
         self.check(None not in made, "a place was not made")
-        return made
+        return [place for place in made if place is not None]
 
-    def person_at(self, where: str | None = None) -> None:
-        """Add a person called Kara Kuzgun, here or at another place."""
+    def person_at(self, where: str | None = None, name: str = KARA) -> None:
+        """Add a person called Kara Kuzgun (or `name`), here or at another place."""
         world = self.session().world_state
         world["npcs"].append({
-            "id": "npc_kuzgun", "name": KARA, "public_name": KARA, "role": "Tüccar",
+            "id": "npc_kuzgun", "name": name, "public_name": name, "role": "Tüccar",
             "reality_layer": "PROCEDURAL_LOCAL_FICTION", "relationship": "neutral",
             "knowledge": [], "combat_status": "active", "current_hp": 12,
             "status": "active", "memory": [], "location": where or world["location"]})
@@ -363,11 +363,57 @@ class TestVaguePlaces(_ArrivalApi):
         self.person_at()
         await self.stays_put(SHORT, asks=False)
 
-    async def test_short_name_of_a_person_elsewhere_is_not_a_place(self) -> None:
-        """P-K13-1 pin: a person has the name elsewhere; not the inn."""
+    async def test_a_person_elsewhere_leaves_the_short_name_to_the_inn(self) -> None:
+        """K21 Ruling: a person present here takes the short name; one elsewhere not."""
         self.hear_inn()
         self.person_at("fr:city:elsewhere")
-        await self.stays_put(SHORT, asks=False)
+        text = self.narration(await self.turn(SHORT))
+        self.check("giremiyorsun" not in text and INN in self.place_name(), text)
+
+    async def test_a_person_elsewhere_leaves_the_short_name_to_a_saved_place(
+            self) -> None:
+        """K21 Ruling: Berrin lives elsewhere, so "Berrin Taş" goes to its inn."""
+        inn = "Berrin Taş Han"
+        self.save_places(("tavern", inn))
+        self.person_at("fr:city:elsewhere", name="Berrin")
+        text = self.narration(await self.turn("Berrin Taş'a gidiyorum."))
+        self.check(self.place_name() == inn, text)
+
+    async def test_a_person_here_keeps_the_short_name_from_a_saved_place(
+            self) -> None:
+        """K21 Ruling pin: the same Berrin standing here: no walk, no question."""
+        self.save_places(("tavern", "Berrin Taş Han"))
+        self.person_at(name="Berrin")
+        await self.stays_put("Berrin Taş'a gidiyorum.", asks=False)
+
+    def at_the_first_door(self) -> dict:
+        """Save two inns and stand at the first one's door; return both."""
+        inns = self.save_places(("tavern", "Pas Kazan"), ("tavern", "Gümüş Kadeh"))
+        door = f"venue-door:{inns[0]['id']}"
+        grounded_action.note_near(self.session().world_state, door)
+        return {"here": inns[0], "other": inns[1]}
+
+    async def goes_in_at_the_door(self, front_pick: str | None = None) -> None:
+        """Make "hana giriyorum" at the first inn's door enter it with no question."""
+        inns = self.at_the_first_door()
+        front = None
+        if front_pick:
+            front = {"kind": "go_to", "place_id": inns[front_pick]["id"]}
+        text = self.narration(await self.turn("Hana giriyorum.", front=front))
+        shown = (ASK in text, self.session().world_state["location"])
+        self.check(shown == (False, inns["here"]["id"]), text)
+
+    async def test_at_one_door_the_generic_word_means_that_inn(self) -> None:
+        """K21: at one inn's door, "hana giriyorum" means that inn; no question."""
+        await self.goes_in_at_the_door()
+
+    async def test_at_one_door_the_front_may_list_the_other_inn(self) -> None:
+        """K21: the reading lists the other inn; the word here still means this one."""
+        await self.goes_in_at_the_door("other")
+
+    async def test_at_one_door_the_front_may_list_this_inn(self) -> None:
+        """K21: the reading lists this inn; still that inn, no question."""
+        await self.goes_in_at_the_door("here")
 
     async def test_short_name_of_a_person_and_two_places_no_question(self) -> None:
         """P-K13-1 pin: a person is here and two places fit the name: no question."""

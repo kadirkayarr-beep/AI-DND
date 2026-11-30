@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import held_weapon
 from spells import fold_text as _fold
 
 
@@ -306,6 +307,7 @@ def _hurt(session: Any, damage: int) -> None:
     character["current_hp"] = after
     if after == 0:
         session.world_state["player_combat_status"] = "unconscious"
+        held_weapon.drop_held(session.world_state)  # D-603: nothing held when out
 
 
 def _consume_ration(world: dict[str, Any]) -> bool:

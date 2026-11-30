@@ -78,13 +78,20 @@ def _unnamed_kind_places(run, kind: str | None, text: str) -> list[dict[str, Any
     return places if len(places) > 1 else []
 
 
+def _place_at_door(near: object, places: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Return the place of these the player stands at the door of, if any."""
+    door = str(near).removeprefix("venue-door:")
+    return next((place for place in places if place["id"] == door), None)
+
+
 def _which_of_the_kind(run, kind: str | None, text: str) -> tuple[list[dict[str, Any]], str] | None:
     """D-299, D-610: the question when the line says only the kind word and the town holds several."""
     import local_places
     places = _unnamed_kind_places(run, kind, text)
     inside = next((place for place in places if place["id"] == run.here), None)
-    if not places or (inside and local_places.goes_further_in(run.world, run.here, text)):
-        return None  # inside one of them, "içeri" is its inner room
+    if not places or _place_at_door(run.memory.get("near_target_id"), places) or (
+            inside and local_places.goes_further_in(run.world, run.here, text)):
+        return None  # at one's door: that one; inside one: "içeri" is its inner room
     options = [{"id": place["id"], "kind": "place", "label": place.get("name"), "record": place}
                for place in places]
     return options, local_places.which_place_question(places)
@@ -137,6 +144,10 @@ def _bare_kind_question(session, player_input: str, target: dict[str, Any], step
     kind = target["record"].get("place_kind") or target["record"].get("scene_kind")
     asked = _which_of_the_kind(run, kind, player_input)
     if asked is None:
+        near = run.memory.get("near_target_id")
+        at_door = _place_at_door(near, _unnamed_kind_places(run, kind, player_input))
+        if at_door and at_door["id"] != target["id"]:
+            return "defer", None  # another one was picked: the old chain walks in here
         return None
     run.model_calls = 1  # the front reading was spent on this line
     return "clarify", (run, *asked)
