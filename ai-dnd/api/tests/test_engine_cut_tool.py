@@ -231,6 +231,31 @@ class ClassATests(CutToolCase):
         '''
         self.assert_refused(src, "hazard npc_target", anchor="if c:")
 
+    def test_a_hazard_through_a_closure_chain_is_refused(self) -> None:
+        """A closure that a called closure calls reads the name too."""
+        src = """
+            import game
+
+
+            def run(c):
+                npc_target = "a"
+
+                def resolution():
+                    return npc_target
+
+                def finish_turn():
+                    return resolution()
+
+                def rejection():
+                    return finish_turn()
+
+                if c:
+                    npc_target = "b"
+                    seen = rejection()
+                return rejection()
+        """
+        self.assert_refused(src, "hazard npc_target", anchor="if c:")
+
     def test_more_than_five_outputs_is_refused(self):
         src = '''
             import game
@@ -1097,8 +1122,9 @@ class TurnExitsLiftTests(unittest.TestCase):
                          "_dpt_run_without_action_id", "_dpt_stand_down", "_dpt_surrendered_spell_question",
                          "_dpt_validate_combat_request",
                          # K16 (D-530 a): cut with the class C tool, each proven by cut_check CHANGED 0
-                         "_dpt_if_combat_action_is", "_dpt_if_combat_action_is_4", "_dpt_if_held_for_is",
-                         "_dpt_if_read_is_not", "_dpt_try"}
+                         "_dpt_front_gate_unless_done", "_dpt_say_without_combat_action",
+                         "_dpt_standing_offer_held_coin", "_dpt_economic_read_offer",
+                         "_dpt_body_with_walk_off"}
 
     def test_procedural_entity_ids_reads_the_world_it_is_given(self):
         import game

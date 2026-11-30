@@ -423,7 +423,7 @@ def _dpt_front_gate(*, front, interaction_mode, player_input, target_id):
     return game._thread_gate(player_input, target_id, interaction_mode, front=front)
 
 
-def _dpt_if_combat_action_is(*, action_id, check_evidence, check_feature, combat_action, front, gate, interaction_mode, messages, player_input, scene_plan, session_id, target_id):
+def _dpt_front_gate_unless_done(*, action_id, check_evidence, check_feature, combat_action, front, gate, interaction_mode, messages, player_input, scene_plan, session_id, target_id):
     if (combat_action is None and not getattr(game._session(), "_thread_gate_done", False)
             and not getattr(game._session(), "_front_strike", None)):  # a blow stood behind is no answer to an offer
         with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):
@@ -462,7 +462,7 @@ def _dpt_if_combat_action_is(*, action_id, check_evidence, check_feature, combat
     return game._TurnOutputs((gate, interaction_mode, target_id))
 
 
-def _dpt_if_read_is_not(*, action_id, confessed, interaction_mode, player_input, read, session_id, target_id):
+def _dpt_economic_read_offer(*, action_id, confessed, interaction_mode, player_input, read, session_id, target_id):
     if read is not None and read.get("kind") == "economic":
         economic_result = None
         if not confessed:
@@ -476,7 +476,7 @@ def _dpt_if_read_is_not(*, action_id, confessed, interaction_mode, player_input,
     return game._TurnOutputs((interaction_mode, read, target_id))
 
 
-def _dpt_if_combat_action_is_4(*, action_id, check_evidence, check_feature, combat_action, interaction_mode, messages, player_input, scene_plan, session_id, target_id):
+def _dpt_say_without_combat_action(*, action_id, check_evidence, check_feature, combat_action, interaction_mode, messages, player_input, scene_plan, session_id, target_id):
     if combat_action is None and interaction_mode in {"say", "ask_dm"}:
         _exit = game._dpt_natural_inventory_query(interaction_mode=interaction_mode, player_input=player_input)
         if _exit is not game._TURN_FALL_THROUGH:
@@ -490,7 +490,7 @@ def _dpt_if_combat_action_is_4(*, action_id, check_evidence, check_feature, comb
     return game._TURN_FALL_THROUGH
 
 
-def _dpt_try(*, action_id, check_evidence, check_feature, interaction_mode, messages, player_input, scene_plan, session_id, target_id):
+def _dpt_body_with_walk_off(*, action_id, check_evidence, check_feature, interaction_mode, messages, player_input, scene_plan, session_id, target_id):
     try:
         result = game._dispatch_turn_body(player_input, messages, target_id, scene_plan, interaction_mode, action_id,
                                      session_id, check_feature, check_evidence)
@@ -501,7 +501,7 @@ def _dpt_try(*, action_id, check_evidence, check_feature, interaction_mode, mess
     return result, walk
 
 
-def _dpt_if_held_for_is(*, action_id, held_for, session_id):
+def _dpt_standing_offer_held_coin(*, action_id, held_for, session_id):
     if held_for is not None:
         import bold_acts
         with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):

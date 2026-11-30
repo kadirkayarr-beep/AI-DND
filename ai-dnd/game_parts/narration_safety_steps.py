@@ -539,7 +539,7 @@ def _nsd_allowed_names_normalize(*, npc_target, target_name):
     return allowed_names
 
 
-def _nsd_for_match_in_second(*, agency_prefixes, input_verb_stems, npc_name_question, observe_result, player_action_text, reject, second_person_verb, spoken_start, text, travel_prefixes, travel_result):
+def _nsd_reject_invented_player_act(*, agency_prefixes, input_verb_stems, npc_name_question, observe_result, player_action_text, reject, second_person_verb, spoken_start, text, travel_prefixes, travel_result):
     for match in second_person_verb.finditer(player_action_text):
         if game._normalize_turkish_typos(match.group(1)) in input_verb_stems:
             continue
@@ -604,7 +604,7 @@ def _nsd_for_match_in_second(*, agency_prefixes, input_verb_stems, npc_name_ques
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_npc_in_world(*, current_location, npc_target, reject, text, world_state):
+def _nsd_npc_elsewhere_late(*, current_location, npc_target, reject, text, world_state):
     # A registered NPC at another location cannot appear, speak, or approach
     # in the current scene merely because the model remembers the name.
     for npc in world_state.get("npcs", []):
@@ -645,7 +645,7 @@ def _nsd_for_npc_in_world(*, current_location, npc_target, reject, text, world_s
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_npc_in_world_4_1(*, current_location, npc_target, reject, text, world_state):
+def _nsd_npc_elsewhere_early(*, current_location, npc_target, reject, text, world_state):
     for npc in world_state.get("npcs", []):
         npc_location = npc.get("location")
         npc_name = str(npc.get("name", "")).strip()
@@ -682,7 +682,7 @@ def _nsd_for_npc_in_world_4_1(*, current_location, npc_target, reject, text, wor
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_if_character_name_matches(*, action_result, character_name_matches, reject, spoken_start, text, world_state):
+def _nsd_check_player_name_in_text(*, action_result, character_name_matches, reject, spoken_start, text, world_state):
     if character_name_matches:
         travel_result = (
             action_result.get("action") == "travel"
@@ -713,7 +713,7 @@ def _nsd_if_character_name_matches(*, action_result, character_name_matches, rej
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_pattern_in_name(*, action_result, entity_narration, entity_scan, known_place_forms, known_places, name_patterns, registered_name_tokens, registered_names, reject_entity, world_state):
+def _nsd_reject_unregistered_entity(*, action_result, entity_narration, entity_scan, known_place_forms, known_places, name_patterns, registered_name_tokens, registered_names, reject_entity, world_state):
     for pattern in name_patterns:
         for match in re.finditer(pattern, entity_scan):
             quote_prefix = entity_narration[:match.start()].rstrip()
@@ -743,7 +743,7 @@ def _nsd_for_pattern_in_name(*, action_result, entity_narration, entity_scan, kn
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_if_action_result_get(*, action_result, reject, text):
+def _nsd_check_dialogue_result(*, action_result, reject, text):
     if action_result.get("action") == "dialogue":
         # Dialogue is not an authoritative item/door action. Unrelated state
         # changes in the same turn cannot authorize a claimed transfer or
@@ -769,7 +769,7 @@ def _nsd_if_action_result_get(*, action_result, reject, text):
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_location_id_location(*, arrival_sentences, completed_player_arrival, current_location, reject, world_state):
+def _nsd_reject_arrival_elsewhere(*, arrival_sentences, completed_player_arrival, current_location, reject, world_state):
     for location_id, location in world_state.get("locations", {}).items():
         if location_id == current_location:
             continue
@@ -793,7 +793,7 @@ def _nsd_for_location_id_location(*, arrival_sentences, completed_player_arrival
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_npc_in_world_9_1(*, action_result, attributed_speech, narration, npc_speech_boundary, npc_target, reject, world_state):
+def _nsd_reject_hidden_npc_identity(*, action_result, attributed_speech, narration, npc_speech_boundary, npc_target, reject, world_state):
     for npc in world_state.get("npcs", []):
         if not isinstance(npc, dict):
             continue
@@ -816,7 +816,7 @@ def _nsd_for_npc_in_world_9_1(*, action_result, attributed_speech, narration, np
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_sitting_in_re(*, action_result, npc_speech_boundary, reject, spoken_start, text):
+def _nsd_reject_unbacked_sitting(*, action_result, npc_speech_boundary, reject, spoken_start, text):
     for sitting in re.finditer(r"\bbirlikte\s+(otur\w*)\b", text):
         if (
             isinstance(action_result, dict)
@@ -836,7 +836,7 @@ def _nsd_for_sitting_in_re(*, action_result, npc_speech_boundary, reject, spoken
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_other_npc_in(*, reject, target_id, text, world_state):
+def _nsd_reject_other_speaker(*, reject, target_id, text, world_state):
     for other_npc in world_state.get("npcs", []):
         if not isinstance(other_npc, dict):
             continue
@@ -854,7 +854,7 @@ def _nsd_for_other_npc_in(*, reject, target_id, text, world_state):
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_reason_code_pattern(*, is_verified_attack_damage_claim, pre_agency_claims, reject, text):
+def _nsd_reject_pre_agency_claim(*, is_verified_attack_damage_claim, pre_agency_claims, reject, text):
     for reason_code, pattern in pre_agency_claims:
         claims = (
             list(re.finditer(pattern, text))
@@ -871,7 +871,7 @@ def _nsd_for_reason_code_pattern(*, is_verified_attack_damage_claim, pre_agency_
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_reason_code_pattern_14_1(*, hard_claims, is_verified_attack_damage_claim, reject, text):
+def _nsd_reject_hard_claim(*, hard_claims, is_verified_attack_damage_claim, reject, text):
     for reason_code, pattern in hard_claims:
         claims = (
             list(re.finditer(pattern, text))
@@ -888,7 +888,7 @@ def _nsd_for_reason_code_pattern_14_1(*, hard_claims, is_verified_attack_damage_
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_transfer_claim_in(*, action_result, reject, text, unsupported_transfer):
+def _nsd_reject_given_claim(*, action_result, reject, text, unsupported_transfer):
     for transfer_claim in unsupported_transfer.finditer(text):
         if game._is_explicitly_negated_transfer(transfer_claim, text):
             continue
@@ -904,7 +904,7 @@ def _nsd_for_transfer_claim_in(*, action_result, reject, text, unsupported_trans
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_npc_in_world_16_1(*, reject, text, world_state):
+def _nsd_reject_defeated_npc_rise(*, reject, text, world_state):
     for npc in world_state.get("npcs", []):
         defeated = (
             npc.get("combat_status") in {"unconscious", "defeated", "dead"}
@@ -920,7 +920,7 @@ def _nsd_for_npc_in_world_16_1(*, reject, text, world_state):
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_if_action_result_get_17_1(*, action_result, attack_claims_assessed, attack_fact_packet, narration, reject):
+def _nsd_check_attack_result(*, action_result, attack_claims_assessed, attack_fact_packet, narration, reject):
     if action_result.get("action") == "attack":
         # Same facts as the deterministic combat sentence, not the same words.
         import narration_claims
@@ -935,7 +935,7 @@ def _nsd_if_action_result_get_17_1(*, action_result, attack_claims_assessed, att
     return game._TurnOutputs((attack_claims_assessed, attack_fact_packet))
 
 
-def _nsd_for_word_in_re(*, agency_prefixes, input_text, input_verb_stems, input_verb_suffixes):
+def _nsd_collect_input_verb_stems(*, agency_prefixes, input_text, input_verb_stems, input_verb_suffixes):
     for word in re.findall(
         r"[a-zçğıöşü]+", game._normalize_turkish_typos(input_text)
     ):
@@ -948,7 +948,7 @@ def _nsd_for_word_in_re(*, agency_prefixes, input_text, input_verb_stems, input_
                 break
 
 
-def _nsd_for_first_person_identity(*, first_person_identities, npc_speech_boundary, npc_target, reject, target_name):
+def _nsd_reject_wrong_first_person(*, first_person_identities, npc_speech_boundary, npc_target, reject, target_name):
     for first_person_identity in first_person_identities:
         claimed_name = first_person_identity.group(1)
         allowed_names = game._nsd_allowed_names_normalize(npc_target=npc_target, target_name=target_name)
@@ -960,7 +960,7 @@ def _nsd_for_first_person_identity(*, first_person_identities, npc_speech_bounda
     return game._TURN_FALL_THROUGH
 
 
-def _nsd_for_other_npc_in_21_1(*, other_disclosed_names, target_id, world_state):
+def _nsd_collect_other_npc_names(*, other_disclosed_names, target_id, world_state):
     for other_npc in world_state.get("npcs", []):
         if not isinstance(other_npc, dict) or other_npc.get("id") == target_id:
             continue
@@ -971,7 +971,7 @@ def _nsd_for_other_npc_in_21_1(*, other_disclosed_names, target_id, world_state)
                     other_disclosed_names.add(disclosed.casefold())
 
 
-def _nsd_if_npc_target(*, normalized_action_text, npc_name_question, npc_target):
+def _nsd_npc_name_question(*, normalized_action_text, npc_name_question, npc_target):
     if npc_target:
         npc_name = game._normalize_turkish_typos(
             living_world.public_npc_name(npc_target).casefold()
@@ -983,7 +983,7 @@ def _nsd_if_npc_target(*, normalized_action_text, npc_name_question, npc_target)
     return npc_name_question
 
 
-def _nsd_for_transfer_claim_in_24_1(*, action_result, inventory_transfer, reject, text):
+def _nsd_reject_inventory_transfer(*, action_result, inventory_transfer, reject, text):
     for transfer_claim in inventory_transfer.finditer(text):
         if game._is_explicitly_negated_transfer(transfer_claim, text):
             continue

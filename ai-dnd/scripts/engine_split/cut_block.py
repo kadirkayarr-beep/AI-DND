@@ -496,6 +496,17 @@ def _has_return(node) -> bool:
     return any(_has_return(c) for c in ast.iter_child_nodes(node))
 
 
+def _called_closures(nested: dict[str, set[str]], loads: set[str]) -> set[str]:
+    """Return the nested defs the loads call, and those they call in turn."""
+    reached, todo = set(), [k for k in loads if k in nested]
+    while todo:
+        k = todo.pop()
+        if k not in reached:
+            reached.add(k)
+            todo.extend(f for f in nested[k] if f in nested)
+    return reached
+
+
 def analyse(text: str, chain, st) -> dict:
     """Class, parameters and outputs of the block `st` inside chain[-1]; raises MoveRefused."""
     fn = chain[-1]
@@ -545,7 +556,7 @@ def analyse(text: str, chain, st) -> dict:
         raise MoveRefused(f"closure output {' '.join(closures)}: a def/lambda made in the block and used after it")
     if len(outputs) > MAX_OUTPUTS:
         raise MoveRefused(f"{len(outputs)} outputs (more than {MAX_OUTPUTS})")
-    called = [k for k in block_scan.loads if k in nested]
+    called = _called_closures(nested, block_scan.loads)
     hazard = sorted(block_scan.stores & set().union(*[nested[k] for k in called] or [set()]))
     if hazard:
         raise MoveRefused(f"hazard {' '.join(hazard)}")
