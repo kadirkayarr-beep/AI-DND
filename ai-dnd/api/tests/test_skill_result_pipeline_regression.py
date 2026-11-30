@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from api.tests.test_bounded_encounter import NativeBase
 from api.tests.test_stage10a_gameplay_repairs import city_session
+from api.tests.town_seed import seeded_manager
 
 
 class PersistedSkillReceiptProjectionTests(NativeBase):
@@ -53,10 +54,9 @@ class PersistedSkillReceiptProjectionTests(NativeBase):
         self.assertEqual(entry["skill_check_result"], result)
 
         self.assertEqual(self.client.post(f"/api/campaigns/{campaign_id}/save").status_code, 200)
-        from api.session_manager import SessionManager
         from api.persistence.campaign_store import CampaignStore
         from api.tests.auth_fixture import TEST_PLAYER
-        replacement = SessionManager(campaign_store=CampaignStore(
+        replacement = seeded_manager(campaign_store=CampaignStore(
             self.path, bound_principal=TEST_PLAYER))
         # Verify cold manager read rather than relying on the runtime's in-memory receipt.
         from api.auth import FixedAuthenticator
@@ -99,13 +99,12 @@ class PersistedSkillReceiptProjectionTests(NativeBase):
         self.assertEqual(detail.json()["history"][-1]["narration"], expected_narration)
         self.assertNotIn("skill_check_result", detail.json()["history"][-1])
 
-        from api.session_manager import SessionManager
         from api.persistence.campaign_store import CampaignStore
         from api.tests.auth_fixture import TEST_PLAYER
         from api.auth import FixedAuthenticator
         from api.main import create_app
         from fastapi.testclient import TestClient
-        cold = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        cold = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         with TestClient(create_app(session_manager=cold, ollama_adapter=self.adapter,
                                    authenticator=FixedAuthenticator(TEST_PLAYER))) as app:
             resumed = app.post(f"/api/campaigns/{campaign_id}/resume")

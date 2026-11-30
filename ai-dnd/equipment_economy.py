@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, NoReturn
 
+import purse_question
+import turn_close
 from game_errors import GameInputError
 from weapon_catalog import lookup
-
-COIN_VALUES = {"cp": 1, "sp": 10, "ep": 50, "gp": 100, "pp": 1000}
 
 # A refused counter trade tells the player in Turkish, as the shop panel does; the engine code stays in the outcome.
 _COUNTER_REFUSALS = {
@@ -760,8 +760,8 @@ def _natural_inventory_query(text):
     lowered = living_world.normalize_text(text)  # the owner types without the dots
     if re.search(r"\b(?:cantam|ustum|uzerim|yanim|cebim|kesem|kese)(?:da|de)\b.{0,12}\bne(?:ler)?\s+var\b", lowered):
         return True  # "çantamda ne var", "üstümde ne var bakayım", "kesede ne var"
-    if re.search(r"\b(?:cantam|kesem|cebim|heybem)(?:a|i|e)?\s+(?:bak|kontrol)\w*", lowered):
-        return True  # "çantama bakıyorum", "keseme bakıyorum"
+    if re.search(r"\b(?:cantam|kesem|cebim|heybem)(?:a|i|e)?\s+(?:bak|kontrol)\w*", lowered) or purse_question.asks(text):
+        return True  # "çantama bakıyorum", "keseme bakıyorum", D-611 "4 bakırım var mı?"
     if not re.search(r"\benvanter(?:im|imde|imi|ime|imin)\b", lowered):
         return False
     return bool(re.search(
@@ -799,9 +799,7 @@ def execute(session, text, *, advance_turn=True):
                 f"Envanterinde: {', '.join(item_names)}."
                 if item_names else "Envanterin boş."
             )
-            wallet = candidate.get("currency", {}).get("player")
-            if wallet:
-                narration += f" Kesende {wallet // 100} altın {wallet % 100} bakır var."
+            narration = purse_question.told(narration, candidate.get("currency", {}).get("player"), text)
         if tokens[1] == "list":
             import item_use
             note = item_use.ammo_note(candidate)
@@ -827,7 +825,7 @@ def execute(session, text, *, advance_turn=True):
         # After the card's restore: a two-handed weapon taken in hand put the shield down (a refused card wrote nothing).
         gear.settle_shield(world, session.character)
         if advance_turn and tokens[1] != "list":
-            world["flags"]["turn_index"] = world["flags"].get("turn_index", 0) + 1
+            turn_close.advance(world)
         success = True
     except _CardNotPrepared:
         success = False

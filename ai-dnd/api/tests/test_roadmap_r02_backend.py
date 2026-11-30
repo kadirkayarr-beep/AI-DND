@@ -20,11 +20,11 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
 from dialogue_runtime import DialogueProviderError
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8560
 
@@ -33,7 +33,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.store = CampaignStore(Path(self.temporary_directory.name) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(session_manager=self.manager, ollama_adapter=adapter,
@@ -137,7 +137,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
         first = await self.turn(body)
         self.assertEqual(first.status_code, 200, first.text)
         # A restart or a second process has no client lock and no in-memory state: it resumes the campaign into a new session (NOT a model of re-login or another principal).
-        reloaded = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        reloaded = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         resumed_id, *_ = reloaded.resume_campaign(self.created["campaign_id"])
         resumed_session = reloaded.get(resumed_id).game_session
         resumed_calls = []
@@ -243,6 +243,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json()["detail"]["code"], "session_restore_failed")
         self.assertNotIn("not_applied", response.json()["detail"], "if the rollback itself failed nothing can be claimed")
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_rolled_back_persistence_failure_stays_unresolved_and_retries_with_the_same_id(self):
         body = self.fresh_body()
         with patch.object(self.manager, "autosave_turn", side_effect=RuntimeError("disk")):
@@ -262,6 +263,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
         fresh = await self.turn(self.fresh_body())
         self.assertEqual(fresh.status_code, 200, fresh.text)
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_persistence_failure_after_the_receipt_committed_makes_no_never_applied_claim(self):
         body = self.fresh_body()
         real_autosave = self.manager.autosave_turn
@@ -278,6 +280,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("not_applied", failed.json()["detail"], "a stored receipt means it may well have been applied")
         self.assertEqual((await self.status(body["action_id"])).json()["state"], "applied")
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_an_uncertain_persistence_failure_is_closed_only_by_the_players_server_proven_abandon(self):
         body = self.fresh_body()
         with patch.object(self.manager, "autosave_turn", side_effect=RuntimeError("disk")):
@@ -431,7 +434,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
     # --- the refusal record must be as durable as a receipt: restart, a new session record, a late arrival ---
 
     async def resumed_app(self):
-        reloaded = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        reloaded = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         resumed_id, *_ = reloaded.resume_campaign(self.created["campaign_id"])
         resumed_session = reloaded.get(resumed_id).game_session
         calls = []

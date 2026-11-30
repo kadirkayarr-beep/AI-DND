@@ -10,6 +10,8 @@ from api.tests import test_campaign_api as api
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.auth_fixture import TEST_PLAYER
 from api.persistence.campaign_models import CampaignStorageError
+from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 
 class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
@@ -87,7 +89,7 @@ class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
         expected_history = detail.json()["history"]
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        manager = api.SessionManager(campaign_store=self.store)
+        manager = seeded_manager(campaign_store=self.store)
         app = api.create_app(session_manager=manager, ollama_adapter=api.AuthenticatedOllamaAdapter(client),
                              authenticator=api.FixedAuthenticator(TEST_PLAYER))
         async with api.httpx.AsyncClient(transport=api.httpx.ASGITransport(app=app), base_url="http://test") as http:
@@ -106,7 +108,7 @@ class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
         campaign_id = self.manager.get(sid).campaign_id
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        manager = api.SessionManager(campaign_store=self.store)
+        manager = seeded_manager(campaign_store=self.store)
         app = api.create_app(session_manager=manager, ollama_adapter=api.AuthenticatedOllamaAdapter(client),
                              authenticator=api.FixedAuthenticator(TEST_PLAYER))
         async with api.httpx.AsyncClient(transport=api.httpx.ASGITransport(app=app), base_url="http://test") as http:
@@ -156,6 +158,7 @@ class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(self.pairs(session_b, npc_b)[0]["npc"], response.json()["narration"])
         self.assertIsNot(session_a.world_state["npc_speech_log"], session_b.world_state["npc_speech_log"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_native_pair_save_failure_rolls_back_before_retry(self):
         _, sid, session, url, npc = await self.campaign_with_npc()
         client = speech.ScriptedNpcSpeechClient()

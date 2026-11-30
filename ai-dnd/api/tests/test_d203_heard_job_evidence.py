@@ -12,12 +12,11 @@ from unittest.mock import patch
 
 import adventure.transitions as adventure_transitions
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as campaign_fixtures
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import create_city_with_locked_tavern
 from api.tests.test_species_action_quest_evidence import _stage_radiant_bounty
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 QUEST_ID = "adv.d105-bounty"
 
@@ -61,7 +60,7 @@ class HeardJobEvidenceTests(unittest.IsolatedAsyncioTestCase):
         return campaign, record, session, purse, xp_before
 
     def resumed_world(self, campaign):
-        resumed = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        resumed = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _session_id, record, *_rest = resumed.resume_campaign(campaign["campaign_id"])
         return record.game_session.world_state
 

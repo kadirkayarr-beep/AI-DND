@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {before,after,test} from 'node:test';
 import path from 'node:path';
 let vite,ui;
-before(async()=>{process.env.PORT||='4184';process.env.BASE_PATH||='/';const {createServer}=await import('vite');vite=await createServer({configFile:path.join(process.cwd(),'vite.config.ts'),server:{middlewareMode:true},appType:'custom',logLevel:'silent',plugins:[{name:'font-test-surface',enforce:'pre',transform(code,id){if(id.replaceAll('\\','/').endsWith('/src/pages/game/world-panels.tsx'))return code+'\nexport {LeftColumn as TestLeftColumn};';}}]});ui=await vite.ssrLoadModule('/src/components/spellcasting-panel.tsx');});
+before(async()=>{process.env.PORT||='4184';process.env.BASE_PATH||='/';const {createServer}=await import('vite');vite=await createServer({configFile:path.join(process.cwd(),'vite.config.ts'),server:{middlewareMode:true},appType:'custom',logLevel:'silent',plugins:[{name:'font-test-surface',enforce:'pre',transform(code,id){if(id.replaceAll('\\','/').endsWith('/src/pages/game/world-panels.tsx'))return code+'\nexport {LeftColumn as TestLeftColumn};';}}]});ui=await vite.ssrLoadModule('/src/components/spell-slot-conversion-choice.tsx');});
 after(async()=>await vite?.close());
 function nodes(e){return Array.isArray(e)?e.flatMap(nodes):e&&typeof e==='object'?[e,...nodes(e.props?.children)]:[];}
 const casting={cantrips:[],prepared:[],slots:{1:2,2:1},slot_turn:null,sorcery_points:{current:0,max:3},convert_spell_slot:{options:[{slot_level:1,points_gained:1,available:true,reason:null},{slot_level:2,points_gained:2,available:true,reason:null}]}};
@@ -23,7 +23,7 @@ test('conversion draft drops selected slot across account/campaign/turn/source l
 
 test('actual conversion wrapper clears draft on source/pending/scope changes without restoring previous slot',async()=>{
  const {readFile}=await import('node:fs/promises');const {default:ts}=await import('typescript');const {default:vm}=await import('node:vm');
- const source=await readFile(new URL('../src/components/spell-slot-conversion.tsx',import.meta.url),'utf8');const ast=ts.createSourceFile('conversion.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+ const source=(await readFile(new URL('../src/components/spell-slot-conversion-choice.tsx',import.meta.url),'utf8'))+(await readFile(new URL('../src/components/spell-slot-conversion.tsx',import.meta.url),'utf8'));const ast=ts.createSourceFile('conversion.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  const functions=['conversionOptions','createConversionDraft','SpellSlotConversionControl'].map(name=>ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name).getText(ast).replace(/^export /,''));
  const code=ts.transpileModule(functions.join('\n')+'\nglobalThis.Control=SpellSlotConversionControl;',{compilerOptions:{target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText;
  const slots=[];let index=0;const env={SpellSlotConversionChoice:'Choice',React:{createElement:(type,props,...children)=>({type,props:{...props,children}})},useRef:value=>{const i=index++;return slots[i]??={current:value};},useState:value=>{const i=index++;slots[i]??=value;return[slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];}};

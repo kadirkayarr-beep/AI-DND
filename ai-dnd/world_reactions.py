@@ -59,8 +59,6 @@ _LET_GO = "{who} bir süre yüzüne bakıyor, sonra başını sallıyor. “Peki
 _RESISTED ="{who} silahını çekiyor. “Yeter. Sözle gelmiyorsan zorla götürürüm.”"
 _GOT_AWAY = "Arkandan bağırışlar yükseliyor ama {who} izini kaybediyor; şimdilik sıyrıldın."
 _CAUGHT_UP = "{who} arkandan yetişip yolunu kesiyor, silahı elinde. “Kaçamazsın!”"
-_TOOK_THE_BRIBE = "{who} parayı avucunda tartıp cebine atıyor. “Seni görmedim.” Arkasını dönüp gidiyor; {amount} bakır kesenden çıktı."
-_REFUSED_THE_BRIBE = "{who} elini itiyor. “Beni satın alamazsın. Karakola, dedim.”"
 _TAKEN_IN = "{who} seni karakola götürüyor. Geceyi demir parmaklıklar ardında geçiriyorsun; sabah {fine} bakır ceza kesilip salıveriliyorsun."
 FINE_CP = 500
 # The arrest said what it wants: hands up, weapon down, walk along. A reading of giving up stands on these words.

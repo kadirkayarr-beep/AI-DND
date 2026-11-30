@@ -1,7 +1,6 @@
 import { nameLang, trName } from '@/lib/tr-names';
 import { term, termTitle } from '@/lib/tr-terms';
 import { SpellSlotConversionControl } from './spell-slot-conversion';
-export { SpellSlotConversionChoice, createConversionDraft } from './spell-slot-conversion';
 import type { CombatActionInput, GameState, SpellPrepareViewResponse } from '@workspace/api-client-react';
 import { WINDOW_SHORT } from '@/lib/spell-preparation';
 import { spellLabel } from '@/lib/spell-names';

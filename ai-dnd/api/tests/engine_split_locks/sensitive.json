@@ -48,6 +48,18 @@
     "_dm_user_prompt": [
       "money"
     ],
+    "_dpt_answer_after_gate": [
+      "money"
+    ],
+    "_dpt_economic_read_offer": [
+      "money"
+    ],
+    "_dpt_front_gate_unless_done": [
+      "money"
+    ],
+    "_dpt_standing_offer_held_coin": [
+      "money"
+    ],
     "_economic_listing": [
       "money"
     ],

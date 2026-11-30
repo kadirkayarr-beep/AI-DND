@@ -17,6 +17,7 @@ import grounded_action
 import scheduled_events
 from api.persistence.campaign_models import CampaignStaleError, CampaignStorageError
 from api.tests import test_campaign_api as fixtures
+from api.tests.expected_logs import expects_error_logs
 from api.tests.test_incident_gate_a import CAMPAIGN, _envelope, _world
 from incidents import attempts
 
@@ -74,6 +75,7 @@ class SceneTransactionContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(conflict.json()["detail"]["code"], "action_id_conflict")
         self.assertEqual([mark["text"] for mark in self.marks(created["session_id"], table["id"])], ["eski iz"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_unhandled_precommit_failure_restores_candidate(self):
         created, table = await self.prepared()
         action_id = str(uuid4())
@@ -95,6 +97,7 @@ class SceneTransactionContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(again.status_code, 200, again.text)
         self.assertEqual(len(self.marks(created["session_id"], table["id"])), 1)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_uncertain_commit_checks_receipt_before_reexecution(self):
         created, table = await self.prepared()
         action_id = str(uuid4())

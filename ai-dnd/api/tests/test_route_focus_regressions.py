@@ -2,9 +2,10 @@
 import copy,json,uuid,unittest
 from unittest.mock import patch
 from api.tests import test_campaign_api as api
-from api.tests.test_local_person_persistence import LocalPersonModel
+from api.tests.turn_model_doubles import LocalPersonModel
 import local_dialogue
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED=2801  # a new campaign's town (its people too) comes from its id; unpinned, a seeded person could join the people list
 
@@ -53,7 +54,6 @@ class RouteFocusRegressionTests(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(row['before']['location'],row['after']['location']);self.assertEqual(row['before']['inventory'],row['after']['inventory']);self.assertEqual(row['before']['rng'],row['after']['rng'])
  async def replay_cold(self,body,original):
   from api.tests.auth_fixture import TEST_PLAYER
-  from api.session_manager import SessionManager
   from api.main import create_app
   from api.auth import FixedAuthenticator
   from api.ollama_adapter import AuthenticatedOllamaAdapter
@@ -61,7 +61,7 @@ class RouteFocusRegressionTests(unittest.IsolatedAsyncioTestCase):
   sid=self.url.split('/')[-2];cid=self.manager.get(sid).campaign_id
   before=copy.deepcopy(self.session.serialize_game_state());calls=len(self.client.calls)
   save=await self.http.post(f'/api/game/campaigns/{cid}/save');self.assertEqual(save.status_code,200,save.text)
-  manager=SessionManager(campaign_store=self.store);app=create_app(session_manager=manager,ollama_adapter=AuthenticatedOllamaAdapter(self.client),authenticator=FixedAuthenticator(TEST_PLAYER))
+  manager=seeded_manager(campaign_store=self.store);app=create_app(session_manager=manager,ollama_adapter=AuthenticatedOllamaAdapter(self.client),authenticator=FixedAuthenticator(TEST_PLAYER))
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as http:
    resumed=await http.post(f'/api/game/campaigns/{cid}/resume');self.assertEqual(resumed.status_code,200,resumed.text)
    fresh=manager.get(resumed.json()['session_id']).game_session
@@ -79,6 +79,7 @@ class RouteFocusRegressionTests(unittest.IsolatedAsyncioTestCase):
   r,b=await self.ok(text,mode='say',kind='search');self.assertEqual(r.json()['turn_outcome']['status'],'created_local_person');self.assertEqual(len(self.session.world_state['npcs']),2);self.assertEqual(self.rows[-1]['chat_calls'],1);self.unchanged(self.rows[-1])
   r,b=await self.ok(text,mode='say',kind='search');self.assertEqual(r.json()['turn_outcome']['status'],'reused_local_person');self.assertEqual(len(self.session.world_state['npcs']),2);self.assertEqual(self.rows[-1]['chat_calls'],1)
   await self.replay_cold(b,r)
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_empty_search_save_failure_retry_one_person(self):
   from api.persistence.campaign_models import CampaignStorageError
   await self.prepare();self.session.world_state['npcs']=[]
@@ -109,6 +110,7 @@ class RouteFocusRegressionTests(unittest.IsolatedAsyncioTestCase):
  async def test_end_clears_focus_reopen(self):
   await self.purpose();r,b=await self.ok('Konuşmayı bitiriyorum.');self.assertFalse(r.json()['state']['conversation']['active']);self.assertEqual(self.rows[-1]['chat_calls'],0);self.assertIsNone(self.snap()['conversation_focus']);await self.replay_cold(b,r)
   r,b=await self.ok('Marek ile konuşmak istiyorum.',target=self.npc['id']);self.assertTrue(r.json()['state']['conversation']['active']);self.assertIsNone(self.snap()['conversation_focus'])
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_rejected_wrong_speaker_and_save_failure_preserve_focus(self):
   from api.tests.test_experimental_npc_dialogue import ScriptedNpcSpeechClient
   from api.persistence.campaign_models import CampaignStorageError

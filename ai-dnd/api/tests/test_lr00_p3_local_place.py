@@ -18,12 +18,11 @@ import local_places
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
 from api.auth import FixedAuthenticator
 from api.tests.test_campaign_api import FakeOllamaClient
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 # A fixed town: a new campaign seeds its work and places from its id, so a random id gave a random town.
 TOWN_SEED = 100
@@ -127,7 +126,7 @@ class LocalPlacePilotTests(unittest.IsolatedAsyncioTestCase):
         place = self.place_of_kind("smithy")
         person_id = local_places.resident_of(self.world(), place["id"])["id"]
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),

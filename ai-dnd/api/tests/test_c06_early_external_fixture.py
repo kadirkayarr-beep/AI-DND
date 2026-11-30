@@ -9,13 +9,13 @@ from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.c06_early_external_fixture_runtime import _seed_early_advancement
+from api.tests.town_seed import seeded_manager
 
 class ExternalEarlyFixtureTests(unittest.IsolatedAsyncioTestCase):
     async def test_two_real_seed_campaigns_queued_choices_noncasting_confirm_and_restart(self):
         with tempfile.TemporaryDirectory() as directory:
-            root=Path(directory);store=CampaignStore(root/'campaigns.sqlite3',bound_principal=TEST_PLAYER);manager=SessionManager(campaign_store=store)
+            root=Path(directory);store=CampaignStore(root/'campaigns.sqlite3',bound_principal=TEST_PLAYER);manager=seeded_manager(campaign_store=store)
             try:seed=_seed_early_advancement(manager,store,root)
             except Exception as error:self.fail(f'Actual early seed must pass before sockets: {type(error).__name__}: {error}')
             self.assertEqual(len(manager.list_campaigns()),2)
@@ -43,7 +43,7 @@ class ExternalEarlyFixtureTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((c['level'],c['progression_level'],c['xp'],c['max_hp'],c['current_hp']),(2,2,300,23,23));self.assertNotIn('spellcasting_v1',manager.get(bid).game_session.world_state)
                 self.assertEqual((await client.post(url,json=request)).json(),response.json());self.assertEqual((await client.post(f'/api/game/campaigns/{barb}/save')).status_code,200)
                 self.assertIsNone(app.state.ollama_adapter)
-            fresh_store=CampaignStore(store.path,bound_principal=TEST_PLAYER);fresh=SessionManager(campaign_store=fresh_store)
+            fresh_store=CampaignStore(store.path,bound_principal=TEST_PLAYER);fresh=seeded_manager(campaign_store=fresh_store)
             for campaign,level,xp,maximum in [(sorc,3,900,20),(barb,2,300,23)]:
                 _,record,*_=fresh.resume_campaign(campaign);c=record.game_session.character;self.assertEqual((c['progression_level'],c['xp'],c['max_hp']),(level,xp,maximum))
                 if campaign==barb:self.assertNotIn('spellcasting_v1',record.game_session.world_state)

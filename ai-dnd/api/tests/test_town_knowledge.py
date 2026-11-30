@@ -21,11 +21,10 @@ import town_rumours
 import world_threads
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.test_world_threads import city
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 
 AuthenticatedOllamaAdapter = test_campaign_api.AuthenticatedOllamaAdapter
@@ -303,7 +302,7 @@ class ThroughTheRealTurn(unittest.IsolatedAsyncioTestCase):
     async def resume_in_a_new_process(self):
         campaign_id = self.manager.get(self.session_id).campaign_id
         store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         app = create_app(session_manager=manager,
                          ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
                          authenticator=FixedAuthenticator(TEST_PLAYER))

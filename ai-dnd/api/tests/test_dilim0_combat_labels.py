@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.c10_reckless_external_fixture_runtime import _seed_reckless_attack
+from api.tests.town_seed import seeded_manager
 from combat_lifecycle import CombatRequestError
 
 ACTION_ID = "6f1c2a3e-1b2c-4d3e-8f4a-5b6c7d8e9f01"  # one fixed uuid4 for both runs
@@ -21,7 +21,7 @@ class TheSentenceIsALabel(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
         store = CampaignStore(root / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         self.seed = _seed_reckless_attack(manager, store, root)  # player's turn, Commoner at 5 ft
         self.session_id, record, *_ = manager.resume_campaign(self.seed["campaign_id"])
         self.session = record.game_session

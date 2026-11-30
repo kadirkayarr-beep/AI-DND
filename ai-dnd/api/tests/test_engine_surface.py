@@ -12,7 +12,7 @@ import sys
 import tempfile
 import types
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -90,6 +90,47 @@ class SurfaceTests(unittest.TestCase):
         # exact equality as before; the message is diff_rule's lines (every missing, new and changed name)
         if live != self.golden:
             self.fail("\n".join(diff_rule(self.golden, live, moved=set())) or "the surface differs from surface.json")
+
+    def test_environment_only_entries_have_one_platform_independent_form(self) -> None:
+        """D-668: the lock text must not depend on the OS or on the Python version."""
+        posix, windows = PurePosixPath("x"), PureWindowsPath("x")
+        fake = types.ModuleType("fake_engine")
+        vars(fake).update(
+            posix_data=posix,
+            windows_data=windows,
+            path_class=PurePosixPath,  # Python 3.13 says 'pathlib._local'
+            with_posix_default=lambda save_path=posix: save_path,
+            with_windows_default=lambda save_path=windows: save_path,
+            field_like=lambda *, default=1, doc=None: (default, doc),  # 3.14 `doc`
+        )
+        vars(fake)["field_like"].__module__ = "dataclasses"
+        live = snapshot(fake)
+        if live["posix_data"] != {"kind": "data", "type": "Path"}:
+            self.fail(f"posix_data: {live['posix_data']!r}")
+        if live["windows_data"] != {"kind": "data", "type": "Path"}:
+            self.fail(f"windows_data: {live['windows_data']!r}")
+        if live["path_class"]["module"] != "pathlib":
+            self.fail(f"path_class module: {live['path_class']['module']!r}")
+        for name in ("with_posix_default", "with_windows_default"):
+            if live[name]["signature"] != "(save_path=<Path>)":
+                self.fail(f"{name}: {live[name]['signature']!r}")
+        if live["field_like"]["signature"] != "(*, default=1)":
+            self.fail(f"field_like: {live['field_like']['signature']!r}")
+
+    def test_a_move_into_a_private_module_is_still_detected(self) -> None:
+        """D-668: only pathlib's private module is normalised, a move to `_x` is seen."""
+        fake = types.ModuleType("fake_engine")
+
+        def moved() -> None:
+            """Stand-in for an engine function moved to a private part module."""
+
+        moved.__module__ = "game_parts._hidden"
+        vars(fake).update(moved=moved, path_class=PurePosixPath)
+        live = snapshot(fake)
+        if live["moved"]["module"] != "game_parts._hidden":
+            self.fail(f"the private module was dropped: {live['moved']!r}")
+        if live["path_class"]["module"] != "pathlib":
+            self.fail(f"pathlib is not normalised: {live['path_class']!r}")
 
     def test_a_missing_re_export_is_named_in_the_failure(self):
         # D-351: the failure names the lost name (diff_rule lines), not a dict diff cut at maxDiff
@@ -311,7 +352,7 @@ class SurfaceTests(unittest.TestCase):
         def f(a=1, b="x", p=Path("/root/x"), fn=print, n=None): ...
         self.assertEqual(
             normal_signature(f),
-            f"(a=1, b='x', p=<{type(Path()).__name__}>, fn=<builtin_function_or_method>, n=None)",
+            "(a=1, b='x', p=<Path>, fn=<builtin_function_or_method>, n=None)",
         )
 
 

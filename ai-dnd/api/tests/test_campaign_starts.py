@@ -16,8 +16,7 @@ from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8080
 
@@ -99,7 +98,7 @@ class CampaignStartApiTests(unittest.IsolatedAsyncioTestCase):
         self.store = CampaignStore(
             Path(self.temporary_directory.name) / "campaigns.sqlite3"
         , bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         self.app = create_app(
             session_manager=self.manager,
             ollama_adapter=None,
@@ -165,7 +164,7 @@ class CampaignStartApiTests(unittest.IsolatedAsyncioTestCase):
             created["state"]["locations"]["fr:city:neverwinter"]["name"],
             "Neverwinter",
         )
-        restarted_manager = SessionManager(campaign_store=self.store)
+        restarted_manager = seeded_manager(campaign_store=self.store)
         _, resumed, _, _, _ = restarted_manager.resume_campaign(
             created["campaign_id"]
         )

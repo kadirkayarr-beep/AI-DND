@@ -16,13 +16,13 @@ import combat_lifecycle
 import exits
 import local_places
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.engine_sources import engine_source_files
 from api.tests.journeys.runner import REPEAT_SEED_STRIDE, SCENARIO_DIR, JourneyCase, describe_problems
 from api.tests.journeys.schema import _load_step, load_scenario
 from api.tests.test_house_door import stub_feature, stub_npc
 from incidents import sublocations
+from api.tests.town_seed import seeded_manager
 
 CITY = "fr:city:neverwinter"
 SIDE = "fr:city:neverwinter:side_street"
@@ -194,7 +194,7 @@ class ExitsTests(JourneyCase):
     async def test_old_save_without_a_side_street_loads_and_flees(self):
         await self.scene("09c_escape_start_scene", fight=True)
         campaign_id = self.manager.get(self.last_session_id).campaign_id
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         session_id, *_ = fresh.resume_campaign(campaign_id)
         session = fresh.get(session_id).game_session
         self.assertNotIn(SIDE, session.world_state["locations"])  # a 4572bfe3-shaped save: no side street

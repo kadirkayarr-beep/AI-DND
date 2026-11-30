@@ -31,6 +31,23 @@ from api import campaign_journal
 from api.tests.claim_race import racing_claims
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
+
+
+def campaign_rows(store: CampaignStore, campaign_id: str) -> dict[str, list[tuple]]:
+    """Read every stored row of one campaign, per table."""
+    with closing(store._connect()) as connection:
+        return {
+            table: [tuple(row) for row in connection.execute(
+                f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
+                (campaign_id,),
+            )]
+            for table in ("campaigns", "campaign_turn_actions",
+                          "campaign_history", "campaign_combat_history")
+        }
+
+
 class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
@@ -38,7 +55,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             Path(self.temporary_directory.name) / "campaigns.sqlite3",
             bound_principal=TEST_PLAYER,
         )
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = fixtures.AuthenticatedOllamaAdapter(fixtures.FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(
@@ -286,7 +303,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotEqual(damaged_receipt["response"], accepted.json())
 
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                     base_url="http://reload") as client:
@@ -563,7 +580,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(committed[-1].combat_history), 1)
 
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(
             session_manager=fresh,
             ollama_adapter=None,
@@ -583,15 +600,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                              original_receipt)
 
             def saved_rows():
-                with closing(fresh_store._connect()) as connection:
-                    return {
-                        table: [tuple(row) for row in connection.execute(
-                            f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                            (campaign_id,),
-                        )]
-                        for table in ("campaigns", "campaign_turn_actions",
-                                      "campaign_history", "campaign_combat_history")
-                    }
+                return campaign_rows(fresh_store, campaign_id)
 
             # Resume may mark the campaign played. Capture complete runtime and
             # raw persistence baselines only after that legitimate write.
@@ -766,7 +775,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((session.messages, session.world_metadata), auxiliary_before)
 
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                     base_url="http://reload") as client:
@@ -1242,8 +1251,8 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_independently_loaded_stale_save_cannot_overwrite_newer_truth(self):
         a = await self.create_campaign()
-        first = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
-        second = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        first = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        second = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, current, *_ = first.resume_campaign(a["campaign_id"])
         _, stale, *_ = second.resume_campaign(a["campaign_id"])
         current.game_session.character["current_hp"] -= 1
@@ -1271,7 +1280,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.snapshot(other), isolated)
 
         # Discard the first response as if lost; reconstruct without the old object.
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid, restored, *_ = fresh.resume_campaign(a["campaign_id"])
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         before = self.snapshot(restored)
@@ -1349,7 +1358,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                 )
 
                 fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-                fresh = SessionManager(campaign_store=fresh_store)
+                fresh = seeded_manager(campaign_store=fresh_store)
                 app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                             base_url="http://reload") as client:
@@ -1382,15 +1391,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     ))
 
                     def saved_rows():
-                        with closing(fresh_store._connect()) as connection:
-                            return {
-                                table: [tuple(row) for row in connection.execute(
-                                    f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                                    (campaign_id,),
-                                )]
-                                for table in ("campaigns", "campaign_turn_actions",
-                                              "campaign_history", "campaign_combat_history")
-                            }
+                        return campaign_rows(fresh_store, campaign_id)
 
                     before_rows = saved_rows()
                     with patch.object(restored.game_session, "run_player_turn",
@@ -1471,7 +1472,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                 )
 
                 fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-                fresh = SessionManager(campaign_store=fresh_store)
+                fresh = seeded_manager(campaign_store=fresh_store)
                 app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                             base_url="http://reload") as client:
@@ -1504,15 +1505,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     ))
 
                     def saved_rows():
-                        with closing(fresh_store._connect()) as connection:
-                            return {
-                                table: [tuple(row) for row in connection.execute(
-                                    f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                                    (campaign_id,),
-                                )]
-                                for table in ("campaigns", "campaign_turn_actions",
-                                              "campaign_history", "campaign_combat_history")
-                            }
+                        return campaign_rows(fresh_store, campaign_id)
 
                     before_rows = saved_rows()
                     event_url = (
@@ -1647,15 +1640,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             ))
 
             def saved_rows():
-                with closing(store._connect()) as connection:
-                    return {
-                        table: [tuple(row) for row in connection.execute(
-                            f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                            (campaign_id,),
-                        )]
-                        for table in ("campaigns", "campaign_turn_actions",
-                                      "campaign_history", "campaign_combat_history")
-                    }
+                return campaign_rows(store, campaign_id)
 
             rows = saved_rows()
             replay_expected = copy.deepcopy(expected)
@@ -1690,7 +1675,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
 
         await assert_replay(self.http, self.manager, self.store, record, created["session_id"])
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                     base_url="http://reload") as client:
@@ -1836,7 +1821,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
 
         await assert_replay(self.http, self.manager, self.store, record, created["session_id"])
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                     base_url="http://reload") as client:
@@ -1965,7 +1950,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.http, self.manager, self.store, record, created["session_id"], "before_resume",
         )
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                     base_url="http://reload") as client:
@@ -2013,7 +1998,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(record.journal["notable_events"])
 
                 fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-                fresh = SessionManager(campaign_store=fresh_store)
+                fresh = seeded_manager(campaign_store=fresh_store)
                 app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                             base_url="http://reload") as client:
@@ -2037,15 +2022,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     ))
 
                     def saved_rows():
-                        with closing(fresh_store._connect()) as connection:
-                            return {
-                                table: [tuple(row) for row in connection.execute(
-                                    f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                                    (campaign_id,),
-                                )]
-                                for table in ("campaigns", "campaign_turn_actions",
-                                              "campaign_history", "campaign_combat_history")
-                            }
+                        return campaign_rows(fresh_store, campaign_id)
 
                     before_rows = saved_rows()
                     rest_url = f"/api/game/sessions/{sid}/species-actions"
@@ -2178,7 +2155,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.manager.get_turn_action(record, command["action_id"]),
                          original_receipt)
 
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         resume_time = (
             datetime.fromisoformat(committed[-1].metadata["last_played_at"])
             + timedelta(seconds=2)
@@ -2296,7 +2273,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.snapshot(other), isolated)
 
         if persisted:
-            fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+            fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
             saved = committed[-1]
             resume_time = (
                 datetime.fromisoformat(saved.metadata["last_played_at"])
@@ -2456,7 +2433,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
 
         if persisted:
             self.assertEqual(self.store.get_campaign(a["campaign_id"]), stored)
-            fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+            fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
             _, restored, *_ = fresh.resume_campaign(a["campaign_id"])
             self.assertIsNot(restored.game_session, record.game_session)
             self.assertEqual(restored.combat_history, [original])
@@ -2583,7 +2560,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(stored.combat_history, record.combat_history)
             self.assertEqual(stored.combat_history[0], original)
             self.assertEqual(len(stored.history), 2)
-            fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+            fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
             _, restored, *_ = fresh.resume_campaign(a["campaign_id"])
             self.assertIsNot(restored.game_session, session)
             before_observation = self.snapshot(restored)
@@ -2691,7 +2668,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(evicted_ids.isdisjoint(surviving_ids))
         self.assertEqual(len(surviving_ids), MAX_COMBAT_HISTORY_ENTRIES)
 
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, restored, *_ = fresh.resume_campaign(a["campaign_id"])
         self.assertIsNot(restored.game_session, session)
         before_observation = self.snapshot(restored)
@@ -2891,7 +2868,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.snapshot(record), committed)
 
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         sid, restored, *_ = fresh.resume_campaign(a["campaign_id"])
         self.assertNotEqual(sid, a["session_id"])
         self.assertIsNot(restored.game_session, session)
@@ -3133,6 +3110,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(replay.status_code, 200, replay.text)
             self.assertEqual(replay.json(), {**accepted_response, "session_id": sid})
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_late_receipt_sql_failure_rolls_back_all_writes_then_retry_commits_once(self):
         a = await self.create_campaign()
         record, command = self.prepare_spell(a)
@@ -3159,6 +3137,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.snapshot(record), committed)
         self.assertEqual(len(self.store.get_campaign(a["campaign_id"]).history), 1)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_spell_attack_deferred_commit_failure_rolls_back_then_retries_and_replays_after_resume(self):
         created = await self.create_campaign()
         campaign_id, sid = created["campaign_id"], created["session_id"]
@@ -3322,7 +3301,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(committed_rows[table]), len(before_rows[table]) + 1)
 
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://reload",
@@ -3363,9 +3342,11 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(fresh_store.get_turn_action(campaign_id, command["action_id"]),
                              receipt)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 1})
     async def test_ambient_event_late_receipt_sql_failure_rolls_back_then_retries_and_replays(self):
         await self.assert_ambient_event_save_failure_retries_and_replays(at_commit=False)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 1})
     async def test_ambient_event_deferred_commit_failure_rolls_back_then_retries_and_replays(self):
         await self.assert_ambient_event_save_failure_retries_and_replays(at_commit=True)
 
@@ -3547,7 +3528,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(committed_rows["campaign_combat_history"], before_rows["campaign_combat_history"])
 
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh = SessionManager(campaign_store=fresh_store)
+        fresh = seeded_manager(campaign_store=fresh_store)
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                     base_url="http://reload") as client:
@@ -3583,6 +3564,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(fresh_store.get_turn_action(campaign_id, command["action_id"]),
                              receipt)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_late_pruning_sql_failure_preserves_full_combat_history_on_resume_then_retry(self):
         a = await self.create_campaign()
         record, command = self.prepare_spell(a)
@@ -3660,7 +3642,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         with closing(self.store._connect()) as db:
             db.execute("DROP TRIGGER reject_combat_pruning")
 
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid, restored, *_ = fresh.resume_campaign(a["campaign_id"])
         self.assertIsNot(restored.game_session, session)
         # Resume may update last-played metadata, but not history or RNG.
@@ -3853,7 +3835,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                                      before[-1].metadata["revision"] + 1)
 
                     fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-                    fresh = SessionManager(campaign_store=fresh_store)
+                    fresh = seeded_manager(campaign_store=fresh_store)
                     app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
                     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                                 base_url="http://reload") as client:
@@ -3890,9 +3872,11 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(saved_rows(fresh_store), rows)
                         self.assertEqual(fresh_store.get_turn_action(campaign_id, action_id), receipt)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_independent_ambient_and_rest_saves_preserve_first_commit(self):
         await self.assert_independent_ambient_and_rest_race(distinct_ids=False)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_independent_distinct_action_ids_reject_stale_save_then_retry_once(self):
         await self.assert_independent_ambient_and_rest_race(distinct_ids=True)
 
@@ -3912,7 +3896,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     self.manager.save_campaign(campaign_id)
 
                     rest_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-                    rest_manager = SessionManager(campaign_store=rest_store)
+                    rest_manager = seeded_manager(campaign_store=rest_store)
                     rest_sid, rest_record, *_ = rest_manager.resume_campaign(campaign_id)
                     managers = {"ambient": self.manager, "rest": rest_manager}
                     stores = {"ambient": self.store, "rest": rest_store}
@@ -3952,15 +3936,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     action_id = action_ids[winner]
 
                     def saved_rows():
-                        with closing(self.store._connect()) as connection:
-                            return {
-                                table: [tuple(row) for row in connection.execute(
-                                    f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                                    (campaign_id,),
-                                )]
-                                for table in ("campaigns", "campaign_turn_actions",
-                                              "campaign_history", "campaign_combat_history")
-                            }
+                        return campaign_rows(self.store, campaign_id)
 
                     # Gate only the store boundary. Separate handler locks let
                     # BOTH real engines resolve from the same saved revision.
@@ -4415,7 +4391,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             mechanic = "resolve_species_trait_action"
         self.manager.save_campaign(campaign_id)
         second_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        second_manager = SessionManager(campaign_store=second_store)
+        second_manager = seeded_manager(campaign_store=second_store)
         second_sid, second, *_ = second_manager.resume_campaign(campaign_id)
         records = (first, second)
         stores = (self.store, second_store)
@@ -4447,15 +4423,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                                  npcs[0]["id"])
 
         def saved_rows():
-            with closing(self.store._connect()) as connection:
-                return {
-                    table: [tuple(row) for row in connection.execute(
-                        f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                        (campaign_id,),
-                    )]
-                    for table in ("campaigns", "campaign_turn_actions",
-                                  "campaign_history", "campaign_combat_history")
-                }
+            return campaign_rows(self.store, campaign_id)
 
         # Rendezvous AFTER both real engines resolve, immediately before the
         # store transaction. No manager lock or gameplay method is replaced.
@@ -4936,21 +4904,25 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                 for guard in guards:
                     guard.assert_not_called()
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_independent_duplicate_combat_spells_roll_back_and_rebind_replay(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
                 await self.assert_independent_duplicate_command("combat", winner)
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_independent_duplicate_react_rolls_back_and_replays_after_resume(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
                 await self.assert_independent_duplicate_command("react", winner)
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_independent_duplicate_decline_reaction_rolls_back_and_replays_after_resume(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
                 await self.assert_independent_duplicate_command("decline_reaction", winner)
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_independent_competing_reactions_conflict_and_only_winner_replays_after_resume(self):
         # Two sessions race different commands on one campaign. This test pins the lower optimistic-revision layer
         # (loser rolled back, only the winner replays); the play-turn intent guard, which would refuse the second
@@ -4962,6 +4934,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     "react", winner, competing_reactions=True,
                 )
 
+    @expects_error_logs({"Campaign autosave failed": 4})
     async def test_independent_duplicate_readied_movement_rolls_back_and_replays_after_resume(self):
         for operation in ("react", "decline_reaction"):
             for winner in (0, 1):
@@ -4970,11 +4943,13 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                         operation, winner, response_kind="move",
                     )
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_independent_duplicate_ambient_interact_rolls_back_and_replays(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
                 await self.assert_independent_duplicate_command("ambient", winner)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_independent_distinct_interactions_resolve_one_ambient_event(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
@@ -5024,7 +4999,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         seed.character["species_trait_state"]["adrenaline_rush_uses_remaining"] = 0
         self.manager.save_campaign(campaign_id)
         stores = [CampaignStore(self.store.path, bound_principal=TEST_PLAYER) for _ in range(2)]
-        managers = [SessionManager(campaign_store=store) for store in stores]
+        managers = [seeded_manager(campaign_store=store) for store in stores]
         resumed = [manager.resume_campaign(campaign_id) for manager in managers]
         session_ids = [result[0] for result in resumed]
         records = [result[1] for result in resumed]
@@ -5048,15 +5023,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(record.game_session._campaign_persistence_version, token)
 
         def saved_rows():
-            with closing(self.store._connect()) as connection:
-                return {
-                    table: [tuple(row) for row in connection.execute(
-                        f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                        (campaign_id,),
-                    )]
-                    for table in ("campaigns", "campaign_turn_actions",
-                                  "campaign_history", "campaign_combat_history")
-                }
+            return campaign_rows(self.store, campaign_id)
 
         def without_last_played(rows):
             with closing(self.store._connect()) as connection:
@@ -5309,7 +5276,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.manager._session_factory = clocks.scene
         a = await self.create_campaign()
         record = self.manager.get(a["session_id"])
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, newer, *_ = fresh.resume_campaign(a["campaign_id"])
         newer.game_session.advance_campaign_time(600, "wait")
         fresh.save_campaign(a["campaign_id"])
@@ -5346,7 +5313,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
             self.assertEqual(db.execute("SELECT payload_json FROM campaigns").fetchone()[0], payload)
             self.assertEqual(tuple(db.execute("SELECT * FROM campaign_turn_actions").fetchone()), receipt)
-        fresh = SessionManager(campaign_store=upgraded)
+        fresh = seeded_manager(campaign_store=upgraded)
         sid, restored, *_ = fresh.resume_campaign(a["campaign_id"])
         self.assertEqual(restored.game_session.rng.getstate(), self.manager.get(a["session_id"]).game_session.rng.getstate())
         app = create_app(session_manager=fresh, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
@@ -5358,7 +5325,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_deleted_campaign_revokes_independent_cached_copy_and_cannot_resurrect(self):
         a, b = await self.create_campaign(), await self.create_campaign()
-        other = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        other = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid, stale, *_ = other.resume_campaign(a["campaign_id"])
         isolated = self.store.get_campaign(b["campaign_id"])
         self.assertTrue(self.manager.delete_campaign(a["campaign_id"])["deleted"])
@@ -5368,7 +5335,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(CampaignError):
             other.save_campaign_locked(stale)
         with self.assertRaises(CampaignError):
-            SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER)).resume_campaign(a["campaign_id"])
+            seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER)).resume_campaign(a["campaign_id"])
         self.assertFalse(self.manager.delete_campaign(a["campaign_id"])["deleted"])
         self.assertEqual(self.store.get_campaign(b["campaign_id"]), isolated)
 
@@ -5497,7 +5464,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         )
         trimmed = self.snapshot(record)
         fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        fresh_manager = SessionManager(campaign_store=fresh_store)
+        fresh_manager = seeded_manager(campaign_store=fresh_store)
         fresh_app = create_app(
             session_manager=fresh_manager, ollama_adapter=self.app.state.ollama_adapter,
             authenticator=FixedAuthenticator(TEST_PLAYER))

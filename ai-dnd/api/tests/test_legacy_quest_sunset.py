@@ -12,9 +12,8 @@ from unittest.mock import patch
 import adventure
 import quest_catalog
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 CATALOG_QUEST = {
     "quest_id": "quest.sunset", "title": "Test", "description": "Test quest", "giver_npc_id": "npc.giver",
@@ -26,7 +25,7 @@ class LegacyQuestSunset(unittest.TestCase):
     def new_session(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        manager = SessionManager(campaign_store=CampaignStore(Path(directory.name) / "c.sqlite3",
+        manager = seeded_manager(campaign_store=CampaignStore(Path(directory.name) / "c.sqlite3",
                                                               bound_principal=TEST_PLAYER))
         with fixed_town(self, 12260):
             return manager.create_campaign("Sunset")[2].game_session

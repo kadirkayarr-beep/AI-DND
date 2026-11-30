@@ -22,11 +22,11 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 from api.tests.test_campaign_api import FakeOllamaClient, create_city_with_locked_tavern
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 # A new campaign's town work opens its own places from the campaign id (Task 18): pinned, and the places counted
 # below are only the ones these turns made.
@@ -78,6 +78,7 @@ class Lr00PersistenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(conflict.status_code, 409, conflict.text)
         self.assertEqual([p["place_kind"] for p in self.places()], ["temple"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_save_rolls_back_the_new_place_and_a_retry_creates_it_once(self):
         action_id = str(uuid.uuid4())
         before = copy.deepcopy(self.world())
@@ -113,7 +114,7 @@ class Lr00PersistenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(went.status_code, 200, went.text)
         place = self.places()[0]
         person = local_places.resident_of(self.world(), place["id"])
-        reopened_manager = SessionManager(
+        reopened_manager = seeded_manager(
             campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         )
         app = create_app(

@@ -635,6 +635,22 @@ def _engine_kwargs(run: TurnRun, run_parameters: Any) -> dict[str, Any]:
     return run_kwargs
 
 
+def _narration_source(result: object, telemetry: object) -> object:
+    """Return the reported source, or the engine's own for a ready line (D-165, K21).
+
+    The engine's own: no source, no telemetry, 0 model calls and a line to show.
+    The same condition `front_proposal.log_turn` reads, so the two agree.
+    """
+    reported = None
+    if isinstance(telemetry, dict):
+        reported = telemetry.get("narration_source")
+    ready = isinstance(result, dict) and result.get("model_calls") == 0 and isinstance(
+        result.get("narration"), str) and bool(result["narration"].strip())
+    if reported is None and ready and not (isinstance(telemetry, dict) and telemetry):
+        return "deterministic_system"
+    return reported
+
+
 def _check_engine_answer(run: TurnRun) -> None:
     """Engine evidence, model failures, the call cap, the narration and intent infrastructure failures."""
     main, session, result = run.main, run.session, run.result
@@ -644,10 +660,11 @@ def _check_engine_answer(run: TurnRun) -> None:
         else None
     )
     engine_evidence = run.engine_evidence
-    # Who wrote this turn's narration, as the engine reported it; saved beside the history row. A turn
-    # the engine reports nothing for stays unrecorded (None): nothing is guessed here.
+    # Who wrote this turn's narration, as the engine reported it; saved beside the
+    # history row. Nothing reported and no model call: the engine's own line (D-165).
+    # Nothing reported but a model call: unrecorded (None), nothing is guessed here.
     engine_telemetry = engine_evidence.get("telemetry") if isinstance(engine_evidence, dict) else None
-    run.narration_source = engine_telemetry.get("narration_source") if isinstance(engine_telemetry, dict) else None
+    run.narration_source = _narration_source(result, engine_telemetry)
     if isinstance(engine_evidence, dict):
         # The API's rollback snapshot is the commit boundary. Derive
         # entity additions from those exact before/after states so

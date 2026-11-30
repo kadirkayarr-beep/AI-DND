@@ -21,7 +21,16 @@ from pathlib import Path
 if __name__ == "__main__":
     sys.path[:0] = [str(Path(__file__).resolve().parents[2]), str(Path(__file__).resolve().parents[1])]
 
-from engine_split.cut_block import SENTINEL, call_lines, find_function  # noqa: E402
+from engine_split.cut_block import (
+    OUTPUTS_CLASS,
+    SENTINEL,
+    Scan,
+    call_lines,
+    exposure,
+    find_function,
+    output_names,
+    params_of,
+)  # noqa: E402
 from engine_split.move_check import _FoldGame, comment_counts  # noqa: E402
 
 
@@ -40,6 +49,20 @@ def _fold(stmts: list[ast.stmt]) -> str:
 
 def _function_dump(text: str, function: str) -> str:
     return ast.dump(find_function(ast.parse(text), function)[-1])
+
+
+def _local_names(text: str, function: str) -> set[str]:
+    """Return the names the function binds itself (parameters excluded)."""
+    scan = Scan()
+    for st in find_function(ast.parse(text), function)[-1].body:
+        scan.visit(st)
+    return scan.stores
+
+
+def _unbound_reads(text: str, function: str) -> set[str]:
+    """Return the names the function may read before they are bound on some path."""
+    fn = find_function(ast.parse(text), function)[-1]
+    return exposure(fn.body, params_of(fn))[0]
 
 
 def _find_all(lines: list[str], block: list[str]) -> list[int]:
@@ -73,7 +96,8 @@ def check(base_root: Path, root: Path, rows: list[dict]) -> list[str]:
         tail = body[-1] if body and isinstance(body[-1], ast.Return) else None
         cut_tail = row["class"] == "B" or bool(row["outputs"])
         if cut_tail:
-            want = f"game.{SENTINEL}" if row["class"] == "B" else ", ".join(row["outputs"])
+            want = {"B": f"game.{SENTINEL}", "C": f"game.{OUTPUTS_CLASS}(({output_names(row['outputs'])}))"}.get(
+                row["class"], ", ".join(row["outputs"]))
             want = ast.unparse(ast.parse(want, mode="eval").body)
             got = ast.unparse(tail.value) if tail is not None and tail.value is not None else None
             if got != want:
@@ -97,6 +121,12 @@ def check(base_root: Path, root: Path, rows: list[dict]) -> list[str]:
         try:
             if _function_dump("\n".join(text), function) != _function_dump(_read(root / file), function):
                 findings.append(f"{function}: the cut function is not the base function with the call sites in place of the blocks")
+            base_text = _read(base_root / file)
+            new_reads = (_unbound_reads(_read(root / file), function) - _unbound_reads(base_text, function)
+                         ) & _local_names(base_text, function)
+            if new_reads:
+                findings.append(f"{function}: {', '.join(sorted(new_reads))} is read before it is bound on a path of the cut "
+                                "function that the base function does not have")
         except Exception as exc:  # a syntax error or a missing function is a finding
             findings.append(f"{function}: cannot compare ({exc})")
     base_n, now_n = comment_counts(base_root, root)

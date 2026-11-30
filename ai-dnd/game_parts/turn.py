@@ -348,16 +348,10 @@ def _dispatch_player_turn(
             and not game._session().world_state.get("combat", {}).get("active")):
         import bold_acts
         confessed = bold_acts.hear_confession(game._session(), player_input)
-    if read is not None and read.get("kind") == "economic":
-        economic_result = None
-        if not confessed:
-            with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):
-                economic_result = None if game._defer_spoken_coin_offer(read) else game._front_economic_offer(read, player_input)
-        if economic_result is not None:
-            return economic_result
-        read = {"kind": "speak_to", "id": read["id"]}
-        game._session()._front_read = read
-        interaction_mode, target_id = "say", read["id"]  # law/confession delegation keeps the bound hearer
+    _exit = game._dpt_economic_read_offer(action_id=action_id, confessed=confessed, interaction_mode=interaction_mode, player_input=player_input, read=read, session_id=session_id, target_id=target_id)
+    if not isinstance(_exit, game._TurnOutputs):
+        return _exit
+    (interaction_mode, read, target_id) = _exit
     if (combat_action is None and interaction_mode not in {"say", "ask_dm"} and not confessed
             and not game._session().world_state.get("combat", {}).get("active")):
         with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):
@@ -396,70 +390,28 @@ def _dispatch_player_turn(
         return game._ask_which_move(front["id"])
     held_for = getattr(game._session(), "_counter_held", None)
     game._session()._counter_held = None
-    if held_for is not None:
-        import bold_acts
-        with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):
-            standing = bold_acts.standing_offer(game._session(), held_for)
-        if standing is not None:
-            return standing
-        game._session()._coin_paid = None  # coin held out for an open offer is never a gift, even when the offer closed
+    _exit = game._dpt_standing_offer_held_coin(action_id=action_id, held_for=held_for, session_id=session_id)
+    if _exit is not game._TURN_FALL_THROUGH:
+        return _exit
     if front is not None and front["kind"] == "speak_to":
         import bold_acts
         if target_id is not None or not bold_acts.is_act_not_talk(game._session(), player_input):  # D-098, D-099: an act
             interaction_mode, target_id = "say", front["id"]
     interaction_mode, target_id = game._dpt_ends_in_speech(combat_action=combat_action, front=front, interaction_mode=interaction_mode, player_input=player_input, target_id=target_id)
     gate = None
-    if (combat_action is None and not getattr(game._session(), "_thread_gate_done", False)
-            and not getattr(game._session(), "_front_strike", None)):  # a blow stood behind is no answer to an offer
-        with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):
-            gate = game._dpt_front_gate(front=front, interaction_mode=interaction_mode, player_input=player_input, target_id=target_id)
-        if front is not None and front.get("recovered_from") and front["kind"] == "offer_answer" and not (
-                gate is not None and gate.get("decision") == "accepted"):
-            import front_proposal
-            front_proposal.note(game._session(), front["recovered_from"])  # the gate did not take the yes: no recovery to claim
-        if gate is not None and gate.get("reply") is not None:
-            return gate["reply"]
-        if gate is not None and gate.get("paid_line"):
-            game._session()._thread_gate_done = True  # the coin moved; the person still says their word, by any route
-            try:
-                said = game._dispatch_player_turn(
-                    player_input, messages, gate["npc_id"], scene_plan, action_id, session_id, combat_action,
-                    "say", check_feature, check_evidence,
-                )
-            finally:
-                game._session()._thread_gate_done = False
-            said["narration"] = f"{said.get('narration') or ''} {gate['paid_line']}".strip()
-            return said
-        if gate is not None and gate.get("moving"):
-            game._session()._thread_turn = None
-            game._session()._thread_gate_done = True  # the line goes on as the walk it also was
-            try:
-                walked = game._dispatch_player_turn(
-                    player_input, messages, target_id, scene_plan, action_id, session_id, combat_action,
-                    interaction_mode, check_feature, check_evidence,
-                )
-            finally:
-                game._session()._thread_gate_done = False
-            walked["narration"] = f"{gate['moving']} {walked.get('narration') or ''}".strip()
-            return walked
-        if gate is not None:
-            interaction_mode, target_id = "say", gate["npc_id"]
+    _exit = game._dpt_front_gate_unless_done(action_id=action_id, check_evidence=check_evidence, check_feature=check_feature, combat_action=combat_action, front=front, gate=gate, interaction_mode=interaction_mode, messages=messages, player_input=player_input, scene_plan=scene_plan, session_id=session_id, target_id=target_id)
+    if not isinstance(_exit, game._TurnOutputs):
+        return _exit
+    (gate, interaction_mode, target_id) = _exit
     routed = game._front_route_turn(front, gate, player_input, interaction_mode, action_id, session_id)
     if routed is not None:
         return routed
     _exit = game._dpt_free_dialogue(action_id=action_id, combat_action=combat_action, interaction_mode=interaction_mode, player_input=player_input, session_id=session_id, target_id=target_id)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
-    if combat_action is None and interaction_mode in {"say", "ask_dm"}:
-        _exit = game._dpt_natural_inventory_query(interaction_mode=interaction_mode, player_input=player_input)
-        if _exit is not game._TURN_FALL_THROUGH:
-            return _exit
-        _exit = game._dpt_run_without_action_id(action_id=action_id, check_evidence=check_evidence, check_feature=check_feature, interaction_mode=interaction_mode, messages=messages, player_input=player_input, scene_plan=scene_plan, target_id=target_id)
-        if _exit is not game._TURN_FALL_THROUGH:
-            return _exit
-        _exit = game._dpt_run_in_action_scope(action_id=action_id, check_evidence=check_evidence, check_feature=check_feature, interaction_mode=interaction_mode, messages=messages, player_input=player_input, scene_plan=scene_plan, session_id=session_id, target_id=target_id)
-        if _exit is not game._TURN_FALL_THROUGH:
-            return _exit
+    _exit = game._dpt_say_without_combat_action(action_id=action_id, check_evidence=check_evidence, check_feature=check_feature, combat_action=combat_action, interaction_mode=interaction_mode, messages=messages, player_input=player_input, scene_plan=scene_plan, session_id=session_id, target_id=target_id)
+    if _exit is not game._TURN_FALL_THROUGH:
+        return _exit
 
     _exit = game._dpt_out_of_combat_commands(action_id=action_id, combat_action=combat_action, front=front, interaction_mode=interaction_mode, messages=messages, player_input=player_input, session_id=session_id, target_id=target_id)
     if _exit is not game._TURN_FALL_THROUGH:
@@ -517,13 +469,7 @@ def _dispatch_player_turn(
         return _exit
     game._session()._walk_off = None
     game._dpt_validate_combat_request(player_input=player_input, target_id=target_id)
-    try:
-        result = game._dispatch_turn_body(player_input, messages, target_id, scene_plan, interaction_mode, action_id,
-                                     session_id, check_feature, check_evidence)
-        walk, game._session()._walk_off = game._session()._walk_off, None
-    except BaseException:
-        game._session()._walk_off = None
-        raise
+    result, walk = game._dpt_body_with_walk_off(action_id=action_id, check_evidence=check_evidence, check_feature=check_feature, interaction_mode=interaction_mode, messages=messages, player_input=player_input, scene_plan=scene_plan, session_id=session_id, target_id=target_id)
     if walk is not None:
         raise walk
     return result
@@ -798,16 +744,9 @@ def _run_player_turn_internal(
     # "Marek'in yanına gidiyorum, bir bira istiyorum": the second clause is said to him.
     import grounded_action
     request = grounded_action.spoken_request(player_input) if compound is not None else None
-    if request and not entry_combat["active"] and interaction_mode not in {"say", "ask_dm"}:
-        named = game.resolve_npc_reference(player_input)
-        if named.get("status") == "found":
-            game._set_scene_active_npc(named["npc"], flags.get("turn_index", 0) + 1)
-        person = next(
-            (npc for npc in game.active_npcs() if npc.get("id") == flags.get("active_npc_id")), None
-        )
-        _exit = game._rpt_person_living_world(action_id=action_id, messages=messages, person=person, request=request, world_state=world_state)
-        if _exit is not game._TURN_FALL_THROUGH:
-            return _exit
+    _exit = game._rpt_living_world_request(action_id=action_id, entry_combat=entry_combat, flags=flags, interaction_mode=interaction_mode, messages=messages, player_input=player_input, request=request, world_state=world_state)
+    if _exit is not game._TURN_FALL_THROUGH:
+        return _exit
     # Talking with someone here, the clauses may be said to them: the turn's reading decides below, before any plan.
     held_plan = None
     if (compound is not None and not entry_combat["active"] and interaction_mode not in {"say", "ask_dm"}
@@ -862,46 +801,15 @@ def _run_player_turn_internal(
             if isinstance(scene_plan, dict)
             else None
         )
-        npc_target = (
-            next(
-                (
-                    npc for npc in (game._conversation_npcs() if interaction_mode == "say" else game.active_npcs())
-                    if isinstance(npc, dict) and npc.get("id") == planned_npc_id
-                ),
-                None,
-            )
-            if not world_subject_question
-            else None
-        )
+        npc_target = game._rpt_pick_npc_target(interaction_mode=interaction_mode, planned_npc_id=planned_npc_id, world_subject_question=world_subject_question)
         if npc_target is not None:
             talk_mode.open(world_state, npc_target["id"], turn=flags.get("turn_index", 0))
-        explicit_dialogue_resolution = (
-            game.resolve_npc_reference(
-                player_input,
-                force_dialogue=True,
-                allow_active_fallback=False,
-            )
-            if (interaction_mode == "say" or (interaction_mode in {None, "do"} and game._npc_speech_enabled()))
-            and (world_subject_question or scene_exploration_question)
-            else {"status": "none", "npc": None}
-        )
+        explicit_dialogue_resolution = game._rpt_resolve_dialogue_reference(interaction_mode=interaction_mode, player_input=player_input, scene_exploration_question=scene_exploration_question, world_subject_question=world_subject_question)
         if (interaction_mode != "say"
                 and explicit_dialogue_resolution["status"] == "found"
                 and not game._is_spoken_to(player_input, explicit_dialogue_resolution["npc"])):
             explicit_dialogue_resolution = {"status": "none", "npc": None}
-        if (
-            explicit_dialogue_resolution["status"] == "none"
-            and game._npc_speech_enabled()
-            and interaction_mode in {None, "do", "say"}
-            and focused_npc_before_targeting is not None
-            and game.is_npc_dialogue_input(player_input)
-        ):
-            focused_resolution = game.resolve_npc_reference(player_input, force_dialogue=True)
-            if (focused_resolution.get("status") == "found"
-                    and focused_resolution["npc"].get("id") == focused_npc_before_targeting.get("id")):
-                # An already validated, current interlocutor owns the follow-up.
-                # A topic word must not discard it or spend a target-parser call.
-                explicit_dialogue_resolution = focused_resolution
+        explicit_dialogue_resolution = game._rpt_explicit_resolution_fallback(explicit_dialogue_resolution=explicit_dialogue_resolution, focused_npc_before_targeting=focused_npc_before_targeting, interaction_mode=interaction_mode, player_input=player_input)
         if explicit_dialogue_resolution["status"] == "found":
             world_subject_question = False
             scene_exploration_question = False
@@ -910,38 +818,7 @@ def _run_player_turn_internal(
         # sole-NPC fallback was postponed so the model may resolve a described
         # person. Only the last one may consult the model or apply the fallback.
         dialogue_fallback_deferred = False
-        if explicit_dialogue_resolution["status"] == "found":
-            npc_resolution = explicit_dialogue_resolution
-        elif (
-            (world_subject_question or scene_exploration_question)
-            and not local_dialogue.is_local_dialogue_input(player_input)
-            and not (
-                local_dialogue.is_local_place_recommendation_request(player_input)
-                and game.resolve_npc_reference(
-                    player_input,
-                    force_dialogue=True,
-                    allow_active_fallback=False,
-                ).get("status") == "found"
-            )
-        ):
-            npc_resolution = {"status": "none", "npc": None}
-        elif npc_target is not None:
-            npc_resolution = {"status": "found", "npc": npc_target}
-        else:
-            dialogue_fallback_deferred = (
-                interaction_mode == "say" or game.is_npc_dialogue_input(player_input)
-            )
-            npc_resolution = game.resolve_npc_reference(
-                player_input,
-                **(
-                    {
-                        "force_dialogue": True,
-                        "allow_active_fallback": False,
-                    }
-                    if dialogue_fallback_deferred
-                    else {}
-                )
-            )
+        dialogue_fallback_deferred, npc_resolution = game._rpt_found_dialogue_resolution(dialogue_fallback_deferred=dialogue_fallback_deferred, explicit_dialogue_resolution=explicit_dialogue_resolution, interaction_mode=interaction_mode, npc_target=npc_target, player_input=player_input, scene_exploration_question=scene_exploration_question, world_subject_question=world_subject_question)
         preparsed_scene_intent = None
         if (
             dialogue_fallback_deferred
@@ -976,40 +853,8 @@ def _run_player_turn_internal(
         deferred_referent_id = (
             scene_plan.get("deferred_referent_id") if isinstance(scene_plan, dict) else None
         )
-        if (
-            deferred_referent_id
-            and npc_resolution.get("status") == "none"
-            and not world_subject_question
-            and not game._validated_local_person_proposal(preparsed_scene_intent or {})
-        ):
-            # The planner matched the happening's person but left the pick to the
-            # model; it named nobody here, so that person is the one greeted.
-            current_location = world_state.get("location")
-            deferred_referent = game._rpt_deferred_referent_next(current_location=current_location, deferred_referent_id=deferred_referent_id, world_state=world_state)
-            promoted_npc = (
-                game._promote_scene_referent(deferred_referent, current_location)
-                if deferred_referent is not None else None
-            )
-            if promoted_npc:
-                game._set_scene_active_npc(promoted_npc, flags.get("turn_index", 0))
-                npc_resolution = {"status": "found", "npc": promoted_npc}
-                # As when the planner promoted: a rejected proposal keeps this person's talk.
-                active_conversation_before = talk_mode.snapshot(world_state)
-        if (
-            dialogue_fallback_deferred
-            and npc_resolution.get("status") == "none"
-            and interaction_mode != "ask_dm"
-            and not game._is_negated_dialogue_action(player_input)
-            and not game._validated_local_person_proposal(preparsed_scene_intent or {})
-            and not local_dialogue.unresolved_named_address(
-                player_input, game._conversation_npcs()
-            )
-        ):
-            # Preserve the existing "say hello to the only visible person"
-            # behavior when the model did not resolve an explicit description.
-            npc_resolution = game.resolve_npc_reference(
-                player_input, force_dialogue=True, allow_active_fallback=True
-            )
+        active_conversation_before, npc_resolution = game._rpt_deferred_referent_resolution(active_conversation_before=active_conversation_before, deferred_referent_id=deferred_referent_id, flags=flags, npc_resolution=npc_resolution, preparsed_scene_intent=preparsed_scene_intent, world_state=world_state, world_subject_question=world_subject_question)
+        npc_resolution = game._rpt_deferred_dialogue_fallback(dialogue_fallback_deferred=dialogue_fallback_deferred, interaction_mode=interaction_mode, npc_resolution=npc_resolution, player_input=player_input, preparsed_scene_intent=preparsed_scene_intent)
         if npc_resolution.get("nobody_here"):
             game._nobody_here(npc_resolution["nobody_here"])
         if npc_resolution["status"] == "ambiguous" and not character_reply:
@@ -1017,12 +862,9 @@ def _run_player_turn_internal(
             if _exit is not game._TURN_FALL_THROUGH:
                 return _exit
             npc_resolution = game._settle_address(npc_resolution, player_input)
-        if npc_resolution.get("absent") and interaction_mode != "ask_dm" and not combat["active"]:
-            return finish_turn(
-                {"action": "dialogue", "status": "invalid_target", "success": False, "state_changes": []},
-                game._absent_person_text(npc_resolution["absent"]),
-                is_final=True,
-            )
+        _exit = game._rpt_absent_npc_return(combat=combat, finish_turn=finish_turn, interaction_mode=interaction_mode, npc_resolution=npc_resolution)
+        if _exit is not game._TURN_FALL_THROUGH:
+            return _exit
         npc_target = npc_resolution.get("npc") if npc_resolution["status"] == "found" else None
 
     if (
@@ -1224,29 +1066,10 @@ def _run_player_turn_internal(
 
     disclosed_name = game._explicit_player_name_disclosure(player_input)
     intro_fallback_name = None  # BM Task 3: the name the speech call voices; the intro line if it gives no usable line
-    if (
-        disclosed_name
-        and isinstance(npc_target, dict)
-        and isinstance(npc_target.get("id"), str)
-        and not combat["active"]
-    ):
-        safe_name = re.sub(
-            r"[^A-Za-zÇĞİÖŞÜçğıöşü'’-]", "", disclosed_name
-        ).strip("'’-")
-        if safe_name:
-            compound_speech = game._rpt_compound_speech_talk(npc_target=npc_target, player_input=player_input, safe_name=safe_name)
-            if compound_speech and game._known_player_name(npc_target) != safe_name and not talk_front.old_owner_allowed(
-                    talk_front.current(game._session()), "name_disclosure"):
-                intro_fallback_name = safe_name
-            if compound_speech:
-                local_dialogue.remember_explicit_player_name(npc_target, safe_name)
-            if compound_speech and game._detect_query_type(player_input, npc_target) == "npc_identity":
-                # The player requested this identity. Python decides disclosure;
-                # the model receives the now-public name, not hidden identity.
-                game._handle_query(player_input, "npc_identity", npc_target)
-            _exit = game._rpt_compound_speech_npc(compound_speech=compound_speech, finish_turn=finish_turn, npc_target=npc_target, player_input=player_input, safe_name=safe_name, world_state=world_state)
-            if _exit is not game._TURN_FALL_THROUGH:
-                return _exit
+    _exit = game._rpt_name_given(combat=combat, disclosed_name=disclosed_name, finish_turn=finish_turn, intro_fallback_name=intro_fallback_name, npc_target=npc_target, player_input=player_input, world_state=world_state)
+    if not isinstance(_exit, game._TurnOutputs):
+        return _exit
+    (intro_fallback_name,) = _exit
 
     _exit = game._tx_npc_query(finish_turn=finish_turn, npc_target=npc_target, player_input=player_input)
     if _exit is not game._TURN_FALL_THROUGH:
@@ -1297,61 +1120,10 @@ def _run_player_turn_internal(
                 told_support = npc_told.supports(world_state, npc_target["id"], player_input, about=about)
         spoken_reference = game._rpt_spoken_reference_bool(about=about, claimed_npc=claimed_npc, ledger=ledger, npc_target=npc_target, player_input=player_input, world_state=world_state)
         recognised = spoken_reference and about == "memory"
-        # Unattributed NPC knowledge cannot independently verify past dialogue.
-        # Only the speaker-aware memory path may support this response.
-        if told_support:
-            experimental_unverified_claim = False
-        elif spoken_reference:
-            pass
-        elif (
-            not supported_entry
-            and claimed_npc
-            and interaction_mode != "ask_dm"
-            and isinstance(npc_target, dict)
-            and claimed_npc.get("id") == npc_target.get("id")
-            and claimed_npc.get("location") == world_state.get("location")
-        ):
-            # A person answers in character, in their own words. The
-            # claim still cannot become a promise, payment or memory: the speech
-            # schema carries no operation and the reply is checked below.
-            experimental_unverified_claim = True
-        elif supported_entry and claimed_npc:
-            quote = re.search(r'["\u201c](.*?)["\u201d]', str(supported_entry))
-            if quote:
-                response = f'{living_world.public_npc_name(claimed_npc)}, "Evet, bunu söylemiştim: {quote.group(1)}" diye yanıt verir.'
-            else:
-                response = f'{living_world.public_npc_name(claimed_npc)}, "Evet, bunu daha önce konuştuğumuzu hatırlıyorum," diye yanıt verir.'
-            action_result = game._rpt_action_result_action(claimed_npc=claimed_npc, response=response)
-            game.record_npc_interaction(claimed_npc, response, player_input, claimed_npc)
-            return finish_turn(
-                action_result,
-                response,
-                safety_reason_code="NPC_MEMORY_SUPPORTED_CLAIM",
-                safety_handling="python_memory_response",
-            )
-        else:
-            if claimed_npc and claimed_npc.get("location") == world_state.get("location"):
-                response = game.historical_claim_denial(claimed_npc, player_input)
-            elif claimed_npc:
-                response = f"{living_world.public_npc_name(claimed_npc)} şu anda burada değil; ne dediğini ona sormadan öğrenemezsin."
-            else:
-                response = "Böyle bir konuşmayı kimin yaptığını kestiremiyorsun; yanındakilerden hiçbiri bunu üstlenmiyor."
-            action_result = {
-                "action": "dialogue",
-                "status": "unverified",
-                "success": False,
-                "npc_id": claimed_npc.get("id") if claimed_npc else None,
-                "state_changes": [],
-                "direct_response": response,
-            }
-            if claimed_npc and claimed_npc.get("location") == world_state.get("location"):
-                game.record_npc_interaction(claimed_npc, response, player_input, claimed_npc)
-            return finish_turn(
-                action_result,
-                response,
-                safety_reason_code="NPC_MEMORY_UNSUPPORTED_CLAIM",
-                safety_handling="python_memory_response",
-            )
+        _exit = game._rpt_unverified_dialogue_claim(claimed_npc=claimed_npc, experimental_unverified_claim=experimental_unverified_claim, finish_turn=finish_turn, interaction_mode=interaction_mode, npc_target=npc_target, player_input=player_input, spoken_reference=spoken_reference, supported_entry=supported_entry, told_support=told_support, world_state=world_state)
+        if not isinstance(_exit, game._TurnOutputs):
+            return _exit
+        (experimental_unverified_claim,) = _exit
 
     supported_lore_response = game._rpt_supported_lore_response(lore_context=lore_context, player_input=player_input, world_state=world_state)
     _exit = game._tx_supported_lore_response(finish_turn=finish_turn, lore_context=lore_context, supported_lore_response=supported_lore_response)
@@ -1425,33 +1197,14 @@ def _run_player_turn_internal(
         _exit = game._ts_witness_exit(finish_turn=finish_turn, npc_target=npc_target, player_input=player_input, raw_intent=raw_intent, witness_attempt=witness_attempt, witness_recall=witness_recall, world_state=world_state)
         if _exit is not game._TURN_FALL_THROUGH:
             return _exit
-        # An optional classifier can supply a validated canonical answer, but
-        # cannot veto experimental speech. Its rejected data grants no authority.
-        if (
-            conversation_rejected
-            and not experimental_npc_dialogue
-            and not npc_place_recommendation
-        ):
-            if game._salvage_plain_speech(raw_intent):
-                conversation_rejected = False
-                conversation_resolution = None
-            else:
-                return finish_conversation_rejection(npc_target)
-        if game._interaction_proposal_applies(raw_intent, npc_target, player_input):
-            if experimental_npc_dialogue:
-                # The packet's speech stands; a proposal in it simply grants nothing.
-                raw_intent = {**raw_intent, "interaction": None}
-            else:
-                action_result = interaction_adventure.resolve(
-                    game._session(), player_input, raw_intent["interaction"], npc_target,
-                )
-                if action_result["status"] != "proposal_rejected":
-                    return finish_turn(
-                        action_result, action_result["direct_response"],
-                        is_final=action_result["status"] in {"no_effect", "answered", "blocked"},
-                    )
-                # A proposal Python cannot use is dropped; the line itself still gets a person's answer.
-                raw_intent = {**raw_intent, "interaction": None}
+        _exit = game._rpt_rejected_unless_experimental(conversation_rejected=conversation_rejected, conversation_resolution=conversation_resolution, experimental_npc_dialogue=experimental_npc_dialogue, finish_conversation_rejection=finish_conversation_rejection, npc_place_recommendation=npc_place_recommendation, npc_target=npc_target, raw_intent=raw_intent)
+        if not isinstance(_exit, game._TurnOutputs):
+            return _exit
+        (conversation_rejected, conversation_resolution) = _exit
+        _exit = game._rpt_proposal_with_dialogue_packet(experimental_npc_dialogue=experimental_npc_dialogue, finish_turn=finish_turn, npc_target=npc_target, player_input=player_input, raw_intent=raw_intent)
+        if not isinstance(_exit, game._TurnOutputs):
+            return _exit
+        (raw_intent,) = _exit
         _exit = game._ts_personal_answer_exit(conversation_resolution=conversation_resolution, experimental_npc_dialogue=experimental_npc_dialogue, finish_conversation_resolution=finish_conversation_resolution, finish_turn=finish_turn, npc_target=npc_target)
         if _exit is not game._TURN_FALL_THROUGH:
             return _exit
@@ -1497,28 +1250,7 @@ def _run_player_turn_internal(
             empty_model_narration = isinstance(raw_narration, str) and not raw_narration.strip()
 
             python_town_response = None
-            if invalid_or_empty:
-                if name_stance == "reveal":
-                    text = game._spoken_name_answer("", npc_target)
-                elif intro_fallback_name:
-                    text = local_dialogue.introduction_reply(world_state, npc_target, intro_fallback_name)
-                else:
-                    # D-325: what this person herself said is hers to repeat before any denial of the claim
-                    import heard_rumours
-                    own_rumour = heard_rumours.own_line(world_state, npc_target, player_input)
-                    text = (game._job_fallback(world_state) or own_rumour
-                            or (experimental_unverified_claim and game.historical_claim_denial(npc_target, player_input)))
-                    if own_rumour and text == own_rumour:
-                        python_town_response = own_rumour
-                        action_result["own_words"] = True  # what she told is hers: not an unrecorded claim, nothing granted
-                    if not text:
-                        town_reply = game._town_fallback(world_state, npc_target, player_input)
-                        if isinstance(town_reply, str) and town_reply.strip():
-                            text = python_town_response = town_reply
-                        else:
-                            text = interaction_adventure.immersive_unknown(npc_target, player_input)
-            else:
-                text = raw_narration
+            python_town_response, text = game._rpt_invalid_or_empty_speech(action_result=action_result, experimental_unverified_claim=experimental_unverified_claim, intro_fallback_name=intro_fallback_name, invalid_or_empty=invalid_or_empty, name_stance=name_stance, npc_target=npc_target, player_input=player_input, python_town_response=python_town_response, raw_narration=raw_narration, world_state=world_state)
 
             if experimental_unverified_claim:
                 # A reply may refuse the unrecorded claim or ask back in its own
@@ -1535,12 +1267,7 @@ def _run_player_turn_internal(
                 if not invalid_or_empty and not unverified_history_echo:
                     action_result["own_words"] = True  # their own answer stands; nothing was granted
             else:
-                unverified_history_echo = (
-                    not invalid_or_empty
-                    and not told_support
-                    and game._unverified_past_event_assertion(player_input)
-                    and bool(game._claim_keywords(text) & game._claim_keywords(player_input))
-                )
+                unverified_history_echo = game._rpt_history_echo_flag(invalid_or_empty=invalid_or_empty, player_input=player_input, text=text, told_support=told_support)
             python_town_response, text = game._ts_town_response(experimental_unverified_claim=experimental_unverified_claim, invalid_or_empty=invalid_or_empty, npc_target=npc_target, player_input=player_input, python_town_response=python_town_response, raw_intent=raw_intent, text=text, unverified_history_echo=unverified_history_echo, world_state=world_state)
 
             text_before_finalize = text
@@ -1645,84 +1372,22 @@ def _run_player_turn_internal(
         validated_intent = {"intent": "dialogue"}
     else:
         import bold_acts
-        if npc_target is not None and (game._is_object_inspection(player_input)
-                                       or (target_id is None and bold_acts.is_act_not_talk(game._session(), player_input))):
-            # "Merak etme Sera, sadece kilide bakacağım": the act is looking at
-            # the lock; a name in passing must not demand a conversation.
-            # D-098, D-099: "muhafızı korkutmaya çalışıyorum", "muhafızın üstünü inceliyorum" are acts on them, not
-            # words to them; the dice or the narrator answer, never a stock "I heard you".
-            npc_target = None
+        npc_target = game._rpt_object_inspection_not_talk(bold_acts=bold_acts, npc_target=npc_target, player_input=player_input, target_id=target_id)
         intent_source = "model"
-        if classifier_unusable:
-            raw_intent = {"intent": "unknown"}
-        elif npc_target is None and isinstance(preparsed_scene_intent, dict):
-            # The scene pre-parse already asked this exact question (no
-            # addressee, same context and proposal permissions); asking again
-            # would exceed the two-call turn budget without new information.
-            raw_intent = preparsed_scene_intent
-            intent_model_calls = scene_preparse_model_calls
-        else:
-            intent_model_calls = scene_preparse_model_calls + 1
-            raw_intent = game.parse_player_intent(
-                player_input,
-                interaction_context=interaction_adventure.context(
-                    world_state, npc_target, player_input
-                ),
-                # This generic intent path may resolve a bounded mechanics
-                # request; conversation is validated after classification.
-                require_conversation=False,
-                allow_scene_detail_proposals=game._scene_detail_proposals_allowed(
-                    player_input, world_state, interaction_mode
-                ),
-                strict=check_feature is not None,
-            )
-            classifier_unusable = bool(raw_intent.get("classifier_unusable"))
-        if classifier_unusable:
-            # This turn's reading is lost and nobody is being spoken to: the
-            # narrator answers it as a free attempt, with no authority of its own.
-            npc_target = None
-            raw_intent = {
-                "intent": "narrative", "action": "narrative",
-                "target": {"type": "none", "reference": ""},
-                "completion": "unclear", "confidence": 0.0,
-            }
-        conversation_resolution, conversation_rejected = (
-            game._validate_interaction_conversation(
-                player_input,
-                world_state,
-                raw_intent,
-                npc_target,
-                required=(
-                    npc_target is not None
-                    and not game._grounded_item_request_proposal(
-                        raw_intent, npc_target, player_input
-                    )
-                    # in a fight, a walk toward someone is combat movement, not words to them
-                    and not (combat["active"] and isinstance(raw_intent, dict) and raw_intent.get("intent") == "travel")
-                ),
-            )
-        )
-        if conversation_rejected:
-            if game._salvage_plain_speech(raw_intent):
-                conversation_rejected = False
-                conversation_resolution = None
-            else:
-                return finish_conversation_rejection(npc_target)
-        if game._interaction_proposal_applies(raw_intent, npc_target, player_input):
-            action_result = interaction_adventure.resolve(
-                game._session(), player_input, raw_intent["interaction"], npc_target,
-            )
-            _exit = game._rpt_action_result_status_2(action_result=action_result, finish_turn=finish_turn, npc_target=npc_target)
-            if _exit is not game._TURN_FALL_THROUGH:
-                return _exit
-            # A proposal Python cannot use is dropped; the line itself still gets a person's answer.
-            raw_intent = {**raw_intent, "interaction": None}
-        if npc_target is not None:
-            conversation_outcome = finish_conversation_resolution(
-                conversation_resolution, npc_target
-            )
-            if conversation_outcome is not None:
-                return conversation_outcome
+        classifier_unusable, intent_model_calls, raw_intent = game._rpt_unusable_classifier_intent(check_feature=check_feature, classifier_unusable=classifier_unusable, intent_model_calls=intent_model_calls, interaction_mode=interaction_mode, npc_target=npc_target, player_input=player_input, preparsed_scene_intent=preparsed_scene_intent, scene_preparse_model_calls=scene_preparse_model_calls, world_state=world_state)
+        npc_target, raw_intent = game._rpt_unusable_classifier_free_attempt(classifier_unusable=classifier_unusable, npc_target=npc_target, raw_intent=raw_intent)
+        conversation_rejected, conversation_resolution = game._rpt_validate_conversation(combat=combat, npc_target=npc_target, player_input=player_input, raw_intent=raw_intent, world_state=world_state)
+        _exit = game._rpt_rejected_conversation_salvage(conversation_rejected=conversation_rejected, conversation_resolution=conversation_resolution, finish_conversation_rejection=finish_conversation_rejection, npc_target=npc_target, raw_intent=raw_intent)
+        if not isinstance(_exit, game._TurnOutputs):
+            return _exit
+        (conversation_resolution,) = _exit
+        _exit = game._rpt_proposal_resolve(finish_turn=finish_turn, npc_target=npc_target, player_input=player_input, raw_intent=raw_intent)
+        if not isinstance(_exit, game._TurnOutputs):
+            return _exit
+        (raw_intent,) = _exit
+        _exit = game._rpt_conversation_outcome(conversation_resolution=conversation_resolution, finish_conversation_resolution=finish_conversation_resolution, npc_target=npc_target)
+        if _exit is not game._TURN_FALL_THROUGH:
+            return _exit
         normalized_intent = game.normalize_intent(raw_intent, player_input)
         validated_intent = game.validate_intent(normalized_intent, player_input)
     walk = getattr(game._session(), "_walk_off", None)

@@ -9,6 +9,7 @@ import uuid
 from typing import Any
 from unittest.mock import patch
 
+import economic_actions
 import front_proposal
 import grounded_action
 import local_places
@@ -128,6 +129,22 @@ class FailedReading(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(self.world["location"], before)
         self.assertEqual([(d.amount_cp, d.source) for d in made], [(5, "structural")])
         self.assertEqual(self.world.get("currency", {}).get("player"), purse)
+
+    async def test_a_recovered_shape_with_coin_but_no_figure_asks_the_amount_and_moves_nothing(self):
+        # D-403 (2): both recovery shapes (a yes, a walk out) with "biraz para": nothing decided, the amount asked.
+        ask = economic_actions._CLARIFY["amount_required"]
+        for line, offered in (("kabul ediyorum, biraz para bırakıyorum", True),
+                              ("biraz para bırakıp şehrin dışına gidiyorum", False)):
+            with self.subTest(line=line):
+                await self.begin()
+                if offered:
+                    self.offer()
+                self.lose_the_reading()
+                purse = self.world.get("currency", {}).get("player")
+                out = await self.line(line)
+                self.assertIn(ask, out["narration"])
+                self.assertEqual(out["narration"].count(ask), 1)
+                self.assertEqual(self.world.get("currency", {}).get("player"), purse)
 
     async def test_a_yes_holding_coin_is_no_yes_but_its_coin_is_decided(self):
         # D-403 (2): a line holding coin is no plain yes: the offer stays open, the coin is decided once.

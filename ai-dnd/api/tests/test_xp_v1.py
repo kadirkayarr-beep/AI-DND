@@ -9,11 +9,11 @@ import httpx
 
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
-from api.session_manager import SessionManager
 
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 class FakeOllamaClient:
     def list(self):
         return {"models": [{"model": "qwen3:8b"}]}
@@ -24,7 +24,7 @@ class FakeOllamaClient:
 
 class ExperienceApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.manager = SessionManager()
+        self.manager = seeded_manager()
         self.app = create_app(
             session_manager=self.manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),

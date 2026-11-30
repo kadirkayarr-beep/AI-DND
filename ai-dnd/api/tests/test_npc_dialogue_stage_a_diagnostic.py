@@ -19,7 +19,7 @@ import time
 import unittest
 import uuid
 from unittest.mock import patch
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8330
 
@@ -35,7 +35,6 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 import game
 import living_world
 
@@ -182,7 +181,7 @@ class StageADiagnosticTests(unittest.IsolatedAsyncioTestCase):
             Path(self.temporary_directory.name) / "campaigns.sqlite3",
             bound_principal=TEST_PLAYER,
         )
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(test_campaign_api.FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(

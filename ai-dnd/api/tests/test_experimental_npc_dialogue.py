@@ -16,9 +16,11 @@ import npc_statements
 from api.persistence.campaign_models import CampaignStorageError
 from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.front_reading import RouteWatch, call_kinds, forbid_unscripted, with_reading
+from api.tests.campaign_api_fixture import FakeOllamaClient
+from api.tests.front_reading import RouteWatch, call_kind, call_kinds, forbid_unscripted, front_reply, with_reading
 from api.tests.test_campaign_api import create_city_with_locked_tavern
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 
 # A fixed town for the turns that compare the places before and after (a new campaign seeds its town from its id).
@@ -1052,7 +1054,7 @@ class ExperimentalNpcDialogueTests(unittest.IsolatedAsyncioTestCase):
         campaign_id = self.manager.get(session_id).campaign_id
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        resumed_manager = test_campaign_api.SessionManager(campaign_store=self.store)
+        resumed_manager = seeded_manager(campaign_store=self.store)
         resumed_app = test_campaign_api.create_app(
             session_manager=resumed_manager,
             ollama_adapter=test_campaign_api.AuthenticatedOllamaAdapter(client),
@@ -1171,7 +1173,7 @@ class ExperimentalNpcDialogueTests(unittest.IsolatedAsyncioTestCase):
         campaign_id = self.manager.get(session_id).campaign_id
         saved = await self.http.post(f"/api/game/campaigns/{campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        resumed_manager = test_campaign_api.SessionManager(campaign_store=self.store)
+        resumed_manager = seeded_manager(campaign_store=self.store)
         resumed_app = test_campaign_api.create_app(
             session_manager=resumed_manager,
             ollama_adapter=test_campaign_api.AuthenticatedOllamaAdapter(client),
@@ -1233,6 +1235,7 @@ class ExperimentalNpcDialogueTests(unittest.IsolatedAsyncioTestCase):
             for location in session.world_state["locations"].values()
         ))
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_opt_in_save_failure_rolls_back_and_retry_receipt_replays(self):
         _, session_id, session, turn_url, npc = await self.campaign_with_npc()
         record = self.manager.get(session_id)
@@ -1474,8 +1477,16 @@ class UsableReadingTwins(unittest.IsolatedAsyncioTestCase):
 
     async def campaign_with_npc(self, **kwargs):
         parent: Any = ExperimentalNpcDialogueTests  # its set-up runs on this case
-        made = await parent.campaign_with_npc(self, **kwargs)
-        self.watch.reset()  # the town's set-up turns read nothing usable; every line of the test itself must
+        asked = FakeOllamaClient.chat
+
+        def reads_usable(client: FakeOllamaClient, *args: object, **options: object) -> object:
+            """Answer the set-up turn's reading with a usable one (names nobody)."""
+            if call_kind(options.get("format")) == "front":
+                return front_reply()
+            return asked(client, *args, **options)
+
+        with patch.object(FakeOllamaClient, "chat", reads_usable):
+            made = await parent.campaign_with_npc(self, **kwargs)
         forbid_unscripted(self)
         return made
 

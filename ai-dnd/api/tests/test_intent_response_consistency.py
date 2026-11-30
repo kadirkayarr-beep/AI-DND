@@ -17,7 +17,7 @@ import resolved_presentation
 import world_threads
 from api.tests import test_campaign_api
 from api.tests.front_reading import RouteWatch, call_kind, front_reply, with_reading as read_first
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 # A fixed town: a new campaign seeds its work and places from its id, so a random id gave a random town.
 TOWN_SEED = 100
@@ -307,7 +307,7 @@ class IntentResponseConsistencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reference["source_kind"], source_kind)
         saved = await self.http.post(f"/api/game/campaigns/{self.campaign_id}/save")
         self.assertEqual(saved.status_code, 200, saved.text)
-        manager = test_campaign_api.SessionManager(campaign_store=self.store)
+        manager = seeded_manager(campaign_store=self.store)
         app = test_campaign_api.create_app(
             session_manager=manager, ollama_adapter=self.app.state.ollama_adapter,
             authenticator=test_campaign_api.FixedAuthenticator(test_campaign_api.TEST_PLAYER))

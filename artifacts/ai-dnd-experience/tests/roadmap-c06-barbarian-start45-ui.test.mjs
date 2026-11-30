@@ -5,6 +5,7 @@ import path from 'node:path';
 import {emptyStartingDraft,changeStartingLevel} from '../src/lib/sorcerer-starting-creation.ts';
 import {startingCreationPayload} from '../src/lib/starting-creation-payload.ts';
 import {isCasterStartClass,casterOptions} from '../src/lib/prepared-caster-starting-creation.ts';
+import { readCreationSource } from './helpers/read-creation-source.mjs';
 
 // Barbarian creation at selected starting levels 4 and 5. Source values: PHB PDF 51 (rows 4/5) via the server catalog.
 // Behavioural tests only: real functions, real components called as functions, real screen code extracted by AST and run in vm.
@@ -178,7 +179,7 @@ test('summary and scope: level 4 and 5 text lists the server effects, the ASI pi
 
 async function screen(){
   const ts=await import('typescript'),vm=await import('node:vm');
-  const source=await readFile('src/components/character-creation-screen.tsx','utf8');
+  const source=readCreationSource();
   const ast=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
   const evaluate=(code,env)=>{vm.runInNewContext(ts.transpileModule(`globalThis.__r=(${code});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,env);return env.__r;};
   const declaration=name=>{let d;(function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(ast)===name)d=n;ts.forEachChild(n,visit);})(ast);assert.ok(d,name);return d.initializer.getText(ast);};

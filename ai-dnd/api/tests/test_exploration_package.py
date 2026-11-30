@@ -13,12 +13,13 @@ import timed_gameplay
 from combat_lifecycle import CombatRequestError
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore, CampaignStorageError
-from api.session_manager import SessionManager
 from api.tests.test_bounded_encounter import NativeBase
 
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 class ExplorationPackageTests(NativeBase):
     def canonical(self):
         return copy.deepcopy((self.session.serialize_game_state(), self.session.rng.getstate(), self.session.messages))
@@ -119,7 +120,7 @@ class ExplorationPackageTests(NativeBase):
         self.assertEqual(self.session.world_state["campaign_time"]["elapsed_seconds"] - before, 2700)
         self.assertEqual(self.client.post(f"/api/game/sessions/{self.sid}/turn", json=body).json(), reply)
         self.assertEqual(self.canonical(), canonical)
-        manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         with TestClient(create_app(session_manager=manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))) as client:
             resumed = client.post(f"/api/campaigns/{self.campaign['campaign_id']}/resume").json()
             sid = resumed["session_id"]
@@ -234,6 +235,7 @@ class ExplorationPackageTests(NativeBase):
         self.call("/explore exit hall_vault")
         self.assertEqual(self.session.world_state["location"], catalog.VAULT)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     def test_failed_autosave_restores_rng_clock_doors_and_knowledge(self):
         self.enter()
         before = self.canonical()
@@ -330,7 +332,7 @@ class ExplorationPackageTests(NativeBase):
         self.assertEqual(self.session.world_state["player_combat_status"], "unconscious")
         self.assertTrue(self.session.world_state["death_state"]["prone"])
         self.assertEqual(self.session.world_state["campaign_time"]["elapsed_seconds"] - before, 30)
-        manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         _, resumed, _, _, _ = manager.resume_campaign(self.campaign["campaign_id"])
         self.assertEqual(resumed.game_session.world_state["location"], catalog.ENTRY)
         self.assertEqual(resumed.game_session.character["current_hp"], 0)

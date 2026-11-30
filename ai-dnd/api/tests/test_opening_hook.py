@@ -20,11 +20,10 @@ import world_happenings
 import world_reactions
 import world_threads
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.journeys.runner import JourneyCase, ScriptedModel
 from api.tests.journeys.schema import Step
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8340
 
@@ -68,7 +67,7 @@ class TheOpening(unittest.TestCase):
 
     def new_session(self, seed, character=None):
         self.stores += 1  # a seed is the campaign's id: each campaign gets its own store
-        manager = SessionManager(campaign_store=CampaignStore(Path(self.directory.name) / f"c{self.stores}.sqlite3",
+        manager = seeded_manager(campaign_store=CampaignStore(Path(self.directory.name) / f"c{self.stores}.sqlite3",
                                                               bound_principal=TEST_PLAYER))
         with seeded_ids(seed):
             with default_town(self, TOWN_SEED):

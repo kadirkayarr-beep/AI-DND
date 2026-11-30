@@ -109,6 +109,17 @@
     {
       "say": "iskeleye gidiyorum",
       "expect": {
+        "konum": "fr:city:neverwinter",
+        "gerekli_metin": [
+          "Burada birden çok yer var:",
+          "ve Gri Liman İskelesi. Hangisine gidiyorsun?"
+        ]
+      }
+    },
+    {
+      "say": "Gri Liman İskelesi'ne gidiyorum",
+      "expect": {
+        "konum": "$kurulum_yeri",
         "yasak_metin": [
           "içeri adım atıyorsun"
         ],

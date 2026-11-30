@@ -64,3 +64,34 @@ export function speciesTraitDetails(
         : null,
   };
 }
+
+export type DeathMode = 'PERMADEATH' | 'IRONMAN';
+export const ABILITY_KEYS: AbilityKey[] = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'];
+
+export const ALIGNMENT_LABELS: Record<string, string> = {
+  'Lawful Good': 'Hukuka Bağlı İyi',
+  'Neutral Good': 'Tarafsız İyi',
+  'Chaotic Good': 'Kaotik İyi',
+  'Lawful Neutral': 'Hukuka Bağlı Tarafsız',
+  'True Neutral': 'Gerçek Tarafsız',
+  'Chaotic Neutral': 'Kaotik Tarafsız',
+  'Lawful Evil': 'Hukuka Bağlı Kötü',
+  'Neutral Evil': 'Tarafsız Kötü',
+  'Chaotic Evil': 'Kaotik Kötü',
+};
+
+export const EXTRA_LANGUAGE_IDS = ['Dwarvish', 'Elvish', 'Draconic', 'Giant', 'Gnomish', 'Goblin', 'Halfling', 'Orc', 'Common Sign Language'] as const;
+
+export function languageLabel(id: string) {
+  return ({ Common: 'Ortak Dil', Dwarvish: 'Cücece', Elvish: 'Elfçe', Draconic: 'Ejderce', Giant: 'Devce', Gnomish: 'Gnomca', Goblin: 'Goblin dili', Halfling: 'Buçukluk dili', Orc: 'Orkça', 'Common Sign Language': 'Ortak İşaret Dili' } as Record<string, string>)[id] ?? id;
+}
+
+export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
+
+export const POINT_BUY_COSTS: Record<number, number> = {
+  8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9,
+};
+
+export function formatModifier(mod: number): string {
+  return mod >= 0 ? `+${mod}` : `${mod}`;
+}

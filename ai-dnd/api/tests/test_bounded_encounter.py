@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8690
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,7 +26,6 @@ import living_world
 import weapon_attack
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 
 
 def dictionaries(value):
@@ -44,7 +43,7 @@ class NativeBase(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / "campaigns.sqlite3"
-        self.manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         self.client = TestClient(create_app(session_manager=self.manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER)))
         options = self.client.get("/api/campaign-start-options").json()["settings"][0]
         region = options["regions"][0]
@@ -255,7 +254,7 @@ class HttpPersistenceAcceptanceTests(NativeBase):
         response = self.client.post(f"/api/campaigns/{self.campaign['campaign_id']}/save")
         self.assertEqual(response.status_code, 200, response.text)
         # New manager/app reads the same production persistence owner.
-        self.manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         self.client = TestClient(create_app(session_manager=self.manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER)))
         response = self.client.post(f"/api/campaigns/{self.campaign['campaign_id']}/resume")
         self.assertEqual(response.status_code, 200, response.text)
@@ -267,7 +266,7 @@ class HttpPersistenceAcceptanceTests(NativeBase):
         body, original = self.call("Turumu bitiriyorum", [{"kind": "end_turn"}])
         before = self.canonical()
         self.assertEqual(self.client.post(f"/api/campaigns/{self.campaign['campaign_id']}/save").status_code, 200)
-        self.manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         self.client = TestClient(create_app(session_manager=self.manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER)))
         self.sid = self.client.post(f"/api/campaigns/{self.campaign['campaign_id']}/resume").json()["session_id"]
         # LLM message buffers are intentionally ephemeral in the existing save
@@ -322,7 +321,7 @@ class MovementRegressionBase(NativeBase):
         self.assertEqual(self.client.post(
             f"/api/campaigns/{self.campaign['campaign_id']}/save"
         ).status_code, 200)
-        self.manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         self.client = TestClient(create_app(session_manager=self.manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER)))
         response = self.client.post(f"/api/campaigns/{self.campaign['campaign_id']}/resume")
         self.assertEqual(response.status_code, 200, response.text)

@@ -23,7 +23,6 @@ from api.clerk_auth import (
 from api.clerk_jwks import ClerkJwksCache, JwksRequest, JwksResponse
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.test_clerk_jwks import (
     PINNED_IP,
     CountingTransport,
@@ -33,7 +32,7 @@ from api.tests.test_clerk_jwks import (
 )
 from api.tests.test_clerk_session_verifier import ISSUER, PARTY, _claims, _sign
 from cryptography.hazmat.primitives.asymmetric import rsa
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8120
 
@@ -117,7 +116,7 @@ class ClerkHttpTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(self.directory.cleanup)
         self.store = CampaignStore(_database(self.directory.name))
         self.store.bound_principal = Principal(ISSUER, "bound-user")
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         self.transport = CountingTransport([JwksResponse(200, _document(_jwk(self.private, "test-key")))])
         self.other_transport = CountingTransport([
             JwksResponse(200, _document(_jwk(self.other, "test-key"))),

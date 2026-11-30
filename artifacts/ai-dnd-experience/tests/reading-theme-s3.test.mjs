@@ -277,6 +277,7 @@ test('the game screen marks only live narration, strips the mark from the saved 
   const browser = read('../src/pages/game-browser.tsx');
   assert.match(browser, /\{ kind: 'narration', text: opening, live: true \}/);
   assert.match(browser, /JSON\.stringify\(transcript\.map\(\(\{ kind, text \}\) => \(\{ kind, text \}\)\)\)/);
-  assert.match(browser, /text: result\.narration,\s*skillCheckResult: result\.skill_check_result \?\? undefined,\s*live: true,/);
+  // D-574: the turn result mapping is in submitTurn, now in the useTurnSend hook.
+  assert.match(read('../src/pages/game/use-turn-send.ts'), /text: result\.narration,\s*skillCheckResult: result\.skill_check_result \?\? undefined,\s*live: true,/);
   assert.doesNotMatch(read('../src/lib/transcript-history.ts'), /\blive\b/);
 });

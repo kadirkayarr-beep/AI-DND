@@ -7,11 +7,10 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_dialogue_runtime as base
 from api.tests import test_front_proposal as front_tests
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 class CommitmentTests(unittest.IsolatedAsyncioTestCase):
  asyncSetUp=base.DialogueRuntimeTests.asyncSetUp
  asyncTearDown=base.DialogueRuntimeTests.asyncTearDown
@@ -145,7 +144,7 @@ class EscortOnlyWhenAsked(unittest.IsolatedAsyncioTestCase):
             edit_saved_world(payload["engine_save"]["world_state"])
             self._store_payload(payload)
         old_http = self.http
-        self.manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         self.app = create_app(session_manager=self.manager, ollama_adapter=AuthenticatedOllamaAdapter(self.client),
                               authenticator=FixedAuthenticator(TEST_PLAYER))
         self.http = httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url="http://testserver")

@@ -8,15 +8,15 @@ from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.c06_level5_external_fixture_runtime import _seed_selected_level_five
+from api.tests.town_seed import seeded_manager
 
 class ExternalLevelFiveFixtureTests(unittest.IsolatedAsyncioTestCase):
     async def test_seed_canonical_target_apply_five_cast_slot_three_and_fresh_resume(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
             store=CampaignStore(root/'campaigns.sqlite3',bound_principal=TEST_PLAYER)
-            manager=SessionManager(campaign_store=store)
+            manager=seeded_manager(campaign_store=store)
             try:
                 seed=_seed_selected_level_five(manager,store,root)
             except Exception as error:
@@ -49,7 +49,7 @@ class ExternalLevelFiveFixtureTests(unittest.IsolatedAsyncioTestCase):
                 refused=await client.post(f'/api/game/sessions/{sid}/turn',json=request)
                 self.assertNotEqual(refused.status_code,200,'dead target cannot be forced to accept a new cast')
                 self.assertEqual(s.world_state['spellcasting_v1']['slots'],{'1':4,'2':3,'3':1})
-            fresh=SessionManager(campaign_store=CampaignStore(store.path,bound_principal=TEST_PLAYER))
+            fresh=seeded_manager(campaign_store=CampaignStore(store.path,bound_principal=TEST_PLAYER))
             _,reopened,*_=fresh.resume_campaign(seed['campaign_id'])
             self.assertEqual(reopened.game_session.world_state['spellcasting_v1']['slots'],{'1':4,'2':3,'3':1})
             self.assertEqual(reopened.game_session.character['progression_level'],5)

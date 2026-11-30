@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { readCreationSource } from './helpers/read-creation-source.mjs';
 
 // Plan part B: creation runs Tür -> Sınıf -> Geçmiş. The human's extra origin feat must differ from the
 // background's feat, so its picker and its validation live in the Geçmiş step, after the background is known.
-const source = await readFile('src/components/character-creation-screen.tsx', 'utf8');
-const between = (start, end) => {
+const source = readCreationSource();
+const stepSource = (name) => readFileSync(new URL(`../src/components/creation-steps/${name}.tsx`, import.meta.url), 'utf8');
+const between =(start, end) => {
   const from = source.indexOf(start);
   assert.ok(from >= 0, `${start} present`);
   const to = source.indexOf(end, from + start.length);
@@ -21,15 +24,19 @@ test('step labels and headings are renumbered', () => {
   assert.match(source, /id: 'species', label: '1\. Tür'/);
   assert.match(source, /id: 'class', label: '2\. Sınıf'/);
   assert.match(source, /id: 'background', label: '3\. Geçmiş'/);
-  assert.match(between("currentStep === 'species' && (", 'cc-step-title-text'), /Adım 1/);
-  assert.match(between("currentStep === 'class' && (", 'cc-step-title-text'), /Adım 2/);
-  assert.match(between("currentStep === 'background' && (", 'cc-step-title-text'), /Adım 3/);
+  // The step markup lives in creation-steps/; the screen mounts each step under its own currentStep.
+  assert.match(between("currentStep === 'species' && (", "currentStep === 'abilities'"), /<SpeciesStep /);
+  assert.match(stepSource('species-step'), /Adım 1/);
+  assert.match(stepSource('class-step'), /Adım 2/);
+  assert.match(stepSource('background-step'), /Adım 3/);
 });
 test('the human extra feat picker is in the background step, not the species step', () => {
   const species = between("currentStep === 'species' && (", "currentStep === 'abilities'");
   const background = between("currentStep === 'background' && (", "currentStep === 'abilities'");
   assert.doesNotMatch(species, /section-species-bonus-feat/);
-  assert.match(background, /section-species-bonus-feat/);
+  assert.doesNotMatch(stepSource('species-step'), /section-species-bonus-feat/);
+  assert.match(background, /<BackgroundStep /);
+  assert.match(stepSource('background-step'), /section-species-bonus-feat/);
 });
 test('species validity no longer needs the feat; background validity needs it when the species grants one', () => {
   const valid = between('const isStepValid', 'const getStepValidationHint');

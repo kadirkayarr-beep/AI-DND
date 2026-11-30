@@ -11,6 +11,8 @@ import sys
 
 
 SCRIPT_MODULES = {"test_regression"}
+# D-292: importing this module makes a real Ollama request fail loudly
+OLLAMA_GUARD = "api.tests.test_no_real_ollama"
 
 
 def modules(root: Path) -> list[str]:
@@ -25,13 +27,18 @@ def shard(names: list[str], index: int, count: int) -> list[str]:
     return names[index - 1::count]
 
 
+def guarded(names: list[str]) -> list[str]:
+    """Put the guard module first, once: it guards only the process that imports it."""
+    return [OLLAMA_GUARD, *(name for name in names if name != OLLAMA_GUARD)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--shard", type=int, default=1)
     parser.add_argument("--of", type=int, default=1)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    chosen = shard(modules(root), args.shard, args.of)
+    chosen = guarded(shard(modules(root), args.shard, args.of))
     print(f"shard {args.shard}/{args.of}: {len(chosen)} modules", flush=True)
     return subprocess.call([sys.executable, "-m", "unittest", *chosen], cwd=root)  # nosec B603 - fixed argv list, no shell, no user input
 

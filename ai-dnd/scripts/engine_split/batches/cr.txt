@@ -10,7 +10,6 @@ _perform_skill_check
 _new_species_trait_state
 _new_persisted_species_trait_state
 initialize_species_trait_state
-calculate_attack_bonus
 roll_attack
 roll_damage
 _species_trait_state

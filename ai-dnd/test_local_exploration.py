@@ -127,6 +127,25 @@ class LocalExplorationTests(unittest.TestCase):
         self.assertEqual(self.session.character["current_hp"], 8)
         self.assertEqual(self.world[exploration.KEY]["trap_states"]["trap_wire"], "triggered")
 
+    def test_a_trap_that_knocks_the_player_out_drops_the_held(self) -> None:
+        """D-603: out cold, nothing is held; a strapped shield stays."""
+        exploration.resolve_turn(self.session, "/explore begin")
+        self.world["location"] = exploration.ENTRY
+        self.world[exploration.KEY]["known"].append(exploration.ENTRY)
+        oak = next(d for d in self.world["doors"] if d["id"] == "door_oak")
+        oak.update(locked=False, open=True)
+        sword = {"item_id": "sword-1", "name": "Longsword", "weapon_id": "longsword"}
+        shield = {"item_id": "shield-1", "name": "Shield"}
+        self.world["inventory"] = [sword, shield]
+        self.world["equipment"] = {"main_hand": "sword-1", "off_hand": "shield-1"}
+        self.session.character["current_hp"] = 2
+        exploration.resolve_turn(self.session, "/explore exit entry_hall")
+        shown = (self.world["player_combat_status"], self.world["equipment"],
+                 len(self.world["inventory"]))
+        wanted = ("unconscious", {"main_hand": None, "off_hand": "shield-1"}, 2)
+        if shown != wanted:
+            self.fail(shown)
+
     def test_doors_dice_unconscious_and_travel_stay_on_one_world(self):
         exploration.resolve_turn(self.session, "/explore begin")
         ids = {door.get("id") for door in self.world["doors"]}

@@ -38,10 +38,9 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignNotFoundError, CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import PLAYER_B, TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8570
 
@@ -58,7 +57,7 @@ class RoadmapR02IntentTests(unittest.IsolatedAsyncioTestCase):
         self.manager, self.http, self.session_id = await self.boot(self.store, create=True)
 
     async def boot(self, store, create=False, campaign_id=None):
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         app = create_app(session_manager=manager, ollama_adapter=adapter, authenticator=FixedAuthenticator(TEST_PLAYER))

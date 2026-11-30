@@ -597,12 +597,12 @@ def bind(clause_tokens: list[str], cands: list[dict[str, Any]], *, world: dict[s
         for word, name in _LOCK_PARTS.items():
             if token.startswith(word):
                 part = name
-    explicit_name_ids: set[str] = set()
-    strict_name_ids: set[str] = set()
+    short = grounded_places.short_name_scores(world, cands, text)  # P-K13-1
+    explicit_name_ids, strict_name_ids = set(short), set(short)
     said = npc_statements.last_said_place(world)
     talked_of = said.get("location_id") if said else None
     for cand in cands:
-        score = 0
+        score = short.get(cand["id"], 0)
         for name in cand["names"]:
             words = name.split()
             quality = _phrase_match_quality(words, clause_tokens)
@@ -636,7 +636,7 @@ def bind(clause_tokens: list[str], cands: list[dict[str, Any]], *, world: dict[s
         if other and cand["kind"] == "reference":
             score += 20
         # Hands-on verbs mean something in reach, not a place someone only mentioned.
-        if cand["kind"] == "reference" and score < 100 and verb in {
+        if cand["kind"] == "reference" and score < 90 and verb in {
                 "enter", "knock", "open", "unlock", "force", "close", "approach", "inspect", "read", "touch", "listen"}:
             score -= 15
         scored.append((score, cand))
@@ -2279,7 +2279,7 @@ def _do_move(run: _Run, step, verb: str) -> dict[str, Any]:
         return _do_search(run, step, move=True)
     if target is None and step.get("detail"):
         host = _host_place(run, step)
-        feature, decision = _detail_feature(run, step["detail"], host)
+        feature, _ = _detail_feature(run, step["detail"], host)
         if feature:
             run.near(feature["id"])
             return _receipt(verb, "completed", {"id": feature["id"], "label": feature.get("name")},
@@ -2961,7 +2961,7 @@ def _owned_single_step(step, conditional_seen: bool = False) -> bool:
     """Single acts this module owns: the ones the P6 run showed older owners get wrong."""
     kind = (step.get("target") or {}).get("kind")
     verb = step["verb"]
-    if kind == "reference" or step.get("commitment") or step.get("other"):
+    if kind == "reference" or any(map(step.get, ("commitment", "other", "door_bound"))):
         return True  # a place someone only mentioned, a promised escort, "another X"
     if verb == "approach" and kind in {"place", "door", "feature", "here"}:
         return True  # walking up to a building / door / detail (not a person)
@@ -3363,7 +3363,7 @@ def _line_names_place(world: dict[str, Any], player_input: str, record: dict[str
         return True  # "içeri" at a house is the room behind its door
     place_id = record.get("id")
     if place_id and any(t in _THERE for t in tokens) and (
-            place_id in _trail_places(world) or place_id == _memory(world).get("last_target_id")):
+            place_id in _trail_places(world) or place_id == last_target_id(world)):
         return True  # "ilk izin peşinden oraya gidiyorum": the trail the player holds points there
     npcs = world.get("npcs") if isinstance(world.get("npcs"), list) else []
     return bool(place_id) and any(
@@ -3579,6 +3579,8 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
             return defer  # a named venue door already has its owner and contract
     except Exception:
         logging.getLogger(__name__).exception("venue door check failed; grounded_action keeps the line")
+    if (asked := grounded_places.generic_walk_question(run, steps, player_input, p["candidates"])) is not None:
+        return asked
     if first["target"] is None and first["place_noun"] and not first["other"] and not first.get("requires_open_place") \
             and first["verb"] in {"search", "go", "enter", "wander"}:
         kind = first["place_noun"][1]
@@ -3609,9 +3611,7 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
         # contract (enter/exit with door checks, knocking, forcing, building
         # inspection with scene-detail proposals): keep it there.
         return defer
-    if first["verb"] == "inspect" and first["target"] is None and not (first["detail"] or first["part"]
-                                                                    or first["place_noun"]) \
-            and (_LOOK_AROUND.search(" ".join(first["tokens"])) or len(first["tokens"]) <= 2):
+    if grounded_places.only_looks_around(first):
         return defer  # "etrafa bakıyorum": the scene owner describes the scene
     if first["verb"] in {"go", "enter"} and first["target"] is None and first["place_noun"] \
             and len(steps) == 1 and not first["other"]:

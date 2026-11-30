@@ -3,6 +3,7 @@ import copy
 from uuid import uuid4
 from api.tests import test_roadmap_c06_level4_http as previous
 from api.tests.test_roadmap_c06_level5 import award, FIVE
+from api.tests.expected_logs import expects_error_logs
 
 class LevelFiveHttpTests(previous.LevelFourHttpTests):
     async def test_actual_four_to_five_preview_apply_replay_and_fresh_resume(self):
@@ -39,6 +40,7 @@ class LevelFiveHttpTests(previous.LevelFourHttpTests):
         response = await self.http.get(self.url(body))
         self.assertEqual(response.json()['target_level'], 5)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_outer_turn_save_failure_restores_pre_award_format_and_remains_usable(self):
         from unittest.mock import patch
         from api.persistence.campaign_models import CampaignStorageError
@@ -70,6 +72,7 @@ class LevelFiveHttpTests(previous.LevelFourHttpTests):
         p = (await self.http.get(self.url(body))).json()
         return body, record, {'action_id': str(uuid4()), 'campaign_id': body['campaign_id'], 'expected_revision': p['revision'], 'target_level': 5, 'choices': copy.deepcopy(FIVE)}
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_selected_five_precommit_and_lost_ack_use_existing_receipt_boundary(self):
         from unittest.mock import patch
         from api.persistence.campaign_models import CampaignStorageError

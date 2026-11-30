@@ -10,6 +10,7 @@ import grounded_action as grounded
 import interaction_adventure
 import timed_gameplay
 import test_open_shop_search as open_shop_fixture
+from api.tests.expected_logs import expects_error_logs
 from api.tests.front_reading import reading_only
 
 
@@ -198,6 +199,7 @@ class FreeDialogueWaitApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(dialogue_fixture.kinds(self.reply), with_reading('speech'))
         self.assertEqual(self.world['campaign_time']['elapsed_seconds'], before + 60)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_wait_failed_save_rolls_back_and_retry_then_resume_retains_time(self):
         import uuid
         from api.persistence.campaign_models import CampaignStorageError

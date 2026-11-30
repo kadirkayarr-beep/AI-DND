@@ -1,5 +1,5 @@
 import type {
-  EconomicProposalIn, PublicEconomicOffer, TurnOutcome,
+  EconomicAction, EconomicProposalIn, PublicEconomicOffer, PublicEconomicResolution, TurnOutcome,
 } from '@workspace/api-client-react';
 
 // Pure shop and economic-card controllers (D-566): no React, no fetch. shop-panel.tsx wires them to the screen.
@@ -97,4 +97,18 @@ export function createPrepareController(onPrepare: (proposal: EconomicProposalIn
       return true;
     },
   };
+}
+
+const ECONOMIC_MESSAGES = { prepare: 'Teklif hazırla', confirm: 'Teklifi onayla', cancel: 'Teklifi iptal et' } as const;
+
+/** The body game-browser sends for one economic step: the fixed message and the action, nothing else. */
+export function economicTurnRequest(action: EconomicAction): { message: string; economic_action: EconomicAction } {
+  return { message: ECONOMIC_MESSAGES[action.kind], economic_action: action };
+}
+
+/** What the engine's receipt says, for the notice under the story; a changed offer asks for a new card. */
+export function economicResolutionNotice(resolution: Pick<PublicEconomicResolution, 'status' | 'reason_code' | 'public_summary'> | null | undefined): string | null {
+  if (!resolution) return null;
+  if (resolution.reason_code === 'stale') return 'Teklif değişti; yeni kart gerekir.';
+  return resolution.public_summary;
 }

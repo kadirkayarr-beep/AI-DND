@@ -7,6 +7,7 @@ import economic_actions as ea
 import game
 import money_owner
 import shop_trade
+from api.tests.expected_logs import expects_error_logs
 from api.tests.test_spoken_decline import Spoken
 from api.tests.test_haggle_intent import proposal, LINE
 
@@ -87,10 +88,10 @@ from unittest.mock import patch
 from uuid import uuid4
 from api.tests.journeys.runner import JourneyCase, SCENARIO_DIR, ScriptedModel
 from api.tests.journeys.schema import load_scenario
-from api.session_manager import SessionManager
 from api.persistence.campaign_store import CampaignStore
 from api.persistence.campaign_models import CampaignStorageError
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 
 
 class HagglePersistence(JourneyCase):
@@ -105,10 +106,11 @@ class HagglePersistence(JourneyCase):
         return self.manager.get(self.sid).game_session.world_state
 
     def reopened_world(self):
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, record, *_ = manager.resume_campaign(self.cid, principal=TEST_PLAYER)
         return record.game_session.world_state
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_discount_save_failure_rolls_back_and_retry_can_discount(self):
         await self.open_room()
         before = copy.deepcopy(self.world())

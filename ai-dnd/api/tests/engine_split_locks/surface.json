@@ -41,7 +41,7 @@
  },
  "DEFAULT_SAVE_PATH": {
   "kind": "data",
-  "type": "PosixPath"
+  "type": "Path"
  },
  "DIFFICULTY_DC": {
   "kind": "data",
@@ -109,7 +109,7 @@
  },
  "Path": {
   "kind": "class",
-  "module": "pathlib._local"
+  "module": "pathlib"
  },
  "PlayerCannotAct": {
   "kind": "class",
@@ -679,6 +679,10 @@
   "kind": "data",
   "type": "object"
  },
+ "_TurnOutputs": {
+  "kind": "class",
+  "module": "game_parts.turn_cuts_common"
+ },
  "_UNMOVED": {
   "kind": "data",
   "type": "Pattern"
@@ -1245,11 +1249,29 @@
   "session_bound": true,
   "signature": "(*, action_id, player_input, session_id, talk)"
  },
+ "_dpt_answer_after_gate": {
+  "kind": "function",
+  "module": "game_parts.turn_dispatch_steps",
+  "session_bound": true,
+  "signature": "(*, dispatch: Callable[[str, str | None], dict[str, Any]], gate: dict[str, Any] | None, interaction_mode: str, target_id: str | None) -> object"
+ },
  "_dpt_bag_read": {
   "kind": "function",
   "module": "game_parts.turn_dispatch_steps",
   "session_bound": true,
   "signature": "(*, player_input, read)"
+ },
+ "_dpt_body_with_walk_off": {
+  "kind": "function",
+  "module": "game_parts.turn_dispatch_steps",
+  "session_bound": true,
+  "signature": "(*, action_id, check_evidence, check_feature, interaction_mode, messages, player_input, scene_plan, session_id, target_id)"
+ },
+ "_dpt_economic_read_offer": {
+  "kind": "function",
+  "module": "game_parts.turn_dispatch_steps",
+  "session_bound": true,
+  "signature": "(*, action_id, confessed, interaction_mode, player_input, read, session_id, target_id)"
  },
  "_dpt_ends_in_speech": {
   "kind": "function",
@@ -1286,6 +1308,18 @@
   "module": "game_parts.turn_dispatch_steps",
   "session_bound": true,
   "signature": "(*, front, interaction_mode, player_input, target_id)"
+ },
+ "_dpt_front_gate_in_scope": {
+  "kind": "function",
+  "module": "game_parts.turn_dispatch_steps",
+  "session_bound": true,
+  "signature": "(*, action_id: str | None, front: dict[str, Any] | None, read_gate: Callable[[], dict[str, Any] | None], session_id: str | None) -> dict[str, Any] | None"
+ },
+ "_dpt_front_gate_unless_done": {
+  "kind": "function",
+  "module": "game_parts.turn_dispatch_steps",
+  "session_bound": true,
+  "signature": "(*, action_id, check_evidence, check_feature, combat_action, front, gate, interaction_mode, messages, player_input, scene_plan, session_id, target_id)"
  },
  "_dpt_front_step_read": {
   "kind": "function",
@@ -1347,11 +1381,23 @@
   "session_bound": true,
   "signature": "(*, action_id, check_evidence, check_feature, interaction_mode, messages, player_input, scene_plan, target_id)"
  },
+ "_dpt_say_without_combat_action": {
+  "kind": "function",
+  "module": "game_parts.turn_dispatch_steps",
+  "session_bound": true,
+  "signature": "(*, action_id, check_evidence, check_feature, combat_action, interaction_mode, messages, player_input, scene_plan, session_id, target_id)"
+ },
  "_dpt_stand_down": {
   "kind": "function",
   "module": "game_parts.turn_dispatch_steps",
   "session_bound": true,
   "signature": "(*, action_id, combat_action, player_input, session_id)"
+ },
+ "_dpt_standing_offer_held_coin": {
+  "kind": "function",
+  "module": "game_parts.turn_dispatch_steps",
+  "session_bound": true,
+  "signature": "(*, action_id, held_for, session_id)"
  },
  "_dpt_surrendered_spell_question": {
   "kind": "function",
@@ -2601,11 +2647,53 @@
   "session_bound": true,
   "signature": "(*, reject, text)"
  },
+ "_nsd_arrival_clause_commits": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, match: re.Match[str], text: str, world_state: dict[str, Any]) -> bool"
+ },
  "_nsd_arrival_sentences_re": {
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
   "signature": "(*, arrival_text)"
+ },
+ "_nsd_bir_after_a_quote": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, entity_narration: str, match: re.Match[str]) -> bool"
+ },
+ "_nsd_check_attack_result": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, attack_claims_assessed, attack_fact_packet, narration, reject)"
+ },
+ "_nsd_check_dialogue_result": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, reject, text)"
+ },
+ "_nsd_check_player_name_in_text": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, character_name_matches, reject, spoken_start, text, world_state)"
+ },
+ "_nsd_collect_input_verb_stems": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, agency_prefixes, input_text, input_verb_stems, input_verb_suffixes)"
+ },
+ "_nsd_collect_other_npc_names": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, other_disclosed_names, target_id, world_state)"
  },
  "_nsd_combat_lifecycle_quoted": {
   "kind": "function",
@@ -2631,6 +2719,12 @@
   "session_bound": true,
   "signature": "(*, door, reject, text)"
  },
+ "_nsd_early_duplicate_stance": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, current_location: str | None, duplicates: list[dict[str, Any]], npc_target: dict[str, Any] | None) -> str"
+ },
  "_nsd_elapsed_claim_claimed": {
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
@@ -2642,6 +2736,18 @@
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
   "signature": "(*, narration)"
+ },
+ "_nsd_elsewhere_name_pattern": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, current_location: str | None, npc: dict[str, Any], text: str) -> str | None"
+ },
+ "_nsd_entity_is_a_scene_object": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, name: str, world_state: dict[str, Any]) -> bool"
  },
  "_nsd_forced_player_action": {
   "kind": "function",
@@ -2667,6 +2773,12 @@
   "session_bound": true,
   "signature": "(*, held_action, held_object, held_outcome, reject)"
  },
+ "_nsd_hidden_identity_disclosed": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, field: str, npc: dict[str, Any], npc_target: dict[str, Any] | None, facts: dict[str, Any], world_state: dict[str, Any]) -> bool"
+ },
  "_nsd_input_verb_suffixes": {
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
@@ -2690,6 +2802,30 @@
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
   "signature": "(*, known_place_forms, place)"
+ },
+ "_nsd_late_duplicate_stance": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, current_location: str | None, duplicate_ids: list[dict[str, Any]], npc_target: dict[str, Any] | None) -> str"
+ },
+ "_nsd_npc_elsewhere_early": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, current_location, npc_target, reject, text, world_state)"
+ },
+ "_nsd_npc_elsewhere_late": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, current_location, npc_target, reject, text, world_state)"
+ },
+ "_nsd_npc_name_question": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, normalized_action_text, npc_name_question, npc_target)"
  },
  "_nsd_npc_speech_quoted": {
   "kind": "function",
@@ -2718,8 +2854,8 @@
  "_nsd_outcome_failure_critical": {
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
-  "signature": "(*, action_result, outcome, reject, text)",
-  "session_bound": true
+  "session_bound": true,
+  "signature": "(*, action_result, outcome, reject, text)"
  },
  "_nsd_outcome_success_critical": {
   "kind": "function",
@@ -2745,11 +2881,89 @@
   "session_bound": true,
   "signature": "(*, world_state)"
  },
+ "_nsd_reject_arrival_elsewhere": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, arrival_sentences, completed_player_arrival, current_location, reject, world_state)"
+ },
+ "_nsd_reject_defeated_npc_rise": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, reject, text, world_state)"
+ },
+ "_nsd_reject_given_claim": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, reject, text, unsupported_transfer)"
+ },
+ "_nsd_reject_hard_claim": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, hard_claims, is_verified_attack_damage_claim, reject, text)"
+ },
+ "_nsd_reject_hidden_npc_identity": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, attributed_speech, narration, npc_speech_boundary, npc_target, reject, world_state)"
+ },
+ "_nsd_reject_invented_player_act": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, agency_prefixes, input_verb_stems, npc_name_question, observe_result, player_action_text, reject, second_person_verb, spoken_start, text, travel_prefixes, travel_result)"
+ },
+ "_nsd_reject_inventory_transfer": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, inventory_transfer, reject, text)"
+ },
+ "_nsd_reject_other_speaker": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, reject, target_id, text, world_state)"
+ },
+ "_nsd_reject_pre_agency_claim": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, is_verified_attack_damage_claim, pre_agency_claims, reject, text)"
+ },
+ "_nsd_reject_unbacked_sitting": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, npc_speech_boundary, reject, spoken_start, text)"
+ },
+ "_nsd_reject_unregistered_entity": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, entity_narration, entity_scan, known_place_forms, known_places, name_patterns, registered_name_tokens, registered_names, reject_entity, world_state)"
+ },
+ "_nsd_reject_wrong_first_person": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, first_person_identities, npc_speech_boundary, npc_target, reject, target_name)"
+ },
  "_nsd_resurrection_re_search": {
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
   "signature": "(*, normalized_name, text)"
+ },
+ "_nsd_same_name_npcs": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, npc_name: str, world_state: dict[str, Any]) -> list[dict[str, Any]]"
  },
  "_nsd_second_person_verb": {
   "kind": "function",
@@ -2780,6 +2994,12 @@
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
   "signature": "(*, text)"
+ },
+ "_nsd_travel_completed": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, action_result: dict[str, Any]) -> bool"
  },
  "_nsd_travel_result_action": {
   "kind": "function",
@@ -2816,6 +3036,36 @@
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
   "signature": "()"
+ },
+ "_nsd_verb_is_a_completed_step": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, text_before: str, travel_prefixes: tuple[str, ...], travel_result: bool, verb: str) -> bool"
+ },
+ "_nsd_verb_is_clear_agency": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, agency_prefixes: tuple[str, ...], nearby_decision: str, verb: str) -> bool"
+ },
+ "_nsd_verb_is_sensed_or_lost": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, before_text: str, observe_result: bool, verb: str) -> bool"
+ },
+ "_nsd_verb_is_told_to_player": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, spoken_start: int | None, start: int, verb: str) -> bool"
+ },
+ "_nsd_verb_is_welcome_or_asked": {
+  "kind": "function",
+  "module": "game_parts.narration_safety_steps",
+  "session_bound": true,
+  "signature": "(*, before_text: str, npc_name_question: bool, verb: str) -> bool"
  },
  "_observe_anchored_structure": {
   "kind": "function",
@@ -3267,6 +3517,12 @@
   "session_bound": true,
   "signature": "(*, final_dict, packet, player_input, rejected_scene_detail_proposal, shown_player_line, validation_result)"
  },
+ "_rpt_absent_npc_return": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, combat, finish_turn, interaction_mode, npc_resolution)"
+ },
  "_rpt_accepted_model_speech": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
@@ -3363,6 +3619,18 @@
   "session_bound": true,
   "signature": "(*, combat, interaction_mode, player_input)"
  },
+ "_rpt_claimed_npc_answers_in_scene": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, claimed_npc: dict[str, Any] | None, interaction_mode: str, npc_target: object, supported_entry: object, world_state: dict[str, Any]) -> bool"
+ },
+ "_rpt_claimed_npc_response": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, claimed_npc, player_input, world_state)"
+ },
  "_rpt_compound_speech_npc": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
@@ -3375,11 +3643,23 @@
   "session_bound": true,
   "signature": "(*, npc_target, player_input, safe_name)"
  },
+ "_rpt_conversation_outcome": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, conversation_resolution, finish_conversation_resolution, npc_target)"
+ },
  "_rpt_conversation_resolution_conversation": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, interaction_hint, npc_target, player_input, raw, world_state)"
+ },
+ "_rpt_deferred_dialogue_fallback": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, dialogue_fallback_deferred, interaction_mode, npc_resolution, player_input, preparsed_scene_intent)"
  },
  "_rpt_deferred_referent_next": {
   "kind": "function",
@@ -3387,11 +3667,35 @@
   "session_bound": true,
   "signature": "(*, current_location, deferred_referent_id, world_state)"
  },
+ "_rpt_deferred_referent_resolution": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, active_conversation_before, deferred_referent_id, flags, npc_resolution, preparsed_scene_intent, world_state, world_subject_question)"
+ },
  "_rpt_experimental_dialogue_npc": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, canonical_profile_question, experimental_unverified_claim, front_talk, interaction_mode, npc_dialogue_route, npc_target)"
+ },
+ "_rpt_explicit_resolution_fallback": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, explicit_dialogue_resolution, focused_npc_before_targeting, interaction_mode, player_input)"
+ },
+ "_rpt_found_dialogue_resolution": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, dialogue_fallback_deferred, explicit_dialogue_resolution, interaction_mode, npc_target, player_input, scene_exploration_question, world_subject_question)"
+ },
+ "_rpt_history_echo_flag": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, invalid_or_empty, player_input, text, told_support)"
  },
  "_rpt_interaction_hint_information": {
   "kind": "function",
@@ -3417,11 +3721,23 @@
   "session_bound": true,
   "signature": "(*, finish_turn, held_plan, interaction_mode, player_input, resolve_intent)"
  },
+ "_rpt_invalid_or_empty_speech": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, action_result, experimental_unverified_claim, intro_fallback_name, invalid_or_empty, name_stance, npc_target, player_input, python_town_response, raw_narration, world_state)"
+ },
  "_rpt_ledger_status_supported": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, ledger, npc_statements, player_input, supported_entry)"
+ },
+ "_rpt_living_world_request": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, action_id, entry_combat, flags, interaction_mode, messages, player_input, request, world_state)"
  },
  "_rpt_local_dialogue_local": {
   "kind": "function",
@@ -3447,17 +3763,41 @@
   "session_bound": true,
   "signature": "(*, combat, experimental_dialogue_session, interaction_mode, lore_gate, npc_dialogue_route, npc_target, player_input, world_state)"
  },
+ "_rpt_name_given": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, combat, disclosed_name, finish_turn, intro_fallback_name, npc_target, player_input, world_state)"
+ },
+ "_rpt_name_safe_when_given": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, combat: dict[str, Any], disclosed_name: str | None, npc_target: object) -> str"
+ },
  "_rpt_npc_place_recommendation": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, interaction_mode, npc_target, player_input)"
  },
+ "_rpt_object_inspection_not_talk": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, bold_acts, npc_target, player_input, target_id)"
+ },
  "_rpt_person_living_world": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, action_id, messages, person, request, world_state)"
+ },
+ "_rpt_pick_npc_target": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, interaction_mode, planned_npc_id, world_subject_question)"
  },
  "_rpt_planned_direct_planned": {
   "kind": "function",
@@ -3476,6 +3816,42 @@
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, check_feature, interaction_mode, player_input, world_state)"
+ },
+ "_rpt_proposal_resolve": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, finish_turn, npc_target, player_input, raw_intent)"
+ },
+ "_rpt_proposal_with_dialogue_packet": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, experimental_npc_dialogue, finish_turn, npc_target, player_input, raw_intent)"
+ },
+ "_rpt_rejected_conversation_salvage": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, conversation_rejected, conversation_resolution, finish_conversation_rejection, npc_target, raw_intent)"
+ },
+ "_rpt_rejected_unless_experimental": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, conversation_rejected, conversation_resolution, experimental_npc_dialogue, finish_conversation_rejection, npc_place_recommendation, npc_target, raw_intent)"
+ },
+ "_rpt_remember_compound_name": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, compound_speech: bool, npc_target: dict[str, Any], player_input: str, safe_name: str) -> None"
+ },
+ "_rpt_resolve_dialogue_reference": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, interaction_mode, player_input, scene_exploration_question, world_subject_question)"
  },
  "_rpt_result_action_dialogue": {
   "kind": "function",
@@ -3537,6 +3913,12 @@
   "session_bound": true,
   "signature": "(*, about, claimed_npc, ledger, npc_target, player_input, world_state)"
  },
+ "_rpt_supported_claim_response": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, claimed_npc: dict[str, Any], finish_turn: Callable[..., object], player_input: str, supported_entry: object) -> object"
+ },
  "_rpt_supported_lore_response": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
@@ -3555,11 +3937,53 @@
   "session_bound": true,
   "signature": "(*, interaction_mode, player_input, world_state)"
  },
+ "_rpt_town_fallback_text": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, npc_target, player_input, python_town_response, text, world_state)"
+ },
  "_rpt_turned_down_what": {
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
   "signature": "(*, accepted_model_speech, attributed_speech, npc_target, player_input, settled_money, speech_checks, text, turned_down_what_was_paid, world_state)"
+ },
+ "_rpt_unsupported_claim_response": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, claimed_npc: dict[str, Any] | None, finish_turn: Callable[..., object], player_input: str, world_state: dict[str, Any]) -> object"
+ },
+ "_rpt_unusable_classifier_free_attempt": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, classifier_unusable, npc_target, raw_intent)"
+ },
+ "_rpt_unusable_classifier_intent": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, check_feature, classifier_unusable, intent_model_calls, interaction_mode, npc_target, player_input, preparsed_scene_intent, scene_preparse_model_calls, world_state)"
+ },
+ "_rpt_unverified_dialogue_claim": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, claimed_npc, experimental_unverified_claim, finish_turn, interaction_mode, npc_target, player_input, spoken_reference, supported_entry, told_support, world_state)"
+ },
+ "_rpt_unverified_dialogue_result": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, claimed_npc, response)"
+ },
+ "_rpt_validate_conversation": {
+  "kind": "function",
+  "module": "game_parts.turn_run_steps",
+  "session_bound": true,
+  "signature": "(*, combat, npc_target, player_input, raw_intent, world_state)"
  },
  "_rpt_walked_up_walked": {
   "kind": "function",
@@ -4677,6 +5101,12 @@
   "session_bound": true,
   "signature": "(npc, damage, *, knock_out=False)"
  },
+ "ascii_fold": {
+  "kind": "function",
+  "module": "game_parts.text_rules_a",
+  "session_bound": true,
+  "signature": "(text: object) -> str"
+ },
  "ask_dungeon_master": {
   "kind": "function",
   "module": "game_parts.narration",
@@ -4709,12 +5139,6 @@
   "module": "game_parts.character_rules",
   "session_bound": true,
   "signature": "(character_class, dexterity_mod, constitution_mod, wisdom_mod)"
- },
- "calculate_attack_bonus": {
-  "kind": "function",
-  "module": "game_parts.character_rules",
-  "session_bound": true,
-  "signature": "()"
  },
  "calculate_hp": {
   "kind": "function",
@@ -5430,7 +5854,7 @@
   "kind": "function",
   "module": "game",
   "session_bound": true,
-  "signature": "(input_fn=<builtin_function_or_method>, print_fn=<builtin_function_or_method>, save_path=<PosixPath>)"
+  "signature": "(input_fn=<builtin_function_or_method>, print_fn=<builtin_function_or_method>, save_path=<Path>)"
  },
  "sys": {
   "kind": "module"
@@ -5513,6 +5937,12 @@
  },
  "weapon_attack": {
   "kind": "module"
+ },
+ "which_place_reply": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(session, player_input, same_kind) -> dict[str, Any]"
  },
  "world_state": {
   "kind": "data",

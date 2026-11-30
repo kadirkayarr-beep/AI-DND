@@ -6,6 +6,7 @@ from uuid import uuid4
 from api.tests import test_roadmap_c10_rage_http as helpers
 from api.tests.test_roadmap_c06_barbarian_creation_http import request
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8490
 
@@ -82,6 +83,7 @@ class StartingEquipmentHttpTests(unittest.IsolatedAsyncioTestCase):
         await self.materialize(a)
         self.assertEqual(sum(i.get('weapon_id')=='handaxe' for i in w['inventory']),4)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_extra_background_handaxe_survives_and_one_exact_id_drop_replays(self):
         from api.dnd_2024_rules import BACKGROUND_DEFINITIONS
         background=copy.deepcopy(BACKGROUND_DEFINITIONS['Criminal'])

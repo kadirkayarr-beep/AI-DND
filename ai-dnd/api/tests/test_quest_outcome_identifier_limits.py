@@ -23,6 +23,7 @@ from api.serializers import serialize_session_state
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER, TestPlayerSessionManager
+from api.tests.town_seed import seeded_manager
 SPEC_PATH = Path(__file__).resolve().parents[3] / "lib/api-spec/openapi.yaml"
 OUTCOME_SCHEMA = yaml.safe_load(SPEC_PATH.read_text())["components"]["schemas"]["QuestOutcome"]
 QUEST_ID = "quest." + "q" * 114
@@ -224,7 +225,7 @@ class NoModelClient:
 
 class QuestOutcomeIdentifierApiTests(OutcomeAssertions, unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.manager = TestPlayerSessionManager()
+        self.manager = seeded_manager(cls=TestPlayerSessionManager)
         adapter = AuthenticatedOllamaAdapter(NoModelClient())
         self.enterContext(adapter.engine_binding())
         self.http = httpx.AsyncClient(

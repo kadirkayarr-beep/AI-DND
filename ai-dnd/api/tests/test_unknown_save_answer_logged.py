@@ -10,12 +10,12 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from api import main
 from api.persistence.campaign_models import CampaignStorageError, SaveLanded
-from api.session_manager import SessionManager
+from api.tests.town_seed import seeded_manager
 
 
 class SaveLandedUnknownIsLogged(unittest.TestCase):
     def check(self, error):
-        manager = SessionManager()
+        manager = seeded_manager()
         store = MagicMock()
         store.get_campaign.side_effect = error
         record = SimpleNamespace(campaign_id="campaign-1")
@@ -39,7 +39,7 @@ class SaveLandedIsATypedAnswer(unittest.TestCase):
     """desloppify tri_state_and_dict_returns: the read-back answers with SaveLanded, not True/False/None."""
 
     def landed(self, stored_revision, token=("campaign-1", 3)):
-        manager = SessionManager()
+        manager = seeded_manager()
         store = MagicMock()
         store.get_campaign.return_value = SimpleNamespace(metadata={"revision": stored_revision}, payload={})
         record = SimpleNamespace(campaign_id="campaign-1")

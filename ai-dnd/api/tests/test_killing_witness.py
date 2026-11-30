@@ -17,6 +17,7 @@ import combat_lifecycle
 import talk_mode
 from api.tests.journeys.runner import SCENARIO_DIR, JourneyCase, ScriptedModel
 from api.tests.journeys.schema import _load_step, load_scenario
+from api.tests.town_seed import seeded_manager
 
 CITY = "fr:city:neverwinter"
 SIDE = "fr:city:neverwinter:side_street"
@@ -69,10 +70,9 @@ class KillingWitnessTests(JourneyCase):
 
     async def reloaded(self, session):
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
         from api.tests.auth_fixture import TEST_PLAYER
         self.manager.save_campaign(self.manager.get(self.last_session_id).campaign_id)
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         session_id, *_ = fresh.resume_campaign(self.manager.get(self.last_session_id).campaign_id)
         return fresh.get(session_id).game_session
 

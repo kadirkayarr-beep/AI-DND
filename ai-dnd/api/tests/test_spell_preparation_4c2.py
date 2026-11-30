@@ -22,14 +22,13 @@ from dnd_2024_rules import CLASS_DEFINITIONS, SPELLS_CATALOG
 from api.main import _capture_session, _restore_session, create_app
 from api.persistence.campaign_models import CampaignStaleError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as campaign_fixtures
 from api.tests import test_death_system as fixtures
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_time import scene
 from api.tests.test_economic_action_http import EconomicHttpFixture
 from api.tests.test_spell_scope import caster
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 BOOK = ["Magic Missile", "Shield", "Mage Armor", "Detect Magic", "Sleep", "Burning Hands"]
 
@@ -447,7 +446,7 @@ class PrepareApi(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(closed.json()["detail"]["code"], "prepare_window_closed")
         self.assertEqual(s.serialize_game_state(), moved)
         # Reload from the store: the saved preparation is what the database holds.
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid2, record, *_ = manager.resume_campaign(created["campaign_id"])
         self.assertEqual(record.game_session.world_state["spellcasting_v1"], saved_state["world_state"]["spellcasting_v1"])
         self.assertEqual(self.store.get_campaign(created["campaign_id"]).payload["engine_save"]["world_state"]["spellcasting_v1"],
@@ -583,7 +582,7 @@ class PrepareWithTurnsUndoRestAndResume(EconomicHttpFixture):
                          ["spellcasting_v1"]["prepared"], ["Sleep", "Shield"])
 
     async def resume(self):
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         sid, record, *_ = manager.resume_campaign(self.campaign["campaign_id"])
         app = create_app(session_manager=manager, authenticator=FixedAuthenticator(TEST_PLAYER))
         return sid, record, httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver")

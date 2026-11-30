@@ -30,9 +30,9 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
 from api.serializers import serialize_session_state
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER, TestPlayerSessionManager
 from api.tests.journeys.runner import call_kind
+from api.tests.town_seed import seeded_manager
 
 
 class FakeOllamaClient:
@@ -70,10 +70,10 @@ class ApiContractTests(unittest.IsolatedAsyncioTestCase):
                 Path(self.temporary_directory.name) / "campaigns.sqlite3",
                 bound_principal=TEST_PLAYER,
             )
-            self.manager = SessionManager(campaign_store=self.store)
+            self.manager = seeded_manager(campaign_store=self.store)
             app_options["authenticator"] = FixedAuthenticator(TEST_PLAYER)
         else:
-            self.manager = TestPlayerSessionManager()
+            self.manager = seeded_manager(cls=TestPlayerSessionManager)
         self.fake_client = FakeOllamaClient()
         self.adapter = AuthenticatedOllamaAdapter(self.fake_client)
         self.enterContext(self.adapter.engine_binding())

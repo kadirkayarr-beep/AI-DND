@@ -33,7 +33,8 @@ function attr(node, name) { return node.attributes.properties.find(p => ts.isJsx
 // D-153: every select and every +/- ability button has a non-empty accessible name.
 test('every select and every point-buy button in the creation screen has an accessible name', async () => {
   const files = ['src/components/character-creation-screen.tsx', 'src/components/creation-steps/background-step.tsx',
-    'src/components/creation-steps/equipment-step.tsx', 'src/components/creation-steps/species-step.tsx', 'src/components/creation-steps/class-step.tsx'];
+    'src/components/creation-steps/equipment-step.tsx', 'src/components/creation-steps/species-step.tsx', 'src/components/creation-steps/class-step.tsx',
+    'src/components/creation-steps/abilities-step.tsx', 'src/components/creation-steps/choices-step.tsx', 'src/components/creation-steps/identity-step.tsx', 'src/components/creation-steps/review-step.tsx'];
   let checked = 0;
   const unnamed = [];
   for (const file of files) {

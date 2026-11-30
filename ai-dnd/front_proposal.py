@@ -862,6 +862,22 @@ def log_refused(session) -> None:
     }, outcome="refused")
 
 
+def log_system_action(session: object, owner: str) -> None:
+    """D-245: a non-turn endpoint leaves one `skipped:system` row; never raises."""
+    if not enabled():
+        return
+    flags = getattr(session, "world_state", {}).get("flags", {})
+    try:
+        _write_route_rows({
+            "turn": flags.get("turn_index", 0),
+            "route": "skipped:system", "reached_model": False, "owner": owner,
+            "status": "completed", "narration_source": "deterministic_system",
+            "model_calls": 0,
+        })
+    except Exception:
+        _logger.warning("The system route row could not be written.", exc_info=True)
+
+
 def _write_route_rows(entry: Mapping[str, Any], outcome: str | None = None) -> None:
     _logger.info("Turn route %s", json.dumps(entry, ensure_ascii=False))
     path = os.environ.get(ROUTE_LOG, "").strip()

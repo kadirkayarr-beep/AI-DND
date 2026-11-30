@@ -30,7 +30,7 @@ from api.persistence.campaign_validation import (
     serialize_campaign_payload,
 )
 from api.serializers import serialize_session_state
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8100
 
@@ -1577,12 +1577,11 @@ class CharacterCreation2024Tests(unittest.TestCase):
         import tempfile
         from api.lore_authority import PRODUCTION_START_CATALOG
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
 
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = Path(tmpdir) / "test_campaign.sqlite3"
             store = CampaignStore(db_path, bound_principal=TEST_PLAYER)
-            manager = SessionManager(campaign_store=store)
+            manager = seeded_manager(campaign_store=store)
 
             char_input = {
                 "mode": "custom",
@@ -1631,7 +1630,7 @@ class CharacterCreation2024Tests(unittest.TestCase):
             self.assertEqual(record.game_session.character["armor_class"], 19)
 
             # Restart session manager from the same SQLite database
-            restarted_manager = SessionManager(campaign_store=CampaignStore(db_path, bound_principal=TEST_PLAYER))
+            restarted_manager = seeded_manager(campaign_store=CampaignStore(db_path, bound_principal=TEST_PLAYER))
             resumed_session_id, resumed_record, resumed_meta, _, _ = restarted_manager.resume_campaign(campaign_id)
 
             # Assert inventory survived the real database round-trip

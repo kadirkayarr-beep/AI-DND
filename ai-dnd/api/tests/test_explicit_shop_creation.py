@@ -14,13 +14,13 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.live_neverwinter_canon_smoke import START_SELECTION
 from api.tests.front_reading import call_kind, with_reading
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8170
 REQUEST = "Bu kampanya için burada küçük bir yerel dükkân ve onu işleten tek bir dükkâncı oluştur."
@@ -107,7 +107,7 @@ class ShopTransactionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="ai-dnd-shop-transaction-")
         self.store = CampaignStore(Path(self.temp.name) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         self.model = Mock()
         self.model.list.return_value = {"models": [{"model": "qwen3:8b"}]}
         self.model.chat.return_value = {"message": {"content": "{}"}}
@@ -149,7 +149,7 @@ class ShopTransactionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(protected(world), with_till(before, world["shops"][0]["shopkeeper_id"]))
         self.assertEqual(other_session.serialize_game_state(), other_before)
         persisted = copy.deepcopy(world)
-        reopened = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        reopened = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         resumed_id, *_ = reopened.resume_campaign(self.created["campaign_id"])
         resumed = reopened.get(resumed_id)
         self.assertEqual(resumed.game_session.world_state, persisted)
@@ -166,6 +166,7 @@ class ShopTransactionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(world["shops"][0]["shopkeeper_id"], world["npcs"][0]["id"])
         self.assertEqual(world["npcs"][0]["shop_id"], world["shops"][0]["id"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_autosave_restores_complete_state_and_has_no_receipt(self):
         session = self.record.game_session
         engine_before = copy.deepcopy(session.serialize_game_state())
