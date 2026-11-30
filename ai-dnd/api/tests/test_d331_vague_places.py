@@ -2,6 +2,7 @@
 
 The town is seed 4401 (barracks, market, workshop, harbor, smithy; no tavern, no archive)."""
 import copy
+import operator
 import os
 import tempfile
 from pathlib import Path
@@ -479,3 +480,42 @@ class TestVaguePlaces(_ArrivalApi):
         """P-K13-1 pin: one word of the name is not enough; nothing moves."""
         self.hear_inn()
         await self.stays_put("Kara'ya gidiyorum.", asks=False)
+
+    def the_place_meant(self, line: str) -> tuple:
+        """Return what the flag-off place path decides, spending nothing."""
+        session, before = self.session(), self.standing()
+        world = session.world_state
+        settlement = local_places.settlement_of(world, world["location"])
+        kind = local_places.is_local_place_visit(line)
+        decide = operator.attrgetter("_the_place_meant")(game)  # the engine's own name
+        answer = decide(session, world, settlement, kind, None, line)
+        self.check(self.standing() == before, (line, "the path spent something"))
+        return answer
+
+    def check_meant(self, line: str, here: dict) -> None:
+        """Fail unless the place path means `here` and asks nothing."""
+        meant, asked = self.the_place_meant(line)
+        self.check(asked is None and meant and meant["id"] == here["id"],
+                   (line, meant, asked))
+
+    async def test_the_place_path_at_a_door_means_that_inn(self) -> None:
+        """D-677: the flag-off place path at either inn's door: that inn, no ask."""
+        for at in (0, 1):
+            for line in ("Hana giriyorum.", "Hana gidiyorum."):
+                self.check_meant(line, self.at_a_door("tavern", INNS, at)["here"])
+                await self.reset_door_places()
+
+    async def test_the_place_path_at_a_door_of_other_kinds(self) -> None:
+        """D-677: archives and shops: the place path means the door's place."""
+        for kind, names, line in (
+                ("archive", ("Eski Arşiv", "Yeni Arşiv"), "Arşive gidiyorum."),
+                ("shop", ("Pas Tezgah", "Gümüş Tezgah"), "Dükkana giriyorum.")):
+            self.check_meant(line, self.at_a_door(kind, names, 1)["here"])
+            await self.reset_door_places(names)
+
+    async def test_the_place_path_away_from_the_doors_still_asks(self) -> None:
+        """D-677 pin: two inns and no door near: the question stays."""
+        self.save_places(("tavern", INNS[0]), ("tavern", INNS[1]))
+        meant, asked = self.the_place_meant("Hana giriyorum.")
+        self.check(meant is None and asked and ASK in asked["narration"],
+                   (meant, asked))
