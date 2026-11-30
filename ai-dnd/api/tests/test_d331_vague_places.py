@@ -547,3 +547,4 @@ class TestVaguePlaces(_ArrivalApi):
         self.save_places(("tavern", INNS[1]))
         self.check_deciding_writes_nothing("Hana gidiyorum.")
         self.check_deciding_writes_nothing("Hana gidiyorum.", one)
+        self.check_deciding_writes_nothing("Oraya gidiyorum.", one)
