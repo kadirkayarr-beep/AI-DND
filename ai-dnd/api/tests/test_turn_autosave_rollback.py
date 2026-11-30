@@ -23,6 +23,7 @@ from api.persistence.campaign_store import CampaignStore
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
 from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8560
 
@@ -93,19 +94,23 @@ class TurnAutosaveRollback(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.record.usable)
         self.assertEqual(len(self.store.get_campaign(self.created["campaign_id"]).history), 0)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_campaign_error_site_storage(self):
         await self.assert_site(CampaignStorageError("disk"), 503, {
             "code": "campaign_storage_unavailable", "message": "Macera kaydı şu anda güvenli biçimde saklanamıyor.",
         })
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_campaign_error_site_stale(self):
         await self.assert_site(CampaignStaleError("stale"), 409, {"code": "campaign_stale", "message": "stale"})
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_campaign_error_site_stale_with_other_receipt(self):
         await self.assert_site(CampaignStaleError("stale"), 409, {
             "code": "action_id_conflict", "message": "This action ID was already used for a different action.",
         }, receipt={"request_hash": "d531-other"})
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_other_error_site(self):
         await self.assert_site(RuntimeError("disk"), 500, {
             "code": "persistence_error", "message": "The campaign turn could not be saved safely.",

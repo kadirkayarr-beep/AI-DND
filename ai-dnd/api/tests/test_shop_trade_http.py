@@ -5,6 +5,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from api.tests import test_campaign_api as fixtures
+from api.tests.expected_logs import expects_error_logs
 
 
 class ShopTradeHttpTests(unittest.IsolatedAsyncioTestCase):
@@ -77,6 +78,7 @@ class ShopTradeHttpTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.trade_state(restored), trades)
             self.assertEqual(restored.game_session.world_state["currency"], {"player": 492, "barman": 8})
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_autosave_restores_purse_goods_stock_and_offer(self):
         campaign = await self.create_campaign()
         record, command = self.prepare(campaign, "/item shop_buy barman yemek 1 0 30")

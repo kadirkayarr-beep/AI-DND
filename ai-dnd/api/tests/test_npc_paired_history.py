@@ -11,6 +11,7 @@ from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.auth_fixture import TEST_PLAYER
 from api.persistence.campaign_models import CampaignStorageError
 from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 
 class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
@@ -157,6 +158,7 @@ class PairedHistoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(self.pairs(session_b, npc_b)[0]["npc"], response.json()["narration"])
         self.assertIsNot(session_a.world_state["npc_speech_log"], session_b.world_state["npc_speech_log"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_native_pair_save_failure_rolls_back_before_retry(self):
         _, sid, session, url, npc = await self.campaign_with_npc()
         client = speech.ScriptedNpcSpeechClient()

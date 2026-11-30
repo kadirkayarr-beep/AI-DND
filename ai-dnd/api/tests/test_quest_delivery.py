@@ -18,6 +18,7 @@ from api.tests.journeys.runner import (SCENARIO_DIR, _NOT_STATE, JourneyCase, Sc
 from api.tests.journeys.schema import Step, load_scenario
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 _OPEN = {"ACTIVE", "BLOCKED"}
 # The turn route takes a UUID action id (the plan named them d2-deliver-1, d2-save-fail, d2-lost, d2-restart).
@@ -507,6 +508,7 @@ class QuestDelivery(JourneyCase):
         self.assertEqual(front_proposal.validate({"front": {"kind": "hand_over", "person_id": "none", "item_id": "none"}},
                                                  {**listed, "people": [], "speaking_with": None}), None)   # nobody to bind: today's None
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_a_save_failure_during_delivery_changes_nothing_then_the_retry_pays_once(self):
         # J-014 #7, same injection as test_persistence_idempotency.py (trigger on campaign_turn_actions)
         await self.accept(); await self.at_recipient()

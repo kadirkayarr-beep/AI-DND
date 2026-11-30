@@ -17,6 +17,7 @@ from api.tests import test_campaign_api as campaigns
 from api.tests.test_roadmap_c06_creation_http import character_request
 from api.tests.test_roadmap_c06_level4_con import PICK
 from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8440
 
@@ -152,6 +153,7 @@ class LevelFourHttpTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(denied.status_code, 409, denied.text)
         self.assertEqual(record.game_session._capture_runtime_snapshot(), before)
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_synthetic_committed_ack_loss_retains_state_clears_undo_and_recovers(self):
         body, record = await self.earned(); request = self.request(body, await self.ready(body))
         record.undo_checkpoint = {'synthetic_old_turn': True}

@@ -25,6 +25,7 @@ from api.tests.test_campaign_time import scene, turn
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 def flag(key, value=True):
     return {"kind": "flag", "key": f"scheduled:{key}", "value": value}
 
@@ -2582,6 +2583,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(resumed.json()["state"][key], responses[-1][1]["state"][key])
             await assert_historical_replay(http, manager, reopened_store, sid)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_interrupted_rest_decision_failed_save_restores_pending_then_retries_and_replays(self):
         record = self.manager.get(self.sid)
         session = record.game_session
@@ -2738,6 +2740,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(resumed.json()["state"][key], response["state"][key])
             await assert_replay(http, manager, reopened_store, sid)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_interrupted_rest_combat_failed_save_restores_pending_then_reopens_retries_and_replays(self):
         record = self.manager.get(self.sid)
         session = record.game_session
@@ -3108,9 +3111,11 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(reopened_store.get_turn_action(campaign_id, request["action_id"]), receipt)
             self.assertEqual(manager.get_turn_action(restored_record, request["action_id"]), receipt)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_interrupted_rest_combat_exit_failed_save_rolls_back_then_reopens_retries_and_replays(self):
         await self.assert_interrupted_rest_exit_save_failure(window_expired=False)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_expired_interrupted_rest_combat_exit_failed_save_rolls_back_then_reopens_retries_and_replays(self):
         await self.assert_interrupted_rest_exit_save_failure(window_expired=True)
 
@@ -3401,12 +3406,15 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(resumed.json()["state"][key], response["state"][key])
             await assert_replay(http, replay_manager, replay_store, sid)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_expired_interrupted_rest_decision_failed_save_reopens_retries_and_replays(self):
         await self.assert_expired_rest_recovery_save_failure(reopen_failed_rest=False)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_post_combat_rest_reopens_retries_and_replays_after_another_reopen(self):
         await self.assert_expired_rest_recovery_save_failure(reopen_failed_rest=True)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays(self):
         await self.assert_expired_rest_recovery_save_failure(
             reopen_failed_rest=True, fail_reopened_rest=True,
@@ -4114,6 +4122,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
         self.manager.save_campaign(self.created["campaign_id"])
         await self.assert_reloaded_return(request, first.json(), session)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_interrupted_return_failed_autosave_rolls_back_before_retry_and_reload(self):
         record = await self.prepare_return()
         session = record.game_session
@@ -4193,6 +4202,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
         conflict = await self.http.post(path, json={**request, "message": "2 saat araştırıyorum."})
         self.assertEqual(conflict.status_code, 409)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_save_rolls_back_time_event_progress_rng_and_receipt(self):
         record = self.manager.get(self.sid)
         session = record.game_session

@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import equipment_economy
 from api.tests import test_campaign_api as fixtures
+from api.tests.expected_logs import expects_error_logs
 
 
 class EquipmentHttpTests(unittest.IsolatedAsyncioTestCase):
@@ -68,6 +69,7 @@ class EquipmentHttpTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(replay.json(), accepted.json())
             self.assertEqual(self.snapshot(restored), after_resume)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_autosave_restores_inventory_consent_equipment_and_rng(self):
         campaign = await self.create_campaign()
         record, command = self.prepare(campaign)

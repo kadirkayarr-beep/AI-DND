@@ -639,7 +639,7 @@ def _everyday_action_turn(player_input):
     }
 
 
-def _which_place_reply(session, player_input, same_kind):
+def which_place_reply(session, player_input, same_kind) -> dict[str, Any]:
     """D-299, D-610: the generic word fits several places (heard or real): the question that asks which."""
     import local_places
     narration = local_places.which_place_question(same_kind)
@@ -665,7 +665,7 @@ def _the_place_meant(session, world, settlement, kind, person_place, player_inpu
     if len(same_kind) > 1 and inside and local_places.goes_further_in(world, inside["id"], player_input):
         return inside, None  # inside one of them, "içeri" is its inner room: no question
     if len(same_kind) > 1:
-        return None, _which_place_reply(session, player_input, same_kind)
+        return None, game.which_place_reply(session, player_input, same_kind)
     return (same_kind[0] if same_kind else None), None
 
 

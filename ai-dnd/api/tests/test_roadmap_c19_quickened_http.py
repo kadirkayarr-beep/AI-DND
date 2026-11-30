@@ -17,6 +17,7 @@ from api.tests.auth_fixture import TEST_PLAYER, PLAYER_B
 from api.tests.test_roadmap_c06 import SPEC
 from api.tests.test_roadmap_c06_level3 import TWO
 from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 
 def digest(value):
@@ -154,6 +155,10 @@ class QuickenedHttpTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreaterEqual(response.status_code, 400, response.text)
         self.assertEqual(r.game_session._capture_runtime_snapshot(), before)
 
+    @expects_error_logs({
+        "Campaign autosave failed": 1,
+        "Campaign autosave committed but was not acknowledged": 1,
+    })
     async def test_precommit_failure_then_retry_and_lost_ack_settle_once(self):
         from api.persistence.campaign_models import CampaignStorageError
         a, r, command = await self.quickened(); before = self.snapshot(r)
@@ -193,6 +198,7 @@ class QuickenedHttpTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.snapshot(r), before)
 
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_sqlite_precommit_failure_restores_exact_runtime_and_saved_payload(self):
         from contextlib import contextmanager
         import sqlite3

@@ -41,7 +41,7 @@
  },
  "DEFAULT_SAVE_PATH": {
   "kind": "data",
-  "type": "PosixPath"
+  "type": "Path"
  },
  "DIFFICULTY_DC": {
   "kind": "data",
@@ -109,7 +109,7 @@
  },
  "Path": {
   "kind": "class",
-  "module": "pathlib._local"
+  "module": "pathlib"
  },
  "PlayerCannotAct": {
   "kind": "class",
@@ -5728,7 +5728,7 @@
   "kind": "function",
   "module": "game",
   "session_bound": true,
-  "signature": "(input_fn=<builtin_function_or_method>, print_fn=<builtin_function_or_method>, save_path=<PosixPath>)"
+  "signature": "(input_fn=<builtin_function_or_method>, print_fn=<builtin_function_or_method>, save_path=<Path>)"
  },
  "sys": {
   "kind": "module"
@@ -5811,6 +5811,12 @@
  },
  "weapon_attack": {
   "kind": "module"
+ },
+ "which_place_reply": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(session, player_input, same_kind) -> dict[str, typing.Any]"
  },
  "world_state": {
   "kind": "data",

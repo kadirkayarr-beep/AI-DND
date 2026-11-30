@@ -2,6 +2,7 @@ import copy,json,unittest,uuid
 import relationships
 from api.tests import test_dialogue_runtime as base
 from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 class RelationshipTests(unittest.IsolatedAsyncioTestCase):
  asyncSetUp=base.DialogueRuntimeTests.asyncSetUp
  asyncTearDown=base.DialogueRuntimeTests.asyncTearDown
@@ -32,6 +33,7 @@ class RelationshipTests(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(resumed.status_code,200,resumed.text)
   restored=fresh_manager.get(resumed.json()['session_id']).game_session
   self.assertIsNot(restored,self.session);self.assertEqual(relationships.score(restored.world_state,self.npc['id']),-1)
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_failed_autosave_rolls_back_relationship(self):
   await self.setup_free();before=copy.deepcopy(self.session.serialize_game_state())
   from unittest.mock import patch

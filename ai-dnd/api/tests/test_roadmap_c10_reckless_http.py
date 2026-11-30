@@ -22,6 +22,7 @@ from api.tests import test_campaign_api as fixtures
 from api.tests.auth_fixture import TEST_PLAYER, PLAYER_B
 from api.tests.test_roadmap_c06_barbarian_creation import create_two
 from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 
 class RecklessHttpTests(unittest.IsolatedAsyncioTestCase):
@@ -299,6 +300,7 @@ class RecklessHttpTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len([e for e in restored.game_session.world_state['attack_effects']
                               if e['kind'] == 'reckless_attack']), 1)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_http_save_failure_rolls_back_reckless_rng_count_then_retry_commits_once(self):
         a, record, command = await self.encounter()
         command['combat_action']['steps'][0]['reckless_attack'] = True
