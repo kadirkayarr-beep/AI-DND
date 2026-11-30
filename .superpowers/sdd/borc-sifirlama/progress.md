@@ -143,3 +143,4 @@ Task K23: complete (branch task/borc-k23-20261130, head ded39592, merge c7e76fce
 Task K24: complete (branch task/borc-k24-20261130, head 71fc34a8, merge 1d7b01f8)
 Task K25: complete (branch task/borc-k25-20261130, head 2e69e333, merge 1df3b491)
 Task K26: complete (branch task/borc-k26-20261130, head 8974cc13, merge 2a085ecc)
+Task K27: complete (branch task/borc-k27-20261130, head 52deab5b; controller read the diff; D-665 closes when the CI fallow step prints no NEW line)
