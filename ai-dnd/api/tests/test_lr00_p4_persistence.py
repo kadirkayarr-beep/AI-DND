@@ -26,6 +26,7 @@ from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient, create_city_with_locked_tavern
 from api.tests.town_seed import fixed_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 # A new campaign's town work opens its own places from the campaign id (Task 18): pinned, and the places counted
 # below are only the ones these turns made.
@@ -77,6 +78,7 @@ class Lr00PersistenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(conflict.status_code, 409, conflict.text)
         self.assertEqual([p["place_kind"] for p in self.places()], ["temple"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_save_rolls_back_the_new_place_and_a_retry_creates_it_once(self):
         action_id = str(uuid.uuid4())
         before = copy.deepcopy(self.world())

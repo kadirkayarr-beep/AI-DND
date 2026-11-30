@@ -12,6 +12,7 @@ from api.persistence.campaign_store import CampaignStore
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests import test_roadmap_c19_quickened_http as quickened_fixtures
 from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8550
 
@@ -180,6 +181,10 @@ class FontHttpTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.status_code, 503, response.text)
             self.assertEqual(self.snapshot(r), before)
 
+    @expects_error_logs({
+        "Campaign autosave failed": 1,
+        "Campaign autosave committed but was not acknowledged": 1,
+    })
     async def test_sqlite_precommit_then_lost_ack_settles_one_conversion(self):
         from contextlib import contextmanager
         from api.persistence.campaign_models import CampaignStorageError

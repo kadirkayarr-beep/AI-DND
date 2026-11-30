@@ -16,6 +16,7 @@ from api.tests.test_bounded_encounter import NativeBase
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 class DungeonTests(NativeBase):
     def state(self):
         return copy.deepcopy((self.session.serialize_game_state(),
@@ -111,6 +112,7 @@ class DungeonTests(NativeBase):
         self.assertNotIn(owner.KEY, session.world_state)
         self.assertFalse(set(owner.ROOMS).intersection(session.world_state["locations"]))
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     def test_failed_autosave_rolls_back_graph_and_retry_uses_same_action(self):
         before = self.state()
         body = {"message": "/dungeon enter", "action_id": str(uuid4())}
@@ -124,6 +126,7 @@ class DungeonTests(NativeBase):
         self.assertEqual(accepted.status_code, 200, accepted.text)
         self.assertEqual(self.session.world_state["location"], owner.ENTRY)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     def test_failed_traversal_save_restores_location_scene_clock_rng_and_receipt(self):
         self.call("/dungeon enter")
         before = self.state()

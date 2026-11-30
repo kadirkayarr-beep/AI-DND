@@ -19,6 +19,7 @@ from unittest.mock import patch
 import uuid
 
 import httpx
+from api.tests.expected_logs import expects_error_logs
 
 AI_DND_DIR = Path(__file__).resolve().parents[2]
 if str(AI_DND_DIR) not in sys.path:
@@ -429,6 +430,7 @@ class LocalPersonReplayReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.world_state["npcs"], npcs_before)
         self.assertEqual(self._db_counts(campaign["campaign_id"])["stored_local_people"], [])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_save_failure_leaves_no_person_and_retry_creates_exactly_one(self):
         campaign = await self._create_campaign()
         campaign_id = campaign["campaign_id"]

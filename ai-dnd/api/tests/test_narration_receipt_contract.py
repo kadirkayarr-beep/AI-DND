@@ -12,6 +12,7 @@ from api.tests.auth_fixture import TEST_PLAYER
 from api.persistence.campaign_models import CampaignStorageError
 from api.tests.journeys.runner import call_kind
 from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TEXT = 'Ahşap raf üzerinde sıradan boş kavanozlar var.'
 
@@ -122,6 +123,7 @@ class ReceiptContractTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(fresh.rng.getstate(), rng)
             self.assertEqual((await http.get(f'/api/game/campaigns/{self.campaign_id}')).json()['history'], history)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_real_receipt_save_failure_restores_state_and_history(self):
         await self.enter()
         before = copy.deepcopy(self.session.serialize_game_state())

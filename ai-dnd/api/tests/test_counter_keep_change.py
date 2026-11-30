@@ -7,6 +7,7 @@ import economic_actions
 import shop_trade
 from api.tests.journeys.runner import ScriptedClient
 from api.tests.test_economic_action_http import EconomicHttpFixture
+from api.tests.expected_logs import expects_error_logs
 
 class KeepChangeHttp(EconomicHttpFixture):
     async def asyncSetUp(self):
@@ -207,6 +208,7 @@ class KeepChangeHttp(EconomicHttpFixture):
         self.assertEqual(response.status_code,200,response.text)
         self.assertEqual((self.purse(),self.world['currency']['barman'],len(self.beers())),(96,4,1))
 
+    @expects_error_logs({"Economic autosave failed": 1})
     async def test_save_failure_rolls_back_all_and_retry_pays_once(self):
         card=await self.keep_card()
         body={'message':'Teklifi onayla','action_id':str(uuid4()),'economic_action':{'kind':'confirm','offer_id':card['offer_id'],'confirmation_digest':card['confirmation_digest']}}

@@ -24,6 +24,7 @@ from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
 from dialogue_runtime import DialogueProviderError
 from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8560
 
@@ -242,6 +243,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json()["detail"]["code"], "session_restore_failed")
         self.assertNotIn("not_applied", response.json()["detail"], "if the rollback itself failed nothing can be claimed")
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_rolled_back_persistence_failure_stays_unresolved_and_retries_with_the_same_id(self):
         body = self.fresh_body()
         with patch.object(self.manager, "autosave_turn", side_effect=RuntimeError("disk")):
@@ -261,6 +263,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
         fresh = await self.turn(self.fresh_body())
         self.assertEqual(fresh.status_code, 200, fresh.text)
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_persistence_failure_after_the_receipt_committed_makes_no_never_applied_claim(self):
         body = self.fresh_body()
         real_autosave = self.manager.autosave_turn
@@ -277,6 +280,7 @@ class RoadmapR02BackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("not_applied", failed.json()["detail"], "a stored receipt means it may well have been applied")
         self.assertEqual((await self.status(body["action_id"])).json()["state"], "applied")
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_an_uncertain_persistence_failure_is_closed_only_by_the_players_server_proven_abandon(self):
         body = self.fresh_body()
         with patch.object(self.manager, "autosave_turn", side_effect=RuntimeError("disk")):

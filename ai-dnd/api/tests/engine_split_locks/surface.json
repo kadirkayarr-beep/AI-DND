@@ -41,7 +41,7 @@
  },
  "DEFAULT_SAVE_PATH": {
   "kind": "data",
-  "type": "PosixPath"
+  "type": "Path"
  },
  "DIFFICULTY_DC": {
   "kind": "data",
@@ -109,7 +109,7 @@
  },
  "Path": {
   "kind": "class",
-  "module": "pathlib._local"
+  "module": "pathlib"
  },
  "PlayerCannotAct": {
   "kind": "class",
@@ -5526,7 +5526,7 @@
   "kind": "function",
   "module": "game",
   "session_bound": true,
-  "signature": "(input_fn=<builtin_function_or_method>, print_fn=<builtin_function_or_method>, save_path=<PosixPath>)"
+  "signature": "(input_fn=<builtin_function_or_method>, print_fn=<builtin_function_or_method>, save_path=<Path>)"
  },
  "sys": {
   "kind": "module"

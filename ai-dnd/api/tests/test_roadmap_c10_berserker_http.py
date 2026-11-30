@@ -7,6 +7,7 @@ import xp
 from api.tests import test_roadmap_c10_rage_http as helpers
 from api.tests.test_roadmap_c06_barbarian_creation_http import request as creation_request
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8470
 
@@ -179,6 +180,7 @@ class BerserkerHttpTests(unittest.IsolatedAsyncioTestCase):
             replay=await self.http.post(f"/api/game/sessions/{a['session_id']}/turn",json=attack)
         self.assertEqual(replay.json(),expected);self.assertEqual(self.snapshot(r),before)
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_commit_ack_loss_adopts_once_clears_undo_and_status_recovers(self):
         from api.persistence.campaign_models import CampaignStorageError
         a,r=await self.earned();command=self.command(a,PICK,await self.preview(a))

@@ -16,6 +16,7 @@ import world_threads
 from adventure import dialogue_jobs
 from api.tests.journeys.runner import SCENARIO_DIR, JourneyCase, ScriptedModel, _front_setting, apply_setup
 from api.tests.journeys.schema import Step, load_scenario
+from api.tests.expected_logs import expects_error_logs
 
 _LETTER_ID = "thread_950"
 _LETTER_KINDS = ("temple", "graveyard", "library", "archive", "bakery", "stable", "market", "barracks", "estate")
@@ -338,6 +339,7 @@ class Following(TrailCase):
         self.assertEqual(self.thread_ids(), before)
         self.assertEqual(quest_log.trails(self.world), [])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_replay_restart_and_a_failed_save_leave_one_delivered_row(self):
         # J-014 #7: the delivered row and the follow-on are part of the atomic delivery (tasarım karar 60)
         for path in ("replay", "restart", "failed_save_then_retry"):

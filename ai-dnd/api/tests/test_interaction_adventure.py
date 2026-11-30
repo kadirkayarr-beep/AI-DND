@@ -16,6 +16,7 @@ from api.tests import test_campaign_api as fixtures
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 def npc(identity="gromm", name="Gromm", location="here"):
     return {
         "id": identity, "name": name, "role": "yerel işçi", "location": location,
@@ -514,6 +515,7 @@ class InteractionApiContracts(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resumed.status_code, 200, resumed.text)
         self.assertEqual(resumed.json()["state"]["adventure"]["plan"], plan)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_compound_plan_failed_save_rolls_back_and_other_session_is_unchanged(self):
         a, record = await self.prepare()
         _, other = await self.prepare()
@@ -617,6 +619,7 @@ class InteractionApiContracts(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(adventure.safe_narration(response.json()["narration"]))
         self.assertEqual(model.call_count, 2)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_save_failure_rolls_back_new_goals_events_rng_and_receipt(self):
         a, record = await self.prepare()
         before = copy.deepcopy((record.game_session.serialize_game_state(),

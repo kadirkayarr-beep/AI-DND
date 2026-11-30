@@ -15,6 +15,7 @@ import campaign_time
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8130
 class DeathBoundedTests(unittest.TestCase):
@@ -1731,12 +1732,15 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((d20.call_count, damage_dice.call_count, damage_owner.call_count,
                               death_owner.call_count, time_owner.call_count), calls)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_fatal_turn_persistence_restores_engine_and_rng(self):
         await self._assert_failed_fatal_turn_retry(reopen_before_retry=False)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_fatal_turn_retries_after_campaign_reopen(self):
         await self._assert_failed_fatal_turn_retry(reopen_before_retry=True)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_permadeath_failed_fatal_turn_retries_after_campaign_reopen(self):
         with patch.object(CampaignStore, "delete_campaign",
                           side_effect=AssertionError("Death cannot delete a campaign")) as delete:
@@ -1745,6 +1749,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
             )
             delete.assert_not_called()
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_ironman_failed_fatal_turn_retries_after_campaign_reopen(self):
         with patch.object(CampaignStore, "delete_campaign",
                           side_effect=AssertionError("Death cannot delete a campaign")) as delete:

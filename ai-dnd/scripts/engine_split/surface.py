@@ -2,8 +2,8 @@
 
 Records only names and kinds, never values (no machine paths, no addresses).
 Run: python scripts/engine_split/surface.py --write <surface.json>
-     Write a temp file and diff it; never write over the committed lock from a gate venv
-     (another OS or Python differs in a few entries: path classes, dataclass fields).
+     The text is the same on Windows and Linux (D-668: path classes, private modules and
+     the Python 3.14 dataclasses.field `doc` parameter are normalised); a diff is real.
      python scripts/engine_split/surface.py --diff --old <a.json> --new <b.json> --moved a,b --added c
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ import inspect
 import json
 import sys
 import types
-from pathlib import Path
+from pathlib import Path, PurePath
 
 # A script run as a file has only its own folder on sys.path: add ai-dnd and ai-dnd/scripts (same as the tests).
 if __name__ == "__main__":
@@ -26,11 +26,21 @@ SKIPPED = {
 _PLAIN = (type(None), bool, int, float, str)
 
 
+def _type_name(value: object) -> str:
+    """D-668: PosixPath and WindowsPath share one name on every OS."""
+    return "Path" if isinstance(value, PurePath) else type(value).__name__
+
+
+def _public_module(module: str) -> str:
+    """D-668: drop private submodules ('pathlib._local' on 3.13)."""
+    return ".".join(part for part in module.split(".") if not part.startswith("_"))
+
+
 class _TypeName:
     """Stands in for a default value: prints as <TypeName>."""
 
     def __init__(self, value: object):
-        self._text = f"<{type(value).__name__}>"
+        self._text = f"<{_type_name(value)}>"
 
     def __repr__(self) -> str:
         return self._text
@@ -45,6 +55,8 @@ def normal_signature(fn) -> str:
         p if p.default is inspect.Parameter.empty or isinstance(p.default, _PLAIN)
         else p.replace(default=_TypeName(p.default))
         for p in sig.parameters.values()
+        # D-668: `doc` is new in Python 3.14
+        if not (p.name == "doc" and getattr(fn, "__module__", "") == "dataclasses")
     ]
     return str(sig.replace(parameters=params))
 
@@ -53,15 +65,15 @@ def _entry(value: object) -> dict:
     if isinstance(value, types.ModuleType):
         return {"kind": "module"}
     if inspect.isclass(value):
-        return {"kind": "class", "module": value.__module__}
+        return {"kind": "class", "module": _public_module(value.__module__)}
     if isinstance(value, (types.FunctionType, types.BuiltinFunctionType)):
         return {
             "kind": "function",
-            "module": value.__module__,
+            "module": _public_module(value.__module__),
             "signature": normal_signature(value),
             "session_bound": bool(getattr(value, "_session_bound", False)),
         }
-    return {"kind": "data", "type": type(value).__name__}
+    return {"kind": "data", "type": _type_name(value)}
 
 
 def snapshot(module) -> dict[str, dict]:

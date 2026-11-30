@@ -20,6 +20,7 @@ from api.tests import test_roadmap_c10_berserker_http as prior
 from api.tests.test_roadmap_c10_primal_knowledge import selected
 from api.tests.test_campaign_api import ControlledVenueOllamaClient
 from api.tests.town_seed import fixed_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 FIXTURE = Path(__file__).parent / 'fixtures' / 'c10_pre_primal_http_receipt.json'
 HASH = 'fae5bab8973fb30dee0bfbbbc872da54ea13b3b65a32498ffe47d488b3d32cf0'
@@ -137,6 +138,7 @@ class PrimalKnowledgeHttpTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.post(a,fresh)).json(),response.json())
         self.assertEqual(self.snapshot(r),applied)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_actual_sqlite_precommit_fault_restores_full_runtime_and_retry_rolls_once(self):
         a,r,command=await self.ready();before=self.snapshot(r)
         transaction=self.store._transaction;reached=[]
@@ -158,6 +160,7 @@ class PrimalKnowledgeHttpTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.post(a,command)).json(),accepted.json())
         self.assertEqual(self.snapshot(r),before)
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_lost_ack_status_fresh_manager_replay_and_feature_hash_conflict(self):
         from api.persistence.campaign_models import CampaignStorageError
         a,r,command=await self.ready();original=self.manager.autosave_turn
