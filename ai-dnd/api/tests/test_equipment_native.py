@@ -8,9 +8,9 @@ import game
 import interaction_adventure
 from api.character_creation import configure_character
 from api.tests import test_equipment_economy_http as contracts
+from api.tests.expected_logs import expects_error_logs
 from api.tests.test_experimental_npc_dialogue import with_reading
 from api.tests.town_seed import default_town
-from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8160
 

@@ -24,9 +24,9 @@ from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
 from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 from api.tests.test_campaign_api import FakeOllamaClient, create_city_with_locked_tavern
 from api.tests.town_seed import fixed_town, seeded_manager
-from api.tests.expected_logs import expects_error_logs
 
 # A new campaign's town work opens its own places from the campaign id (Task 18): pinned, and the places counted
 # below are only the ones these turns made.
