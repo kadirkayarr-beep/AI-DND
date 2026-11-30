@@ -520,9 +520,13 @@ class InteractionApiContracts(unittest.IsolatedAsyncioTestCase):
         before = copy.deepcopy(record.game_session.world_state)
         isolated = copy.deepcopy(other.game_session.world_state)
         rng = record.game_session.rng.getstate()
-        with patch.object(self.manager, "autosave_turn", side_effect=RuntimeError("save failed")):
+        with (
+            patch.object(self.manager, "autosave_turn", side_effect=RuntimeError("save failed")),
+            self.assertLogs("ai_dnd.api", "ERROR") as logged,
+        ):
             response, model = await self.post(a, "Biraz bekleyeyim; gizlice geçeyim.",
                                               envelope("none", ""))
+        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         self.assertEqual(response.status_code, 500)
         self.assertEqual(record.game_session.world_state, before)
         self.assertEqual(record.game_session.rng.getstate(), rng)
@@ -621,9 +625,13 @@ class InteractionApiContracts(unittest.IsolatedAsyncioTestCase):
         a, record = await self.prepare()
         before = copy.deepcopy((record.game_session.serialize_game_state(),
                                 record.game_session.rng.getstate(), record.journal))
-        with patch.object(self.manager, "autosave_turn", side_effect=RuntimeError("disk failure")):
+        with (
+            patch.object(self.manager, "autosave_turn", side_effect=RuntimeError("disk failure")),
+            self.assertLogs("ai_dnd.api", "ERROR") as logged,
+        ):
             quote = "Hedefim bu konuyu araştırmak"
             response, calls = await self.post(a, quote, envelope("goal", quote))
+        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         self.assertEqual(response.status_code, 500)
         self.assertEqual((record.game_session.serialize_game_state(),
                           record.game_session.rng.getstate(), record.journal), before)

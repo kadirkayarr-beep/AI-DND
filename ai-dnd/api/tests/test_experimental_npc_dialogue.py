@@ -1252,8 +1252,12 @@ class ExperimentalNpcDialogueTests(unittest.IsolatedAsyncioTestCase):
                 raise CampaignStorageError("synthetic save failure")
             return original_save(*args, **kwargs)
 
-        with patch.object(self.store, "save_campaign", side_effect=fail_once):
+        with (
+            patch.object(self.store, "save_campaign", side_effect=fail_once),
+            self.assertLogs("ai_dnd.api", "ERROR") as logged,
+        ):
             failed = await test_campaign_api.CampaignApiTests.post_scene_turn(self, turn_url, client, body)
+        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         self.assertEqual(failed.status_code, 503, failed.text)
         first_call_count = client.chat_calls
         self.assertEqual(call_kinds(client.schemas), with_reading("speech"))

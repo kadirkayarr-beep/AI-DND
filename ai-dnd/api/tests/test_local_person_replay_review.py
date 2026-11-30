@@ -441,8 +441,9 @@ class LocalPersonReplayReviewTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(
             self.store, "save_campaign",
             side_effect=CampaignStorageError("synthetic save failure"),
-        ):
+        ), self.assertLogs("ai_dnd.api", "ERROR") as logged:
             failed = await self._turn(campaign["session_id"], action_id)
+        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         self._note("turn with injected save failure", campaign_id, failed)
         self.assertGreaterEqual(failed.status_code, 500, failed.text)
         self.assertNotIn("Neris", failed.text)

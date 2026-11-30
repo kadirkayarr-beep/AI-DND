@@ -292,9 +292,14 @@ class CombatLifecycleApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_persistence_failure_rolls_back_result_history_rng_and_time(self):
         session, npc = self.setup_combat()
         command = self.request(session, npc)
-        with patch.object(self.store, "save_campaign", side_effect=CampaignStorageError("test")), \
-             patch("game.roll_attack", return_value=1), patch("game.roll_d20", return_value=1):
+        with (
+            patch.object(self.store, "save_campaign", side_effect=CampaignStorageError("test")),
+            patch("game.roll_attack", return_value=1),
+            patch("game.roll_d20", return_value=1),
+            self.assertLogs("ai_dnd.api", "ERROR") as logged,
+        ):
             await self.assert_rejected_unchanged(session, command, 503)
+        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         calls = self.app.state.ollama_adapter._client.calls
         self.assertEqual(calls, [])
         self.assertNotIn("target_hp_after", json.dumps(calls))

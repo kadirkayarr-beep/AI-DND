@@ -12,7 +12,7 @@ import sys
 import tempfile
 import types
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -90,6 +90,27 @@ class SurfaceTests(unittest.TestCase):
         # exact equality as before; the message is diff_rule's lines (every missing, new and changed name)
         if live != self.golden:
             self.fail("\n".join(diff_rule(self.golden, live, moved=set())) or "the surface differs from surface.json")
+
+    def test_environment_only_entries_have_one_platform_independent_form(self):
+        # D-668: the lock text must not depend on the OS or on the Python version
+        posix, windows = PurePosixPath("x"), PureWindowsPath("x")
+        fake = types.ModuleType("fake_engine")
+        vars(fake).update(
+            posix_data=posix,
+            windows_data=windows,
+            path_class=PurePosixPath,  # Python 3.13 says 'pathlib._local'
+            with_posix_default=lambda save_path=posix: save_path,
+            with_windows_default=lambda save_path=windows: save_path,
+            field_like=lambda *, default=1, doc=None: (default, doc),  # 3.14 `doc`
+        )
+        vars(fake)["field_like"].__module__ = "dataclasses"
+        live = snapshot(fake)
+        self.assertEqual(live["posix_data"], {"kind": "data", "type": "Path"})
+        self.assertEqual(live["windows_data"], {"kind": "data", "type": "Path"})
+        self.assertEqual(live["path_class"]["module"], "pathlib")
+        for name in ("with_posix_default", "with_windows_default"):
+            self.assertEqual(live[name]["signature"], "(save_path=<Path>)")
+        self.assertEqual(live["field_like"]["signature"], "(*, default=1)")
 
     def test_a_missing_re_export_is_named_in_the_failure(self):
         # D-351: the failure names the lost name (diff_rule lines), not a dict diff cut at maxDiff
@@ -311,7 +332,7 @@ class SurfaceTests(unittest.TestCase):
         def f(a=1, b="x", p=Path("/root/x"), fn=print, n=None): ...
         self.assertEqual(
             normal_signature(f),
-            f"(a=1, b='x', p=<{type(Path()).__name__}>, fn=<builtin_function_or_method>, n=None)",
+            "(a=1, b='x', p=<Path>, fn=<builtin_function_or_method>, n=None)",
         )
 
 

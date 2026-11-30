@@ -120,6 +120,24 @@ def _first_json_text(text):
     return body[:end]
 
 
+def logs_an_error(text):
+    """D-380 (7): a failed-save test asserts its error log line instead of leaving noise."""
+    def decorate(method):
+        @wraps(method)
+        async def wrapper(self, *args, **kwargs):
+            with self.assertLogs("ai_dnd.api", "ERROR") as logged:
+                result = await method(self, *args, **kwargs)
+            self.assertTrue(any(text in line for line in logged.output), logged.output)
+            return result
+        return wrapper
+    return decorate
+
+
+logs_an_autosave_failure = logs_an_error("Campaign autosave failed")
+logs_an_ambient_failure = logs_an_error("Ambient-event")
+logs_an_undo_failure = logs_an_error("Undo point after an unacknowledged commit")
+
+
 class PublicDetailSpeechClient:
     """Answers the single structured speech call with a fixed public detail."""
 
@@ -705,10 +723,11 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 self.manager,
                 "autosave_turn",
                 side_effect=CampaignStorageError("synthetic save failure"),
-            ):
+            ), self.assertLogs("ai_dnd.api", "ERROR") as logged:
                 failed_save = await say(
                     "Buralarda han var mı Marek?", tavern_action_id
                 )
+            self.assertIn("Campaign autosave failed", "\n".join(logged.output))
             self.assertGreaterEqual(failed_save.status_code, 500, failed_save.text)
             self.assertEqual(session.world_state, world_before_failed_save)
             self.assertEqual(session.rng.getstate(), rng_before_failed_save)
@@ -763,10 +782,11 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             self.manager,
             "autosave_turn",
             side_effect=CampaignStorageError("synthetic focus save failure"),
-        ):
+        ), self.assertLogs("ai_dnd.api", "ERROR") as focus_logged:
             failed_focus_save = await say(
                 "Buralarda han var mı Marek?", failed_focus_action_id
             )
+        self.assertIn("Campaign autosave failed", "\n".join(focus_logged.output))
         self.assertGreaterEqual(
             failed_focus_save.status_code, 500, failed_focus_save.text
         )
@@ -2840,8 +2860,12 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 raise CampaignStorageError("synthetic save failure")
             return original_save(*args, **kwargs)
 
-        with patch.object(self.store, "save_campaign", side_effect=fail_once):
+        with (
+            patch.object(self.store, "save_campaign", side_effect=fail_once),
+            self.assertLogs("ai_dnd.api", "ERROR") as logged,
+        ):
             failed = await self.post_scene_turn(turn_url, client, body)
+        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         self.assertEqual(failed.status_code, 503, failed.text)
         self.assertEqual(client.kinds, read_first("intent"))
         self.assertEqual(session.serialize_game_state(), before_state)
@@ -3410,6 +3434,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 len(requests),
             )
 
+    @logs_an_autosave_failure
     async def test_failed_tavern_discovery_is_rolled_back_and_retry_commits_once(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -3666,6 +3691,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record.journal, committed_journal)
         self.assertEqual(self.store.get_campaign(campaign_id), committed_campaign)
 
+    @logs_an_autosave_failure
     async def test_failed_tavern_discovery_retries_once_from_a_fresh_resume(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -5033,6 +5059,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                     self.assertIsNone(entry_plans[-1].get("direct_result"))
                     roll.assert_called_once()
 
+    @logs_an_autosave_failure
     async def test_entry_reference_rolls_back_when_blocked_entry_save_fails(self):
         with patch(
             "socket.socket.connect",
@@ -6017,6 +6044,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 ))
                 self.assertLessEqual(model.calls - before_calls, 2)
 
+    @logs_an_autosave_failure
     async def test_parent_detail_save_failure_rolls_back_state_rng_and_receipt(self):
         city_id, session_id, session, turn_url, tavern_id, _ = (
             await create_city_with_locked_tavern(self)
@@ -6762,6 +6790,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                         http_after_rng,
                     )
 
+    @logs_an_autosave_failure
     async def test_discovered_tavern_visit_city_return_and_revisit_survive_resume(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -9170,6 +9199,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         stored = self.store.get_campaign(created["campaign_id"])
         self.assertEqual(stored.payload["journal"], journal)
 
+    @logs_an_autosave_failure
     async def test_failed_autosave_rolls_back_turn_and_keeps_last_good_save(self):
         created = await self.create_campaign()
         session = self.manager.get(created["session_id"]).game_session
@@ -9676,6 +9706,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(unchanged.status_code, 422, unchanged.text)
         self.assertEqual(session.serialize_game_state(), before_world)
 
+    @logs_an_ambient_failure
     async def test_ambient_event_persistence_failure_rolls_back(self):
         created = await self.create_campaign()
         session_id = created["session_id"]
@@ -9724,6 +9755,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             for item in record.journal["notable_events"]
         ))
 
+    @logs_an_undo_failure
     async def test_ambient_event_post_commit_failure_never_rolls_back_committed_world(self):
         # D-103 / KRİT-01: a failure AFTER the save committed (the undo fingerprint) must not put the old world back
         # while the stored campaign, its history row and its receipt hold the new one.
@@ -9772,6 +9804,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(replay.status_code, 200, replay.text)
         self.assertEqual(replay.json()["result"]["status"], "ALREADY_APPLIED")
 
+    @logs_an_undo_failure
     async def test_ambient_event_unbuildable_undo_point_answers_applied_and_drops_older_point(self):
         # D-103 review: the click committed, so a checkpoint that cannot be built makes it only not undoable; the player
         # gets the applied answer (never a raw 500), and the older point no longer describes the live state.
@@ -9809,6 +9842,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(record.undo_checkpoint)
         self.assert_live_matches_stored(record, action_id)
 
+    @logs_an_ambient_failure
     async def test_ambient_event_unacknowledged_commit_keeps_committed_world(self):
         # D-103: the save committed but raised (lost acknowledgement). The live game must stay on the committed state,
         # like the quest and turn routes, never roll back under a stored receipt.
@@ -9841,6 +9875,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         self.assert_live_matches_stored(record, action_id)
         self.assertEqual(record.undo_checkpoint["action_id"], action_id)
 
+    @logs_an_ambient_failure
     async def test_ambient_event_unreconcilable_save_failure_closes_session(self):
         # D-103: when it cannot be told whether the save landed, neither rollback nor success is claimed (R05/R06).
         from api.tests.town_seed import fixed_town
@@ -10082,6 +10117,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             [],
         )
 
+    @logs_an_autosave_failure
     async def test_failed_tavern_exit_after_resume_rolls_back_and_retries_once(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -10678,6 +10714,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             self.assertEqual(stale_store.get_campaign(campaign_id), retried)
             self.assertEqual(receipt_rows(), committed_receipts)
 
+    @logs_an_autosave_failure
     async def test_stale_city_cannot_overwrite_merchant_discovery_but_can_replay(self):
         self._without_intent_guard()
         city_id = "fr:city:neverwinter"
@@ -11232,6 +11269,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 pass
             raise
 
+    @logs_an_autosave_failure
     async def _assert_first_merchant_search_save_race(
         self, *, shared_action, fail_resumed_retry=False, changed_payload=False,
         post_save_receipt_error=None,
@@ -12119,6 +12157,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         finally:
             release_worker.set()
 
+    @logs_an_autosave_failure
     async def _assert_recovered_merchant_search_save_race(
         self, *, shared_action, changed_payload=False, paused_receipt_error=None,
     ):
@@ -13166,6 +13205,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             declined_receipt,
         )
 
+    @logs_an_autosave_failure
     async def test_failed_merchant_discovery_is_rolled_back_and_retry_commits_once(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -13518,6 +13558,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 searched.json(),
             )
 
+    @logs_an_autosave_failure
     async def test_failed_merchant_discovery_retries_once_from_a_fresh_resume(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):

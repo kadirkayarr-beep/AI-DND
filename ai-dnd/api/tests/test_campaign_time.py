@@ -307,8 +307,12 @@ class ClockApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(restarted.get_turn_action(record, action)["response"]["state"]["campaign_time"]["hour"], 12)
         failed_action = str(uuid4())
         before = copy.deepcopy(session.world_state)
-        with patch.object(self.store, "save_campaign", side_effect=CampaignStorageError("test")):
+        with (
+            patch.object(self.store, "save_campaign", side_effect=CampaignStorageError("test")),
+            self.assertLogs("ai_dnd.api", "ERROR") as logged,
+        ):
             failed = await self.http.post(path, json={"message": "1 saat bekliyorum", "action_id": failed_action})
+        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         self.assertGreaterEqual(failed.status_code, 400)
         self.assertEqual(session.world_state, before)
         self.assertIsNone(self.manager.get_turn_action(self.manager.get(self.sid), failed_action))
