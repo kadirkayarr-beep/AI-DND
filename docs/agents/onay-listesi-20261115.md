@@ -1076,3 +1076,18 @@ Dal `task/borc-k12-20261129`. Yalniz test kodu degisti; motor kodu ayni.
 | `send_with_a_usable_reading` | Okumayi reddeden sahte yalniz `UnscriptedReadingError` ya da iletisinde "model" gecen `AssertionError` ise kullanilabilir okuma alir; baska bir `AssertionError` artik yutulmaz, testin kendi iddiasi olarak yukselir | iddia sikilasti, gevsetme yok |
 | `ModelBoundaryResolvedSaveFailureUsableReading` | `test_resolved_transport_failure_still_rolls_back_if_save_fails` icin elle ikiz: okuma cevaplar, yalniz anlatim cagrisi duser (kardes testin `narration_fails` kurgusu); asilin iddialari ayni | iddia ayni |
 | Ikiz sinif adi | Ikiz sinifin `__qualname__` degeri modul niteligiyle ayni; test kimligi tek test secmek icin kullanilabilir | yok |
+
+## K16 (borc-sifirlama): D-530 secenek a, kesme araci sinif C ve kosullu girdi
+
+Dal `task/borc-k16-20261129`. Arac (`cut_block.py`, `cut_check.py`) genisledi; `_run_player_turn_internal` 979 -> 872, `_dispatch_player_turn` 238 -> 184, `_narration_safety_decision` 748 -> 426. Her kesim `cut_check` CHANGED 0 (kesimden hemen onceki anlik goruntuye karsi, tek tek).
+
+| Dosya / test | Ne degisti | Isaret |
+|---|---|---|
+| `test_engine_cut_tool.py` `test_class_c_is_refused` | Silindi; yerine sinif C kabul testleri (`ClassCTests`) ve `test_more_than_five_outputs_with_a_return_is_refused` (sinif C'de 5 cikti siniri ayni sikilikta) geldi. Sinif C artik kesilir: sinir yeniden tanimlandi | gevşetme olabilir (aracin reddettigi sinif azaldi; yeni sinifin her yolu, ayrica `_TurnOutputs` ayrimi, cut_check ve davranis testleriyle sabit) |
+| `test_engine_cut_tool.py` yeni testler (ClassC, kosullu girdi, canlilik, `_exit` adi, cut_check okuma-oncesi-baglama) | 17 yeni test; try govdesi, finally, tum yakalayicilar raise ise "kosullu girdi" sayilmaz | ekleme |
+| `cut_block.live_after` | Cikti kumesi artik metinsel "sonra okunan" degil, akisa gore "baglanmadan okunan" (ust-acik okuma); dongu ve try icindeki her okuma yine sayilir. Eski kume ust kumedir; yeni kume onun alt kumesi olmali (olculdu). Inceleme dongu `break`'inin sonrasini gizledigini buldu; duzeltildi: dongudan sonraki ifadeler ayrica sayilir (`test_a_name_read_after_a_loop_that_ends_in_break_is_still_an_output`) | gevşetme olabilir (daha az cikti uretir; yeni kume yanlis olabilir. cut_check'in "baglanmadan okunuyor" bulgusu YALNIZ ad kesimden once hic baglanmadiysa yakalar; ad onceden bagliysa (ornek: `x = 1` sonra kesim) yanlis dusurulen cikti cut_check'te gorunmez, onu yalniz bu testler ve cikti kumesinin kendisi korur. Bagimsiz cikti dogrulamasi yok) |
+| `test_engine_cut_tool.py` `G18_DISPATCH_CUTS` | 5 yeni `_dpt_*` yardimci adi eklendi | ekleme, gevsetme yok |
+| `engine_split_locks/surface.json` | 34 yeni ad (33 yardimci + `_TurnOutputs`); mevcut girdiler degismedi (Windows `PosixPath` farki geri alindi) | ekleme |
+| `engine_split_locks/sensitive.json` | 3 yeni para-duyarli ad (`_dpt_if_combat_action_is`, `_dpt_if_read_is_not`, `_dpt_if_held_for_is`) eklendi | ekleme, gevsetme yok |
+| `cut_block._after_try` | finally govdesinin kosullu atamasi artik kesin atama sayilmaz (`exposure(finalbody)` sonrasi kume kullanilir; govde hep cikiyorsa yol biter). Onceki kod `if` icindeki atamayi kesin sayip "kosullu girdi" reddini zayiflatiyordu; kirmizi test: `test_a_name_stored_only_in_a_branch_of_a_finally_is_still_a_conditional_input` | iddia sikilasti, gevsetme yok |
+| `engine_split_locks/size_budget.json` | `narration_safety.py` 1197 -> 875, `turn.py` 1629 -> 1468; uzun islevler 748 -> 426, 238 -> 184, 980 -> 872 | yalniz kuculdu |

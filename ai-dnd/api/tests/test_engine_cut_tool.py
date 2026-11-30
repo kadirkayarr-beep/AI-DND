@@ -248,19 +248,197 @@ class ClassATests(CutToolCase):
         '''
         self.assert_refused(src, "6 outputs", anchor="if c:")
 
-    def test_class_c_is_refused(self):
+    def test_more_than_five_outputs_with_a_return_is_refused(self) -> None:  # class C keeps the output limit
         src = '''
             import game
 
 
             def run(c, x):
                 if c:
-                    val = 1
+                    a = 1
+                    b = 2
+                    d = 3
+                    e = 4
+                    f = 5
+                    g = 6
                     if x:
                         return 5
+                return a + b + d + e + f + g
+        '''
+        self.assert_refused(src, "6 outputs", anchor="if c:")
+
+    def test_a_name_that_later_code_binds_before_reading_is_not_an_output(self) -> None:  # D-530 (a)
+        src = '''
+            import game
+
+
+            def run(items, c):
+                if c:
+                    for k in items:
+                        seen = k
+                    out = 1
+                else:
+                    out = 0
+                for k in items:
+                    out += k
+                return out
+        '''
+        code, err = self.cut(src, anchor="if c:")
+        self.assertEqual(code, 0, err)
+        self.assertIn("out = game._cut(c=c, items=items)\n", self.turn())
+        self.same_behaviour("turn.run([], True)", "turn.run([1, 2], True)", "turn.run([1, 2], False)", "turn.run([], False)")
+
+    def test_a_name_read_earlier_in_an_enclosing_loop_is_still_an_output(self) -> None:
+        src = '''
+            import game
+
+
+            def run(items):
+                last = 0
+                out = 0
+                for k in items:
+                    out += last
+                    if k:
+                        last = k
+                    else:
+                        last = 0
+                return out
+        '''
+        code, err = self.cut(src, anchor="if k:", sub_anchor="for k in items:")
+        self.assertEqual(code, 0, err)
+        self.assertIn("last = game._cut(k=k)\n", self.turn())
+        self.same_behaviour("turn.run([])", "turn.run([1, 2, 0, 3])")
+
+    def test_a_name_read_only_in_a_branch_that_cannot_follow_the_block_is_not_an_output(self) -> None:
+        src = '''
+            import game
+
+
+            def run(c, d):
+                if d:
+                    if c:
+                        mark = 1
+                    else:
+                        mark = 2
+                    return "done"
+                return mark if c else 0
+        '''
+        code, err = self.cut(src, anchor="if c:", sub_anchor="if d:")
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("mark = game._cut", self.turn())
+        self.same_behaviour("turn.run(True, True)", "turn.run(False, True)")
+
+    def test_a_name_bound_in_a_try_whose_handlers_all_raise_is_not_a_conditional_input(self) -> None:  # D-530 (a)
+        src = '''
+            import game
+
+
+            def run(c):
+                try:
+                    res = c + 1
+                except BaseException:
+                    raise
+                if res:
+                    val = res * 2
+                else:
+                    val = 0
                 return val
         '''
-        self.assert_refused(src, "class C", anchor="if c:")
+        code, err = self.cut(src, anchor="if res:")
+        self.assertEqual(code, 0, err)
+        self.same_behaviour("turn.run(0)", "turn.run(-1)", "turn.run(4)")
+
+    def test_a_name_bound_in_a_try_with_a_finally_only_is_not_a_conditional_input(self) -> None:  # D-530 (a)
+        src = '''
+            import game
+
+
+            def run(c):
+                try:
+                    res = c + 1
+                finally:
+                    c = 0
+                if res:
+                    val = res * 2
+                else:
+                    val = 0
+                return val
+        '''
+        code, err = self.cut(src, anchor="if res:")
+        self.assertEqual(code, 0, err)
+        self.same_behaviour("turn.run(0)", "turn.run(-1)", "turn.run(4)")
+
+    def test_a_name_bound_in_a_try_whose_handler_falls_through_is_still_a_conditional_input(self) -> None:
+        src = '''
+            import game
+
+
+            def run(c):
+                try:
+                    res = c + 1
+                except TypeError:
+                    pass
+                if res:
+                    val = res * 2
+                else:
+                    val = 0
+                return val
+        '''
+        self.assert_refused(src, "conditional input res", anchor="if res:")
+
+    def test_a_name_bound_only_in_a_branch_of_the_try_body_is_still_a_conditional_input(self) -> None:
+        src = '''
+            import game
+
+
+            def run(c):
+                try:
+                    if c:
+                        res = c + 1
+                finally:
+                    c = 0
+                if res:
+                    val = res * 2
+                else:
+                    val = 0
+                return val
+        '''
+        self.assert_refused(src, "conditional input res", anchor="if res:")
+
+    def test_a_name_read_after_a_loop_that_ends_in_break_is_still_an_output(self) -> None:  # K16 fix round
+        src = '''
+            import game
+
+
+            def run(items):
+                x = 1
+                for i in items:
+                    if i > 5:
+                        x = i
+                    break
+                return x
+        '''
+        code, err = self.cut(src, anchor="if i > 5:", sub_anchor="for i in items:")
+        self.assertEqual(code, 0, err)
+        self.assertIn("x = game._cut(i=i, x=x)\n", self.turn())
+        self.same_behaviour("turn.run([9])", "turn.run([2])", "turn.run([])")
+
+    def test_a_name_stored_only_in_a_branch_of_a_finally_is_still_a_conditional_input(self) -> None:  # K16 fix round
+        src = '''
+            import game
+
+
+            def run(a):
+                if a > 3:
+                    x = 5
+                try:
+                    a += 1
+                finally:
+                    if a:
+                        x = 2
+                return x
+        '''
+        self.assert_refused(src, "conditional input x", anchor="if a > 3:")
 
     def test_break_or_continue_leaving_the_block_is_refused(self):
         src = '''
@@ -496,6 +674,171 @@ class ClassBTests(CutToolCase):
         self.assertEqual(_call(self.root, "turn.run(True)"), "None")
 
 
+class ClassCTests(CutToolCase):
+    SRC = '''
+        import game
+
+
+        def run(c, x):
+            base = 1
+            if c:
+                val = base + c
+                total = val * 2
+                if x:
+                    return "early " + str(val)
+            else:
+                val = 0
+                total = 0
+            return f"{val}/{total}"
+    '''
+
+    def test_class_c_block_returns_through_the_outputs_class(self) -> None:  # D-530 (a)
+        code, err = self.cut(self.SRC, anchor="if c:", helper="_both")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.turn(), textwrap.dedent('''
+            import game
+
+            LIMIT = 3
+
+
+            def run(c, x):
+                base = 1
+                _exit = game._both(base=base, c=c, x=x)
+                if not isinstance(_exit, game._TurnOutputs):
+                    return _exit
+                (total, val) = _exit
+                return f"{val}/{total}"
+        ''').lstrip("\n"))
+        self.assertIn("    return game._TurnOutputs((total, val))\n", self.part())
+        self.assertIn('            return "early " + str(val)\n', self.part())  # the block's own return is untouched
+        common = (self.root / "game_parts" / "turn_cuts_common.py").read_text(encoding="utf-8")
+        self.assertIn("class _TurnOutputs(tuple):", common)
+        game = (self.root / "game.py").read_text(encoding="utf-8")
+        self.assertIn("from game_parts.turn_cuts_common import _TurnOutputs\n", game)
+        self.same_behaviour("turn.run(0, 0)", "turn.run(0, 1)", "turn.run(2, 0)", "turn.run(2, 1)")
+        self.assertEqual(_call(self.root, "turn.run(2, 1)"), "'early 3'")
+
+    def test_a_block_that_returns_a_tuple_is_not_taken_for_outputs(self) -> None:  # D-530 (a)
+        src = '''
+            import game
+
+
+            def run(c):
+                if c:
+                    val = 1
+                    if c > 1:
+                        return (val, 2)
+                else:
+                    val = 0
+                return val
+        '''
+        code, err = self.cut(src, anchor="if c:")
+        self.assertEqual(code, 0, err)
+        self.same_behaviour("turn.run(0)", "turn.run(1)", "turn.run(2)")
+        self.assertEqual(_call(self.root, "turn.run(2)"), "(1, 2)")
+
+    def test_a_single_output_is_unpacked_from_the_class(self) -> None:  # D-530 (a)
+        src = '''
+            import game
+
+
+            def run(c):
+                if c:
+                    val = 1
+                    if c > 1:
+                        return "early"
+                else:
+                    val = 0
+                return val
+        '''
+        code, err = self.cut(src, anchor="if c:")
+        self.assertEqual(code, 0, err)
+        self.same_behaviour("turn.run(0)", "turn.run(1)", "turn.run(2)")
+        self.assertIn("(val,) = _exit\n", self.turn())
+
+    def test_a_user_exit_name_blocks_a_class_c_cut(self) -> None:
+        src = self.SRC.replace("base = 1", "base = 1\n            _exit = 2")
+        self.assert_refused(src, "the function already uses the name _exit", anchor="if c:")
+
+    def test_a_second_class_c_cut_reuses_the_common_class(self) -> None:
+        src = '''
+            import game
+
+
+            def run(c, d):
+                if c:
+                    a = 1
+                    if c > 5:
+                        return "c"
+                else:
+                    a = 0
+                if d:
+                    b = 2
+                    if d > 5:
+                        return "d"
+                else:
+                    b = 0
+                return a + b
+        '''
+        code, err = self.cut(src, anchor="if d:", helper="_second")
+        self.assertEqual(code, 0, err)
+        code, err = _run_cut(self.root, anchor="if c:", helper="_first")
+        self.assertEqual(code, 0, err)
+        common = (self.root / "game_parts" / "turn_cuts_common.py").read_text(encoding="utf-8")
+        self.assertEqual(common.count("class _TurnOutputs"), 1)
+        self.same_behaviour("turn.run(0, 0)", "turn.run(1, 1)", "turn.run(9, 0)", "turn.run(0, 9)")
+
+    def test_a_block_holding_earlier_tool_exits_never_takes_the_tool_exit_name_as_input_or_output(self) -> None:
+        src = '''
+            import game
+
+
+            def run(c, d):
+                if c:
+                    if d == 2:
+                        return "two"
+                    a = 1
+                else:
+                    a = 0
+                if d == 3:
+                    return "three"
+                return a
+        '''
+        code, err = self.cut(src, anchor="if d == 2:", sub_anchor="if c:", helper="_inner")
+        self.assertEqual(code, 0, err)
+        code, err = _run_cut(self.root, anchor="if d == 3:", helper="_later")
+        self.assertEqual(code, 0, err)
+        code, err = _run_cut(self.root, anchor="if c:", helper="_outer")
+        self.assertEqual(code, 0, err)
+        self.assertIn("def _outer(*, c, d):", self.part())
+        self.assertIn("(a,) = _exit\n", self.turn())
+        self.same_behaviour("turn.run(0, 0)", "turn.run(1, 2)", "turn.run(1, 3)", "turn.run(0, 3)", "turn.run(1, 0)")
+
+    def test_cut_check_covers_a_class_c_cut(self) -> None:
+        report = Path(self._tmp.name) / "report.json"
+        code, err = self.cut(self.SRC, anchor="if c:", helper="_both", report=report)
+        self.assertEqual(code, 0, err)
+        rows = json.loads(report.read_text(encoding="utf-8"))["helpers"]
+        self.assertEqual(rows[0]["class"], "C")
+        self.assertEqual(cut_check.check(self.base, self.root, rows), [])
+        path = self.root / "game_parts" / "turn_cuts.py"
+        path.write_text(path.read_text(encoding="utf-8").replace("val * 2", "val * 3"), encoding="utf-8")
+        self.assertTrue(any("not the cut block" in f for f in cut_check.check(self.base, self.root, rows)))
+
+    def test_cut_check_reports_a_changed_class_c_tail_and_call_site(self) -> None:
+        report = Path(self._tmp.name) / "report.json"
+        code, err = self.cut(self.SRC, anchor="if c:", helper="_both", report=report)
+        self.assertEqual(code, 0, err)
+        rows = json.loads(report.read_text(encoding="utf-8"))["helpers"]
+        path = self.root / "game_parts" / "turn_cuts.py"
+        path.write_text(path.read_text(encoding="utf-8").replace("((total, val))", "((val, total))"), encoding="utf-8")
+        self.assertTrue(any("final return" in f for f in cut_check.check(self.base, self.root, rows)))
+        path = self.root / "game_parts" / "turn.py"
+        path.write_text(path.read_text(encoding="utf-8").replace("not isinstance(_exit, game._TurnOutputs)", "False"),
+                        encoding="utf-8")
+        self.assertTrue(any("base function" in f for f in cut_check.check(self.base, self.root, rows)))
+
+
 class ForbiddenTests(CutToolCase):
     def test_locals_globals_vars_yield_await_nonlocal_global_are_refused(self):
         cases = {
@@ -589,6 +932,19 @@ class CutCheckTests(CutToolCase):
         path.write_text(path.read_text(encoding="utf-8").replace("  # difference", ""), encoding="utf-8")
         findings = self.check(report)
         self.assertTrue(any("comments" in f for f in findings), findings)
+
+    def test_cut_check_reports_a_name_read_before_it_is_bound_after_the_cut(self) -> None:  # D-530 (a): a wrongly dropped output
+        report = self.cut_with_report()
+        rows = json.loads(report.read_text(encoding="utf-8"))["helpers"]
+        self.assertEqual(rows[0]["outputs"], ["big", "small"])
+        rows[0]["outputs"] = ["big"]
+        turn = self.root / "game_parts" / "turn.py"
+        turn.write_text(turn.read_text(encoding="utf-8").replace("big, small = game._split", "big = game._split"),
+                        encoding="utf-8")
+        part = self.root / "game_parts" / "turn_cuts.py"
+        part.write_text(part.read_text(encoding="utf-8").replace("return big, small", "return big"), encoding="utf-8")
+        findings = cut_check.check(self.base, self.root, rows)
+        self.assertTrue(any("read before it is bound" in f for f in findings), findings)
 
     def test_cut_check_reports_a_changed_call_site(self):
         report = self.cut_with_report()
@@ -739,7 +1095,10 @@ class TurnExitsLiftTests(unittest.TestCase):
                          "_dpt_narrative_spell", "_dpt_native_exploration_command", "_dpt_natural_inventory_query",
                          "_dpt_out_of_combat_commands", "_dpt_owner_reply", "_dpt_run_in_action_scope",
                          "_dpt_run_without_action_id", "_dpt_stand_down", "_dpt_surrendered_spell_question",
-                         "_dpt_validate_combat_request"}
+                         "_dpt_validate_combat_request",
+                         # K16 (D-530 a): cut with the class C tool, each proven by cut_check CHANGED 0
+                         "_dpt_if_combat_action_is", "_dpt_if_combat_action_is_4", "_dpt_if_held_for_is",
+                         "_dpt_if_read_is_not", "_dpt_try"}
 
     def test_procedural_entity_ids_reads_the_world_it_is_given(self):
         import game
