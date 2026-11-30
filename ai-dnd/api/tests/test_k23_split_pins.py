@@ -211,11 +211,43 @@ class TestHiddenNpcIdentityKeepsItsRules(unittest.TestCase):
                 "role_known_to_player": False}
         self.assertEqual(hidden("Bolgar demirci.", [both]), rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Bolgar"))
 
-    def test_the_target_may_name_itself_inside_its_own_speech(self) -> None:
+    def test_a_stranger_who_names_himself_in_his_own_speech_is_still_rejected(self) -> None:
         stranger = {"id": "n", "name": "Bolgar", "name_known_to_player": False}
         self.assertEqual(hidden('Bolgar: "Ben Bolgar."', [stranger]), rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Bolgar"))
         result = hidden('Mira: "Ben Bolgar."', [stranger], target=stranger)
         self.assertEqual(result, rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Bolgar"))
+
+    def test_a_month_word_is_masked_from_the_scan_but_a_bare_name_is_not(self) -> None:
+        kasim = {"id": "n", "name": "Kasım", "name_known_to_player": False}
+        self.assertIs(hidden("Kasım ayında kar yağar.", [kasim]), FALL)
+        self.assertEqual(hidden("Kasım gülümsüyor.", [kasim]), rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Kasım"))
+
+    def test_a_known_two_word_place_label_is_masked_from_the_scan(self) -> None:
+        namesake = {"id": "n", "name": "Kuzey", "name_known_to_player": False}
+        place = world([namesake])
+        place["locations"]["gate"] = {"name": "Kuzey Kapı"}
+
+        def call(text: str) -> Any:
+            return game._nsd_reject_hidden_npc_identity(
+                action_result={}, attributed_speech=None, narration=text,
+                npc_speech_boundary=npc_speech_boundary, npc_target=None, reject=rejected, world_state=place)
+        self.assertIs(call("Kuzey Kapı açıldı."), FALL)
+        self.assertEqual(call("Kuzey geldi."), rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Kuzey"))
+
+    def test_the_public_speaker_may_say_his_own_name_before_a_namesake_stranger(self) -> None:
+        speaker = {"id": "t", "name": "Bolgar", "location": "forest"}
+        namesake = {"id": "o", "name": "Bolgar", "name_known_to_player": False}
+        speech = {"source": "experimental_attributed_speech", "speaker_id": "t", "spoken_text": "Ben Bolgar.",
+                  "stage_direction": "Mira bakar."}
+        said = {"npc_id": "t", "status": "experimental_attributed_speech", "action": "dialogue"}
+
+        def call(payload: Any) -> Any:
+            return game._nsd_reject_hidden_npc_identity(
+                action_result=said, attributed_speech=payload, narration="Mira bakar. Ben Bolgar.",
+                npc_speech_boundary=npc_speech_boundary, npc_target=speaker, reject=rejected,
+                world_state=world([speaker, namesake]))
+        self.assertIs(call(speech), FALL)
+        self.assertEqual(call(None), rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Bolgar"))
 
 
 class Recorder:
@@ -354,7 +386,7 @@ class TestFrontGateUnlessDoneKeepsItsAnswers(unittest.TestCase):
                  strike: Any = None) -> tuple[Any, list[Any], Any]:
         session = front_gate_session()
         session._thread_gate_done = done
-        session._front_strike = strike
+        vars(session)["_front_strike"] = strike
         calls: list[Any] = []
 
         def dispatch(*args: Any) -> dict[str, Any]:
