@@ -1,3 +1,4 @@
+import npc_statements
 import campaign_time
 import combat_lifecycle
 import living_world
@@ -536,3 +537,458 @@ def _nsd_allowed_names_normalize(*, npc_target, target_name):
         ),
     }
     return allowed_names
+
+
+def _nsd_for_match_in_second(*, agency_prefixes, input_verb_stems, npc_name_question, observe_result, player_action_text, reject, second_person_verb, spoken_start, text, travel_prefixes, travel_result):
+    for match in second_person_verb.finditer(player_action_text):
+        if game._normalize_turkish_typos(match.group(1)) in input_verb_stems:
+            continue
+        normalized_verb = game._normalize_turkish_typos(match.group(0))
+        if normalized_verb.startswith("gel") and re.search(
+            r"\bho[sş]\s*$", game._normalize_turkish_typos(player_action_text[:match.start()])
+        ):
+            # "Hoş geldin(iz)" is the ordinary welcome, not a claim of arrival.
+            continue
+        if npc_name_question and normalized_verb.startswith("de"):
+            # This exact NPC-attributed clarifying question asks whether the
+            # player said the NPC's name; it does not commit a player action.
+            continue
+        if normalized_verb.endswith(
+            ("abilirsin", "ebilirsin", "abilirsiniz", "ebilirsiniz")
+        ):
+            # Modal ability preserves player choice; it does not state that
+            # the player actually performs the action.
+            continue
+        if observe_result and normalized_verb.startswith(
+            ("gor", "duy", "isit", "sez", "algila", "gozlemle", "hisset")
+        ):
+            continue
+        # "Seslerin arasında kaybolmak" is a common sensory metaphor, not a
+        # literal travel-state change. Literal disorientation remains blocked.
+        if normalized_verb.startswith("kaybol") and re.search(
+            r"\b(?:ses|seslerin|isik|isiklar|koku|aroma|muzik)\w*\b.{0,55}"
+            r"\b(?:arasında|icinde|arasinda)\b",
+            player_action_text[:match.start()],
+        ):
+            continue
+        is_clear_agency = normalized_verb.startswith(agency_prefixes)
+        nearby_decision = player_action_text[max(0, match.start() - 55):match.end() + 15]
+        is_clear_agency = is_clear_agency or bool(re.search(
+            r"\b(?:kabul|onay|anlas\w*|karar|soz|yalan|gercek ad\w*|"
+            r"sec\w*|tercih|inan\w*|guven\w*)\b",
+            nearby_decision,
+        ))
+        if normalized_verb.startswith("et") and re.search(
+            r"\bkabul\b", nearby_decision
+        ):
+            # The calibration corpus classifies unverified consent as a
+            # mental-state claim; keep the claim rejected under that reason.
+            continue
+        if not is_clear_agency:
+            continue
+        # "Bir tane alırsın": what an NPC says the player may do, not what the player did.
+        if (
+            spoken_start is not None and match.start() >= spoken_start
+            and re.search(r"[aeiu]rsin$", normalized_verb)
+            and not re.match(r"gir|cik|git|gid|yuru|don", normalized_verb)  # a walk told this way still moves the player
+        ):
+            continue
+        committed_step = normalized_verb.startswith("at") and re.search(
+            r"\badım\s*$", text[:match.start()]
+        )
+        if travel_result and (
+            normalized_verb.startswith(travel_prefixes) or committed_step
+        ):
+            continue
+        return reject("INVENTED_PLAYER_ACTION", match.group(0))
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_npc_in_world(*, current_location, npc_target, reject, text, world_state):
+    # A registered NPC at another location cannot appear, speak, or approach
+    # in the current scene merely because the model remembers the name.
+    for npc in world_state.get("npcs", []):
+        npc_location = npc.get("location")
+        npc_name = str(npc.get("name", "")).strip()
+        if not npc_name or not npc_location or npc_location == current_location:
+            continue
+        normalized_name = game._normalize_turkish_typos(npc_name.casefold())
+        if not normalized_name:
+            continue
+        name_pattern = rf"(?<![a-z0-9çğıöşü]){re.escape(normalized_name)}(?![a-z0-9çğıöşü])"
+        if not re.search(name_pattern, game._normalize_turkish_typos(text)):
+            continue
+        duplicate_ids = [
+            candidate for candidate in world_state.get("npcs", [])
+            if str(candidate.get("name", "")).casefold() == npc_name.casefold()
+        ]
+        if len(duplicate_ids) > 1:
+            targeted_id = (npc_target or {}).get("id")
+            if not targeted_id or all(
+                candidate.get("id") != targeted_id
+                for candidate in duplicate_ids
+            ):
+                return reject("AMBIGUOUS_NPC_IDENTITY", npc_name)
+            if next(
+                (candidate for candidate in duplicate_ids
+                 if candidate.get("id") == targeted_id),
+                {},
+            ).get("location") == current_location:
+                continue
+        present_action = re.search(
+            name_pattern + r".{0,28}(?:[\"“]|gözleri|başını|yanına|"
+            r"yaklaş\w*|konuş\w*|yanıt ver\w*|der\b|durur\b)",
+            game._normalize_turkish_typos(text),
+        )
+        if present_action:
+            return reject("CANONICAL_NPC_LOCATION_CONTRADICTION", npc_name)
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_npc_in_world_4_1(*, current_location, npc_target, reject, text, world_state):
+    for npc in world_state.get("npcs", []):
+        npc_location = npc.get("location")
+        npc_name = str(npc.get("name", "")).strip()
+        if not npc_name or not npc_location or npc_location == current_location:
+            continue
+        normalized_name = game._normalize_turkish_typos(npc_name.casefold())
+        if not normalized_name:
+            continue
+        name_pattern = rf"(?<![a-z0-9çğıöşü]){re.escape(normalized_name)}(?![a-z0-9çğıöşü])"
+        normalized_text = game._normalize_turkish_typos(text)
+        if not re.search(name_pattern, normalized_text):
+            continue
+        duplicates = [
+            candidate for candidate in world_state.get("npcs", [])
+            if str(candidate.get("name", "")).casefold() == npc_name.casefold()
+        ]
+        if len(duplicates) > 1:
+            target_id = (npc_target or {}).get("id")
+            matching_target = next(
+                (candidate for candidate in duplicates if candidate.get("id") == target_id),
+                None,
+            )
+            if not matching_target:
+                return reject("AMBIGUOUS_NPC_IDENTITY", npc_name)
+            if matching_target.get("location") == current_location:
+                continue
+        present_action = re.search(
+            name_pattern + r".{0,28}(?:[\"“]|gozleri|basini|yanina|"
+            r"yaklas\w*|konus\w*|yanit ver\w*|der\b|durur\b)",
+            normalized_text,
+        )
+        if present_action:
+            return reject("CANONICAL_NPC_LOCATION_CONTRADICTION", npc_name)
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_if_character_name_matches(*, action_result, character_name_matches, reject, spoken_start, text, world_state):
+    if character_name_matches:
+        travel_result = (
+            action_result.get("action") == "travel"
+            and action_result.get("status") == "completed"
+            and action_result.get("success") is True
+        )
+        if not travel_result or len(character_name_matches) != 1:
+            result = reject("PLAYER_NAME_IN_NARRATION", character_name_matches[0].group(0))
+            if spoken_start is not None and all(match.start() < spoken_start for match in character_name_matches):
+                result["source_field"] = "stage_direction"
+            return result
+        match = character_name_matches[0]
+        arrival_clause = re.split(r"[,;.!?]", text[match.end():], maxsplit=1)[0]
+        current_location = world_state.get("location")
+        record = world_state.get("locations", {}).get(current_location, {})
+        aliases = game._location_alias_values(record) or [
+            game._normalize_turkish_typos(game.location_display_name(current_location))
+        ]
+        location_pattern = "|".join(
+            re.escape(alias) for alias in sorted(aliases, key=len, reverse=True)
+        )
+        committed_arrival = bool(location_pattern) and re.fullmatch(
+            rf"(?:{location_pattern})\w*\s+(?:ulas\w*|var\w*|gir\w*|gel\w*)",
+            game._normalize_turkish_typos(arrival_clause),
+        )
+        if not committed_arrival:
+            return reject("PLAYER_NAME_IN_NARRATION", match.group(0))
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_pattern_in_name(*, action_result, entity_narration, entity_scan, known_place_forms, known_places, name_patterns, registered_name_tokens, registered_names, reject_entity, world_state):
+    for pattern in name_patterns:
+        for match in re.finditer(pattern, entity_scan):
+            quote_prefix = entity_narration[:match.start()].rstrip()
+            if match.group(1).casefold() == "bir" and quote_prefix.endswith(
+                ("'", "’", '"', "“", "‘")
+            ):
+                continue
+            candidate = match.group(1).casefold()
+            if candidate in game._COMMON_SENTENCE_OPENERS:
+                continue
+            normalized_candidate = game._normalize_turkish_typos(candidate)
+            if candidate not in (
+                registered_names | registered_name_tokens | known_places
+            ) and normalized_candidate not in known_place_forms:
+                if game._authorized_item_transfer_matches(match.group(1), action_result):
+                    continue
+                # W05: a common scene object is not an invented person; unknown names still fail closed.
+                import referent_span
+                if referent_span.classify_referent_span(
+                    match.group(1),
+                    {npc_statements.fold(npc.get("name", "")): npc.get("id")
+                     for npc in world_state.get("npcs", []) if isinstance(npc, dict) and npc.get("name")},
+                    {"scene_texts": game._scene_texts_for_referents(world_state)}
+                )["kind"] == "common_object":
+                    continue
+                return reject_entity(match.group(1))
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_if_action_result_get(*, action_result, reject, text):
+    if action_result.get("action") == "dialogue":
+        # Dialogue is not an authoritative item/door action. Unrelated state
+        # changes in the same turn cannot authorize a claimed transfer or
+        # door change; those actions must be committed under their own result.
+        normalized_narration = game._normalize_turkish_typos(text)
+        transfer_claim = re.search(
+            r"\bsana\b[^.!?]{0,60}"
+            r"\b(?:verdi|verdim|uzatti|uzattim|teslim etti|birakti|biraktim)\b",
+            normalized_narration,
+        )
+        figurative_transfer = transfer_claim and re.search(
+            r"\b(?:kalb\w*|yureg\w*|sevgi\w*|guven\w*|umut\w*|"
+            r"dostlug\w*|cesaret\w*|destek\w*|soz\w*)\b",
+            transfer_claim.group(0),
+        )
+        if transfer_claim and not figurative_transfer:
+            return reject("UNVERIFIED_NARRATED_TRANSFER", transfer_claim.group(0))
+        door_claim = re.search(
+            r"\bkap\w+\s+(?:acti|acildi)\b", normalized_narration
+        )
+        if door_claim:
+            return reject("UNVERIFIED_NARRATED_TRANSFER", door_claim.group(0))
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_location_id_location(*, arrival_sentences, completed_player_arrival, current_location, reject, world_state):
+    for location_id, location in world_state.get("locations", {}).items():
+        if location_id == current_location:
+            continue
+        aliases = game._location_alias_values(location) or [game.location_display_name(location_id)]
+        for alias in aliases:
+            normalized_alias = game._normalize_turkish_typos(alias.casefold())
+            if not normalized_alias:
+                continue
+            alias_pattern = re.compile(
+                rf"(?<![a-z0-9çğıöşü]){re.escape(normalized_alias)}"
+            )
+            for sentence in arrival_sentences:
+                if "?" in sentence:
+                    continue
+                normalized_sentence = game._normalize_turkish_typos(sentence)
+                if (
+                    alias_pattern.search(normalized_sentence)
+                    and completed_player_arrival.search(normalized_sentence)
+                ):
+                    return reject("CANONICAL_LOCATION_CONTRADICTION", alias)
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_npc_in_world_9_1(*, action_result, attributed_speech, narration, npc_speech_boundary, npc_target, reject, world_state):
+    for npc in world_state.get("npcs", []):
+        if not isinstance(npc, dict):
+            continue
+        for field, known in (("name", living_world.npc_name_known_to_player),
+                             ("role", living_world.npc_role_known_to_player)):
+            identity = npc.get(field)
+            if not known(npc) and identity and game._entity_reference_in_text(identity, narration):
+                identity_view = narration
+                if field == "name" and npc.get("id") != (npc_target or {}).get("id"):
+                    identity_view = npc_speech_boundary.mask_bound_self_name(
+                        narration, identity, world_state, attributed_speech,
+                        npc_target, action_result,
+                    )
+                identity_view = npc_speech_boundary.hidden_identity_scan_text(
+                    identity_view, identity, world_state
+                )
+                identity_view = npc_speech_boundary.mask_calendar_month_name(identity_view, identity)
+                if game._entity_reference_in_text(identity, identity_view):
+                    return reject("HIDDEN_NPC_IDENTITY_DISCLOSURE", identity)
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_sitting_in_re(*, action_result, npc_speech_boundary, reject, spoken_start, text):
+    for sitting in re.finditer(r"\bbirlikte\s+(otur\w*)\b", text):
+        if (
+            isinstance(action_result, dict)
+            and action_result.get("action") == "sit"
+            and action_result.get("status") == "completed"
+            and action_result.get("success") is True
+        ):
+            continue
+        if (
+            spoken_start is not None and sitting.start() >= spoken_start
+            and npc_speech_boundary.is_nonassertive_collective(
+                sitting.group(1), text[sitting.end():sitting.end() + 100]
+            )
+        ):
+            continue
+        return reject("INVENTED_PLAYER_ACTION", sitting.group(0))
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_other_npc_in(*, reject, target_id, text, world_state):
+    for other_npc in world_state.get("npcs", []):
+        if not isinstance(other_npc, dict):
+            continue
+        if other_npc.get("id") == target_id:
+            continue
+        other_name = str(other_npc.get("name", "")).strip()
+        if not other_name:
+            continue
+        norm_other = game._normalize_turkish_typos(other_name.casefold())
+        norm_narration = game._normalize_turkish_typos(text)
+        speaker_pattern = game._nsd_speaker_pattern_rf(norm_other=norm_other)
+        match = re.search(speaker_pattern, norm_narration)
+        if match:
+            return reject("WRONG_NPC_SPEAKER_ATTRIBUTION", other_name)
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_reason_code_pattern(*, is_verified_attack_damage_claim, pre_agency_claims, reject, text):
+    for reason_code, pattern in pre_agency_claims:
+        claims = (
+            list(re.finditer(pattern, text))
+            if reason_code == "CANONICAL_DAMAGE_CONTRADICTION"
+            else [re.search(pattern, text)]
+        )
+        for claim in filter(None, claims):
+            if (
+                reason_code == "CANONICAL_DAMAGE_CONTRADICTION"
+                and is_verified_attack_damage_claim(claim)
+            ):
+                continue
+            return reject(reason_code, claim.group(0))
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_reason_code_pattern_14_1(*, hard_claims, is_verified_attack_damage_claim, reject, text):
+    for reason_code, pattern in hard_claims:
+        claims = (
+            list(re.finditer(pattern, text))
+            if reason_code == "CANONICAL_DAMAGE_CONTRADICTION"
+            else [re.search(pattern, text)]
+        )
+        for claim in filter(None, claims):
+            if (
+                reason_code == "CANONICAL_DAMAGE_CONTRADICTION"
+                and is_verified_attack_damage_claim(claim)
+            ):
+                continue
+            return reject(reason_code, claim.group(0))
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_transfer_claim_in(*, action_result, reject, text, unsupported_transfer):
+    for transfer_claim in unsupported_transfer.finditer(text):
+        if game._is_explicitly_negated_transfer(transfer_claim, text):
+            continue
+        if (
+            "anahtar" in transfer_claim.group(0).casefold()
+            and game._is_figurative_key_transfer(text, transfer_claim.start())
+        ):
+            continue
+        if not game._authorized_item_transfer_matches(
+            transfer_claim.group(0), action_result
+        ):
+            return reject("UNSUPPORTED_ITEM_TRANSFER", transfer_claim.group(0))
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_npc_in_world_16_1(*, reject, text, world_state):
+    for npc in world_state.get("npcs", []):
+        defeated = (
+            npc.get("combat_status") in {"unconscious", "defeated", "dead"}
+            or npc.get("current_hp", 1) <= 0
+        )
+        npc_name = str(npc.get("name", "")).strip()
+        if not defeated or not npc_name:
+            continue
+        normalized_name = game._normalize_turkish_typos(npc_name.casefold())
+        resurrection = game._nsd_resurrection_re_search(normalized_name=normalized_name, text=text)
+        if resurrection:
+            return reject("DEFEATED_ENTITY_RESURRECTION", npc_name)
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_if_action_result_get_17_1(*, action_result, attack_claims_assessed, attack_fact_packet, narration, reject):
+    if action_result.get("action") == "attack":
+        # Same facts as the deterministic combat sentence, not the same words.
+        import narration_claims
+        attack_fact_packet = game._narration_fact_packet(action_result)
+        verdict = narration_claims.assess(narration, attack_fact_packet)
+        if verdict["reject"]:
+            return reject(
+                verdict["reason"] or "COMBAT_RESULT_CONTRADICTION",
+                verdict.get("span") or narration.strip()[:160],
+            )
+        attack_claims_assessed = True
+    return game._TurnOutputs((attack_claims_assessed, attack_fact_packet))
+
+
+def _nsd_for_word_in_re(*, agency_prefixes, input_text, input_verb_stems, input_verb_suffixes):
+    for word in re.findall(
+        r"[a-zçğıöşü]+", game._normalize_turkish_typos(input_text)
+    ):
+        if word in agency_prefixes:
+            input_verb_stems.add(word)
+            continue
+        for suffix in input_verb_suffixes:
+            if word.endswith(suffix) and len(word) - len(suffix) >= 2:
+                input_verb_stems.add(word[:-len(suffix)])
+                break
+
+
+def _nsd_for_first_person_identity(*, first_person_identities, npc_speech_boundary, npc_target, reject, target_name):
+    for first_person_identity in first_person_identities:
+        claimed_name = first_person_identity.group(1)
+        allowed_names = game._nsd_allowed_names_normalize(npc_target=npc_target, target_name=target_name)
+        if claimed_name and not npc_speech_boundary.matches_speaker_identity(claimed_name, allowed_names):
+            return reject(
+                "WRONG_NPC_SPEAKER_ATTRIBUTION",
+                first_person_identity.group(1),
+            )
+    return game._TURN_FALL_THROUGH
+
+
+def _nsd_for_other_npc_in_21_1(*, other_disclosed_names, target_id, world_state):
+    for other_npc in world_state.get("npcs", []):
+        if not isinstance(other_npc, dict) or other_npc.get("id") == target_id:
+            continue
+        for entry in other_npc.get("memory", []):
+            if isinstance(entry, dict) and entry.get("speaker") == "player":
+                disclosed = game._explicit_player_name_disclosure(entry.get("text", ""))
+                if disclosed:
+                    other_disclosed_names.add(disclosed.casefold())
+
+
+def _nsd_if_npc_target(*, normalized_action_text, npc_name_question, npc_target):
+    if npc_target:
+        npc_name = game._normalize_turkish_typos(
+            living_world.public_npc_name(npc_target).casefold()
+        ).strip()
+        npc_name_question = bool(npc_name) and re.fullmatch(
+            re.escape(npc_name) + r"\s+mi\s+dedin[?!.]*",
+            normalized_action_text,
+        ) is not None
+    return npc_name_question
+
+
+def _nsd_for_transfer_claim_in_24_1(*, action_result, inventory_transfer, reject, text):
+    for transfer_claim in inventory_transfer.finditer(text):
+        if game._is_explicitly_negated_transfer(transfer_claim, text):
+            continue
+        if not game._authorized_item_transfer_matches(
+            transfer_claim.group(0), action_result
+        ):
+            return reject("UNSUPPORTED_ITEM_TRANSFER", transfer_claim.group(0))
+    return game._TURN_FALL_THROUGH

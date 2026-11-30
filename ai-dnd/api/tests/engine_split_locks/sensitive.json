@@ -48,6 +48,15 @@
     "_dm_user_prompt": [
       "money"
     ],
+    "_dpt_if_combat_action_is": [
+      "money"
+    ],
+    "_dpt_if_held_for_is": [
+      "money"
+    ],
+    "_dpt_if_read_is_not": [
+      "money"
+    ],
     "_economic_listing": [
       "money"
     ],
