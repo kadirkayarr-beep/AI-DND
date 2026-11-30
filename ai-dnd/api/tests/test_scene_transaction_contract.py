@@ -17,9 +17,9 @@ import grounded_action
 import scheduled_events
 from api.persistence.campaign_models import CampaignStaleError, CampaignStorageError
 from api.tests import test_campaign_api as fixtures
+from api.tests.expected_logs import expects_error_logs
 from api.tests.test_incident_gate_a import CAMPAIGN, _envelope, _world
 from incidents import attempts
-from api.tests.expected_logs import expects_error_logs
 
 
 class SceneTransactionContractTests(unittest.IsolatedAsyncioTestCase):

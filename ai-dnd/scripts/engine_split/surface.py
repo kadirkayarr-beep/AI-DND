@@ -32,8 +32,8 @@ def _type_name(value: object) -> str:
 
 
 def _public_module(module: str) -> str:
-    """D-668: drop private submodules ('pathlib._local' on 3.13)."""
-    return ".".join(part for part in module.split(".") if not part.startswith("_"))
+    """D-668: 'pathlib._local' (3.13) is 'pathlib'; every other module name stays."""
+    return "pathlib" if module == "pathlib._local" else module
 
 
 class _TypeName:

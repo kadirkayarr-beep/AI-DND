@@ -16,7 +16,8 @@ import npc_statements
 from api.persistence.campaign_models import CampaignStorageError
 from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.front_reading import RouteWatch, call_kinds, forbid_unscripted, with_reading
+from api.tests.campaign_api_fixture import FakeOllamaClient
+from api.tests.front_reading import RouteWatch, call_kind, call_kinds, forbid_unscripted, front_reply, with_reading
 from api.tests.test_campaign_api import create_city_with_locked_tavern
 from api.tests.town_seed import fixed_town, seeded_manager
 from api.tests.expected_logs import expects_error_logs
@@ -1476,8 +1477,16 @@ class UsableReadingTwins(unittest.IsolatedAsyncioTestCase):
 
     async def campaign_with_npc(self, **kwargs):
         parent: Any = ExperimentalNpcDialogueTests  # its set-up runs on this case
-        made = await parent.campaign_with_npc(self, **kwargs)
-        self.watch.reset()  # the town's set-up turns read nothing usable; every line of the test itself must
+        asked = FakeOllamaClient.chat
+
+        def reads_usable(client: FakeOllamaClient, *args: object, **options: object) -> object:
+            """Answer the set-up turn's reading with a usable one (names nobody)."""
+            if call_kind(options.get("format")) == "front":
+                return front_reply()
+            return asked(client, *args, **options)
+
+        with patch.object(FakeOllamaClient, "chat", reads_usable):
+            made = await parent.campaign_with_npc(self, **kwargs)
         forbid_unscripted(self)
         return made
 

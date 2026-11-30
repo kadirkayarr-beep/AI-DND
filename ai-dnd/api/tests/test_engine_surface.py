@@ -105,12 +105,32 @@ class SurfaceTests(unittest.TestCase):
         )
         vars(fake)["field_like"].__module__ = "dataclasses"
         live = snapshot(fake)
-        self.assertEqual(live["posix_data"], {"kind": "data", "type": "Path"})
-        self.assertEqual(live["windows_data"], {"kind": "data", "type": "Path"})
-        self.assertEqual(live["path_class"]["module"], "pathlib")
+        if live["posix_data"] != {"kind": "data", "type": "Path"}:
+            self.fail(f"posix_data: {live['posix_data']!r}")
+        if live["windows_data"] != {"kind": "data", "type": "Path"}:
+            self.fail(f"windows_data: {live['windows_data']!r}")
+        if live["path_class"]["module"] != "pathlib":
+            self.fail(f"path_class module: {live['path_class']['module']!r}")
         for name in ("with_posix_default", "with_windows_default"):
-            self.assertEqual(live[name]["signature"], "(save_path=<Path>)")
-        self.assertEqual(live["field_like"]["signature"], "(*, default=1)")
+            if live[name]["signature"] != "(save_path=<Path>)":
+                self.fail(f"{name}: {live[name]['signature']!r}")
+        if live["field_like"]["signature"] != "(*, default=1)":
+            self.fail(f"field_like: {live['field_like']['signature']!r}")
+
+    def test_a_move_into_a_private_module_is_still_detected(self) -> None:
+        """D-668: only pathlib's private module is normalised, a move to `_x` is seen."""
+        fake = types.ModuleType("fake_engine")
+
+        def moved() -> None:
+            """Stand-in for an engine function moved to a private part module."""
+
+        moved.__module__ = "game_parts._hidden"
+        vars(fake).update(moved=moved, path_class=PurePosixPath)
+        live = snapshot(fake)
+        if live["moved"]["module"] != "game_parts._hidden":
+            self.fail(f"the private module was dropped: {live['moved']!r}")
+        if live["path_class"]["module"] != "pathlib":
+            self.fail(f"pathlib is not normalised: {live['path_class']!r}")
 
     def test_a_missing_re_export_is_named_in_the_failure(self):
         # D-351: the failure names the lost name (diff_rule lines), not a dict diff cut at maxDiff

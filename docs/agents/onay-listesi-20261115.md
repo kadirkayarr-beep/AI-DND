@@ -1083,3 +1083,17 @@ Dal `task/borc-k12-20261129`. Yalniz test kodu degisti; motor kodu ayni.
 | `send_with_a_usable_reading` | Okumayi reddeden sahte yalniz `UnscriptedReadingError` ya da iletisinde "model" gecen `AssertionError` ise kullanilabilir okuma alir; baska bir `AssertionError` artik yutulmaz, testin kendi iddiasi olarak yukselir | iddia sikilasti, gevsetme yok |
 | `ModelBoundaryResolvedSaveFailureUsableReading` | `test_resolved_transport_failure_still_rolls_back_if_save_fails` icin elle ikiz: okuma cevaplar, yalniz anlatim cagrisi duser (kardes testin `narration_fails` kurgusu); asilin iddialari ayni | iddia ayni |
 | Ikiz sinif adi | Ikiz sinifin `__qualname__` degeri modul niteligiyle ayni; test kimligi tek test secmek icin kullanilabilir | yok |
+
+## K19 (borc-sifirlama): K17 birlesmesi, K17 inceleme bulgulari, D-670, D-671
+
+Dal `task/borc-k19-20261130`. K17 dali dalga tabanina birlestirildi; 33 test dosyasinda yalniz ice aktarma satirlari catisti (iki taraf da tutuldu), bir de bu liste.
+
+| Dosya / test | Ne degisti | Isaret |
+|---|---|---|
+| 33 test dosyasi, ice aktarma satirlari | K11 `seeded_manager` ve K17 `expects_error_logs` ice aktarmalari birlikte tutuldu; `test_quest_delivery.py` icin `SessionManager` ice aktarmasi dusuruldu (K11 kullanimi kaldirmisti, yalniz yorum kaldi). Hicbir iddia, test adi ya da beklenen sayi degismedi | yok |
+| `test_engine_surface.py` ve `test_expected_logs.py`, 13 yeni `PT009` | `assertEqual`/`assertTrue` yerine dosyanin kendi bicimi: `if sonuc != beklenen: self.fail(...)`. Ayni karsilastirma, ayni sinir | yok (iddia ayni siki) |
+| `scripts/engine_split/surface.py` `_public_module` | Yalniz `pathlib._local` -> `pathlib`; baska ozel modul adi artik dusurulmez (bir motor fonksiyonunun `_x` modulune tasinmasi gorunur kalir). Yeni test `test_a_move_into_a_private_module_is_still_detected` (kirmizi, sonra yesil) | iddia sikilasti |
+| `engine_split_locks/surface.json` | Bir yeni giris: `which_place_reply` (`game_parts.turn_front`, `(session, player_input, same_kind) -> dict[str, typing.Any]`); K10'un `_which_place_reply` yardimcisi `game`e baglandi | kilit degisimi, gevsetme degil: yeni genel ad |
+| `game_parts/turn_front.py` `_which_place_reply` | Adi `which_place_reply` oldu (kardes yardimcilar gibi `game.` uzerinden, `game.py` ice aktarma satirina eklendi; satir sayisi ayni); R8/R9 satirlari kapandi (`test_the_real_tree_is_clean`) | yok |
+| `patch_census` kilidi ve raporu (D-670) | `patch_census.py --write` dalga tabaninda degisiklik uretmedi: kilit ve rapor guncel (sites=1829). Iki yeri ekleyen: K1 `1fb479a5` (`test_equipment_economy.py` 3 -> 5 `game.ollama.chat` satiri; rapordaki 4 -> 6 yer) | yok |
+| `test_experimental_npc_dialogue.UsableReadingTwins` (D-671) | Kurulum satiri (kasaba kurulum turu) da kullanilabilir okuma alir (`FakeOllamaClient.chat` yalniz o kurulum boyunca onden okumayi cevaplar); `self.watch.reset()` kaldirildi, yani artik kurulum turu da `fallback*`/`skipped*` olamaz. Dort test ayni iddialar | iddia sikilasti |

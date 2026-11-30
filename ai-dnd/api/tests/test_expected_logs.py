@@ -49,8 +49,10 @@ class ExpectedLogsTests(unittest.TestCase):
                 logging.getLogger(API_LOGGER).error("%s (error_type=%s)", LINE, "X")
                 logging.getLogger(API_LOGGER).error("%s (error_type=%s)", LINE, "Y")
 
-        self.assertTrue(_run(Case).wasSuccessful())
-        self.assertEqual(self.reaches.messages, [])
+        if not _run(Case).wasSuccessful():
+            self.fail("the exact count did not pass")
+        if self.reaches.messages != []:
+            self.fail(f"reached the output: {self.reaches.messages!r}")
 
     def test_a_missing_line_fails(self) -> None:
         """The save failure never logged: the test fails."""
@@ -60,7 +62,8 @@ class ExpectedLogsTests(unittest.TestCase):
             def test_it(self) -> None:
                 """Log nothing."""
 
-        self.assertEqual(len(_run(Case).failures), 1)
+        if len(_run(Case).failures) != 1:
+            self.fail("expected exactly one failure")
 
     def test_a_second_line_fails(self) -> None:
         """A second autosave failure in a retry is not hidden."""
@@ -72,7 +75,8 @@ class ExpectedLogsTests(unittest.TestCase):
                 logging.getLogger(API_LOGGER).error(LINE)
                 logging.getLogger(API_LOGGER).error(LINE)
 
-        self.assertEqual(len(_run(Case).failures), 1)
+        if len(_run(Case).failures) != 1:
+            self.fail("expected exactly one failure")
 
     def test_every_other_line_still_reaches_the_output(self) -> None:
         """Other errors, a longer message and warnings are not absorbed."""
@@ -87,15 +91,15 @@ class ExpectedLogsTests(unittest.TestCase):
                 api.critical("%s and its receipt could not be reconciled", LINE)
                 api.warning(LINE)
 
-        self.assertTrue(_run(Case).wasSuccessful())
-        self.assertEqual(
-            self.reaches.messages,
-            [
-                "Engine turn failed",
-                f"{LINE} and its receipt could not be reconciled",
-                LINE,
-            ],
-        )
+        if not _run(Case).wasSuccessful():
+            self.fail("the test did not pass")
+        expected = [
+            "Engine turn failed",
+            f"{LINE} and its receipt could not be reconciled",
+            LINE,
+        ]
+        if self.reaches.messages != expected:
+            self.fail(f"reached the output: {self.reaches.messages!r}")
 
     def test_logger_level_and_filters_are_restored(self) -> None:
         """No setting survives the test, a failing one included."""
@@ -107,9 +111,11 @@ class ExpectedLogsTests(unittest.TestCase):
                 """Fail before logging."""
                 self.fail("boom")
 
-        self.assertEqual(len(_run(Case).failures), 1)
+        if len(_run(Case).failures) != 1:
+            self.fail("expected exactly one failure")
         after = (self.logger.level, list(self.logger.filters))
-        self.assertEqual(after, (level, filters))
+        if after != (level, filters):
+            self.fail(f"logger settings changed: {after!r}")
 
 
 class ExpectedLogsAsyncTests(unittest.IsolatedAsyncioTestCase):

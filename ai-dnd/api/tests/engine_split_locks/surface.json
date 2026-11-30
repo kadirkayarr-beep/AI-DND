@@ -5610,6 +5610,12 @@
  "weapon_attack": {
   "kind": "module"
  },
+ "which_place_reply": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(session, player_input, same_kind) -> dict[str, typing.Any]"
+ },
  "world_state": {
   "kind": "data",
   "type": "dict"
