@@ -3363,7 +3363,7 @@ def _line_names_place(world: dict[str, Any], player_input: str, record: dict[str
         return True  # "içeri" at a house is the room behind its door
     place_id = record.get("id")
     if place_id and any(t in _THERE for t in tokens) and (
-            place_id in _trail_places(world) or place_id == _memory(world).get("last_target_id")):
+            place_id in _trail_places(world) or place_id == last_target_id(world)):
         return True  # "ilk izin peşinden oraya gidiyorum": the trail the player holds points there
     npcs = world.get("npcs") if isinstance(world.get("npcs"), list) else []
     return bool(place_id) and any(

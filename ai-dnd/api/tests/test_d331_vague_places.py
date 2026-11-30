@@ -519,3 +519,32 @@ class TestVaguePlaces(_ArrivalApi):
         meant, asked = self.the_place_meant("Hana giriyorum.")
         self.check(meant is None and asked and ASK in asked["narration"],
                    (meant, asked))
+
+    def check_deciding_writes_nothing(self, line: str, inn: str | None = None) -> None:
+        """Fail if only deciding the line replaces or adds a saved record."""
+        session = self.session()
+        world = session.world_state
+        world.pop(grounded_action.KEY, None)
+        before = dict(world)
+        listed = {"id": inn, "inside": False} if inn else None
+        self.with_session(lambda: grounded_action.resolve_turn(
+            session, line, allow_model=False, dry_run=True, listed_place=listed))
+        changed = [key for key in {*before, *world}
+                   if before.get(key) is not world.get(key)]
+        with self.subTest(line=line, inn=inn):
+            self.check(not changed, changed)
+
+    async def test_deciding_a_bare_walk_keeps_the_saved_records(self) -> None:
+        """K25: reading the near door must not make `grounded_actions`.
+
+        A made key is undone by putting a deep copy of the world back, and every
+        record the turn already holds (an event, a person) is then a stale copy.
+        """
+        for line in ("Geri dönüyorum.", "Kale'ye gidiyorum."):
+            self.check_deciding_writes_nothing(line)
+        one = self.save_places(("tavern", INNS[0]))[0]["id"]
+        self.check_deciding_writes_nothing("Hana gidiyorum.", one)
+        self.save_places(("tavern", INNS[1]))
+        self.check_deciding_writes_nothing("Hana gidiyorum.")
+        self.check_deciding_writes_nothing("Hana gidiyorum.", one)
+        self.check_deciding_writes_nothing("Oraya gidiyorum.", one)

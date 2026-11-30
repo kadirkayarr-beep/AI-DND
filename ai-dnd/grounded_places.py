@@ -91,8 +91,10 @@ def _unnamed_kind_places(run, kind: str | None, text: str) -> list[dict[str, Any
     return places if len(places) > 1 else []
 
 
-def _place_at_door(near: object, places: list[dict[str, Any]]) -> dict[str, Any] | None:
+def _place_at_door(run: _Run, places: list[dict[str, Any]]) -> dict[str, Any] | None:
     """Return the place of these the player stands at the door of, if any."""
+    # run.memory would make the key: a deferred line must leave the world as it is
+    near = (run.world.get("grounded_actions") or {}).get("near_target_id")
     door = str(near).removeprefix("venue-door:")
     return next((place for place in places if place["id"] == door), None)
 
@@ -102,7 +104,7 @@ def _bind_door_step(run: _Run, step: dict[str, Any], text: str,
     """Bind a bare walk to the place of its kind the player stands at the door of."""
     noun = step["place_noun"][0] if step["place_noun"] else None
     places = _kind_places_unnamed(run, _walk_kind(step), text, noun)
-    door = _place_at_door(run.memory.get("near_target_id"), places)
+    door = _place_at_door(run, places)
     found = next((c for c in cands if door and c["kind"] == "place"
                   and c["id"] == door["id"]), None)
     if found:
@@ -116,7 +118,7 @@ def _rebind_to_door(run: _Run, text: str, target: dict[str, Any],
     noun = record.get("generic_noun")
     kind = "generic" if noun else record.get("place_kind") or record.get("scene_kind")
     places = _kind_places_unnamed(run, kind, text, noun)
-    door = _place_at_door(run.memory.get("near_target_id"), places)
+    door = _place_at_door(run, places)
     found = next((c for c in cands(run.session) if door and c["kind"] == "place"
                   and c["id"] == door["id"]), None)
     if found:
@@ -128,7 +130,7 @@ def _which_of_the_kind(run, kind: str | None, text: str) -> tuple[list[dict[str,
     import local_places
     places = _unnamed_kind_places(run, kind, text)
     inside = next((place for place in places if place["id"] == run.here), None)
-    if not places or _place_at_door(run.memory.get("near_target_id"), places) or (
+    if not places or _place_at_door(run, places) or (
             inside and local_places.goes_further_in(run.world, run.here, text)):
         return None  # at one's door: that one; inside one: "içeri" is its inner room
     options = [{"id": place["id"], "kind": "place", "label": place.get("name"), "record": place}
