@@ -1091,3 +1091,7 @@ Dal `task/borc-k16-20261129`. Arac (`cut_block.py`, `cut_check.py`) genisledi; `
 | `engine_split_locks/sensitive.json` | 3 yeni para-duyarli ad (`_dpt_if_combat_action_is`, `_dpt_if_read_is_not`, `_dpt_if_held_for_is`) eklendi | ekleme, gevsetme yok |
 | `cut_block._after_try` | finally govdesinin kosullu atamasi artik kesin atama sayilmaz (`exposure(finalbody)` sonrasi kume kullanilir; govde hep cikiyorsa yol biter). Onceki kod `if` icindeki atamayi kesin sayip "kosullu girdi" reddini zayiflatiyordu; kirmizi test: `test_a_name_stored_only_in_a_branch_of_a_finally_is_still_a_conditional_input` | iddia sikilasti, gevsetme yok |
 | `engine_split_locks/size_budget.json` | `narration_safety.py` 1197 -> 875, `turn.py` 1629 -> 1468; uzun islevler 748 -> 426, 238 -> 184, 980 -> 872 | yalniz kuculdu |
+
+## Denetleyici Ruling 2026-11-30: D-530
+
+- D-530 kapandı: kesim aracının güvenle kesebildiği bloklar bitti (979->872, 238->184, 748->426 satır). Kalan her adım para ve Geri Al yolunda davranış riski; boyut sınırları yalnız küçülür. Kadir isterse yeniden açar.
