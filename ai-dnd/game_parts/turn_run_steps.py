@@ -944,77 +944,191 @@ def _rpt_conversation_outcome(*, conversation_resolution, finish_conversation_re
     return game._TURN_FALL_THROUGH
 
 
-def _rpt_unverified_dialogue_claim(*, claimed_npc, experimental_unverified_claim, finish_turn, interaction_mode, npc_target, player_input, spoken_reference, supported_entry, told_support, world_state):
+def _rpt_claimed_npc_answers_in_scene(
+    *,
+    claimed_npc: dict[str, typing.Any] | None,
+    interaction_mode: str,
+    npc_target: object,
+    supported_entry: object,
+    world_state: dict[str, typing.Any],
+) -> bool:
+    return bool(
+        not supported_entry
+        and claimed_npc
+        and interaction_mode != "ask_dm"
+        and isinstance(npc_target, dict)
+        and claimed_npc.get("id") == npc_target.get("id")
+        and claimed_npc.get("location") == world_state.get("location"),
+    )
+
+
+def _rpt_supported_claim_response(
+    *,
+    claimed_npc: dict[str, typing.Any],
+    finish_turn: typing.Callable[..., object],
+    player_input: str,
+    supported_entry: object,
+) -> object:
+    quote = re.search(r'["“](.*?)["”]', str(supported_entry))
+    if quote:
+        response = f'{living_world.public_npc_name(claimed_npc)}, "Evet, bunu söylemiştim: {quote.group(1)}" diye yanıt verir.'
+    else:
+        response = f'{living_world.public_npc_name(claimed_npc)}, "Evet, bunu daha önce konuştuğumuzu hatırlıyorum," diye yanıt verir.'
+    action_result = game._rpt_action_result_action(
+        claimed_npc=claimed_npc, response=response,
+    )
+    game.record_npc_interaction(claimed_npc, response, player_input, claimed_npc)
+    return finish_turn(
+        action_result,
+        response,
+        safety_reason_code="NPC_MEMORY_SUPPORTED_CLAIM",
+        safety_handling="python_memory_response",
+    )
+
+
+def _rpt_unsupported_claim_response(
+    *,
+    claimed_npc: dict[str, typing.Any] | None,
+    finish_turn: typing.Callable[..., object],
+    player_input: str,
+    world_state: dict[str, typing.Any],
+) -> object:
+    response = game._rpt_claimed_npc_response(
+        claimed_npc=claimed_npc, player_input=player_input, world_state=world_state,
+    )
+    action_result = game._rpt_unverified_dialogue_result(
+        claimed_npc=claimed_npc, response=response,
+    )
+    if claimed_npc and claimed_npc.get("location") == world_state.get("location"):
+        game.record_npc_interaction(claimed_npc, response, player_input, claimed_npc)
+    return finish_turn(
+        action_result,
+        response,
+        safety_reason_code="NPC_MEMORY_UNSUPPORTED_CLAIM",
+        safety_handling="python_memory_response",
+    )
+
+
+def _rpt_unverified_dialogue_claim(
+    *,
+    claimed_npc,
+    experimental_unverified_claim,
+    finish_turn,
+    interaction_mode,
+    npc_target,
+    player_input,
+    spoken_reference,
+    supported_entry,
+    told_support,
+    world_state,
+):
     # Unattributed NPC knowledge cannot independently verify past dialogue.
     # Only the speaker-aware memory path may support this response.
     if told_support:
         experimental_unverified_claim = False
     elif spoken_reference:
         pass
-    elif (
-        not supported_entry
-        and claimed_npc
-        and interaction_mode != "ask_dm"
-        and isinstance(npc_target, dict)
-        and claimed_npc.get("id") == npc_target.get("id")
-        and claimed_npc.get("location") == world_state.get("location")
+    elif game._rpt_claimed_npc_answers_in_scene(
+        claimed_npc=claimed_npc,
+        interaction_mode=interaction_mode,
+        npc_target=npc_target,
+        supported_entry=supported_entry,
+        world_state=world_state,
     ):
         # A person answers in character, in their own words. The
         # claim still cannot become a promise, payment or memory: the speech
         # schema carries no operation and the reply is checked below.
         experimental_unverified_claim = True
     elif supported_entry and claimed_npc:
-        quote = re.search(r'["\u201c](.*?)["\u201d]', str(supported_entry))
-        if quote:
-            response = f'{living_world.public_npc_name(claimed_npc)}, "Evet, bunu söylemiştim: {quote.group(1)}" diye yanıt verir.'
-        else:
-            response = f'{living_world.public_npc_name(claimed_npc)}, "Evet, bunu daha önce konuştuğumuzu hatırlıyorum," diye yanıt verir.'
-        action_result = game._rpt_action_result_action(claimed_npc=claimed_npc, response=response)
-        game.record_npc_interaction(claimed_npc, response, player_input, claimed_npc)
-        return finish_turn(
-            action_result,
-            response,
-            safety_reason_code="NPC_MEMORY_SUPPORTED_CLAIM",
-            safety_handling="python_memory_response",
+        return game._rpt_supported_claim_response(
+            claimed_npc=claimed_npc,
+            finish_turn=finish_turn,
+            player_input=player_input,
+            supported_entry=supported_entry,
         )
     else:
-        response = game._rpt_claimed_npc_response(claimed_npc=claimed_npc, player_input=player_input, world_state=world_state)
-        action_result = game._rpt_unverified_dialogue_result(claimed_npc=claimed_npc, response=response)
-        if claimed_npc and claimed_npc.get("location") == world_state.get("location"):
-            game.record_npc_interaction(claimed_npc, response, player_input, claimed_npc)
-        return finish_turn(
-            action_result,
-            response,
-            safety_reason_code="NPC_MEMORY_UNSUPPORTED_CLAIM",
-            safety_handling="python_memory_response",
+        return game._rpt_unsupported_claim_response(
+            claimed_npc=claimed_npc,
+            finish_turn=finish_turn,
+            player_input=player_input,
+            world_state=world_state,
         )
     return game._TurnOutputs((experimental_unverified_claim,))
 
 
-def _rpt_name_given(*, combat, disclosed_name, finish_turn, intro_fallback_name, npc_target, player_input, world_state):
+def _rpt_name_safe_when_given(
+    *, combat: dict[str, typing.Any], disclosed_name: str | None, npc_target: object,
+) -> str:
+    # The disclosed name cleaned for use; empty when no name can be given to this target now.
     if (
         disclosed_name
         and isinstance(npc_target, dict)
         and isinstance(npc_target.get("id"), str)
         and not combat["active"]
     ):
-        safe_name = re.sub(
-            r"[^A-Za-zÇĞİÖŞÜçğıöşü'’-]", "", disclosed_name
-        ).strip("'’-")
-        if safe_name:
-            compound_speech = game._rpt_compound_speech_talk(npc_target=npc_target, player_input=player_input, safe_name=safe_name)
-            if compound_speech and game._known_player_name(npc_target) != safe_name and not talk_front.old_owner_allowed(
-                    talk_front.current(game._session()), "name_disclosure"):
-                intro_fallback_name = safe_name
-            if compound_speech:
-                local_dialogue.remember_explicit_player_name(npc_target, safe_name)
-            if compound_speech and game._detect_query_type(player_input, npc_target) == "npc_identity":
-                # The player requested this identity. Python decides disclosure;
-                # the model receives the now-public name, not hidden identity.
-                game._handle_query(player_input, "npc_identity", npc_target)
-            _exit = game._rpt_compound_speech_npc(compound_speech=compound_speech, finish_turn=finish_turn, npc_target=npc_target, player_input=player_input, safe_name=safe_name, world_state=world_state)
-            if _exit is not game._TURN_FALL_THROUGH:
-                return _exit
+        return re.sub(r"[^A-Za-zÇĞİÖŞÜçğıöşü'’-]", "", disclosed_name).strip("'’-")
+    return ""
+
+
+def _rpt_remember_compound_name(
+    *,
+    compound_speech: bool,
+    npc_target: dict[str, typing.Any],
+    player_input: str,
+    safe_name: str,
+) -> None:
+    if compound_speech:
+        local_dialogue.remember_explicit_player_name(npc_target, safe_name)
+    if (
+        compound_speech
+        and game._detect_query_type(player_input, npc_target) == "npc_identity"
+    ):
+        # The player requested this identity. Python decides disclosure;
+        # the model receives the now-public name, not hidden identity.
+        game._handle_query(player_input, "npc_identity", npc_target)
+
+
+def _rpt_name_given(
+    *,
+    combat,
+    disclosed_name,
+    finish_turn,
+    intro_fallback_name,
+    npc_target,
+    player_input,
+    world_state,
+):
+    safe_name = game._rpt_name_safe_when_given(
+        combat=combat, disclosed_name=disclosed_name, npc_target=npc_target,
+    )
+    if safe_name:
+        compound_speech = game._rpt_compound_speech_talk(
+            npc_target=npc_target, player_input=player_input, safe_name=safe_name,
+        )
+        if (
+            compound_speech
+            and game._known_player_name(npc_target) != safe_name
+            and not talk_front.old_owner_allowed(
+                talk_front.current(game._session()), "name_disclosure",
+            )
+        ):
+            intro_fallback_name = safe_name
+        game._rpt_remember_compound_name(
+            compound_speech=compound_speech,
+            npc_target=npc_target,
+            player_input=player_input,
+            safe_name=safe_name,
+        )
+        _exit = game._rpt_compound_speech_npc(
+            compound_speech=compound_speech,
+            finish_turn=finish_turn,
+            npc_target=npc_target,
+            player_input=player_input,
+            safe_name=safe_name,
+            world_state=world_state,
+        )
+        if _exit is not game._TURN_FALL_THROUGH:
+            return _exit
     return game._TurnOutputs((intro_fallback_name,))
 
 

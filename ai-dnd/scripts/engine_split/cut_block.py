@@ -24,6 +24,7 @@ import builtins
 import json
 import symtable
 import sys
+import typing
 from pathlib import Path
 
 # A script run as a file has only its own folder on sys.path: add ai-dnd and ai-dnd/scripts (same as the tests).
@@ -219,45 +220,63 @@ def exposure(stmts, assigned: set[str]):
     return exposed, a
 
 
+def _exposure_if(st: ast.If, a: set[str]) -> tuple[set[str], set[str] | None]:
+    e = _reads(st.test) - a
+    e1, a1 = exposure(st.body, a)
+    e2, a2 = exposure(st.orelse, a)
+    live = [x for x in (a1, a2) if x is not None]
+    after = None if not live else set.intersection(*live)
+    return e | e1 | e2, after
+
+
+def _exposure_loop(
+    st: ast.For | ast.AsyncFor | ast.While, a: set[str],
+) -> tuple[set[str], set[str]]:
+    if isinstance(st, ast.While):
+        e, inner = _reads(st.test) - a, a
+    else:
+        e, inner = _reads(st.iter) - a, a | stores_of(st.target)
+    e1, _ = exposure(st.body, inner)
+    e2, _ = exposure(st.orelse, a)
+    return e | e1 | e2, a
+
+
+def _exposure_with(
+    st: ast.With | ast.AsyncWith, a: set[str],
+) -> tuple[set[str], set[str] | None]:
+    e: set[str] = set()
+    cur = set(a)
+    for item in st.items:
+        e |= _reads(item.context_expr) - cur
+        if item.optional_vars is not None:
+            cur |= stores_of(item.optional_vars)
+    e1, after = exposure(st.body, cur)
+    return e | e1, after
+
+
+def _exposure_plain(st: ast.stmt, a: set[str]) -> tuple[set[str], set[str]]:
+    reads = _reads(st)
+    if isinstance(st, ast.AugAssign) and isinstance(st.target, ast.Name):
+        reads = reads | {st.target.id}
+    return reads - a, a | _definite_stores(st)
+
+
 def _exposure_stmt(st, a: set[str]):
     if isinstance(st, (ast.Return, ast.Raise)):
         return _reads(st) - a, None
     if isinstance(st, (ast.Break, ast.Continue)):
         return set(), None
     if isinstance(st, ast.If):
-        e = _reads(st.test) - a
-        e1, a1 = exposure(st.body, a)
-        e2, a2 = exposure(st.orelse, a)
-        live = [x for x in (a1, a2) if x is not None]
-        after = None if not live else set.intersection(*live)
-        return e | e1 | e2, after
-    if isinstance(st, (ast.For, ast.AsyncFor)):
-        e = _reads(st.iter) - a
-        e1, _ = exposure(st.body, a | stores_of(st.target))
-        e2, _ = exposure(st.orelse, a)
-        return e | e1 | e2, a
-    if isinstance(st, ast.While):
-        e = _reads(st.test) - a
-        e1, _ = exposure(st.body, a)
-        e2, _ = exposure(st.orelse, a)
-        return e | e1 | e2, a
+        return _exposure_if(st, a)
+    if isinstance(st, (ast.For, ast.AsyncFor, ast.While)):
+        return _exposure_loop(st, a)
     if isinstance(st, (ast.With, ast.AsyncWith)):
-        e: set[str] = set()
-        cur = set(a)
-        for item in st.items:
-            e |= _reads(item.context_expr) - cur
-            if item.optional_vars is not None:
-                cur |= stores_of(item.optional_vars)
-        e1, after = exposure(st.body, cur)
-        return e | e1, after
+        return _exposure_with(st, a)
     if isinstance(st, ast.Try) or type(st).__name__ == "TryStar":
         return _exposure_try(st, a)
     if type(st).__name__ == "Match":
         return _reads(st) - a, a
-    reads = _reads(st)
-    if isinstance(st, ast.AugAssign) and isinstance(st.target, ast.Name):
-        reads = reads | {st.target.id}
-    return reads - a, a | _definite_stores(st)
+    return _exposure_plain(st, a)
 
 
 def _exposure_try(st: ast.Try, a: set[str]) -> tuple[set[str], set[str] | None]:
@@ -382,7 +401,7 @@ def locate_block(text: str, function: str, anchor: str, occurrence: int | None =
     chain = find_function(ast.parse(text), function)
     body = chain[-1].body
     if sub_anchor:
-        subs = [n for n in scope_walk(body) if isinstance(n, ast.stmt) and not isinstance(n, SCOPES)
+        subs: list[typing.Any] = [n for n in scope_walk(body) if isinstance(n, ast.stmt) and not isinstance(n, SCOPES)
                 and hasattr(n, "body") and lines[n.lineno - 1].strip().startswith(sub_anchor.strip())]
         if sub_occurrence is not None and 1 <= sub_occurrence <= len(subs):
             subs = [subs[sub_occurrence - 1]]
@@ -423,7 +442,7 @@ def _call_site_kind(a: ast.stmt, b: ast.stmt) -> str | None:
 def _tool_exit_ids(a: ast.stmt, b: ast.stmt, after: ast.stmt | None) -> set[int]:
     """Return the ids of the `_exit` names in one call site this tool wrote."""
     kind = _call_site_kind(a, b)
-    if kind is None:
+    if kind is None or not isinstance(a, ast.Assign):  # a call site opens with one
         return set()
     found = (n for n in ast.walk(b) if isinstance(n, ast.Name) and n.id == "_exit")
     names = [*a.targets, *found]
@@ -432,10 +451,8 @@ def _tool_exit_ids(a: ast.stmt, b: ast.stmt, after: ast.stmt | None) -> set[int]
     return {id(n) for n in names}
 
 
-def _foreign_exit(fn) -> bool:
-    """True if `_exit` is a parameter or is used outside this tool's own `_exit = game._X(...)` call pattern."""
-    if "_exit" in params_of(fn):
-        return True
+def _own_exit_ids(fn: ast.AST) -> set[int]:
+    """Return the ids of the `_exit` names in the call sites this tool wrote in `fn`."""
     ours: set[int] = set()
     for n in ast.walk(fn):
         for body in (getattr(n, f, None) for f in ("body", "orelse", "finalbody")):
@@ -443,6 +460,14 @@ def _foreign_exit(fn) -> bool:
                 continue
             for i, (a, b) in enumerate(zip(body, body[1:])):
                 ours |= _tool_exit_ids(a, b, body[i + 2] if i + 2 < len(body) else None)
+    return ours
+
+
+def _foreign_exit(fn) -> bool:
+    """True if `_exit` is a parameter or is used outside this tool's own `_exit = game._X(...)` call pattern."""
+    if "_exit" in params_of(fn):
+        return True
+    ours = _own_exit_ids(fn)
     return any(isinstance(n, ast.Name) and n.id == "_exit" and id(n) not in ours for n in ast.walk(fn))
 
 
@@ -507,6 +532,53 @@ def _called_closures(nested: dict[str, set[str]], loads: set[str]) -> set[str]:
     return reached
 
 
+def _enclosing_scopes(
+    chain: list[ast.FunctionDef | ast.AsyncFunctionDef], local: set[str],
+) -> tuple[set[str], dict[str, set[str]], dict[str, set[str]]]:
+    """Return (outer-bound names, their nested defs, the names those write)."""
+    outer: set[str] = set()
+    outer_nested: dict[str, set[str]] = {}
+    outer_writes: dict[str, set[str]] = {}
+    for f in chain[:-1]:
+        sc = Scan()
+        for s in f.body:
+            sc.visit(s)
+        outer |= sc.stores | params_of(f)
+        outer_nested.update(sc.nested)
+        outer_writes.update(sc.nested_writes)
+    outer -= local
+    return outer, outer_nested, outer_writes
+
+
+def _read_after(
+    fn: ast.FunctionDef | ast.AsyncFunctionDef, st: ast.stmt,
+    nested: dict[str, set[str]],
+) -> set[str]:
+    """Return the names read after the block, with those the nested defs read."""
+    later = live_after(fn.body, st)
+    todo = list(later & set(nested))
+    while todo:
+        for f in nested[todo.pop()]:
+            if f not in later:
+                later.add(f)
+                if f in nested:
+                    todo.append(f)
+    return later
+
+
+def _cell_written_inputs(
+    block_scan: Scan, all_nested: dict[str, set[str]], all_writes: dict[str, set[str]],
+) -> list[str]:
+    """Return the inputs a nested def called by the block writes through `nonlocal`."""
+    pending, writers = [k for k in block_scan.loads if k in all_nested], set()
+    while pending:
+        k = pending.pop()
+        if k not in writers:
+            writers.add(k)
+            pending.extend(f for f in all_nested.get(k, ()) if f in all_nested)
+    return sorted(set().union(*[all_writes.get(k, set()) for k in writers] or [set()]) & block_scan.loads)
+
+
 def analyse(text: str, chain, st) -> dict:
     """Class, parameters and outputs of the block `st` inside chain[-1]; raises MoveRefused."""
     fn = chain[-1]
@@ -520,30 +592,14 @@ def analyse(text: str, chain, st) -> dict:
         scan.visit(s)
     nested = scan.nested
     local = scan.stores | params_of(fn)
-    outer: set[str] = set()
-    outer_nested: dict[str, set[str]] = {}  # defs of the enclosing functions, for the nonlocal check below
-    outer_writes: dict[str, set[str]] = {}
-    for f in chain[:-1]:
-        sc = Scan()
-        for s in f.body:
-            sc.visit(s)
-        outer |= sc.stores | params_of(f)
-        outer_nested.update(sc.nested)
-        outer_writes.update(sc.nested_writes)
-    outer -= local
+    # defs of the enclosing functions, for the nonlocal check below
+    outer, outer_nested, outer_writes = _enclosing_scopes(chain, local)
     has_return = _has_return(st)
     block_scan = Scan()
     block_scan.visit(st)
     # outputs: names that may be bound when the block falls off its end and that code after it (or a nested helper
     # called after it, or anything in an enclosing loop) reads
-    later = live_after(fn.body, st)
-    todo = list(later & set(nested))
-    while todo:
-        for f in nested[todo.pop()]:
-            if f not in later:
-                later.add(f)
-                if f in nested:
-                    todo.append(f)
+    later = _read_after(fn, st, nested)
     flow, _ = flow_stores([st])
     outputs = sorted(flow & later & (local | outer))
     # when every `_exit` of the function is this tool's own call-site name, it is never an
@@ -563,13 +619,7 @@ def analyse(text: str, chain, st) -> dict:
     # a called nested def that writes a name through `nonlocal` writes the enclosing cell; the helper would read a copy
     all_nested = {**outer_nested, **nested}
     all_writes = {**outer_writes, **scan.nested_writes}
-    pending, writers = [k for k in block_scan.loads if k in all_nested], set()
-    while pending:
-        k = pending.pop()
-        if k not in writers:
-            writers.add(k)
-            pending.extend(f for f in all_nested.get(k, ()) if f in all_nested)
-    through_cell = sorted(set().union(*[all_writes.get(k, set()) for k in writers] or [set()]) & block_scan.loads)
+    through_cell = _cell_written_inputs(block_scan, all_nested, all_writes)
     if through_cell:
         raise MoveRefused(f"nonlocal-written input {' '.join(through_cell)}")
     exposed, after = exposure([st], set())

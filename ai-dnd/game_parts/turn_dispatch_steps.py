@@ -423,40 +423,119 @@ def _dpt_front_gate(*, front, interaction_mode, player_input, target_id):
     return game._thread_gate(player_input, target_id, interaction_mode, front=front)
 
 
-def _dpt_front_gate_unless_done(*, action_id, check_evidence, check_feature, combat_action, front, gate, interaction_mode, messages, player_input, scene_plan, session_id, target_id):
-    if (combat_action is None and not getattr(game._session(), "_thread_gate_done", False)
-            and not getattr(game._session(), "_front_strike", None)):  # a blow stood behind is no answer to an offer
-        with (resolution_action_scope(action_id, session_id) if action_id else contextlib.nullcontext()):
-            gate = game._dpt_front_gate(front=front, interaction_mode=interaction_mode, player_input=player_input, target_id=target_id)
-        if front is not None and front.get("recovered_from") and front["kind"] == "offer_answer" and not (
-                gate is not None and gate.get("decision") == "accepted"):
-            import front_proposal
-            front_proposal.note(game._session(), front["recovered_from"])  # the gate did not take the yes: no recovery to claim
-        if gate is not None and gate.get("reply") is not None:
-            return gate["reply"]
-        if gate is not None and gate.get("paid_line"):
-            game._session()._thread_gate_done = True  # the coin moved; the person still says their word, by any route
-            try:
-                said = game._dispatch_player_turn(
-                    player_input, messages, gate["npc_id"], scene_plan, action_id, session_id, combat_action,
-                    "say", check_feature, check_evidence,
-                )
-            finally:
-                game._session()._thread_gate_done = False
-            said["narration"] = f"{said.get('narration') or ''} {gate['paid_line']}".strip()
-            return said
-        if gate is not None and gate.get("moving"):
-            game._session()._thread_turn = None
-            game._session()._thread_gate_done = True  # the line goes on as the walk it also was
-            try:
-                walked = game._dispatch_player_turn(
-                    player_input, messages, target_id, scene_plan, action_id, session_id, combat_action,
-                    interaction_mode, check_feature, check_evidence,
-                )
-            finally:
-                game._session()._thread_gate_done = False
-            walked["narration"] = f"{gate['moving']} {walked.get('narration') or ''}".strip()
-            return walked
+def _dpt_front_gate_in_scope(
+    *,
+    action_id: str | None,
+    front: dict[str, typing.Any] | None,
+    read_gate: typing.Callable[[], dict[str, typing.Any] | None],
+    session_id: str | None,
+) -> dict[str, typing.Any] | None:
+    with (
+        resolution_action_scope(action_id, session_id)
+        if action_id
+        else contextlib.nullcontext()
+    ):
+        gate = read_gate()
+    if (
+        front is not None
+        and front.get("recovered_from")
+        and front["kind"] == "offer_answer"
+        and not (gate is not None and gate.get("decision") == "accepted")
+    ):
+        import front_proposal
+
+        front_proposal.note(
+            game._session(), front["recovered_from"],
+        )  # the gate did not take the yes: no recovery to claim
+    return gate
+
+
+def _dpt_answer_after_gate(
+    *,
+    dispatch: typing.Callable[[str, str | None], dict[str, typing.Any]],
+    gate: dict[str, typing.Any] | None,
+    interaction_mode: str,
+    target_id: str | None,
+) -> object:
+    # `dispatch(mode, target)` runs the player's line again as asked; the answer, or the fall-through when the gate gave none.
+    session: typing.Any = game._session()
+    if gate is not None and gate.get("reply") is not None:
+        return gate["reply"]
+    if gate is not None and gate.get("paid_line"):
+        session._thread_gate_done = (
+            True  # the coin moved; the person still says their word, by any route
+        )
+        try:
+            said = dispatch("say", gate["npc_id"])
+        finally:
+            session._thread_gate_done = False
+        said["narration"] = f"{said.get('narration') or ''} {gate['paid_line']}".strip()
+        return said
+    if gate is not None and gate.get("moving"):
+        session._thread_turn = None
+        session._thread_gate_done = True  # the line goes on as the walk it also was
+        try:
+            walked = dispatch(interaction_mode, target_id)
+        finally:
+            session._thread_gate_done = False
+        walked["narration"] = (
+            f"{gate['moving']} {walked.get('narration') or ''}".strip()
+        )
+        return walked
+    return game._TURN_FALL_THROUGH
+
+
+def _dpt_front_gate_unless_done(
+    *,
+    action_id,
+    check_evidence,
+    check_feature,
+    combat_action,
+    front,
+    gate,
+    interaction_mode,
+    messages,
+    player_input,
+    scene_plan,
+    session_id,
+    target_id,
+):
+    session: typing.Any = game._session()
+    if (
+        combat_action is None
+        and not getattr(session, "_thread_gate_done", False)
+        and not getattr(session, "_front_strike", None)
+    ):  # a blow stood behind is no answer to an offer
+        gate = game._dpt_front_gate_in_scope(
+            action_id=action_id,
+            front=front,
+            read_gate=lambda: game._dpt_front_gate(
+                front=front,
+                interaction_mode=interaction_mode,
+                player_input=player_input,
+                target_id=target_id,
+            ),
+            session_id=session_id,
+        )
+        answer = game._dpt_answer_after_gate(
+            dispatch=lambda mode, target: game._dispatch_player_turn(
+                player_input,
+                messages,
+                target,
+                scene_plan,
+                action_id,
+                session_id,
+                combat_action,
+                mode,
+                check_feature,
+                check_evidence,
+            ),
+            gate=gate,
+            interaction_mode=interaction_mode,
+            target_id=target_id,
+        )
+        if answer is not game._TURN_FALL_THROUGH:
+            return answer
         if gate is not None:
             interaction_mode, target_id = "say", gate["npc_id"]
     return game._TurnOutputs((gate, interaction_mode, target_id))
@@ -471,7 +550,8 @@ def _dpt_economic_read_offer(*, action_id, confessed, interaction_mode, player_i
         if economic_result is not None:
             return economic_result
         read = {"kind": "speak_to", "id": read["id"]}
-        game._session()._front_read = read
+        session: typing.Any = game._session()
+        session._front_read = read
         interaction_mode, target_id = "say", read["id"]  # law/confession delegation keeps the bound hearer
     return game._TurnOutputs((interaction_mode, read, target_id))
 
@@ -491,12 +571,13 @@ def _dpt_say_without_combat_action(*, action_id, check_evidence, check_feature, 
 
 
 def _dpt_body_with_walk_off(*, action_id, check_evidence, check_feature, interaction_mode, messages, player_input, scene_plan, session_id, target_id):
+    session: typing.Any = game._session()
     try:
         result = game._dispatch_turn_body(player_input, messages, target_id, scene_plan, interaction_mode, action_id,
                                      session_id, check_feature, check_evidence)
-        walk, game._session()._walk_off = game._session()._walk_off, None
+        walk, session._walk_off = session._walk_off, None
     except BaseException:
-        game._session()._walk_off = None
+        session._walk_off = None
         raise
     return result, walk
 
@@ -508,5 +589,6 @@ def _dpt_standing_offer_held_coin(*, action_id, held_for, session_id):
             standing = bold_acts.standing_offer(game._session(), held_for)
         if standing is not None:
             return standing
-        game._session()._coin_paid = None  # coin held out for an open offer is never a gift, even when the offer closed
+        session: typing.Any = game._session()
+        session._coin_paid = None  # coin held out for an open offer is never a gift, even when the offer closed
     return game._TURN_FALL_THROUGH
