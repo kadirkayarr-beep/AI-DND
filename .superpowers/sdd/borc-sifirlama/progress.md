@@ -135,3 +135,5 @@ Task K12: complete (branch task/borc-k12-20261129, head bc03f498, merge aad7bbb0
 Task K18: complete (branch task/borc-k18-20261130, head 873ea6af, merge d7ef128b). Ruling: K17 not approved after its rounds; K19 carries it (merge onto the tip, findings, R8/R9, D-670, D-671) so the sweep leaves no new debt - cost if wrong: one more task.
 Task K16: complete (branch task/borc-k16-20261129, head dbc1d8c4, merge 164d83a1)
 Ruling: D-530 closed with the K16 sizes as shrink-only ceilings - every remaining cut needs a behaviour choice on the money/Undo path - cost if wrong: one reopened row. K20 carries D-674, D-675 (slot 9).
+Task K20: complete (branch task/borc-k20-20261130, head 26f32821).
+Task K19: complete (branch task/borc-k19-20261130, head 6034fe53; carries K17).
