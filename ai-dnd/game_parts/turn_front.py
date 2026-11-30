@@ -656,10 +656,11 @@ def _which_place_reply(session, player_input, same_kind):
 def _the_place_meant(session, world, settlement, kind, person_place, player_input):
     """The place record the line means and no question, or no record and the question that asks which place (D-299)."""
     import local_places
-    record = person_place or local_places.named_in(world, settlement, player_input)
-    if record is not None:
-        return record, None
-    same_kind = local_places.places_of_kind(world, settlement, kind)
+    named = [person_place] if person_place else local_places.named_with_heard(
+        world, settlement, player_input)
+    if len(named) == 1:
+        return named[0], None
+    same_kind = local_places.candidates_for_question(world, settlement, kind, named)
     inside = next((place for place in same_kind if place["id"] == world.get("location")), None)
     if len(same_kind) > 1 and inside and local_places.goes_further_in(world, inside["id"], player_input):
         return inside, None  # inside one of them, "içeri" is its inner room: no question

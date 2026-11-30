@@ -16,6 +16,7 @@ from typing import Any
 
 import living_world
 import name_catalog
+import npc_statements
 
 MAX_LOCAL_PLACES_PER_SETTLEMENT = 8
 
@@ -341,20 +342,69 @@ def which_place_question(places: list[dict[str, Any]]) -> str:
     return f"Burada birden çok yer var: {', '.join(names[:-1])} ve {names[-1]}. Hangisine gidiyorsun?"
 
 
-def named_in(world: dict[str, Any], settlement_id: str, text: Any) -> dict[str, Any] | None:
-    """The saved place of this settlement the player called by its name, longest name first."""
-    folded = _fold(text)
-    known = [
+def _known_places(world: dict[str, Any], settlement_id: str) -> list[dict[str, Any]]:
+    return [
         record for record in world.get("locations", {}).values()
         if isinstance(record, dict) and record.get("parent_location_id") == settlement_id
         and record.get("place_kind") and _fold(record.get("name"))
     ]
-    places = [record for record in known if _fold(record.get("name")) in folded]
-    if places:
-        return max(places, key=lambda record: len(_fold(record.get("name"))))
-    # "Örs Ocağına": two words of a three-word name, when only one place has them.
-    partial = [record for record in known if any(pair in folded for pair in _word_pairs(record.get("name")))]
-    return partial[0] if len(partial) == 1 else None
+
+
+def named_in(world: dict[str, Any], settlement_id: str,
+             text: Any) -> dict[str, Any] | None:
+    """The saved place of this settlement the player called by its full name."""
+    folded = _fold(text)
+    places = [record for record in _known_places(world, settlement_id)
+              if _fold(record.get("name")) in folded]
+    return max(places, key=lambda r: len(_fold(r.get("name"))), default=None)
+
+
+def name_part_in(name: str | None, folded: str) -> bool:
+    """Tell if two neighbouring words of a long name are in the text."""
+    return any(pair in folded for pair in _word_pairs(name))
+
+
+def short_named(world: dict[str, Any], name: str | None, folded: str) -> bool:
+    """Tell if the text says two words of this name, which no person bears (P-K13-1)."""
+    people = (_fold(npc.get(key)) for npc in world.get("npcs", [])
+              if isinstance(npc, dict) for key in ("name", "public_name"))
+    return name_part_in(name, folded) and not any(
+        who and f" {who}" in f" {folded}" and who in _fold(name) for who in people)
+
+
+def _short_named_places(world: dict[str, Any], settlement_id: str,
+                        folded: str) -> list[dict[str, Any]]:
+    """List the saved (inns too) and heard places the text names in part."""
+    town = [record for record in world.get("locations", {}).values()
+            if isinstance(record, dict)
+            and record.get("parent_location_id") == settlement_id
+            and not any(record.get(flag) for flag in ("hidden", "outdoors", "inner_of"))]
+    refs = npc_statements.place_references(world, settlement_id=settlement_id)
+    heard = [{"id": ref["id"], "name": ref["name"], "place_kind": ref.get("place_kind")}
+             for ref in refs if not ref.get("location_id")]
+    return [record for record in (*town, *heard)
+            if short_named(world, record.get("name"), folded)]
+
+
+def named_with_heard(world: dict[str, Any], settlement_id: str,
+                     text: str) -> list[dict[str, Any]]:
+    """List the places the text names: one by its full name, else all it names in part.
+
+    One place named in part is listed only when it is one of our saved places;
+    the walk to a lone heard place or an inn is grounded_action's (P-K13-1).
+    """
+    full = named_in(world, settlement_id, text)
+    if full:
+        return [full]
+    found = _short_named_places(world, settlement_id, _fold(text))
+    one_of_ours = found and found[0] in _known_places(world, settlement_id)
+    return found if len(found) > 1 or one_of_ours else []
+
+
+def candidates_for_question(world: dict[str, Any], settlement_id: str, kind: str,
+                            named: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """List the places a 'which one?' question names: those the text named, else the kind's."""
+    return named if len(named) > 1 else places_of_kind(world, settlement_id, kind)
 
 
 def _word_pairs(name: Any) -> list[str]:
@@ -364,7 +414,13 @@ def _word_pairs(name: Any) -> list[str]:
 
 def visit_by_name(world: dict[str, Any], settlement_id: str, text: Any) -> dict[str, Any] | None:
     """'Kızıl Örs Ocağına gidiyorum': a saved place's own name is enough, no trade word needed."""
-    return named_in(world, settlement_id, text) if isinstance(text, str) and _is_going(text) else None
+    if not (isinstance(text, str) and _is_going(text)):
+        return None
+    named = named_with_heard(world, settlement_id, text)
+    if not named:
+        return None
+    first = named[0]
+    return {**first, "place_kind": first.get("place_kind") or first.get("scene_kind")}
 
 
 def mentioned_by(world: dict[str, Any], kind: str) -> str | None:

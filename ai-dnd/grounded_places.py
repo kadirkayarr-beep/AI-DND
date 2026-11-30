@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import local_places
+
 
 def _settlement(world: dict[str, Any]) -> str | None:
     import npc_statements
@@ -202,3 +204,12 @@ def _decide_listed_walk(session, player_input: str, place_id: str, inside: bool,
     run = _Run(session, player_input)
     run.model_calls = 1  # the front reading chose this walk
     return "execute", (run, [step], {"steps": [step]})
+
+
+def short_name_scores(world: dict[str, Any], cands: list[dict[str, Any]],
+                      text: str) -> dict[str, int]:
+    """Score 90 each place the clause names by two words of its name (P-K13-1)."""
+    return {cand["id"]: 90 for cand in cands
+            if cand["kind"] in {"place", "reference"} and any(
+                local_places.short_named(world, name, text)
+                for name in cand["names"] if name != cand.get("resident"))}

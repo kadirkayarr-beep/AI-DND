@@ -597,12 +597,12 @@ def bind(clause_tokens: list[str], cands: list[dict[str, Any]], *, world: dict[s
         for word, name in _LOCK_PARTS.items():
             if token.startswith(word):
                 part = name
-    explicit_name_ids: set[str] = set()
-    strict_name_ids: set[str] = set()
+    short = grounded_places.short_name_scores(world, cands, text)  # P-K13-1
+    explicit_name_ids, strict_name_ids = set(short), set(short)
     said = npc_statements.last_said_place(world)
     talked_of = said.get("location_id") if said else None
     for cand in cands:
-        score = 0
+        score = short.get(cand["id"], 0)
         for name in cand["names"]:
             words = name.split()
             quality = _phrase_match_quality(words, clause_tokens)
@@ -636,7 +636,7 @@ def bind(clause_tokens: list[str], cands: list[dict[str, Any]], *, world: dict[s
         if other and cand["kind"] == "reference":
             score += 20
         # Hands-on verbs mean something in reach, not a place someone only mentioned.
-        if cand["kind"] == "reference" and score < 100 and verb in {
+        if cand["kind"] == "reference" and score < 90 and verb in {
                 "enter", "knock", "open", "unlock", "force", "close", "approach", "inspect", "read", "touch", "listen"}:
             score -= 15
         scored.append((score, cand))
