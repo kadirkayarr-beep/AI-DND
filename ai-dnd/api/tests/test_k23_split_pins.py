@@ -215,7 +215,7 @@ class TestHiddenNpcIdentityKeepsItsRules(unittest.TestCase):
         stranger = {"id": "n", "name": "Bolgar", "name_known_to_player": False}
         self.assertEqual(hidden('Bolgar: "Ben Bolgar."', [stranger]), rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Bolgar"))
         result = hidden('Mira: "Ben Bolgar."', [stranger], target=stranger)
-        self.assertIn(result, (FALL, rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Bolgar")))
+        self.assertEqual(result, rejected("HIDDEN_NPC_IDENTITY_DISCLOSURE", "Bolgar"))
 
 
 class Recorder:
@@ -310,8 +310,9 @@ class TestNameGivenKeepsItsOrder(unittest.TestCase):
         return result, names, [kw for name, _a, kw in recorder.calls if name == "speech_npc"]
 
     def test_no_name_a_non_dict_target_a_target_without_id_or_combat_keep_the_fallback(self) -> None:
-        for settings in ({"disclosed": None}, {"disclosed": ""}, {"target": "n"}, {"target": {"id": 3}},
-                         {"target": {}}, {"active": True}, {"disclosed": "123"}):
+        cases: list[dict[str, Any]] = [{"disclosed": None}, {"disclosed": ""}, {"target": "n"}, {"target": {"id": 3}},
+                                       {"target": {}}, {"active": True}, {"disclosed": "123"}]
+        for settings in cases:
             with self.subTest(settings=settings):
                 result, names, _speech = self.given(**settings)
                 self.assertEqual((result, names), (("alt",), []))
@@ -401,7 +402,8 @@ class TestFrontGateUnlessDoneKeepsItsAnswers(unittest.TestCase):
         self.assertEqual(self.run_gate(None, front={"kind": "work", "recovered_from": "r1"})[1], [])
 
     def test_a_combat_action_a_finished_gate_or_a_blow_behind_skip_the_gate(self) -> None:
-        for settings in ({"combat_action": {"x": 1}}, {"done": True}, {"strike": {"y": 1}}):
+        cases: list[dict[str, Any]] = [{"combat_action": {"x": 1}}, {"done": True}, {"strike": {"y": 1}}]
+        for settings in cases:
             with self.subTest(settings=settings):
                 result, calls, _state = self.run_gate({"reply": "r"}, **settings)
                 self.assertEqual((result, calls), (("before", "do", "t"), []))
