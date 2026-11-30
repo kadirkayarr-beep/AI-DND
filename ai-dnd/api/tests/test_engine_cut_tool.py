@@ -1124,7 +1124,9 @@ class TurnExitsLiftTests(unittest.TestCase):
                          # K16 (D-530 a): cut with the class C tool, each proven by cut_check CHANGED 0
                          "_dpt_front_gate_unless_done", "_dpt_say_without_combat_action",
                          "_dpt_standing_offer_held_coin", "_dpt_economic_read_offer",
-                         "_dpt_body_with_walk_off"}
+                         "_dpt_body_with_walk_off",
+                         # K23: the two halves of _dpt_front_gate_unless_done, split to bring its radon rank back to B
+                         "_dpt_front_gate_in_scope", "_dpt_answer_after_gate"}
 
     def test_procedural_entity_ids_reads_the_world_it_is_given(self):
         import game
