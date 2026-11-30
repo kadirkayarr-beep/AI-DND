@@ -17,6 +17,7 @@ from typing import Any
 import living_world
 import name_catalog
 import npc_statements
+import scheduled_events
 
 MAX_LOCAL_PLACES_PER_SETTLEMENT = 8
 
@@ -365,9 +366,10 @@ def name_part_in(name: str | None, folded: str) -> bool:
 
 
 def short_named(world: dict[str, Any], name: str | None, folded: str) -> bool:
-    """Tell if the text says two words of this name, which no person bears (P-K13-1)."""
-    people = (_fold(npc.get(key)) for npc in world.get("npcs", [])
-              if isinstance(npc, dict) for key in ("name", "public_name"))
+    """Tell if the text says two words of a name no person here bears (P-K13-1, K21)."""
+    people = (_fold(npc.get(key)) for npc in scheduled_events.visible_npcs(world)
+              if isinstance(npc, dict) and npc.get("location") == world.get("location")
+              for key in ("name", "public_name"))
     return name_part_in(name, folded) and not any(
         who and f" {who}" in f" {folded}" and who in _fold(name) for who in people)
 
@@ -403,8 +405,17 @@ def named_with_heard(world: dict[str, Any], settlement_id: str,
 
 def candidates_for_question(world: dict[str, Any], settlement_id: str, kind: str,
                             named: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """List the places a 'which one?' question names: those the text named, else the kind's."""
-    return named if len(named) > 1 else places_of_kind(world, settlement_id, kind)
+    """List the places a 'which one?' question names: those the text named, else the kind's.
+
+    The one the player stands at the door of (`near_target_id`) is the only one.
+    """
+    if len(named) > 1:
+        return named
+    near = (world.get("grounded_actions") or {}).get("near_target_id")
+    places = places_of_kind(world, settlement_id, kind)
+    at_door = [place for place in places
+               if near in (place["id"], f"venue-door:{place['id']}")]
+    return at_door or places
 
 
 def _word_pairs(name: Any) -> list[str]:

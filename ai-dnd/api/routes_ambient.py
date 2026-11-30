@@ -150,7 +150,11 @@ def register_ambient_routes(application: FastAPI, *, get_record: Any, require_cu
             if refused is not None:
                 return refused
             _save(run)
-            return _adopt_undo_point(run)
+            payload = _adopt_undo_point(run)
+            # D-667: a failed save raised above, so only a click whose save stands
+            # leaves a row; the row comes after the undo point.
+            front_proposal.log_system_action(run.session, "ambient_event")
+            return payload
 
 
 def _replay_stored_receipt(run: AmbientRun, campaign_http_exception: Any, action_archived_error: Any) -> dict[str, Any] | None:
@@ -364,8 +368,6 @@ def _save(run: AmbientRun) -> None:
         _write_receipt_and_history(run)
     except _SaveFailed as failed:
         _settle_failed_save(run, failed.error)
-    # D-667: a failed save raised above, so only a click whose save stands leaves a row.
-    front_proposal.log_system_action(run.session, "ambient_event")
 
 
 def _write_receipt_and_history(run: AmbientRun) -> None:

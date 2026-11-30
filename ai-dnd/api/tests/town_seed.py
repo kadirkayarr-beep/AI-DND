@@ -7,7 +7,7 @@ import uuid
 from collections.abc import Mapping
 from contextlib import AbstractContextManager, nullcontext
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 from unittest.mock import patch
 
 from api import session_manager
@@ -58,5 +58,5 @@ def seeded_manager(
     seeds = itertools.count(seed)
     return cls(
         session_factory=lambda: session_manager.game.create_session(seed=next(seeds)),
-        **options,
+        **cast("Mapping[str, Any]", options),
     )

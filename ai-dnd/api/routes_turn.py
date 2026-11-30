@@ -636,12 +636,18 @@ def _engine_kwargs(run: TurnRun, run_parameters: Any) -> dict[str, Any]:
 
 
 def _narration_source(result: object, telemetry: object) -> object:
-    """Return the reported source; with none and 0 engine model calls, the engine's own (D-165)."""
+    """Return the reported source, or the engine's own for a ready line (D-165, K21).
+
+    The engine's own: no source, no telemetry, 0 model calls and a line to show.
+    The same condition `front_proposal.log_turn` reads, so the two agree.
+    """
     reported = None
     if isinstance(telemetry, dict):
         reported = telemetry.get("narration_source")
-    if reported is None and isinstance(result, dict) and result.get("model_calls") == 0:
-        return "deterministic_system"  # log_turn reads these facts too (and wants no telemetry)
+    ready = isinstance(result, dict) and result.get("model_calls") == 0 and isinstance(
+        result.get("narration"), str) and bool(result["narration"].strip())
+    if reported is None and ready and not (isinstance(telemetry, dict) and telemetry):
+        return "deterministic_system"
     return reported
 
 

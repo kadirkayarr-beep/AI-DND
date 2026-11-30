@@ -6,6 +6,7 @@ Real app, real adapter, real engine; only the Ollama client is scripted. The lin
 from __future__ import annotations
 
 import json
+from typing import Any
 from unittest.mock import patch
 
 import equipment_economy
@@ -489,6 +490,7 @@ class WhatAClarificationNames(SeededTown, FrontTable):
 
 class APassedCheckFindsSomething(SeededTown, FrontTable):
     FOUND = "Çamurda sağ ayağını sürüyen birinin izi var."
+    session: Any  # set by the borrowed asyncSetUp, which the checker cannot see
 
     def roll(self, line, outcome="success", word="izler"):
         self.session._front_found = (self.FOUND, word)

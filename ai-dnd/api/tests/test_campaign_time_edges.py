@@ -18,7 +18,7 @@ import timed_gameplay
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
 from api.serializers import serialize_session_state
-from api.session_manager import SessionManager
+from api.session_manager import ManagedSession, SessionManager
 from api.tests import test_campaign_time as v1
 from api.tests.test_campaign_time import scene, turn
 
@@ -35,6 +35,16 @@ def event(session, identity, start=60, end=120, **kwargs):
         session.world_state, event_id=identity, window_start=start,
         window_end=end, location_id="tavern", **kwargs,
     )
+
+
+def snapshot(active_record: ManagedSession) -> tuple[object, ...]:
+    """Copy the runtime state one session record holds."""
+    active = active_record.game_session
+    return copy.deepcopy((
+        active.serialize_game_state(), active.rng.getstate(), active.messages,
+        active_record.journal, active_record.narrative_memory,
+        active_record.combat_history, active_record.turn_action_receipts,
+    ))
 
 
 class EventEdgeTests(unittest.TestCase):
@@ -634,14 +644,6 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
         saved_history = copy.deepcopy(self.store.get_campaign(campaign_id).history)
         request = {"action": "short_rest", "action_id": str(uuid4())}
 
-        def snapshot(active_record):
-            active = active_record.game_session
-            return copy.deepcopy((
-                active.serialize_game_state(), active.rng.getstate(), active.messages,
-                active_record.journal, active_record.narrative_memory,
-                active_record.combat_history, active_record.turn_action_receipts,
-            ))
-
         def assert_resources(character, world):
             self.assertEqual(character["species"], "Orc")
             self.assertEqual(character["species_trait_state"], traits)
@@ -808,14 +810,6 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
         saved_history = copy.deepcopy(self.store.get_campaign(campaign_id).history)
         self.assertTrue(saved_history)
         request = {"action": "short_rest", "action_id": str(uuid4())}
-
-        def snapshot(active_record):
-            active = active_record.game_session
-            return copy.deepcopy((
-                active.serialize_game_state(), active.rng.getstate(), active.messages,
-                active_record.journal, active_record.narrative_memory,
-                active_record.combat_history, active_record.turn_action_receipts,
-            ))
 
         def database_snapshot(store):
             with closing(store._connect()) as db:
@@ -1008,14 +1002,6 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.world_state["campaign_time"]["elapsed_seconds"], 300)
         request = {"action": "short_rest", "action_id": str(uuid4())}
 
-        def snapshot(active_record):
-            active = active_record.game_session
-            return copy.deepcopy((
-                active.serialize_game_state(), active.rng.getstate(), active.messages,
-                active_record.journal, active_record.narrative_memory,
-                active_record.combat_history, active_record.turn_action_receipts,
-            ))
-
         def database_snapshot(store):
             with closing(store._connect()) as db:
                 return tuple(db.iterdump())
@@ -1199,14 +1185,6 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.world_state["campaign_time"]["elapsed_seconds"], 300)
         self.assertNotEqual(depleted_traits, full_traits)
         request = {"action": "long_rest", "action_id": str(uuid4())}
-
-        def snapshot(active_record):
-            active = active_record.game_session
-            return copy.deepcopy((
-                active.serialize_game_state(), active.rng.getstate(), active.messages,
-                active_record.journal, active_record.narrative_memory,
-                active_record.combat_history, active_record.turn_action_receipts,
-            ))
 
         def database_snapshot(store):
             with closing(store._connect()) as db:
@@ -1505,14 +1483,6 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(saved_history)
         request = {"action": "long_rest", "action_id": str(uuid4())}
 
-        def snapshot(active_record):
-            active = active_record.game_session
-            return copy.deepcopy((
-                active.serialize_game_state(), active.rng.getstate(), active.messages,
-                active_record.journal, active_record.narrative_memory,
-                active_record.combat_history, active_record.turn_action_receipts,
-            ))
-
         def assert_resources(character, world):
             self.assertEqual(character["species"], "Orc")
             self.assertEqual(character["current_hp"], 7)
@@ -1681,14 +1651,6 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
         saved_history = copy.deepcopy(self.store.get_campaign(campaign_id).history)
         self.assertTrue(saved_history)
         request = {"action": "long_rest", "action_id": str(uuid4())}
-
-        def snapshot(active_record):
-            active = active_record.game_session
-            return copy.deepcopy((
-                active.serialize_game_state(), active.rng.getstate(), active.messages,
-                active_record.journal, active_record.narrative_memory,
-                active_record.combat_history, active_record.turn_action_receipts,
-            ))
 
         def assert_resources(character, world):
             self.assertEqual(character["current_hp"], 7)
@@ -3560,14 +3522,6 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([e["event_id"] for e in events.pending_events(world)],
                              [event_id] if status == "PENDING" else [])
             self.assertEqual(len(events.public_pending(world)), 1 if status == "PENDING" else 0)
-
-        def snapshot(active_record):
-            active = active_record.game_session
-            return copy.deepcopy((
-                active.serialize_game_state(), active.rng.getstate(), active.messages,
-                active_record.journal, active_record.narrative_memory,
-                active_record.combat_history, active_record.turn_action_receipts,
-            ))
 
         prior_receipts = {}
         for prior_request, prior_response in prior_responses:

@@ -2108,9 +2108,7 @@ class WeaponTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, "weapon_not_held")
         self.assertEqual((s.world_state, s.character, s.rng.getstate()), before)
 
-        prepared = attack.prepare(
-            s, "player", npc["id"], "greatsword", {"draw": True},
-        )
+        prepared = attack.prepare(s, "player", npc["id"], "greatsword", {"draw": True})
         self.assertEqual(prepared["weapon"]["weapon_id"], "greatsword")
         self.assertEqual(prepared["weapon"]["instance_id"], greatsword["item_id"])
         self.assertEqual(

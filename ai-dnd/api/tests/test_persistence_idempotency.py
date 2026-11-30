@@ -33,6 +33,21 @@ from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.town_seed import seeded_manager
 from api.tests.expected_logs import expects_error_logs
+
+
+def campaign_rows(store: CampaignStore, campaign_id: str) -> dict[str, list[tuple]]:
+    """Read every stored row of one campaign, per table."""
+    with closing(store._connect()) as connection:
+        return {
+            table: [tuple(row) for row in connection.execute(
+                f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
+                (campaign_id,),
+            )]
+            for table in ("campaigns", "campaign_turn_actions",
+                          "campaign_history", "campaign_combat_history")
+        }
+
+
 class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
@@ -585,15 +600,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                              original_receipt)
 
             def saved_rows():
-                with closing(fresh_store._connect()) as connection:
-                    return {
-                        table: [tuple(row) for row in connection.execute(
-                            f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                            (campaign_id,),
-                        )]
-                        for table in ("campaigns", "campaign_turn_actions",
-                                      "campaign_history", "campaign_combat_history")
-                    }
+                return campaign_rows(fresh_store, campaign_id)
 
             # Resume may mark the campaign played. Capture complete runtime and
             # raw persistence baselines only after that legitimate write.
@@ -1384,15 +1391,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     ))
 
                     def saved_rows():
-                        with closing(fresh_store._connect()) as connection:
-                            return {
-                                table: [tuple(row) for row in connection.execute(
-                                    f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                                    (campaign_id,),
-                                )]
-                                for table in ("campaigns", "campaign_turn_actions",
-                                              "campaign_history", "campaign_combat_history")
-                            }
+                        return campaign_rows(fresh_store, campaign_id)
 
                     before_rows = saved_rows()
                     with patch.object(restored.game_session, "run_player_turn",
@@ -1506,15 +1505,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     ))
 
                     def saved_rows():
-                        with closing(fresh_store._connect()) as connection:
-                            return {
-                                table: [tuple(row) for row in connection.execute(
-                                    f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                                    (campaign_id,),
-                                )]
-                                for table in ("campaigns", "campaign_turn_actions",
-                                              "campaign_history", "campaign_combat_history")
-                            }
+                        return campaign_rows(fresh_store, campaign_id)
 
                     before_rows = saved_rows()
                     event_url = (
@@ -1649,15 +1640,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             ))
 
             def saved_rows():
-                with closing(store._connect()) as connection:
-                    return {
-                        table: [tuple(row) for row in connection.execute(
-                            f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                            (campaign_id,),
-                        )]
-                        for table in ("campaigns", "campaign_turn_actions",
-                                      "campaign_history", "campaign_combat_history")
-                    }
+                return campaign_rows(store, campaign_id)
 
             rows = saved_rows()
             replay_expected = copy.deepcopy(expected)
@@ -2039,15 +2022,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     ))
 
                     def saved_rows():
-                        with closing(fresh_store._connect()) as connection:
-                            return {
-                                table: [tuple(row) for row in connection.execute(
-                                    f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                                    (campaign_id,),
-                                )]
-                                for table in ("campaigns", "campaign_turn_actions",
-                                              "campaign_history", "campaign_combat_history")
-                            }
+                        return campaign_rows(fresh_store, campaign_id)
 
                     before_rows = saved_rows()
                     rest_url = f"/api/game/sessions/{sid}/species-actions"
@@ -3961,15 +3936,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     action_id = action_ids[winner]
 
                     def saved_rows():
-                        with closing(self.store._connect()) as connection:
-                            return {
-                                table: [tuple(row) for row in connection.execute(
-                                    f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                                    (campaign_id,),
-                                )]
-                                for table in ("campaigns", "campaign_turn_actions",
-                                              "campaign_history", "campaign_combat_history")
-                            }
+                        return campaign_rows(self.store, campaign_id)
 
                     # Gate only the store boundary. Separate handler locks let
                     # BOTH real engines resolve from the same saved revision.
@@ -4456,15 +4423,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                                  npcs[0]["id"])
 
         def saved_rows():
-            with closing(self.store._connect()) as connection:
-                return {
-                    table: [tuple(row) for row in connection.execute(
-                        f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                        (campaign_id,),
-                    )]
-                    for table in ("campaigns", "campaign_turn_actions",
-                                  "campaign_history", "campaign_combat_history")
-                }
+            return campaign_rows(self.store, campaign_id)
 
         # Rendezvous AFTER both real engines resolve, immediately before the
         # store transaction. No manager lock or gameplay method is replaced.
@@ -5064,15 +5023,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(record.game_session._campaign_persistence_version, token)
 
         def saved_rows():
-            with closing(self.store._connect()) as connection:
-                return {
-                    table: [tuple(row) for row in connection.execute(
-                        f"SELECT * FROM {table} WHERE campaign_id = ? ORDER BY rowid",
-                        (campaign_id,),
-                    )]
-                    for table in ("campaigns", "campaign_turn_actions",
-                                  "campaign_history", "campaign_combat_history")
-                }
+            return campaign_rows(self.store, campaign_id)
 
         def without_last_played(rows):
             with closing(self.store._connect()) as connection:

@@ -137,3 +137,5 @@ Task K16: complete (branch task/borc-k16-20261129, head dbc1d8c4, merge 164d83a1
 Ruling: D-530 closed with the K16 sizes as shrink-only ceilings - every remaining cut needs a behaviour choice on the money/Undo path - cost if wrong: one reopened row. K20 carries D-674, D-675 (slot 9).
 Task K20: complete (branch task/borc-k20-20261130, head 26f32821).
 Task K19: complete (branch task/borc-k19-20261130, head 6034fe53; carries K17).
+Task K21: complete (branch task/borc-k21-20261130, head 6756aa4b, merge 46c5ebaf)
+Task K22: complete (branch task/borc-k22-20261130, head bd786e2e, merge 30eb454e)

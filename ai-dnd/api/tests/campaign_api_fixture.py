@@ -8,6 +8,7 @@ from __future__ import annotations
 import gc
 import tempfile
 from pathlib import Path
+from unittest import IsolatedAsyncioTestCase
 
 import httpx
 
@@ -42,12 +43,14 @@ class CampaignApiFixture:
         )
         self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
+        # the mixin is always used with a test case, which supplies enterContext
+        if not isinstance(self, IsolatedAsyncioTestCase):
+            raise TypeError
         self.enterContext(adapter.engine_binding())
-        app_options = {"authenticator": FixedAuthenticator(TEST_PLAYER)}
         self.app = create_app(
             session_manager=self.manager,
             ollama_adapter=adapter,
-            **app_options,
+            authenticator=FixedAuthenticator(TEST_PLAYER),
         )
         self.http = httpx.AsyncClient(
             transport=httpx.ASGITransport(app=self.app),

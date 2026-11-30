@@ -3,6 +3,7 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any, cast
 from unittest.mock import patch
 
 import game
@@ -22,9 +23,13 @@ class EquipmentEconomyTests(unittest.TestCase):
                             "shopkeeper_id": "vendor"}]
         self.w["currency"] = {"player": 5000, "vendor": 5000}
 
+    def turn(self, text: str) -> dict[str, Any]:
+        """Return the turn result as a dict."""
+        return cast("dict[str, Any]", self.s.run_player_turn(text))
+
     def run_item(self, text):
         with patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
-            result = self.s.run_player_turn(text)
+            result = self.turn(text)
         self.assertEqual(result["model_calls"], 0)
         return result["action_result"]
 
@@ -43,7 +48,7 @@ class EquipmentEconomyTests(unittest.TestCase):
             patch("game.resolve_npc_reference", side_effect=AssertionError("NPC resolver must not run")),
             patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")),
         ):
-            result = self.s.run_player_turn("Envanterimde neler var?")
+            result = self.turn("Envanterimde neler var?")
         self.assertEqual(result["model_calls"], 0)
         self.assertEqual(result["action_result"]["action"], "inventory")
         self.assertTrue(result["action_result"]["success"])
@@ -54,7 +59,7 @@ class EquipmentEconomyTests(unittest.TestCase):
 
     def test_inventory_quick_action_phrase_uses_same_owner(self):
         with patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
-            result = self.s.run_player_turn("Envanterimi gözden geçir")
+            result = self.turn("Envanterimi gözden geçir")
         self.assertEqual(result["model_calls"], 0)
         self.assertEqual(result["action_result"]["action"], "inventory")
         self.assertTrue(result["action_result"]["success"])
@@ -70,7 +75,7 @@ class EquipmentEconomyTests(unittest.TestCase):
             with self.subTest(line=line):
                 before, turn = copy.deepcopy(self.w), self.w["flags"].get("turn_index", 0)
                 with patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
-                    result = self.s.run_player_turn(line)
+                    result = self.turn(line)
                 self.assertEqual(result["model_calls"], 0)
                 self.assertIn("Kesende 2 altın 50 bakır var.", result["narration"])
                 self.assertNotIn("Envanterinde", result["narration"])
@@ -80,8 +85,8 @@ class EquipmentEconomyTests(unittest.TestCase):
     def test_an_empty_purse_is_told_to_a_purse_question_and_a_plain_list_stays_as_it_was(self):
         self.w["currency"]["player"] = 0
         with patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
-            asked = self.s.run_player_turn("4 bakırım var mı?")
-            listed = self.s.run_player_turn("Envanterimde neler var?")
+            asked = self.turn("4 bakırım var mı?")
+            listed = self.turn("Envanterimde neler var?")
         self.assertIn("Kesende hiç para yok.", asked["narration"])
         self.assertNotIn("Kesende", listed["narration"])
 
