@@ -247,3 +247,67 @@ class TestVaguePlaces(_ArrivalApi):
         reply = await self.turn("Kara Kuzgun Hanı'na gidiyorum.", front={"kind": "go_to", "place_id": ref})
         self.assertNotIn("giremiyorsun", self.narration(reply))
         self.assertEqual(world["locations"][world["location"]]["name"], "Kara Kuzgun Hanı")
+
+    def hear_two_kuzgun_places(self) -> None:
+        world = self.session().world_state
+        npc = self.hear_inn()
+        library = heard_rumours.record_mention(
+            game, world, npc, {"kind": "place", "name": "Kara Kuzgun Kütüphanesi", "place_kind": "library",
+                               "about": "eski kitaplar var"}, 1)
+        self.assertIsNotNone(library)
+
+    def place_name(self) -> str:
+        world = self.session().world_state
+        return world["locations"][world["location"]]["name"]
+
+    async def test_heard_inn_by_short_name_walks(self) -> None:
+        """P-K13-1: the name without the kind word goes at once when it fits one place."""
+        self.hear_inn()
+        text = self.narration(await self.turn("Kara Kuzgun'a gidiyorum."))
+        self.assertNotIn("giremiyorsun", text)
+        self.assertEqual(self.place_name(), "Kara Kuzgun Hanı", text)
+
+    async def test_heard_inn_by_short_name_walks_with_the_front_reading_on(self) -> None:
+        """P-K13-1: the front reading lists the heard inn; the short name still walks."""
+        self.hear_inn()
+        session = self.session()
+        ref = self.with_session(lambda: next(c["id"] for c in grounded_action.candidates(session)
+                                             if c["kind"] == "reference"))
+        reply = await self.turn("Kara Kuzgun'a gidiyorum.", front={"kind": "go_to", "place_id": ref})
+        self.assertEqual(self.place_name(), "Kara Kuzgun Hanı", self.narration(reply))
+
+    async def test_heard_inn_by_short_name_in_a_chained_line_walks(self) -> None:
+        """P-K13-1: a chained line names the inn by its short name and reaches it."""
+        self.hear_inn()
+        text = self.narration(await self.turn("Kara Kuzgun'a gidip oda soruyorum."))
+        self.assertIn("Kara Kuzgun Hanı", text)
+        self.assertNotIn(FAILED_WALK, text)
+        self.assertNotIn("giremiyorsun", text)
+
+    async def test_short_name_of_two_places_asks_and_spends_nothing(self) -> None:
+        """P-K13-1: a short name that fits two places asks (D-610) and moves, spends and pays nothing."""
+        self.hear_two_kuzgun_places()
+        before = self.standing()
+        for line in ("Kara Kuzgun'a gidiyorum.", "Kara Kuzgun'a gidip oda soruyorum."):
+            text = self.narration(await self.turn(line))
+            self.assertIn("Hangisine", text)  # the D-610 question, in either of its two voices
+            self.assertIn("Kara Kuzgun Hanı", text)
+            self.assertIn("Kara Kuzgun Kütüphanesi", text)
+            self.assertEqual(self.standing(), before, text)
+
+    async def test_short_name_that_is_a_person_still_goes_to_the_person(self) -> None:
+        """P-K13-1 pin: a short name that is also a person's name does not walk to the inn."""
+        world = self.session().world_state
+        self.hear_inn()
+        world["npcs"].append({"id": "npc_kuzgun", "name": "Kara Kuzgun", "public_name": "Kara Kuzgun",
+                              "role": "Tüccar", "reality_layer": "PROCEDURAL_LOCAL_FICTION",
+                              "relationship": "neutral", "knowledge": [], "combat_status": "active",
+                              "current_hp": 12, "status": "active", "memory": [], "location": world["location"]})
+        await self.turn("Kara Kuzgun'a gidiyorum.")
+        self.assertEqual(world["location"], CITY)
+
+    async def test_one_common_word_does_not_start_matching_a_place(self) -> None:
+        """P-K13-1 pin: one word of the name is not enough."""
+        self.hear_inn()
+        text = self.narration(await self.turn("Kara'ya gidiyorum."))
+        self.assertNotEqual(self.place_name(), "Kara Kuzgun Hanı", text)

@@ -535,6 +535,15 @@ def _entry_door_of(world: dict[str, Any], place_id: Any) -> dict[str, Any] | Non
     return door
 
 
+def _loose_score(cand: dict[str, Any], text: str, tokens: list[str]) -> int:
+    """Score a candidate when no full name was said: part of a name (P-K13-1) or its kind word."""
+    import local_places
+    named = [name for name in cand["names"] if name != cand.get("resident")]
+    if cand["kind"] in {"place", "reference"} and any(local_places.name_part_in(name, text) for name in named):
+        return 90  # below a full name, so places that share the words are asked, never guessed
+    return 40 if any(_noun_hit(noun, tokens) for noun in cand["nouns"] if noun) else 0
+
+
 def _noun_hit(noun: str, tokens: list[str]) -> bool:
     if not noun:
         return False
@@ -613,8 +622,8 @@ def bind(clause_tokens: list[str], cands: list[dict[str, Any]], *, world: dict[s
                 if quality == 2:
                     strict_name_ids.add(cand["id"])
                 score = max(score, 100 + 10 * len(words))
-        if score == 0 and any(_noun_hit(noun, clause_tokens) for noun in cand["nouns"] if noun):
-            score = 40
+        if score == 0:
+            score = _loose_score(cand, text, clause_tokens)
         if score == 0 and cand["kind"] == "door" and part is not None:
             score = 38
         if score == 0:

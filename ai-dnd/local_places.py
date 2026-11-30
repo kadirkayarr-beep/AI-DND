@@ -353,8 +353,31 @@ def named_in(world: dict[str, Any], settlement_id: str, text: Any) -> dict[str, 
     if places:
         return max(places, key=lambda record: len(_fold(record.get("name"))))
     # "Örs Ocağına": two words of a three-word name, when only one place has them.
-    partial = [record for record in known if any(pair in folded for pair in _word_pairs(record.get("name")))]
+    partial = [record for record in known if name_part_in(record.get("name"), folded)]
     return partial[0] if len(partial) == 1 else None
+
+
+def name_part_in(name: Any, folded: str) -> bool:
+    """Two neighbouring words of a name of three or more words are in the folded text."""
+    return any(pair in folded for pair in _word_pairs(name))
+
+
+def named_with_heard(world: dict[str, Any], settlement_id: str, text: Any) -> list[dict[str, Any]]:
+    """P-K13-1: the saved place the text names, plus heard places named by the same part of a name."""
+    import npc_statements
+    record = named_in(world, settlement_id, text)
+    folded = _fold(text)
+    if record is None or _fold(record.get("name")) in folded:
+        return [record] if record else []
+    refs = npc_statements.place_references(world, settlement_id=settlement_id)
+    return [record, *({"id": ref["id"], "name": ref["name"]} for ref in refs
+                      if not ref.get("location_id") and name_part_in(ref.get("name"), folded))]
+
+
+def candidates_for_question(world: dict[str, Any], settlement_id: str, kind: str,
+                            named: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """List the places a 'which one?' question names: the several the text named, else those of the kind."""
+    return named if len(named) > 1 else places_of_kind(world, settlement_id, kind)
 
 
 def _word_pairs(name: Any) -> list[str]:
