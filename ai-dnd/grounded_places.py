@@ -3,9 +3,14 @@
 grounded_action imports this module at the top; this module imports grounded_action only inside functions."""
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import local_places
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from grounded_action import _Run
 
 
 def _settlement(world: dict[str, Any]) -> str | None:
@@ -64,17 +69,25 @@ def _kind_walk_step(noun: str, kind: str) -> dict[str, Any]:
             "foreign_object": None}
 
 
-def _unnamed_kind_places(run, kind: str | None, text: str) -> list[dict[str, Any]]:
-    """Return the several places of the kind when the line names none of them, else none."""
-    import local_places
+def _kind_places_unnamed(run: _Run, kind: str | None, text: str,
+                         noun: str | None = None) -> list[dict[str, Any]]:
+    """Return the places of the kind (of the noun) the line names none of."""
     from grounded_action import _name_hits, _places_of_kind, _settlement, fold
     settlement = _settlement(run.world)
-    if not settlement or not kind or kind == "generic":
+    if not settlement or not kind:
         return []
-    places = [run.world["locations"][lid] for lid in _places_of_kind(run, settlement, kind)]
+    places = [run.world["locations"][lid]
+              for lid in _places_of_kind(run, settlement, kind, noun=noun)]
     words = fold(text).split()
-    if any(_name_hits(place, words) for place in places) or local_places.resident_visit(run.world, settlement, text):
+    if any(_name_hits(place, words) for place in places) or (
+            local_places.resident_visit(run.world, settlement, text)):
         return []
+    return places
+
+
+def _unnamed_kind_places(run, kind: str | None, text: str) -> list[dict[str, Any]]:
+    """Return the several places of the kind when the line names none of them, else none."""
+    places = _kind_places_unnamed(run, None if kind == "generic" else kind, text)
     return places if len(places) > 1 else []
 
 
@@ -82,6 +95,32 @@ def _place_at_door(near: object, places: list[dict[str, Any]]) -> dict[str, Any]
     """Return the place of these the player stands at the door of, if any."""
     door = str(near).removeprefix("venue-door:")
     return next((place for place in places if place["id"] == door), None)
+
+
+def _bind_door_step(run: _Run, step: dict[str, Any], text: str,
+                    cands: list[dict[str, Any]]) -> None:
+    """Bind a bare walk to the place of its kind the player stands at the door of."""
+    noun = step["place_noun"][0] if step["place_noun"] else None
+    places = _kind_places_unnamed(run, _walk_kind(step), text, noun)
+    door = _place_at_door(run.memory.get("near_target_id"), places)
+    found = next((c for c in cands if door and c["kind"] == "place"
+                  and c["id"] == door["id"]), None)
+    if found:
+        step.update(target=found, ambiguous=[], door_bound=True)  # a bound walk
+
+
+def _rebind_to_door(run: _Run, text: str, target: dict[str, Any],
+                    cands: Callable[..., list[dict[str, Any]]]) -> None:
+    """Make the picked place the one the player stands at the door of."""
+    record = target["record"]
+    noun = record.get("generic_noun")
+    kind = "generic" if noun else record.get("place_kind") or record.get("scene_kind")
+    places = _kind_places_unnamed(run, kind, text, noun)
+    door = _place_at_door(run.memory.get("near_target_id"), places)
+    found = next((c for c in cands(run.session) if door and c["kind"] == "place"
+                  and c["id"] == door["id"]), None)
+    if found:
+        target.update(found)
 
 
 def _which_of_the_kind(run, kind: str | None, text: str) -> tuple[list[dict[str, Any]], str] | None:
@@ -105,11 +144,13 @@ def _walk_kind(step: dict[str, Any]) -> str | None:
     return next(iter(kinds)) if len(kinds) == 1 else None
 
 
-def generic_walk_question(run, steps: list[dict[str, Any]], text: str):
+def generic_walk_question(run, steps: list[dict[str, Any]], text: str,
+                          cands: list[dict[str, Any]]):
     """D-610: a walk that says only a kind word, with several places of the kind, is asked, never guessed."""
     walks = [s for s in steps if s["verb"] in {"go", "enter", "approach"} and s["target"] is None
              and not (s["other"] or s["negated"] or s.get("condition"))]
     for step in walks:
+        _bind_door_step(run, step, text, cands)  # at one's door: that one, no question
         asked = _which_of_the_kind(run, _walk_kind(step), text)
         if asked is not None:
             return "clarify", (run, *asked)
@@ -135,7 +176,7 @@ def _another_place_meant(session, player_input: str, target: dict[str, Any], ste
 
 def _bare_kind_question(session, player_input: str, target: dict[str, Any], steps: list[dict[str, Any]]):
     """D-610, D-299: the reading picked one place of a kind the line names only by its word, and the town has more."""
-    from grounded_action import _kind_said, _Run, fold
+    from grounded_action import _kind_said, _Run, candidates, fold
     if target["kind"] != "place" or any(s.get("other") for s in steps):
         return None
     if not _kind_said(session.world_state, target["record"], fold(player_input).split()):
@@ -144,10 +185,7 @@ def _bare_kind_question(session, player_input: str, target: dict[str, Any], step
     kind = target["record"].get("place_kind") or target["record"].get("scene_kind")
     asked = _which_of_the_kind(run, kind, player_input)
     if asked is None:
-        near = run.memory.get("near_target_id")
-        at_door = _place_at_door(near, _unnamed_kind_places(run, kind, player_input))
-        if at_door and at_door["id"] != target["id"]:
-            return "defer", None  # another one was picked: the old chain walks in here
+        _rebind_to_door(run, player_input, target, candidates)  # at one's door: that one
         return None
     run.model_calls = 1  # the front reading was spent on this line
     return "clarify", (run, *asked)

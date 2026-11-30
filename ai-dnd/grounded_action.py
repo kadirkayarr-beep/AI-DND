@@ -2961,7 +2961,7 @@ def _owned_single_step(step, conditional_seen: bool = False) -> bool:
     """Single acts this module owns: the ones the P6 run showed older owners get wrong."""
     kind = (step.get("target") or {}).get("kind")
     verb = step["verb"]
-    if kind == "reference" or step.get("commitment") or step.get("other"):
+    if kind == "reference" or any(map(step.get, ("commitment", "other", "door_bound"))):
         return True  # a place someone only mentioned, a promised escort, "another X"
     if verb == "approach" and kind in {"place", "door", "feature", "here"}:
         return True  # walking up to a building / door / detail (not a person)
@@ -3579,7 +3579,7 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
             return defer  # a named venue door already has its owner and contract
     except Exception:
         logging.getLogger(__name__).exception("venue door check failed; grounded_action keeps the line")
-    if (asked := grounded_places.generic_walk_question(run, steps, player_input)) is not None:
+    if (asked := grounded_places.generic_walk_question(run, steps, player_input, p["candidates"])) is not None:
         return asked
     if first["target"] is None and first["place_noun"] and not first["other"] and not first.get("requires_open_place") \
             and first["verb"] in {"search", "go", "enter", "wander"}:

@@ -10,10 +10,9 @@ import uuid
 from typing import Any
 from unittest.mock import patch
 
-from api.tests.test_owner_play1 import OwnerPlayBase
-
 from api.tests import test_ambient_actions as ambient
 from api.tests import test_economic_action_http as economic
+from api.tests.test_owner_play1 import OwnerPlayBase
 
 BROKEN_WRITER = patch("front_proposal._write_route_rows",
                       side_effect=RuntimeError("route log"))
