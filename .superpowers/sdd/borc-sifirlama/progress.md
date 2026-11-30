@@ -131,3 +131,5 @@ Task K5: complete (branch task/borc-k5-20261129, head 64ae3f16, merge 2c50d8bd)
 Task K14: complete (branch task/borc-k14-20261129, head a2944d55, merge 694fd83b)
 Task K15: complete (branch task/borc-k15-20261129, head 028e38c1, merge 804d92a9)
 Tasks K10, K11, K13: complete (integration task/borc-lanec-20261130, head e2cc5e3c fast-forwarded; lanec-green-fon 372 OK); D-610, D-299, D-393, D-292, D-297 closed
+Task K12: complete (branch task/borc-k12-20261129, head bc03f498, merge aad7bbb0)
+Task K18: complete (branch task/borc-k18-20261130, head 873ea6af, merge d7ef128b). Ruling: K17 not approved after its rounds; K19 carries it (merge onto the tip, findings, R8/R9, D-670, D-671) so the sweep leaves no new debt - cost if wrong: one more task.
