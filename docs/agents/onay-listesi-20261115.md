@@ -1053,3 +1053,26 @@ Not (DK2.B icin, DK2.D'den once yazildi): `test_roadmap_b04` slot 2'de 5 ortam h
 | D-661 bozma kaniti | K6 satirlari icin ekimle kirmizi: bkz. K14 raporu (k14-mut1-fon): D-463 (b)(c)(d), D-477 (a)(c)(d), D-428, D-380 (2) kirmizi gorundu; D-463 (a) icin testte o ad yok (yalniz bicim, ekilecek davranis yok); D-477 (e), D-380 (1)(3)(4) bicim, belge ya da onceden kanitli (3: p6t2-plant-off); D-477 (b) (TurnCoreRoute sinflandirici cevabi) bayrak kapali ekimde de kirmizi vermedi. Ruling: D-477 (b) mevcut kanitla kapali sayilir (282caaa1 oncesi kirmizi `p6t2-p5t5-11-red-fon` zaten kayitli); yeni ekim kaniti alinmaz, cunku uyari yolu ekilebilir bir davranis degil sahte istemcinin assertion dususu; yanlissa maliyeti: bir sonraki test hijyeni turunda bir ek kanit | kanit |
 | `roadmap-c10-primal-journal-contract.test.mjs` oturum parametresi testi (yeniden yazildi) | D-663: `PlayGameTurnParams` zod 4 yeniden uretiminden (G1.5, 91935555) beri `zod.uuid()`; String nesnesi artik cevrilmiyor. Test simdi gecerli uuid kabul, gecersiz ve String nesnesi red diye sabitler. Uretimde (src) bu sema kullanilmaz | gevsetme olabilir (String nesnesi cevirisi birakildi; sinir yeniden tanimlandi) |
 | `standard-wiring.test.mjs` (yeni, 5 test) + `package.json` `test:standard` | D-662: creation-summary, creation-step-order, step-dice, creation-declutter, roadmap-c10-primal-journal-contract ve bu test `test:standard` icine baglandi | ekleme, gevsetme yok |
+
+## K12 (borc-sifirlama): D-410 secenek b, kullanilabilir okuma ikizleri
+
+Dal `task/borc-k12-20261129`. Yalniz test kodu degisti; motor kodu ayni.
+
+| Dosya / test | Ne degisti | Isaret |
+|---|---|---|
+| Yeni `api/tests/test_usable_reading_twins.py` (222 test) | Kayit hatasi, makbuz yeniden oynatma, Geri Al ve geri alma testlerinin her biri ayni govdeyle bayrak acik, okuma kullanilabilir (`unclear`, testin kendi sahte modelinin siniflandirici alanlariyla) kosar. Okuma duserse ya da gecersiz gelirse (`fallback*` rotasi) ikiz kirmizi olur. Adli ikiz: `test_campaign_api...test_npc_conversation_save_failure_rolls_back_and_receipt_replay_skips_model` (okuma kisiyi adlandirir, `PersonReadingClient`) | yeni test (daha sıkı) |
+| `front_reading.with_reading` ve `usable_twin` | Yalniz ikizde okuma siniflandiriciyi da cevaplar: beklenen cagri listesinden `intent` dusulur. Ikiz disinda davranis ayni | gevşetme olabilir (ikizde cagri listesi `intent` icermez; iddia sayisi ayni, liste kullanilabilir okuma yolunun gercek cagri dizisidir) |
+| Adli ikiz `read_first` | `intent` yerine `speech` bekler (okuma kisiyi adlandirinca konusma cagrisi gelir) | gevşetme olabilir (ayni neden) |
+| `test_route_focus_regressions.py` | `LocalPersonModel` ice aktarmasi `turn_model_doubles`ten (K6 onu oraya tasimisti; modul ve `test_stage_profile_contract` ice aktarilamiyordu, yani hic kosmuyordu) | duzeltme, iddia ayni |
+
+### K12 duzeltme turu (ayni dal)
+
+| Dosya / test | Ne degisti | Isaret |
+|---|---|---|
+| `test_usable_reading_twins.py` (222 -> 355 ikiz) | Ikiz kumesi bayrak acik tam taramayla (287 modul, 5200 test, 1257 testte `fallback*` rotasi) genisletildi: kayit, makbuz, yeniden oynatma, Geri Al, geri alma, tekrar-deneme, yaris, bayat, yeniden acma ve yeniden baslatma adiyla ya da govdesiyle eslesen her test. Ayni govde, ayni iddialar | iddia eklendi, gevsetme yok |
+| ikizde sessiz okuma kontrolu | Ikiz bitince: `fallback*` rotasi varsa kirmizi (onceki gibi); ek olarak hic kullanilabilir okuma yoksa kirmizi (ne `fallback*`/`skipped*` olmayan bir rota ne de cevaplanmis bir okuma). Bos ya da yalniz atlanan ikiz artik gecmez | iddia eklendi, gevsetme yok |
+| 30 eski ikiz silindi | Asil testte `fallback*` rotasi yoktu (yalniz `skipped:*` ya da okuma zaten kullanilabilir: kapi, dungeon, ekipman, kesif, etkilesim, sahne ikizleri); ikiz asilinin kopyasiydi, D-410'a bir sey katmiyordu. Asil testler yerinde | gevşetme olabilir (ikiz sayisi dustu; asil testlere dokunulmadi) |
+| `read_once_with_a_front` (23 test, `ABOVE_THE_ADAPTER`) | Sahte modeli adapterin ustunde olan testlerde (`ollama` modulu ya da `game.ollama.chat` yamasi) okuma cevabina kullanilabilir `front` eklenir, cagri eklenmez; test govdesi ve iddialari ayni | gevşetme olabilir (okuma bu testlerde sahte modelin degil ikizin cevabidir) |
+| `send_with_a_usable_reading` | Okumayi reddeden sahte yalniz `UnscriptedReadingError` ya da iletisinde "model" gecen `AssertionError` ise kullanilabilir okuma alir; baska bir `AssertionError` artik yutulmaz, testin kendi iddiasi olarak yukselir | iddia sikilasti, gevsetme yok |
+| `ModelBoundaryResolvedSaveFailureUsableReading` | `test_resolved_transport_failure_still_rolls_back_if_save_fails` icin elle ikiz: okuma cevaplar, yalniz anlatim cagrisi duser (kardes testin `narration_fails` kurgusu); asilin iddialari ayni | iddia ayni |
+| Ikiz sinif adi | Ikiz sinifin `__qualname__` degeri modul niteligiyle ayni; test kimligi tek test secmek icin kullanilabilir | yok |
