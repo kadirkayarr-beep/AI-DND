@@ -1,13 +1,16 @@
-"""Usable-reading twins of the save-failure, replay, receipt and Undo tests (D-410 option b, K12).
+"""Usable-reading twins of save-failure, replay, receipt and Undo tests (D-410 b, K12).
 
-Flag on, most of these tests run the engine over a fake model with no front reading for the line.
-The reading is swallowed and the old chain answers (the path ``front_reading.UnscriptedReadingError``
-names). That path is real, but local play with a working model does not take it.
+Flag on, most of these tests run the engine over a fake model with no front reading for
+the line. The reading is swallowed and the old chain answers (the path
+``front_reading.UnscriptedReadingError`` names). That path is real, but local play with
+a working model does not take it.
 
-Each test below runs again here, unchanged, with the reading answering usable (``unclear``) next to
-the classifier fields the test's own fake scripts, so the reading is the classifier's answer (no
-``intent`` call of its own, see ``front_reading.with_reading``). A fake that refuses the reading gets
-the plain ``unclear`` one. A reading that fails, comes back invalid, or never happens fails the twin.
+Each test below runs again here, unchanged, with the reading answering usable
+(``unclear``) next to the classifier fields the test's own fake scripts, so the reading
+is the classifier's answer (no ``intent`` call of its own, see
+``front_reading.with_reading``). A fake that refuses the reading gets the plain
+``unclear`` one. A reading that fails, comes back invalid, or never happens fails the
+twin.
 """
 from __future__ import annotations
 
@@ -28,7 +31,8 @@ if TYPE_CHECKING:
     import unittest
     from collections.abc import Callable, Mapping
 
-# module -> class -> the tests that get a twin (found by a flag-on scan: a failed reading in a save, replay or Undo test)
+# module -> class -> the tests that get a twin (a flag-on scan found a failed reading in
+# a save, replay, receipt, rollback or Undo test)
 TWINS: dict[str, dict[str, tuple[str, ...]]] = {
     "api.tests.test_action_economy_end_turn": {
         "EndTurnNarrationApiTests": (
@@ -762,8 +766,9 @@ TWINS: dict[str, dict[str, tuple[str, ...]]] = {
     },
 }
 
-# module -> class -> the tests whose fake sits above the adapter (the ``ollama`` module itself, or a patch of
-# ``game.ollama.chat``), so the reading is made usable on the reply the line's reading got (see read_once_with_a_front)
+# module -> class -> the tests whose fake sits above the adapter (the ``ollama`` module
+# itself, or a patch of ``game.ollama.chat``): the reply the line's reading got is made
+# usable (see read_once_with_a_front)
 ABOVE_THE_ADAPTER: dict[str, dict[str, tuple[str, ...]]] = {
     "api.tests.test_bounded_encounter": {
         "CloudJauntRegressionTests": (
@@ -854,11 +859,12 @@ ABOVE_THE_ADAPTER: dict[str, dict[str, tuple[str, ...]]] = {
 
 _SEND = AuthenticatedOllamaAdapter._send_local
 _READ_ONCE = front_proposal.read_once
-answered: list[str] = []  # the readings a twin answered usable, in order (the engine notes no route for some lines)
+# the readings a twin answered usable (the engine notes no route for some lines)
+answered: list[str] = []
 
 
 def usable(response: object) -> object:
-    """Give the classifier reply a fake scripted a usable ``front``; anything else stays as it was."""
+    """Give the classifier reply a fake scripted a usable ``front``; else leave it."""
     try:
         packet = json.loads(response["message"]["content"])
     except (KeyError, TypeError, ValueError):
@@ -866,19 +872,20 @@ def usable(response: object) -> object:
     if not isinstance(packet, dict) or "front" in packet:
         return response
     packet["front"] = json.loads(front_reply()["message"]["content"])["front"]
-    message = {**response["message"], "content": json.dumps(packet, ensure_ascii=False)}
-    return {**response, "message": message}
+    content = json.dumps(packet, ensure_ascii=False)
+    return {**response, "message": {**response["message"], "content": content}}
 
 
 def refuses_the_model(error: AssertionError) -> bool:
-    """Tell a fake that refuses every model call (as its test meant) from the test's own assertion."""
-    return isinstance(error, front_reading.UnscriptedReadingError) or "model" in str(error).lower()
+    """Tell a fake that refuses every model call from the test's own assertion."""
+    unscripted = isinstance(error, front_reading.UnscriptedReadingError)
+    return unscripted or "model" in str(error).lower()
 
 
 def send_with_a_usable_reading(
     self: object, args: object, call: Mapping[str, object], *rest: object,
 ) -> object:
-    """Run ``_send_local``, with a reading the fake answered as a classifier made usable."""
+    """Run ``_send_local``; make a classifier reading the fake answered usable."""
     if call_kind(call.get("format")) != "front":
         return _SEND(self, args, call, *rest)
     try:
@@ -886,16 +893,19 @@ def send_with_a_usable_reading(
     except AssertionError as error:
         if not refuses_the_model(error):
             raise
-        reply = front_reply()  # a fake that refuses every call (none scripted): the reading names nobody
+        reply = front_reply()  # a fake that refuses every call: reading names nobody
     answered.append("adapter")
     return reply
 
 
-def read_once_with_a_front(session: object, line: object, ask_model: Callable[[], object]) -> object:
-    """Read the line once; the reply (a failed one too) gains a usable ``front``, with no call added.
+def read_once_with_a_front(
+    session: object, line: object, ask_model: Callable[[], object],
+) -> object:
+    """Read the line once; the reply (a failed one too) gains a usable ``front``.
 
-    For a test whose fake sits above the adapter (the ``ollama`` module itself, or a patch of
-    ``game.ollama.chat``), where ``send_with_a_usable_reading`` never runs.
+    No call is added. For a test whose fake sits above the adapter (the ``ollama``
+    module itself, or a patch of ``game.ollama.chat``), where
+    ``send_with_a_usable_reading`` never runs.
     """
     def ask() -> object:
         reply = ask_model()
@@ -903,19 +913,24 @@ def read_once_with_a_front(session: object, line: object, ask_model: Callable[[]
             return reply
         front = json.loads(front_reply()["message"]["content"])["front"]
         answered.append("read_once")
-        return {key: value for key, value in reply.items() if key != "classifier_unusable"} | {"front": front}
+        kept = {k: v for k, v in reply.items() if k != "classifier_unusable"}
+        return kept | {"front": front}
 
     return _READ_ONCE(session, line, ask)
 
 
 def twin_of(
-    original: type[unittest.TestCase], names: tuple[str, ...], name: str, *, above_the_adapter: bool = False,
+    original: type[unittest.TestCase],
+    names: tuple[str, ...],
+    name: str,
+    *,
+    above_the_adapter: bool = False,
 ) -> type[unittest.TestCase]:
     """Make ``original`` run only ``names``, flag on and every reading usable.
 
-    After the test, a fallback route fails it, and so does a run where no reading was usable (neither
-    fallback nor skipped): a twin that never reads proves nothing. The class takes the global ``name``
-    so its test ids select it.
+    After the test, a fallback route fails it, and so does a run where no reading was
+    usable (neither fallback nor skipped): a twin that never reads proves nothing. The
+    class takes the global ``name`` so its test ids select it.
     """
     hidden = dict.fromkeys(attr for attr in dir(original) if attr.startswith("test"))
     for test_name in names:
@@ -924,13 +939,16 @@ def twin_of(
     def set_up(self: unittest.TestCase) -> None:
         self.enterContext(patch.dict(os.environ, {front_proposal.FLAG: "1"}))
         self.enterContext(patch.object(front_reading, "usable_twin", new=True))
-        self.enterContext(patch.object(AuthenticatedOllamaAdapter, "_send_local", send_with_a_usable_reading))
+        adapter = AuthenticatedOllamaAdapter
+        self.enterContext(
+            patch.object(adapter, "_send_local", send_with_a_usable_reading))
         if above_the_adapter:
-            self.enterContext(patch.object(front_proposal, "read_once", read_once_with_a_front))
+            self.enterContext(
+                patch.object(front_proposal, "read_once", read_once_with_a_front))
         watch = RouteWatch(self)
         seen = len(answered)
         self.addCleanup(lambda: self.assertEqual(
-            watch.fell_back(), [], f"a reading failed or came back unusable: {watch.routes}"))
+            watch.fell_back(), [], f"a reading failed or was unusable: {watch.routes}"))
         self.addCleanup(lambda: self.assertTrue(
             len(answered) > seen or len(watch.routes) > len(watch.unusable()),
             f"no usable reading happened: {watch.routes}"))
@@ -947,13 +965,14 @@ def twins() -> dict[str, type[unittest.TestCase]]:
         for module, classes in table.items():
             loaded = importlib.import_module(module)
             for class_name, names in classes.items():
-                name = f"{module.rpartition('.')[2]}__{class_name}{'__above' if above else ''}"
-                made[name] = twin_of(getattr(loaded, class_name), names, name, above_the_adapter=above)
+                name = f"{module.rpartition('.')[2]}__{class_name}{'__above' * above}"
+                made[name] = twin_of(
+                    getattr(loaded, class_name), names, name, above_the_adapter=above)
     return made
 
 
 class PersonReadingClient(campaign_api.CapturingConversationContextClient):
-    """The conversation test's fake, its front reading naming the person talked to (plain talk)."""
+    """The conversation test's fake: its front reading names the person talked to."""
 
     person_id = "npc_marek_atomic_conversation"
 
@@ -967,18 +986,21 @@ class PersonReadingClient(campaign_api.CapturingConversationContextClient):
 
 
 def speech_for_intent(*kinds: str) -> list[str]:
-    """Give ``with_reading`` for a line sent to the person: the speech call stands where ``intent`` did."""
-    return front_reading.with_reading(*("speech" if kind == "intent" else kind for kind in kinds))
+    """Give ``with_reading`` for a line sent to the person (speech for intent)."""
+    return front_reading.with_reading(
+        *("speech" if kind == "intent" else kind for kind in kinds))
 
 
 def named_twins() -> dict[str, type[unittest.TestCase]]:
-    """Make the twin of the conversation save-failure test, its reading naming the person."""
-    test = "test_npc_conversation_save_failure_rolls_back_and_receipt_replay_skips_model"
+    """Make the twin of the conversation save-failure test (the reading names him)."""
+    test = (
+        "test_npc_conversation_save_failure_rolls_back_and_receipt_replay_skips_model")
     name = "NpcConversationSaveFailureUsableReading"
     base = twin_of(campaign_api.CampaignApiTests, (test,), name)
 
     def set_up(self: unittest.TestCase) -> None:
-        self.enterContext(patch.object(campaign_api, "CapturingConversationContextClient", PersonReadingClient))
+        self.enterContext(patch.object(
+            campaign_api, "CapturingConversationContextClient", PersonReadingClient))
         self.enterContext(patch.object(campaign_api, "read_first", speech_for_intent))
         base.setUp(self)
 
@@ -987,7 +1009,7 @@ def named_twins() -> dict[str, type[unittest.TestCase]]:
 
 
 def narration_fails(*_args: object, **kwargs: object) -> object:
-    """Fake the shop boundary with a working reading: only the narration call fails."""
+    """Fake the shop boundary: the reading works, only the narration call fails."""
     if call_kind(kwargs.get("format")) == "front":
         return {"message": {"content": "{}"}}
     message = "private-sentinel"
@@ -998,8 +1020,9 @@ def boundary_twins() -> dict[str, type[unittest.TestCase]]:
     """Make the twin of the resolved-transport save-failure test.
 
     The original fails every call, the reading too (a lost provider, which
-    ``test_before_resolution_failure_restores_state_rng_and_has_no_receipt`` keeps). Here the reading
-    answers and only the narration fails, as the sibling test of the same file scripts it.
+    ``test_before_resolution_failure_restores_state_rng_and_has_no_receipt`` keeps).
+    Here the reading answers and only the narration fails, as the sibling test of the
+    same file scripts it.
     """
     test = "test_resolved_transport_failure_still_rolls_back_if_save_fails"
     name = "ModelBoundaryResolvedSaveFailureUsableReading"
@@ -1007,9 +1030,12 @@ def boundary_twins() -> dict[str, type[unittest.TestCase]]:
 
     async def twin_test(self: unittest.IsolatedAsyncioTestCase) -> None:
         self.model.chat.side_effect = narration_fails
-        await boundary.ModelBoundaryTests.test_failed_autosave_restores_complete_state_and_has_no_receipt(self)
+        original = boundary.ModelBoundaryTests
+        await original.test_failed_autosave_restores_complete_state_and_has_no_receipt(
+            self)
 
-    return {name: type(name, (base,), {test: twin_test, "__module__": __name__, "__qualname__": name})}
+    members = {test: twin_test, "__module__": __name__, "__qualname__": name}
+    return {name: type(name, (base,), members)}
 
 
 globals().update(twins())
