@@ -944,7 +944,7 @@ def _rpt_conversation_outcome(*, conversation_resolution, finish_conversation_re
     return game._TURN_FALL_THROUGH
 
 
-def _rpt_if_told_support(*, claimed_npc, experimental_unverified_claim, finish_turn, interaction_mode, npc_target, player_input, spoken_reference, supported_entry, told_support, world_state):
+def _rpt_unverified_dialogue_claim(*, claimed_npc, experimental_unverified_claim, finish_turn, interaction_mode, npc_target, player_input, spoken_reference, supported_entry, told_support, world_state):
     # Unattributed NPC knowledge cannot independently verify past dialogue.
     # Only the speaker-aware memory path may support this response.
     if told_support:
@@ -991,7 +991,7 @@ def _rpt_if_told_support(*, claimed_npc, experimental_unverified_claim, finish_t
     return game._TurnOutputs((experimental_unverified_claim,))
 
 
-def _rpt_if_10(*, combat, disclosed_name, finish_turn, intro_fallback_name, npc_target, player_input, world_state):
+def _rpt_name_given(*, combat, disclosed_name, finish_turn, intro_fallback_name, npc_target, player_input, world_state):
     if (
         disclosed_name
         and isinstance(npc_target, dict)
@@ -1018,7 +1018,7 @@ def _rpt_if_10(*, combat, disclosed_name, finish_turn, intro_fallback_name, npc_
     return game._TurnOutputs((intro_fallback_name,))
 
 
-def _rpt_if_24(*, conversation_rejected, conversation_resolution, experimental_npc_dialogue, finish_conversation_rejection, npc_place_recommendation, npc_target, raw_intent):
+def _rpt_rejected_unless_experimental(*, conversation_rejected, conversation_resolution, experimental_npc_dialogue, finish_conversation_rejection, npc_place_recommendation, npc_target, raw_intent):
     # An optional classifier can supply a validated canonical answer, but
     # cannot veto experimental speech. Its rejected data grants no authority.
     if (
@@ -1034,7 +1034,7 @@ def _rpt_if_24(*, conversation_rejected, conversation_resolution, experimental_n
     return game._TurnOutputs((conversation_rejected, conversation_resolution))
 
 
-def _rpt_if_conversation_rejected(*, conversation_rejected, conversation_resolution, finish_conversation_rejection, npc_target, raw_intent):
+def _rpt_rejected_conversation_salvage(*, conversation_rejected, conversation_resolution, finish_conversation_rejection, npc_target, raw_intent):
     if conversation_rejected:
         if game._salvage_plain_speech(raw_intent):
             conversation_rejected = False
@@ -1044,7 +1044,7 @@ def _rpt_if_conversation_rejected(*, conversation_rejected, conversation_resolut
     return game._TurnOutputs((conversation_resolution,))
 
 
-def _rpt_if_invalid_or_empty(*, action_result, experimental_unverified_claim, intro_fallback_name, invalid_or_empty, name_stance, npc_target, player_input, python_town_response, raw_narration, world_state):
+def _rpt_invalid_or_empty_speech(*, action_result, experimental_unverified_claim, intro_fallback_name, invalid_or_empty, name_stance, npc_target, player_input, python_town_response, raw_narration, world_state):
     if invalid_or_empty:
         if name_stance == "reveal":
             text = game._spoken_name_answer("", npc_target)
@@ -1065,7 +1065,7 @@ def _rpt_if_invalid_or_empty(*, action_result, experimental_unverified_claim, in
     return python_town_response, text
 
 
-def _rpt_if_game_interaction_proposal(*, experimental_npc_dialogue, finish_turn, npc_target, player_input, raw_intent):
+def _rpt_proposal_with_dialogue_packet(*, experimental_npc_dialogue, finish_turn, npc_target, player_input, raw_intent):
     if game._interaction_proposal_applies(raw_intent, npc_target, player_input):
         if experimental_npc_dialogue:
             # The packet's speech stands; a proposal in it simply grants nothing.
@@ -1084,7 +1084,7 @@ def _rpt_if_game_interaction_proposal(*, experimental_npc_dialogue, finish_turn,
     return game._TurnOutputs((raw_intent,))
 
 
-def _rpt_if_request_and_not(*, action_id, entry_combat, flags, interaction_mode, messages, player_input, request, world_state):
+def _rpt_living_world_request(*, action_id, entry_combat, flags, interaction_mode, messages, player_input, request, world_state):
     if request and not entry_combat["active"] and interaction_mode not in {"say", "ask_dm"}:
         named = game.resolve_npc_reference(player_input)
         if named.get("status") == "found":
@@ -1098,7 +1098,7 @@ def _rpt_if_request_and_not(*, action_id, entry_combat, flags, interaction_mode,
     return game._TURN_FALL_THROUGH
 
 
-def _rpt_if_game_interaction_proposal_22_1(*, finish_turn, npc_target, player_input, raw_intent):
+def _rpt_proposal_resolve(*, finish_turn, npc_target, player_input, raw_intent):
     if game._interaction_proposal_applies(raw_intent, npc_target, player_input):
         action_result = interaction_adventure.resolve(
             game._session(), player_input, raw_intent["interaction"], npc_target,

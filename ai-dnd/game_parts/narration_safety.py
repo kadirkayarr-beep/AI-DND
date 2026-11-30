@@ -496,7 +496,7 @@ def _narration_safety_decision(
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
-    _exit = game._nsd_for_npc_in_world_9_1(action_result=action_result, attributed_speech=attributed_speech, narration=narration, npc_speech_boundary=npc_speech_boundary, npc_target=npc_target, reject=reject, world_state=world_state)
+    _exit = game._nsd_reject_hidden_npc_identity(action_result=action_result, attributed_speech=attributed_speech, narration=narration, npc_speech_boundary=npc_speech_boundary, npc_target=npc_target, reject=reject, world_state=world_state)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
     action_result = action_result or {}
@@ -504,7 +504,7 @@ def _narration_safety_decision(
     _exit = game._nsd_elapsed_claim_claimed(action_result=action_result, elapsed_claim=elapsed_claim, reject=reject)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
-    _exit = game._nsd_if_action_result_get_17_1(action_result=action_result, attack_claims_assessed=attack_claims_assessed, attack_fact_packet=attack_fact_packet, narration=narration, reject=reject)
+    _exit = game._nsd_check_attack_result(action_result=action_result, attack_claims_assessed=attack_claims_assessed, attack_fact_packet=attack_fact_packet, narration=narration, reject=reject)
     if not isinstance(_exit, game._TurnOutputs):
         return _exit
     (attack_claims_assessed, attack_fact_packet) = _exit
@@ -588,15 +588,15 @@ def _narration_safety_decision(
             r"([A-ZÇĞİÖŞÜ][a-zçğıöşü'’-]{1,})\b(?=\s*[,!.?])",
             narration,
         )
-        _exit = game._nsd_for_first_person_identity(first_person_identities=first_person_identities, npc_speech_boundary=npc_speech_boundary, npc_target=npc_target, reject=reject, target_name=target_name)
+        _exit = game._nsd_reject_wrong_first_person(first_person_identities=first_person_identities, npc_speech_boundary=npc_speech_boundary, npc_target=npc_target, reject=reject, target_name=target_name)
         if _exit is not game._TURN_FALL_THROUGH:
             return _exit
-        _exit = game._nsd_for_other_npc_in(reject=reject, target_id=target_id, text=text, world_state=world_state)
+        _exit = game._nsd_reject_other_speaker(reject=reject, target_id=target_id, text=text, world_state=world_state)
         if _exit is not game._TURN_FALL_THROUGH:
             return _exit
 
         other_disclosed_names = set()
-        game._nsd_for_other_npc_in_21_1(other_disclosed_names=other_disclosed_names, target_id=target_id, world_state=world_state)
+        game._nsd_collect_other_npc_names(other_disclosed_names=other_disclosed_names, target_id=target_id, world_state=world_state)
 
         target_known_names = set()
         for entry in npc_target.get("memory", []):
@@ -615,7 +615,7 @@ def _narration_safety_decision(
             if match:
                 return reject("NPC_MEMORY_DISCLOSURE_LEAK", match.group(0))
 
-    _exit = game._nsd_if_action_result_get(action_result=action_result, reject=reject, text=text)
+    _exit = game._nsd_check_dialogue_result(action_result=action_result, reject=reject, text=text)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
@@ -639,7 +639,7 @@ def _narration_safety_decision(
             match for match in character_name_matches
             if not npc_speech_boundary.is_spoken_player_address(text, match, spoken_start)
         ]
-    _exit = game._nsd_if_character_name_matches(action_result=action_result, character_name_matches=character_name_matches, reject=reject, spoken_start=spoken_start, text=text, world_state=world_state)
+    _exit = game._nsd_check_player_name_in_text(action_result=action_result, character_name_matches=character_name_matches, reject=reject, spoken_start=spoken_start, text=text, world_state=world_state)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
@@ -658,7 +658,7 @@ def _narration_safety_decision(
         return reject("UNSUPPORTED_PLAYER_CHOICE", conditional.group(0))
 
     pre_agency_claims = game._nsd_pre_agency_claims()
-    _exit = game._nsd_for_reason_code_pattern(is_verified_attack_damage_claim=is_verified_attack_damage_claim, pre_agency_claims=pre_agency_claims, reject=reject, text=text)
+    _exit = game._nsd_reject_pre_agency_claim(is_verified_attack_damage_claim=is_verified_attack_damage_claim, pre_agency_claims=pre_agency_claims, reject=reject, text=text)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
     _exit = game._nsd_action_outcome_mechanical(action_outcome=action_outcome, player_input=player_input, reject=reject, text=text)
@@ -677,7 +677,7 @@ def _narration_safety_decision(
     if current_is_city and uncommitted_departure and not committed_travel:
         return reject("CANONICAL_LOCATION_CONTRADICTION", uncommitted_departure.group(0))
 
-    _exit = game._nsd_for_npc_in_world_4_1(current_location=current_location, npc_target=npc_target, reject=reject, text=text, world_state=world_state)
+    _exit = game._nsd_npc_elsewhere_early(current_location=current_location, npc_target=npc_target, reject=reject, text=text, world_state=world_state)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
@@ -694,7 +694,7 @@ def _narration_safety_decision(
         player_action_text.casefold()
     ).strip()
     npc_name_question = False
-    npc_name_question = game._nsd_if_npc_target(normalized_action_text=normalized_action_text, npc_name_question=npc_name_question, npc_target=npc_target)
+    npc_name_question = game._nsd_npc_name_question(normalized_action_text=normalized_action_text, npc_name_question=npc_name_question, npc_target=npc_target)
     travel_result = game._nsd_travel_result_action(action_result=action_result)
     observe_result = game._nsd_observe_result_action(action_result=action_result)
     agency_prefixes = game._nsd_agency_prefixes_cek()
@@ -706,8 +706,8 @@ def _narration_safety_decision(
         travel_prefixes += ("gid", "ilerl", "uzakl", "yonel")
     input_verb_suffixes = game._nsd_input_verb_suffixes()
     input_verb_stems = set()
-    game._nsd_for_word_in_re(agency_prefixes=agency_prefixes, input_text=input_text, input_verb_stems=input_verb_stems, input_verb_suffixes=input_verb_suffixes)
-    _exit = game._nsd_for_match_in_second(agency_prefixes=agency_prefixes, input_verb_stems=input_verb_stems, npc_name_question=npc_name_question, observe_result=observe_result, player_action_text=player_action_text, reject=reject, second_person_verb=second_person_verb, spoken_start=spoken_start, text=text, travel_prefixes=travel_prefixes, travel_result=travel_result)
+    game._nsd_collect_input_verb_stems(agency_prefixes=agency_prefixes, input_text=input_text, input_verb_stems=input_verb_stems, input_verb_suffixes=input_verb_suffixes)
+    _exit = game._nsd_reject_invented_player_act(agency_prefixes=agency_prefixes, input_verb_stems=input_verb_stems, npc_name_question=npc_name_question, observe_result=observe_result, player_action_text=player_action_text, reject=reject, second_person_verb=second_person_verb, spoken_start=spoken_start, text=text, travel_prefixes=travel_prefixes, travel_result=travel_result)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
@@ -725,7 +725,7 @@ def _narration_safety_decision(
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
-    _exit = game._nsd_for_sitting_in_re(action_result=action_result, npc_speech_boundary=npc_speech_boundary, reject=reject, spoken_start=spoken_start, text=text)
+    _exit = game._nsd_reject_unbacked_sitting(action_result=action_result, npc_speech_boundary=npc_speech_boundary, reject=reject, spoken_start=spoken_start, text=text)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
     forced_player_action = game._nsd_forced_player_action(text=text)
@@ -737,11 +737,11 @@ def _narration_safety_decision(
     ):
         return reject("UNSOLICITED_PLAYER_CHOICE", unsolicited_offer.group(0))
     unsupported_transfer = game._nsd_unsupported_transfer_re()
-    _exit = game._nsd_for_transfer_claim_in(action_result=action_result, reject=reject, text=text, unsupported_transfer=unsupported_transfer)
+    _exit = game._nsd_reject_given_claim(action_result=action_result, reject=reject, text=text, unsupported_transfer=unsupported_transfer)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
     inventory_transfer = game._nsd_inventory_transfer_re()
-    _exit = game._nsd_for_transfer_claim_in_24_1(action_result=action_result, inventory_transfer=inventory_transfer, reject=reject, text=text)
+    _exit = game._nsd_reject_inventory_transfer(action_result=action_result, inventory_transfer=inventory_transfer, reject=reject, text=text)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
     generic_transfer = re.search(
@@ -781,7 +781,7 @@ def _narration_safety_decision(
             verdict["source_field"] = "stage_direction"
         return verdict
     entity_scan = npc_speech_boundary.mask_visible_entity_labels(entity_narration, world_state)
-    _exit = game._nsd_for_pattern_in_name(action_result=action_result, entity_narration=entity_narration, entity_scan=entity_scan, known_place_forms=known_place_forms, known_places=known_places, name_patterns=name_patterns, registered_name_tokens=registered_name_tokens, registered_names=registered_names, reject_entity=reject_entity, world_state=world_state)
+    _exit = game._nsd_reject_unregistered_entity(action_result=action_result, entity_narration=entity_narration, entity_scan=entity_scan, known_place_forms=known_place_forms, known_places=known_places, name_patterns=name_patterns, registered_name_tokens=registered_name_tokens, registered_names=registered_names, reject_entity=reject_entity, world_state=world_state)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
     if game._has_unregistered_person_name(entity_scan):
@@ -810,16 +810,16 @@ def _narration_safety_decision(
 
     arrival_sentences = game._nsd_arrival_sentences_re(arrival_text=arrival_text)
     completed_player_arrival = game._nsd_completed_player_arrival()
-    _exit = game._nsd_for_location_id_location(arrival_sentences=arrival_sentences, completed_player_arrival=completed_player_arrival, current_location=current_location, reject=reject, world_state=world_state)
+    _exit = game._nsd_reject_arrival_elsewhere(arrival_sentences=arrival_sentences, completed_player_arrival=completed_player_arrival, current_location=current_location, reject=reject, world_state=world_state)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
-    _exit = game._nsd_for_npc_in_world(current_location=current_location, npc_target=npc_target, reject=reject, text=text, world_state=world_state)
+    _exit = game._nsd_npc_elsewhere_late(current_location=current_location, npc_target=npc_target, reject=reject, text=text, world_state=world_state)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
     hard_claims = game._nsd_hard_claims_canonical()
-    _exit = game._nsd_for_reason_code_pattern_14_1(hard_claims=hard_claims, is_verified_attack_damage_claim=is_verified_attack_damage_claim, reject=reject, text=text)
+    _exit = game._nsd_reject_hard_claim(hard_claims=hard_claims, is_verified_attack_damage_claim=is_verified_attack_damage_claim, reject=reject, text=text)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 
@@ -835,7 +835,7 @@ def _narration_safety_decision(
     if weather_change:
         return reject("CANONICAL_WEATHER_CHANGE", weather_change.group(0))
 
-    _exit = game._nsd_for_npc_in_world_16_1(reject=reject, text=text, world_state=world_state)
+    _exit = game._nsd_reject_defeated_npc_rise(reject=reject, text=text, world_state=world_state)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
 

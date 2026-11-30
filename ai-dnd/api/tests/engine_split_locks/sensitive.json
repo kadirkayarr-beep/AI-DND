@@ -48,13 +48,13 @@
     "_dm_user_prompt": [
       "money"
     ],
-    "_dpt_if_combat_action_is": [
+    "_dpt_economic_read_offer": [
       "money"
     ],
-    "_dpt_if_held_for_is": [
+    "_dpt_front_gate_unless_done": [
       "money"
     ],
-    "_dpt_if_read_is_not": [
+    "_dpt_standing_offer_held_coin": [
       "money"
     ],
     "_economic_listing": [
