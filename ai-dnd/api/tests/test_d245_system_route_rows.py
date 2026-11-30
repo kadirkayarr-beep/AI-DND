@@ -10,6 +10,7 @@ import tempfile
 import unittest
 import uuid
 from pathlib import Path
+from typing import Any, cast
 from unittest.mock import patch
 
 import httpx
@@ -28,7 +29,7 @@ from api.tests.test_spell_preparation_4c2 import prepper
 from api.tests.town_seed import fixed_town
 
 
-class SystemRouteRows(unittest.IsolatedAsyncioTestCase):
+class SystemRouteRowTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary_directory.cleanup)
@@ -91,7 +92,7 @@ class SystemRouteRows(unittest.IsolatedAsyncioTestCase):
         world = record.game_session.world_state
         world["npcs"] = [{"id": "barman", "name": "Marek", "role": "Barmen", "location": world["location"], "current_hp": 10}]
         world["currency"] = {"player": 100, "barman": 0}
-        self.manager.save_campaign(record.campaign_id)
+        self.manager.save_campaign(cast("str", record.campaign_id))
         with patch("api.main.ECONOMIC_ACTIONS_ENABLED", True):
             response = await self.http.post(f"/api/game/sessions/{self.sid}/turn", json={
                 "message": "Teklif hazırla", "action_id": str(uuid.uuid4()),
@@ -105,8 +106,13 @@ class SystemRouteRows(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.rows(), [])
 
 
-class UndoRow(unittest.IsolatedAsyncioTestCase):
+class UndoRowTests(unittest.IsolatedAsyncioTestCase):
     post = r04.CommitBoundaryTests.post
+    http: httpx.AsyncClient  # set by the borrowed asyncSetUp
+    created: dict[str, Any]
+
+    def _borrowed(self) -> r04.CommitBoundaryTests:
+        return cast("r04.CommitBoundaryTests", self)
 
     async def asyncSetUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -114,10 +120,10 @@ class UndoRow(unittest.IsolatedAsyncioTestCase):
         self.route_file = Path(directory.name) / "routes.jsonl"
         self.enterContext(patch.dict(os.environ, {"AI_DND_FRONT_PROPOSAL": "1", "AI_DND_ROUTE_LOG": str(self.route_file)}))
         with fixed_town(self, 24502):
-            await r04.CommitBoundaryTests.asyncSetUp(self)
+            await r04.CommitBoundaryTests.asyncSetUp(self._borrowed())
 
     async def asyncTearDown(self):
-        await r04.CommitBoundaryTests.asyncTearDown(self)
+        await r04.CommitBoundaryTests.asyncTearDown(self._borrowed())
 
     async def test_undo_leaves_a_row(self):
         turn_id = str(uuid.uuid4())

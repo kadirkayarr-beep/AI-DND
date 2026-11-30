@@ -681,7 +681,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             })
             return result
 
-        async def say(message, action_id=None):
+        async def say(message, action_id=None) -> httpx.Response:
             return await self.post_scene_turn(
                 turn_url,
                 client,
@@ -2960,11 +2960,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
 
         self.manager.save_campaign(created["campaign_id"])
         stored = self.store.get_campaign(created["campaign_id"])
-        encoded = json.dumps(
-            stored.payload,
-            ensure_ascii=False,
-            allow_nan=False,
-        )
+        encoded = json.dumps(stored.payload, ensure_ascii=False, allow_nan=False)
         self.assertTrue(encoded)
 
         resumed_manager = seeded_manager(
@@ -3112,11 +3108,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             world["location"] = "tavern"
         location_id = world["location"]
         turn_index = world.get("flags", {}).get("turn_index", 0)
-        scene = living_world.ensure_scene_record(
-            world,
-            location_id,
-            turn_index,
-        )
+        scene = living_world.ensure_scene_record(world, location_id, turn_index)
         scene["materialized"] = False
         scene["referents"] = []
         scene.pop("ambient_event", None)
@@ -4268,10 +4260,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             patch.object(session, "run_player_turn", new=capture_turn),
             patch("timed_gameplay.travel_dice", return_value=(None, {})),
         ):
-            response = await self.http.post(
-                turn_url,
-                json=travel_body,
-            )
+            response = await self.http.post(turn_url, json=travel_body)
             repeated = await self.http.post(turn_url, json=travel_body)
             named = await self.http.post(
                 turn_url,
@@ -5395,10 +5384,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             ),
             patch.object(self.app.state.ollama_adapter, "_client", model),
         ):
-            response = await self.http.post(
-                turn_url,
-                json=request_body,
-            )
+            response = await self.http.post(turn_url, json=request_body)
 
         self.assertEqual(response.status_code, 200, response.text)
         self.assertGreater(model.calls, 0, "The synthetic proposal must pass through the model adapter.")
@@ -5547,11 +5533,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         venue_a.update(name="Gümüş Han", aliases=["Gümüş Han"])
         venue_b_id = f"{venue_a_id}:bakir-han"
         venue_b = copy.deepcopy(venue_a)
-        venue_b.update(
-            id=venue_b_id,
-            name="Bakır Han",
-            aliases=["Bakır Han"],
-        )
+        venue_b.update(id=venue_b_id, name="Bakır Han", aliases=["Bakır Han"])
         session.world_state["locations"][venue_b_id] = venue_b
         door_b = copy.deepcopy(door_a)
         door_b.update(
@@ -6742,14 +6724,8 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(replay.status_code, 200, replay.text)
                     self.assertEqual(replay.json(), response.json())
                     self.assertEqual(len(results), first_result_count)
-                    self.assertEqual(
-                        session.world_state,
-                        http_after_world,
-                    )
-                    self.assertEqual(
-                        session.rng.getstate(),
-                        http_after_rng,
-                    )
+                    self.assertEqual(session.world_state, http_after_world)
+                    self.assertEqual(session.rng.getstate(), http_after_rng)
                     campaign_id = self.manager.get(session_id).campaign_id
                     resumed_manager = seeded_manager(
                         campaign_store=CampaignStore(
@@ -9160,10 +9136,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             detail.json()["history"][0]["player_message"],
             "Mira'ya adım Arven diyorum.",
         )
-        self.assertEqual(
-            detail.json()["state"]["npcs"][0]["name"],
-            "Mira",
-        )
+        self.assertEqual(detail.json()["state"]["npcs"][0]["name"], "Mira")
         journal = turn.json()["state"]["journal"]
         self.assertEqual(
             [item["location_id"] for item in journal["discovered_locations"]],
@@ -9243,10 +9216,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("database unavailable", response.text)
         self.assertEqual(session.serialize_game_state(), before)
-        self.assertEqual(
-            record.journal,
-            journal_before,
-        )
+        self.assertEqual(record.journal, journal_before)
         self.assertEqual(record.narrative_memory, memory_before)
         self.assertEqual(
             self.store.get_campaign(created["campaign_id"]).payload,
@@ -9431,10 +9401,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(state.status_code, 200, state.text)
         self.assertEqual(state.json()["journal"]["quests"], [])
-        self.assertEqual(
-            state.json()["journal"]["discovered_locations"],
-            [],
-        )
+        self.assertEqual(state.json()["journal"]["discovered_locations"], [])
 
     async def test_narration_cannot_create_or_complete_quests(self):
         created = await self.create_campaign()
@@ -14038,11 +14005,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 "target_id": npc_a["id"],
                 "action_id": str(uuid.uuid4()),
             }
-            ask_b = {
-                **ask_a,
-                "target_id": npc_b["id"],
-                "action_id": str(uuid.uuid4()),
-            }
+            ask_b = {**ask_a, "target_id": npc_b["id"], "action_id": str(uuid.uuid4())}
             packet_a, _ = build_narrative_context(
                 record.narrative_memory,
                 game.build_world_context(
@@ -15032,10 +14995,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             ),
             None,
         )
-        self.assertIsNotNone(
-            feature,
-            f"Scene detail missing: {outcomes!r}",
-        )
+        self.assertIsNotNone(feature, f"Scene detail missing: {outcomes!r}")
         self.assertEqual(feature.get("parent_id"), city_id)
         self.assertLessEqual(model.calls, 2)
 

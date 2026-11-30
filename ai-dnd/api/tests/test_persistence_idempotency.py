@@ -864,11 +864,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         endpoint = "turn" if operation == "turn" else "species-actions"
         if operation == "turn":
             record, command = self.prepare_spell(created)
-            fields = (
-                (("session_id",), 123),
-                (("narration",), []),
-                (("state",), []),
-            )
+            fields = ((("session_id",), 123), (("narration",), []), (("state",), []))
         else:
             session.commit_location_change("tavern")
             session.character.update(species="Orc", race="Orc", current_hp=1, max_hp=20)
@@ -941,9 +937,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                               side_effect=AssertionError("Replay replaced a receipt")) as save, \
                  patch.object(self.store, "save_campaign",
                               side_effect=AssertionError("Transient replay persisted")) as persisted:
-                retry = await self.http.post(
-                    path, json=command if body is None else body,
-                )
+                retry = await self.http.post(path, json=command if body is None else body)
             self.assertEqual(retry.status_code, status, retry.text)
             if status == 200:
                 self.assertEqual(retry.json(), expected)
@@ -2154,8 +2148,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         })
         self.assertEqual(later.status_code, 200, later.text)
         latest_combat = later.json()["state"]["combat"]
-        self.assertGreater(latest_combat["round"],
-                           expected["state"]["combat"]["round"])
+        self.assertGreater(latest_combat["round"], expected["state"]["combat"]["round"])
         self.assertFalse(latest_combat["action_economy"]["actors"]["player"]["base_action_spent"])
         self.assertNotEqual(latest_combat["action_economy"]["actors"], resources)
         self.assertNotEqual(session.world_state["combat"]["turn_resources"], canonical_resources)
@@ -2272,8 +2265,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         enemy_id = next(actor for actor in actors if actor != "player")
         actors[enemy_id].clear()
         actors["caller_only_actor"] = {"base_action_spent": True}
-        self.assertNotEqual(caller_receipt,
-                            supplied_original if edit_input else original)
+        self.assertNotEqual(caller_receipt, supplied_original if edit_input else original)
         self.assertEqual(self.manager.get_turn_action(record, command["action_id"]), original)
         self.assertEqual(self.manager.get_turn_action(other, command["action_id"]), other_original)
         self.assertEqual(self.snapshot(record), committed)
@@ -2530,8 +2522,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                          {key: response_entry["result"][key] for key in original["result"]})
         self.assertEqual(original["result"],
                          {key: engine_result[key] for key in original["result"]})
-        self.assertIsNot(retained["result"]["economy_steps"],
-                         engine_result["economy_steps"])
+        self.assertIsNot(retained["result"]["economy_steps"], engine_result["economy_steps"])
         self.assertIsNot(retained["result"]["economy_steps"][0]["result"],
                          engine_result["economy_steps"][0]["result"])
         resources = copy.deepcopy(session.world_state["combat"]["turn_resources"])
@@ -2617,8 +2608,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         # combat resolution, dice, history serialization, or autosave.
         session.character.update(current_hp=10000, max_hp=10000)
         enemy_id = command["combat_action"]["steps"][0]["target_id"]
-        enemy = next(npc for npc in session.world_state["npcs"]
-                     if npc["id"] == enemy_id)
+        enemy = next(npc for npc in session.world_state["npcs"] if npc["id"] == enemy_id)
         enemy.update(current_hp=10000, max_hp=10000)
         self.manager.save_campaign(a["campaign_id"])
         self.assertEqual(record.combat_history, [])
@@ -2783,8 +2773,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         # Keep real combat alive throughout the retention window.
         session.character.update(current_hp=10000, max_hp=10000)
         enemy_id = command["combat_action"]["steps"][0]["target_id"]
-        enemy = next(npc for npc in session.world_state["npcs"]
-                     if npc["id"] == enemy_id)
+        enemy = next(npc for npc in session.world_state["npcs"] if npc["id"] == enemy_id)
         enemy.update(current_hp=10000, max_hp=10000)
         combat = session.world_state["combat"]
         command.update(combat_id=combat["combat_id"], combat_round=combat["round"],
@@ -3596,8 +3585,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         session = record.game_session
         session.character.update(current_hp=10000, max_hp=10000)
         enemy_id = command["combat_action"]["steps"][0]["target_id"]
-        enemy = next(npc for npc in session.world_state["npcs"]
-                     if npc["id"] == enemy_id)
+        enemy = next(npc for npc in session.world_state["npcs"] if npc["id"] == enemy_id)
         enemy.update(current_hp=10000, max_hp=10000)
         self.manager.save_campaign(a["campaign_id"])
 
@@ -4532,10 +4520,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             body = {**copy.deepcopy(command), "action_id": action_ids[index]}
             if competing_reactions:
                 body["combat_action"]["steps"][0]["kind"] = operations[index]
-            return await client.post(
-                f"/api/game/sessions/{sid}/{endpoint}",
-                json=body,
-            )
+            return await client.post(f"/api/game/sessions/{sid}/{endpoint}", json=body)
 
         app = create_app(
             session_manager=second_manager,

@@ -17,7 +17,7 @@ from __future__ import annotations
 import importlib
 import json
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import patch
 
 import front_proposal
@@ -241,7 +241,7 @@ TWINS: dict[str, dict[str, tuple[str, ...]]] = {
         ),
     },
     "api.tests.test_d245_system_route_rows": {
-        "UndoRow": (
+        "UndoRowTests": (
             "test_undo_leaves_a_row",
         ),
     },
@@ -857,7 +857,7 @@ ABOVE_THE_ADAPTER: dict[str, dict[str, tuple[str, ...]]] = {
     },
 }
 
-_SEND = AuthenticatedOllamaAdapter._send_local
+_SEND: Callable[..., Any] = AuthenticatedOllamaAdapter._send_local
 _READ_ONCE = front_proposal.read_once
 # the readings a twin answered usable (the engine notes no route for some lines)
 answered: list[str] = []
@@ -865,15 +865,16 @@ answered: list[str] = []
 
 def usable(response: object) -> object:
     """Give the classifier reply a fake scripted a usable ``front``; else leave it."""
+    reply = cast("dict[str, Any]", response)
     try:
-        packet = json.loads(response["message"]["content"])
+        packet = json.loads(reply["message"]["content"])
     except (KeyError, TypeError, ValueError):
         return response
     if not isinstance(packet, dict) or "front" in packet:
         return response
     packet["front"] = json.loads(front_reply()["message"]["content"])["front"]
     content = json.dumps(packet, ensure_ascii=False)
-    return {**response, "message": {**response["message"], "content": content}}
+    return {**reply, "message": {**reply["message"], "content": content}}
 
 
 def refuses_the_model(error: AssertionError) -> bool:
@@ -1029,7 +1030,7 @@ def boundary_twins() -> dict[str, type[unittest.TestCase]]:
     base = twin_of(boundary.ModelBoundaryTests, (test,), name)
 
     async def twin_test(self: unittest.IsolatedAsyncioTestCase) -> None:
-        self.model.chat.side_effect = narration_fails
+        cast("Any", self).model.chat.side_effect = narration_fails
         original = boundary.ModelBoundaryTests
         await original.test_failed_autosave_restores_complete_state_and_has_no_receipt(
             self)

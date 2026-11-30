@@ -64,8 +64,6 @@ import './character-creation-screen.css';
 import { playGateSound, primeGateSound } from '@/lib/gate-sound';
 import './cinematic-gate.css';
 
-import { SpellSelectionHeading } from '@/components/creation-steps/spell-selection-heading';
-export { SpellSelectionHeading };
 
 type Notice = { tone: 'error' | 'success' | 'warning'; title: string; detail: string };
 

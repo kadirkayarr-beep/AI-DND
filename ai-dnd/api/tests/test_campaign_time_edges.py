@@ -388,9 +388,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(pending[0]["canonical_result"]["effects_applied"], 1)
             self.assertTrue(world["flags"]["scheduled:orc_rest_encounter"])
 
-        first = await self.http.post(
-            f"/api/game/sessions/{self.sid}/species-actions", json=request,
-        )
+        first = await self.http.post(f"/api/game/sessions/{self.sid}/species-actions", json=request)
         self.assertEqual(first.status_code, 200, first.text)
         response = first.json()
         effects = response["result"]["effects"]
@@ -437,9 +435,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
                               side_effect=AssertionError("Replay executed another rest")), \
                  patch.object(manager, "autosave_turn",
                               side_effect=AssertionError("Replay saved another turn")):
-                replay = await http.post(
-                    f"/api/game/sessions/{sid}/species-actions", json=request,
-                )
+                replay = await http.post(f"/api/game/sessions/{sid}/species-actions", json=request)
             self.assertEqual(replay.status_code, 200, replay.text)
             self.assertEqual(replay.json(), {**response, "session_id": sid})
             assert_interrupted(restored.character, restored.world_state)
@@ -561,9 +557,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
                               side_effect=AssertionError("Replay executed another short rest")), \
                  patch.object(manager, "autosave_turn",
                               side_effect=AssertionError("Replay saved another turn")):
-                replay = await http.post(
-                    f"/api/game/sessions/{sid}/species-actions", json=request,
-                )
+                replay = await http.post(f"/api/game/sessions/{sid}/species-actions", json=request)
             self.assertEqual(replay.status_code, 200, replay.text)
             self.assertEqual(replay.json(), {**response, "session_id": sid})
             assert_interrupted(active.character, active.world_state)
@@ -1868,9 +1862,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(pending[0]["canonical_result"]["effects_applied"], 1)
             self.assertTrue(world["flags"]["scheduled:rest_encounter"])
 
-        first = await self.http.post(
-            f"/api/game/sessions/{self.sid}/species-actions", json=request,
-        )
+        first = await self.http.post(f"/api/game/sessions/{self.sid}/species-actions", json=request)
         self.assertEqual(first.status_code, 200, first.text)
         response = first.json()
         self.assertFalse(response["result"]["effects"]["rest_completed"])
@@ -1896,9 +1888,7 @@ class EventEdgeApiTests(unittest.IsolatedAsyncioTestCase):
                               side_effect=AssertionError("Replay executed another rest")), \
                  patch.object(manager, "autosave_turn",
                               side_effect=AssertionError("Replay saved another turn")):
-                replay = await http.post(
-                    f"/api/game/sessions/{sid}/species-actions", json=request,
-                )
+                replay = await http.post(f"/api/game/sessions/{sid}/species-actions", json=request)
             self.assertEqual(replay.status_code, 200, replay.text)
             self.assertEqual(replay.json(), {**response, "session_id": sid})
             assert_interrupted(active.character, active.world_state)
