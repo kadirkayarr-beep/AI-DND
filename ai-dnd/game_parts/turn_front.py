@@ -2089,7 +2089,8 @@ def _front_route_turn(front, gate, player_input, interaction_mode, action_id, se
                                   "state_changes": [], "direct_response": text}}
     if front is not None and front["kind"] == "follow" and gate is None and interaction_mode not in {"say", "ask_dm"}:
         import follow_front
-        return follow_front.turn(game._session(), front, player_input)
+        session: Any = game._session()  # typed Optional: set late
+        return follow_front.turn(session, front, player_input)
     if front is not None and front["kind"] == "go_to" and gate is None and interaction_mode not in {"say", "ask_dm"}:
         import front_proposal
         import grounded_action
