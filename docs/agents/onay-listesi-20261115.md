@@ -1020,3 +1020,15 @@ Dal `task/borc-k12-20261129`. Yalniz test kodu degisti; motor kodu ayni.
 | `front_reading.with_reading` ve `usable_twin` | Yalniz ikizde okuma siniflandiriciyi da cevaplar: beklenen cagri listesinden `intent` dusulur. Ikiz disinda davranis ayni | gevşetme olabilir (ikizde cagri listesi `intent` icermez; iddia sayisi ayni, liste kullanilabilir okuma yolunun gercek cagri dizisidir) |
 | Adli ikiz `read_first` | `intent` yerine `speech` bekler (okuma kisiyi adlandirinca konusma cagrisi gelir) | gevşetme olabilir (ayni neden) |
 | `test_route_focus_regressions.py` | `LocalPersonModel` ice aktarmasi `turn_model_doubles`ten (K6 onu oraya tasimisti; modul ve `test_stage_profile_contract` ice aktarilamiyordu, yani hic kosmuyordu) | duzeltme, iddia ayni |
+
+### K12 duzeltme turu (ayni dal)
+
+| Dosya / test | Ne degisti | Isaret |
+|---|---|---|
+| `test_usable_reading_twins.py` (222 -> 355 ikiz) | Ikiz kumesi bayrak acik tam taramayla (287 modul, 5200 test, 1257 testte `fallback*` rotasi) genisletildi: kayit, makbuz, yeniden oynatma, Geri Al, geri alma, tekrar-deneme, yaris, bayat, yeniden acma ve yeniden baslatma adiyla ya da govdesiyle eslesen her test. Ayni govde, ayni iddialar | iddia eklendi, gevsetme yok |
+| ikizde sessiz okuma kontrolu | Ikiz bitince: `fallback*` rotasi varsa kirmizi (onceki gibi); ek olarak hic kullanilabilir okuma yoksa kirmizi (ne `fallback*`/`skipped*` olmayan bir rota ne de cevaplanmis bir okuma). Bos ya da yalniz atlanan ikiz artik gecmez | iddia eklendi, gevsetme yok |
+| 30 eski ikiz silindi | Asil testte `fallback*` rotasi yoktu (yalniz `skipped:*` ya da okuma zaten kullanilabilir: kapi, dungeon, ekipman, kesif, etkilesim, sahne ikizleri); ikiz asilinin kopyasiydi, D-410'a bir sey katmiyordu. Asil testler yerinde | gevşetme olabilir (ikiz sayisi dustu; asil testlere dokunulmadi) |
+| `read_once_with_a_front` (23 test, `ABOVE_THE_ADAPTER`) | Sahte modeli adapterin ustunde olan testlerde (`ollama` modulu ya da `game.ollama.chat` yamasi) okuma cevabina kullanilabilir `front` eklenir, cagri eklenmez; test govdesi ve iddialari ayni | gevşetme olabilir (okuma bu testlerde sahte modelin degil ikizin cevabidir) |
+| `send_with_a_usable_reading` | Okumayi reddeden sahte yalniz `UnscriptedReadingError` ya da iletisinde "model" gecen `AssertionError` ise kullanilabilir okuma alir; baska bir `AssertionError` artik yutulmaz, testin kendi iddiasi olarak yukselir | iddia sikilasti, gevsetme yok |
+| `ModelBoundaryResolvedSaveFailureUsableReading` | `test_resolved_transport_failure_still_rolls_back_if_save_fails` icin elle ikiz: okuma cevaplar, yalniz anlatim cagrisi duser (kardes testin `narration_fails` kurgusu); asilin iddialari ayni | iddia ayni |
+| Ikiz sinif adi | Ikiz sinifin `__qualname__` degeri modul niteligiyle ayni; test kimligi tek test secmek icin kullanilabilir | yok |
