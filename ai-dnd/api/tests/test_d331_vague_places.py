@@ -19,6 +19,11 @@ CITY = "fr:city:neverwinter"
 FAILED_WALK = "yolu bulamıyorsun"
 ASK = "Hangisine gidiyorsun?"
 LORE = "söylentiler belirsiz"
+KARA = "Kara Kuzgun"
+SHORT = "Kara Kuzgun'a gidiyorum."
+INN = "Kara Kuzgun Han"  # inn name used as a prefix of the heard one
+LIBRARY = "Kara Kuzgun Kütüphanesi"
+ARCHIVE = "Kara Kuzgun Arşivi"
 
 
 class TestVaguePlaces(_ArrivalApi):
@@ -176,11 +181,7 @@ class TestVaguePlaces(_ArrivalApi):
 
     async def test_generic_word_asks_for_two_real_taverns(self):
         world = self.session().world_state
-        run = grounded_action._Run(self.session(), "x")
-        for name in ("Kara Kuzgun Hanı", "Gümüş Kadeh Hanı"):
-            made = grounded_action._create_venue(
-                run, CITY, name=name, kind="tavern", provenance={})
-            self.assertIsNotNone(made)
+        self.save_places(("tavern", "Kara Kuzgun Hanı"), ("tavern", "Gümüş Kadeh Hanı"))
         before = self.standing()
         text = self.narration(await self.turn("Hana gidiyorum."))
         self.assertIn(ASK, text)
@@ -249,65 +250,132 @@ class TestVaguePlaces(_ArrivalApi):
         self.assertEqual(world["locations"][world["location"]]["name"], "Kara Kuzgun Hanı")
 
     def hear_two_kuzgun_places(self) -> None:
+        """Hear the inn, then the library of the same two first words."""
         world = self.session().world_state
         npc = self.hear_inn()
-        library = heard_rumours.record_mention(
-            game, world, npc, {"kind": "place", "name": "Kara Kuzgun Kütüphanesi", "place_kind": "library",
-                               "about": "eski kitaplar var"}, 1)
+        mention = {"kind": "place", "name": LIBRARY, "place_kind": "library",
+                   "about": "eski kitaplar var"}
+        library = heard_rumours.record_mention(game, world, npc, mention, 1)
         self.assertIsNotNone(library)
 
+    def save_places(self, *named: tuple[str, str]) -> list[dict]:
+        """Save places of this town by (kind, name), as a finished visit would."""
+        run = grounded_action._Run(self.session(), "x")
+        made = [grounded_action._create_venue(run, CITY, name=name, kind=kind,
+                                              provenance={}) for kind, name in named]
+        self.check(None not in made, "a place was not made")
+        return made
+
+    def person_at(self, where: str | None = None) -> None:
+        """Add a person called Kara Kuzgun, here or at another place."""
+        world = self.session().world_state
+        world["npcs"].append({
+            "id": "npc_kuzgun", "name": KARA, "public_name": KARA, "role": "Tüccar",
+            "reality_layer": "PROCEDURAL_LOCAL_FICTION", "relationship": "neutral",
+            "knowledge": [], "combat_status": "active", "current_hp": 12,
+            "status": "active", "memory": [], "location": where or world["location"]})
+
     def place_name(self) -> str:
+        """Name of the place the player is in."""
         world = self.session().world_state
         return world["locations"][world["location"]]["name"]
 
-    async def test_heard_inn_by_short_name_walks(self) -> None:
-        """P-K13-1: the name without the kind word goes at once when it fits one place."""
-        self.hear_inn()
-        text = self.narration(await self.turn("Kara Kuzgun'a gidiyorum."))
-        self.assertNotIn("giremiyorsun", text)
-        self.assertEqual(self.place_name(), "Kara Kuzgun Hanı", text)
+    def check(self, ok: object, shown: object) -> None:
+        """Fail with what was shown when the claim does not hold."""
+        if not ok:
+            self.fail(shown)
 
-    async def test_heard_inn_by_short_name_walks_with_the_front_reading_on(self) -> None:
-        """P-K13-1: the front reading lists the heard inn; the short name still walks."""
+    async def stays_put(self, line: str, *, asks: bool,
+                        front: dict | None = None) -> str:
+        """Take the line: nothing moves, is spent or paid; the question shows or not."""
+        before = self.standing()
+        text = self.narration(await self.turn(line, front=front))
+        here = self.session().world_state["location"]
+        shown = (here, self.standing(), "Hangisine" in text)
+        self.check(shown == (CITY, before, asks), text)
+        return text
+
+    async def asks_two(self, line: str, *names: str,
+                       front: dict | None = None) -> None:
+        """Make the line get the which-place question naming all the places."""
+        text = await self.stays_put(line, asks=True, front=front)
+        self.check(all(name in text for name in names), text)
+
+    async def test_heard_inn_by_short_name_walks(self) -> None:
+        """P-K13-1: the name without the kind word goes at once when it fits."""
+        self.hear_inn()
+        text = self.narration(await self.turn(SHORT))
+        self.check("giremiyorsun" not in text and INN in self.place_name(), text)
+
+    async def test_heard_inn_short_name_walks_with_the_front_on(self) -> None:
+        """P-K13-1: the front lists the heard inn; the short name still walks."""
         self.hear_inn()
         session = self.session()
-        ref = self.with_session(lambda: next(c["id"] for c in grounded_action.candidates(session)
-                                             if c["kind"] == "reference"))
-        reply = await self.turn("Kara Kuzgun'a gidiyorum.", front={"kind": "go_to", "place_id": ref})
-        self.assertEqual(self.place_name(), "Kara Kuzgun Hanı", self.narration(reply))
+        ref = self.with_session(lambda: next(
+            c["id"] for c in grounded_action.candidates(session)
+            if c["kind"] == "reference"))
+        reply = await self.turn(SHORT, front={"kind": "go_to", "place_id": ref})
+        self.check(INN in self.place_name(), self.narration(reply))
 
-    async def test_heard_inn_by_short_name_in_a_chained_line_walks(self) -> None:
+    async def test_heard_inn_short_name_in_a_chain_walks(self) -> None:
         """P-K13-1: a chained line names the inn by its short name and reaches it."""
         self.hear_inn()
         text = self.narration(await self.turn("Kara Kuzgun'a gidip oda soruyorum."))
-        self.assertIn("Kara Kuzgun Hanı", text)
-        self.assertNotIn(FAILED_WALK, text)
-        self.assertNotIn("giremiyorsun", text)
+        self.check(INN in text and FAILED_WALK not in text, text)
+        self.check("giremiyorsun" not in text, text)
 
     async def test_short_name_of_two_places_asks_and_spends_nothing(self) -> None:
-        """P-K13-1: a short name that fits two places asks (D-610) and moves, spends and pays nothing."""
+        """P-K13-1: a short name that fits a heard inn and a heard library asks."""
         self.hear_two_kuzgun_places()
-        before = self.standing()
-        for line in ("Kara Kuzgun'a gidiyorum.", "Kara Kuzgun'a gidip oda soruyorum."):
-            text = self.narration(await self.turn(line))
-            self.assertIn("Hangisine", text)  # the D-610 question, in either of its two voices
-            self.assertIn("Kara Kuzgun Hanı", text)
-            self.assertIn("Kara Kuzgun Kütüphanesi", text)
-            self.assertEqual(self.standing(), before, text)
+        for line in (SHORT, "Kara Kuzgun'a gidip oda soruyorum."):
+            await self.asks_two(line, INN, LIBRARY)
 
-    async def test_short_name_that_is_a_person_still_goes_to_the_person(self) -> None:
-        """P-K13-1 pin: a short name that is also a person's name does not walk to the inn."""
-        world = self.session().world_state
+    async def test_short_name_of_two_heard_inns_asks(self) -> None:
+        """P-K13-1: two heard inns, the same short name: the question, not silence."""
         self.hear_inn()
-        world["npcs"].append({"id": "npc_kuzgun", "name": "Kara Kuzgun", "public_name": "Kara Kuzgun",
-                              "role": "Tüccar", "reality_layer": "PROCEDURAL_LOCAL_FICTION",
-                              "relationship": "neutral", "knowledge": [], "combat_status": "active",
-                              "current_hp": 12, "status": "active", "memory": [], "location": world["location"]})
-        await self.turn("Kara Kuzgun'a gidiyorum.")
-        self.assertEqual(world["location"], CITY)
+        self.hear_inn("Kara Kuzgun Meyhanesi")
+        await self.asks_two(SHORT, INN, "Kara Kuzgun Meyhanesi")
+
+    async def test_short_name_of_two_saved_places_asks(self) -> None:
+        """P-K13-1: two saved places, the same short name: going or entering."""
+        self.save_places(("library", LIBRARY), ("archive", ARCHIVE))
+        for line in (SHORT, "Kara Kuzgun'a giriyorum."):
+            await self.asks_two(line, LIBRARY, ARCHIVE)
+
+    async def test_short_name_of_two_asks_with_a_front_reading(self) -> None:
+        """P-K13-1, D-610: the front picks one of the two; still only a question."""
+        pair = self.save_places(("library", LIBRARY), ("tavern", INN))
+        for place in pair:
+            await self.asks_two(SHORT, INN, LIBRARY,
+                                front={"kind": "go_to", "place_id": place["id"]})
+
+    async def test_focus_on_one_place_does_not_decide_between_two(self) -> None:
+        """P-K13-1: after a visit to the inn, the short name still asks."""
+        self.save_places(("tavern", INN), ("library", LIBRARY))
+        await self.turn("Kara Kuzgun Han'a gidiyorum.")
+        self.check(self.place_name() == INN, self.place_name())
+        self.session().world_state["location"] = CITY
+        await self.asks_two(SHORT, INN, LIBRARY)
+
+    async def test_short_name_of_a_person_here_is_not_a_place(self) -> None:
+        """P-K13-1 pin: a person has the name here; no walk to the inn, no question."""
+        self.hear_inn()
+        self.person_at()
+        await self.stays_put(SHORT, asks=False)
+
+    async def test_short_name_of_a_person_elsewhere_is_not_a_place(self) -> None:
+        """P-K13-1 pin: a person has the name elsewhere; not the inn."""
+        self.hear_inn()
+        self.person_at("fr:city:elsewhere")
+        await self.stays_put(SHORT, asks=False)
+
+    async def test_short_name_of_a_person_and_two_places_no_question(self) -> None:
+        """P-K13-1 pin: a person is here and two places fit the name: no question."""
+        self.save_places(("library", LIBRARY), ("archive", ARCHIVE))
+        self.person_at()
+        await self.stays_put(SHORT, asks=False)
 
     async def test_one_common_word_does_not_start_matching_a_place(self) -> None:
-        """P-K13-1 pin: one word of the name is not enough."""
+        """P-K13-1 pin: one word of the name is not enough; nothing moves."""
         self.hear_inn()
-        text = self.narration(await self.turn("Kara'ya gidiyorum."))
-        self.assertNotEqual(self.place_name(), "Kara Kuzgun Hanı", text)
+        await self.stays_put("Kara'ya gidiyorum.", asks=False)

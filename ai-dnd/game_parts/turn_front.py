@@ -656,7 +656,8 @@ def _which_place_reply(session, player_input, same_kind):
 def _the_place_meant(session, world, settlement, kind, person_place, player_input):
     """The place record the line means and no question, or no record and the question that asks which place (D-299)."""
     import local_places
-    named = [person_place] if person_place else local_places.named_with_heard(world, settlement, player_input)
+    named = [person_place] if person_place else local_places.named_with_heard(
+        world, settlement, player_input)
     if len(named) == 1:
         return named[0], None
     same_kind = local_places.candidates_for_question(world, settlement, kind, named)

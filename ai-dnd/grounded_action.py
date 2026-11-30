@@ -535,15 +535,6 @@ def _entry_door_of(world: dict[str, Any], place_id: Any) -> dict[str, Any] | Non
     return door
 
 
-def _loose_score(cand: dict[str, Any], text: str, tokens: list[str]) -> int:
-    """Score a candidate when no full name was said: part of a name (P-K13-1) or its kind word."""
-    import local_places
-    named = [name for name in cand["names"] if name != cand.get("resident")]
-    if cand["kind"] in {"place", "reference"} and any(local_places.name_part_in(name, text) for name in named):
-        return 90  # below a full name, so places that share the words are asked, never guessed
-    return 40 if any(_noun_hit(noun, tokens) for noun in cand["nouns"] if noun) else 0
-
-
 def _noun_hit(noun: str, tokens: list[str]) -> bool:
     if not noun:
         return False
@@ -606,12 +597,12 @@ def bind(clause_tokens: list[str], cands: list[dict[str, Any]], *, world: dict[s
         for word, name in _LOCK_PARTS.items():
             if token.startswith(word):
                 part = name
-    explicit_name_ids: set[str] = set()
-    strict_name_ids: set[str] = set()
+    short = grounded_places.short_name_scores(world, cands, text)  # P-K13-1
+    explicit_name_ids, strict_name_ids = set(short), set(short)
     said = npc_statements.last_said_place(world)
     talked_of = said.get("location_id") if said else None
     for cand in cands:
-        score = 0
+        score = short.get(cand["id"], 0)
         for name in cand["names"]:
             words = name.split()
             quality = _phrase_match_quality(words, clause_tokens)
@@ -622,8 +613,8 @@ def bind(clause_tokens: list[str], cands: list[dict[str, Any]], *, world: dict[s
                 if quality == 2:
                     strict_name_ids.add(cand["id"])
                 score = max(score, 100 + 10 * len(words))
-        if score == 0:
-            score = _loose_score(cand, text, clause_tokens)
+        if score == 0 and any(_noun_hit(noun, clause_tokens) for noun in cand["nouns"] if noun):
+            score = 40
         if score == 0 and cand["kind"] == "door" and part is not None:
             score = 38
         if score == 0:
@@ -645,7 +636,7 @@ def bind(clause_tokens: list[str], cands: list[dict[str, Any]], *, world: dict[s
         if other and cand["kind"] == "reference":
             score += 20
         # Hands-on verbs mean something in reach, not a place someone only mentioned.
-        if cand["kind"] == "reference" and score < 100 and verb in {
+        if cand["kind"] == "reference" and score < 90 and verb in {
                 "enter", "knock", "open", "unlock", "force", "close", "approach", "inspect", "read", "touch", "listen"}:
             score -= 15
         scored.append((score, cand))
