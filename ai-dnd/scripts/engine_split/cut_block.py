@@ -291,9 +291,8 @@ def _after_try(st: ast.Try, a: set[str], ab: set[str] | None, ao: set[str] | Non
         if not paths:
             return None
         base = set.intersection(*paths)
-    for s in st.finalbody:
-        base = base | _definite_stores(s)
-    return base
+    _, after = exposure(st.finalbody, base)
+    return after
 
 
 def _children(st):
@@ -333,12 +332,15 @@ def live_after(body: list[ast.stmt], target: ast.stmt) -> set[str]:
 
     The upward-exposed reads of the statements that follow it (those after it, then those after
     each enclosing statement), plus every read inside an enclosing loop or try (a loop comes
-    back, a handler may run).
+    back, a handler may run). A `break` leaves its loop for the statements after that loop, so
+    those are also counted on their own, whatever the statements before them do.
     """
     levels = _continuation(body, target) or []
     follow = [s for after, _anc in levels for s in after]
     live, _ = exposure(follow, set())
-    for _after, anc in levels:
+    for i, (_after, anc) in enumerate(levels):
+        if isinstance(anc, LOOPS):
+            live |= exposure([s for after, _a in levels[i:] for s in after], set())[0]
         if isinstance(anc, (*LOOPS, ast.Try)) or type(anc).__name__ == "TryStar":
             live |= _reads(anc)
     return live

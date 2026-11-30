@@ -405,6 +405,41 @@ class ClassATests(CutToolCase):
         '''
         self.assert_refused(src, "conditional input res", anchor="if res:")
 
+    def test_a_name_read_after_a_loop_that_ends_in_break_is_still_an_output(self) -> None:  # K16 fix round
+        src = '''
+            import game
+
+
+            def run(items):
+                x = 1
+                for i in items:
+                    if i > 5:
+                        x = i
+                    break
+                return x
+        '''
+        code, err = self.cut(src, anchor="if i > 5:", sub_anchor="for i in items:")
+        self.assertEqual(code, 0, err)
+        self.assertIn("x = game._cut(i=i, x=x)\n", self.turn())
+        self.same_behaviour("turn.run([9])", "turn.run([2])", "turn.run([])")
+
+    def test_a_name_stored_only_in_a_branch_of_a_finally_is_still_a_conditional_input(self) -> None:  # K16 fix round
+        src = '''
+            import game
+
+
+            def run(a):
+                if a > 3:
+                    x = 5
+                try:
+                    a += 1
+                finally:
+                    if a:
+                        x = 2
+                return x
+        '''
+        self.assert_refused(src, "conditional input x", anchor="if a > 3:")
+
     def test_break_or_continue_leaving_the_block_is_refused(self):
         src = '''
             import game
