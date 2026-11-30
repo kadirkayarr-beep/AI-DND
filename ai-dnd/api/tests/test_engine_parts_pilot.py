@@ -2085,7 +2085,7 @@ class TurnPart(unittest.TestCase):
         # part module through sys.modules, routing R2), and the catch above reads game.TurnResolved
         self.assertEqual((game.TurnResolved.__module__, game.ResolvedTurn.__module__),
                          ("game_parts.turn", "game_parts.turn"))
-        self.assertIs(game.TurnResolved, game._dispatch_turn_body.__wrapped__.__globals__["TurnResolved"])  # D-477 (d)
+        self.assertIs(game.TurnResolved, vars(game._dispatch_turn_body)["__wrapped__"].__globals__["TurnResolved"])  # D-477 (d)
 
     def test_resolved_turn_is_the_same_dataclass(self):  # Ruling L; captured on 8c18ca6b (unmoved)
         missing = dataclasses.MISSING
