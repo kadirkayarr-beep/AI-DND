@@ -3,7 +3,8 @@
 Records only names and kinds, never values (no machine paths, no addresses).
 Run: python scripts/engine_split/surface.py --write <surface.json>
      The text is the same on Windows and Linux (D-668: path classes, private modules and
-     the Python 3.14 dataclasses.field `doc` parameter are normalised); a diff is real.
+     the Python 3.14 dataclasses.field `doc` parameter, `typing.Any` vs `Any`: K26 are
+     normalised); a diff is real.
      python scripts/engine_split/surface.py --diff --old <a.json> --new <b.json> --moved a,b --added c
 """
 from __future__ import annotations
@@ -12,6 +13,7 @@ import argparse
 import importlib
 import inspect
 import json
+import re
 import sys
 import types
 from pathlib import Path, PurePath
@@ -36,6 +38,14 @@ def _public_module(module: str) -> str:
     return "pathlib" if module == "pathlib._local" else module
 
 
+_TYPING_ANY = re.compile(r"(?<![\w.])typing\.Any(?!\w)")
+
+
+def normal_annotation_text(text: str) -> str:
+    """K26: 3.12/3.13 print `typing.Any`, 3.14 `Any`; the text is the bare form."""
+    return _TYPING_ANY.sub("Any", text)
+
+
 class _TypeName:
     """Stands in for a default value: prints as <TypeName>."""
 
@@ -58,7 +68,7 @@ def normal_signature(fn) -> str:
         # D-668: `doc` is new in Python 3.14
         if not (p.name == "doc" and getattr(fn, "__module__", "") == "dataclasses")
     ]
-    return str(sig.replace(parameters=params))
+    return normal_annotation_text(str(sig.replace(parameters=params)))
 
 
 def _entry(value: object) -> dict:

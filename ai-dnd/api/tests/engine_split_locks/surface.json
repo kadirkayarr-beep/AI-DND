@@ -1253,7 +1253,7 @@
   "kind": "function",
   "module": "game_parts.turn_dispatch_steps",
   "session_bound": true,
-  "signature": "(*, dispatch: Callable[[str, str | None], dict[str, Any]], gate: dict[str, typing.Any] | None, interaction_mode: str, target_id: str | None) -> object"
+  "signature": "(*, dispatch: Callable[[str, str | None], dict[str, Any]], gate: dict[str, Any] | None, interaction_mode: str, target_id: str | None) -> object"
  },
  "_dpt_bag_read": {
   "kind": "function",
@@ -1313,7 +1313,7 @@
   "kind": "function",
   "module": "game_parts.turn_dispatch_steps",
   "session_bound": true,
-  "signature": "(*, action_id: str | None, front: dict[str, typing.Any] | None, read_gate: Callable[[], dict[str, Any] | None], session_id: str | None) -> dict[str, typing.Any] | None"
+  "signature": "(*, action_id: str | None, front: dict[str, Any] | None, read_gate: Callable[[], dict[str, Any] | None], session_id: str | None) -> dict[str, Any] | None"
  },
  "_dpt_front_gate_unless_done": {
   "kind": "function",
@@ -2651,7 +2651,7 @@
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
-  "signature": "(*, match: re.Match[str], text: str, world_state: dict[str, typing.Any]) -> bool"
+  "signature": "(*, match: re.Match[str], text: str, world_state: dict[str, Any]) -> bool"
  },
  "_nsd_arrival_sentences_re": {
   "kind": "function",
@@ -2723,7 +2723,7 @@
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
-  "signature": "(*, current_location: str | None, duplicates: list[dict[str, typing.Any]], npc_target: dict[str, typing.Any] | None) -> str"
+  "signature": "(*, current_location: str | None, duplicates: list[dict[str, Any]], npc_target: dict[str, Any] | None) -> str"
  },
  "_nsd_elapsed_claim_claimed": {
   "kind": "function",
@@ -2741,13 +2741,13 @@
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
-  "signature": "(*, current_location: str | None, npc: dict[str, typing.Any], text: str) -> str | None"
+  "signature": "(*, current_location: str | None, npc: dict[str, Any], text: str) -> str | None"
  },
  "_nsd_entity_is_a_scene_object": {
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
-  "signature": "(*, name: str, world_state: dict[str, typing.Any]) -> bool"
+  "signature": "(*, name: str, world_state: dict[str, Any]) -> bool"
  },
  "_nsd_forced_player_action": {
   "kind": "function",
@@ -2777,7 +2777,7 @@
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
-  "signature": "(*, field: str, npc: dict[str, typing.Any], npc_target: dict[str, typing.Any] | None, facts: dict[str, typing.Any], world_state: dict[str, typing.Any]) -> bool"
+  "signature": "(*, field: str, npc: dict[str, Any], npc_target: dict[str, Any] | None, facts: dict[str, Any], world_state: dict[str, Any]) -> bool"
  },
  "_nsd_input_verb_suffixes": {
   "kind": "function",
@@ -2807,7 +2807,7 @@
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
-  "signature": "(*, current_location: str | None, duplicate_ids: list[dict[str, typing.Any]], npc_target: dict[str, typing.Any] | None) -> str"
+  "signature": "(*, current_location: str | None, duplicate_ids: list[dict[str, Any]], npc_target: dict[str, Any] | None) -> str"
  },
  "_nsd_npc_elsewhere_early": {
   "kind": "function",
@@ -2963,7 +2963,7 @@
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
-  "signature": "(*, npc_name: str, world_state: dict[str, typing.Any]) -> list[dict[str, typing.Any]]"
+  "signature": "(*, npc_name: str, world_state: dict[str, Any]) -> list[dict[str, Any]]"
  },
  "_nsd_second_person_verb": {
   "kind": "function",
@@ -2999,7 +2999,7 @@
   "kind": "function",
   "module": "game_parts.narration_safety_steps",
   "session_bound": true,
-  "signature": "(*, action_result: dict[str, typing.Any]) -> bool"
+  "signature": "(*, action_result: dict[str, Any]) -> bool"
  },
  "_nsd_travel_result_action": {
   "kind": "function",
@@ -3623,7 +3623,7 @@
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
-  "signature": "(*, claimed_npc: dict[str, typing.Any] | None, interaction_mode: str, npc_target: object, supported_entry: object, world_state: dict[str, typing.Any]) -> bool"
+  "signature": "(*, claimed_npc: dict[str, Any] | None, interaction_mode: str, npc_target: object, supported_entry: object, world_state: dict[str, Any]) -> bool"
  },
  "_rpt_claimed_npc_response": {
   "kind": "function",
@@ -3773,7 +3773,7 @@
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
-  "signature": "(*, combat: dict[str, typing.Any], disclosed_name: str | None, npc_target: object) -> str"
+  "signature": "(*, combat: dict[str, Any], disclosed_name: str | None, npc_target: object) -> str"
  },
  "_rpt_npc_place_recommendation": {
   "kind": "function",
@@ -3845,7 +3845,7 @@
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
-  "signature": "(*, compound_speech: bool, npc_target: dict[str, typing.Any], player_input: str, safe_name: str) -> None"
+  "signature": "(*, compound_speech: bool, npc_target: dict[str, Any], player_input: str, safe_name: str) -> None"
  },
  "_rpt_resolve_dialogue_reference": {
   "kind": "function",
@@ -3917,7 +3917,7 @@
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
-  "signature": "(*, claimed_npc: dict[str, typing.Any], finish_turn: Callable[..., object], player_input: str, supported_entry: object) -> object"
+  "signature": "(*, claimed_npc: dict[str, Any], finish_turn: Callable[..., object], player_input: str, supported_entry: object) -> object"
  },
  "_rpt_supported_lore_response": {
   "kind": "function",
@@ -3953,7 +3953,7 @@
   "kind": "function",
   "module": "game_parts.turn_run_steps",
   "session_bound": true,
-  "signature": "(*, claimed_npc: dict[str, typing.Any] | None, finish_turn: Callable[..., object], player_input: str, world_state: dict[str, typing.Any]) -> object"
+  "signature": "(*, claimed_npc: dict[str, Any] | None, finish_turn: Callable[..., object], player_input: str, world_state: dict[str, Any]) -> object"
  },
  "_rpt_unusable_classifier_free_attempt": {
   "kind": "function",
@@ -5942,7 +5942,7 @@
   "kind": "function",
   "module": "game_parts.turn_front",
   "session_bound": true,
-  "signature": "(session, player_input, same_kind) -> dict[str, typing.Any]"
+  "signature": "(session, player_input, same_kind) -> dict[str, Any]"
  },
  "world_state": {
   "kind": "data",
