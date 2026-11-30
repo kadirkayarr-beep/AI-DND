@@ -27,6 +27,7 @@ from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
 from dialogue_runtime import DialogueProviderError
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8600
 
@@ -126,6 +127,7 @@ class FailurePhaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
         campaign = self.store.get_campaign(self.cid)
         return {"revision": campaign.metadata["revision"], "history": len(campaign.history), "payload": campaign.payload}
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failure_phase_preserves_committed_result(self):
         before = self.durable()
         hp = self.session.character["current_hp"]
@@ -169,6 +171,7 @@ class FailurePhaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.calls, calls_after_commit, "a model-failed id never runs a second turn")
         self.assertEqual(self.durable()["revision"], before["revision"] + 1)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_stale_storage_and_quarantine_answer_with_distinct_codes(self):
         codes = {}
         with patch.object(self.store, "save_campaign", side_effect=CampaignStaleError("another save won")):
@@ -179,6 +182,7 @@ class FailurePhaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
         codes["quarantine"] = (await self.post()).json()["detail"]["code"]
         self.assertEqual(len(set(codes.values())), 3, codes)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_the_production_handlers_answer_through_the_failure_policy(self):
         # Real caller integration: the decision table is consumed, not just defined.
         with patch.object(failure_policy, "classify_failure", wraps=failure_policy.classify_failure) as spy:
@@ -190,6 +194,10 @@ class FailurePhaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(phase, ActionPhase.RESOLVED_UNCOMMITTED)
 
 
+    @expects_error_logs({
+        "Campaign autosave failed and its receipt could not be reconciled; "
+        "session closed": 1,
+    })
     async def test_a_failed_reconciliation_is_outcome_unknown_and_closes_the_session_instead_of_guessing(self):
         before = self.durable()
         saved = {"failed": False}

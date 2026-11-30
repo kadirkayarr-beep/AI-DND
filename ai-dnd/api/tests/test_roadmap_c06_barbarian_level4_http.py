@@ -10,6 +10,7 @@ import equipment_economy
 from api.tests import test_roadmap_c10_berserker_http as three
 from api.tests import test_roadmap_c06_level4_http as sorcerer
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8400
 
@@ -190,6 +191,7 @@ class BarbarianFourHttpTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((s.character['max_hp'],s.character['current_hp'],s.character['armor_class']),(45,41,16))
         self.assertEqual((await self.http.post(self.url(a),json=command)).json(),response.json())
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_committed_lost_ack_status_recovery_exact_retry_and_duplicate_one_revision(self):
         import asyncio
         from api.persistence.campaign_models import CampaignStorageError

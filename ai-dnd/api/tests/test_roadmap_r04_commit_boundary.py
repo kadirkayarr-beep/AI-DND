@@ -29,6 +29,7 @@ from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8580
 
@@ -166,6 +167,7 @@ class CommitBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(after["receipts"], [], "no receipt without its state")
         self.assertEqual(self.live_facts(), before_live, "live runtime must be restored to the previous revision")
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_commit_boundary_never_splits_receipt_and_state(self):
         before_persisted, before_live = self.persisted(), self.live_facts()
         action_id = str(uuid.uuid4())
@@ -204,6 +206,7 @@ class CommitBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(meta["committed_revision"], meta["base_revision"] + 1)
         self.assertEqual(meta["base_revision"], before_persisted["revision"])
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_resolved_but_commit_unknown_is_not_success_and_reconciles_to_one_revision(self):
         before_persisted = self.persisted()
         action_id = str(uuid.uuid4())
@@ -246,6 +249,7 @@ class CommitBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hashlib.sha256(persisted["receipts"][0][2].encode("utf-8")).hexdigest(), restarted_meta["result_digest"])
 
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_contradictory_bundle_is_refused_inside_the_transaction_and_nothing_is_repaired(self):
         before_persisted, before_live = self.persisted(), self.live_facts()
         action_id = str(uuid.uuid4())
@@ -286,6 +290,7 @@ class CommitBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reopened.get_turn_action(self.cid, action_id)["response"], ok.json())
 
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_lost_ack_keeps_every_live_cache_on_the_committed_revision(self):
         action_id = str(uuid.uuid4())
         real_save = self.store.save_campaign
@@ -309,6 +314,7 @@ class CommitBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(replay.status_code, 200, replay.text)
         self.assertEqual(self.rolled, rolls)
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_undo_with_a_lost_ack_does_not_split_runtime_from_storage(self):
         turn_id = str(uuid.uuid4())
         self.assertEqual((await self.post(turn_id)).status_code, 200)
@@ -335,6 +341,7 @@ class CommitBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(replay.status_code, 200, replay.text)
         self.assertEqual(replay.json()["state"]["character"]["current_hp"], self.live_facts()["hp"])
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_species_action_with_a_lost_ack_does_not_split_runtime_from_storage(self):
         real_autosave = self.manager.autosave_turn
 

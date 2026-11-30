@@ -10,6 +10,7 @@ from api.character_creation import configure_character
 from api.tests import test_equipment_economy_http as contracts
 from api.tests.test_experimental_npc_dialogue import with_reading
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8160
 
@@ -287,6 +288,7 @@ class NativeEquipmentHttpTests(contracts.EquipmentHttpTests):
         self.last_interaction_result = resolver_results[-1] if resolver_results else None
         return response, resolver.call_count
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_native_request_replay_conflict_resume_and_save_failure(self):
         campaign = await self.create_campaign()
         record, _, npc = await self.native_market(campaign)

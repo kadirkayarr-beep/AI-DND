@@ -9,6 +9,7 @@ import game
 from api.tests.journeys.runner import call_kind
 from api.tests.test_economic_action_http import EconomicHttpFixture, ROOM
 from api.tests import test_campaign_api
+from api.tests.expected_logs import expects_error_logs
 
 LINE = "Bu oda için bütçeme biraz yaklaşır mısın?"
 
@@ -150,6 +151,7 @@ class NaturalPriceSpeech(EconomicHttpFixture):
         self.assertEqual(self.purse(), 100)
         self.assertIn("Teklifini", response.json()["narration"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_speech_discount_save_failure_rolls_back_and_same_action_retries(self):
         from api.persistence.campaign_models import CampaignStorageError
         await self.ready()

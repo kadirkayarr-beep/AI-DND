@@ -17,6 +17,7 @@ from api.tests import test_campaign_time as v1
 
 
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 class ControlledModel(v1.NoModel):
     def __init__(self):
         self.calls = []
@@ -289,17 +290,13 @@ class CombatLifecycleApiTests(unittest.IsolatedAsyncioTestCase):
         await self.assert_rejected_unchanged(session, dict(command, action_id=str(uuid4())), 409)
         self.assertEqual(len(record.combat_history), 1)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_persistence_failure_rolls_back_result_history_rng_and_time(self):
         session, npc = self.setup_combat()
         command = self.request(session, npc)
-        with (
-            patch.object(self.store, "save_campaign", side_effect=CampaignStorageError("test")),
-            patch("game.roll_attack", return_value=1),
-            patch("game.roll_d20", return_value=1),
-            self.assertLogs("ai_dnd.api", "ERROR") as logged,
-        ):
+        with patch.object(self.store, "save_campaign", side_effect=CampaignStorageError("test")), \
+             patch("game.roll_attack", return_value=1), patch("game.roll_d20", return_value=1):
             await self.assert_rejected_unchanged(session, command, 503)
-        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         calls = self.app.state.ollama_adapter._client.calls
         self.assertEqual(calls, [])
         self.assertNotIn("target_hp_after", json.dumps(calls))

@@ -23,6 +23,7 @@ from api.main import create_app  # noqa: E402
 from api.session_manager import SessionManager  # noqa: E402
 import api.tests.test_campaign_api as campaign_api  # noqa: E402
 from api.tests.town_seed import default_town  # noqa: E402
+from api.tests.expected_logs import expects_error_logs
 
 NEVERWINTER_START = {
     "setting_id": "forgotten_realms",
@@ -54,6 +55,7 @@ class AmbientEventRouteExitsTests(unittest.IsolatedAsyncioTestCase):
     def observed(self):
         return (copy.deepcopy(self.live.serialize_game_state()), copy.deepcopy(self.record.journal))
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_ambient_event_route_exits(self):
         await self.stage()
         # exit: no campaign to save into

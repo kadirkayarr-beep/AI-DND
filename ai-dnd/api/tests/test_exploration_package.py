@@ -19,6 +19,7 @@ from api.tests.test_bounded_encounter import NativeBase
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 class ExplorationPackageTests(NativeBase):
     def canonical(self):
         return copy.deepcopy((self.session.serialize_game_state(), self.session.rng.getstate(), self.session.messages))
@@ -234,6 +235,7 @@ class ExplorationPackageTests(NativeBase):
         self.call("/explore exit hall_vault")
         self.assertEqual(self.session.world_state["location"], catalog.VAULT)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     def test_failed_autosave_restores_rng_clock_doors_and_knowledge(self):
         self.enter()
         before = self.canonical()

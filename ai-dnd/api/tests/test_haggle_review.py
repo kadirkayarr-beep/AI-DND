@@ -7,6 +7,7 @@ import economic_actions as ea
 import game
 import money_owner
 import shop_trade
+from api.tests.expected_logs import expects_error_logs
 from api.tests.test_spoken_decline import Spoken
 from api.tests.test_haggle_intent import proposal, LINE
 
@@ -109,6 +110,7 @@ class HagglePersistence(JourneyCase):
         _, record, *_ = manager.resume_campaign(self.cid, principal=TEST_PLAYER)
         return record.game_session.world_state
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_discount_save_failure_rolls_back_and_retry_can_discount(self):
         await self.open_room()
         before = copy.deepcopy(self.world())

@@ -6,6 +6,7 @@ import uuid
 import economic_actions as ea
 import front_proposal
 from api.tests import test_campaign_api as fixtures
+from api.tests.expected_logs import expects_error_logs
 from api.tests.journeys.runner import call_kind
 from api.tests.test_economic_action_http import EconomicHttpFixture
 from api.tests.test_lasting_consequences import WitnessRecallClient
@@ -120,6 +121,7 @@ class WitnessReviewHttp(WitnessReviewSetup):
             self.record.lore_authority.to_dict(), self.record.turn_action_receipts,
             self.store.get_campaign(self.record.campaign_id)))
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_witness_veto_save_failure_rolls_back_then_retry_and_replay_commit_once(self):
         from unittest.mock import patch
         await self.ready_witness(kind="assault", text="Birinin üzerine yürüdü")

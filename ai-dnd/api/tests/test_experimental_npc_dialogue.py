@@ -19,6 +19,7 @@ from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.front_reading import RouteWatch, call_kinds, forbid_unscripted, with_reading
 from api.tests.test_campaign_api import create_city_with_locked_tavern
 from api.tests.town_seed import fixed_town
+from api.tests.expected_logs import expects_error_logs
 
 
 # A fixed town for the turns that compare the places before and after (a new campaign seeds its town from its id).
@@ -1233,6 +1234,7 @@ class ExperimentalNpcDialogueTests(unittest.IsolatedAsyncioTestCase):
             for location in session.world_state["locations"].values()
         ))
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_opt_in_save_failure_rolls_back_and_retry_receipt_replays(self):
         _, session_id, session, turn_url, npc = await self.campaign_with_npc()
         record = self.manager.get(session_id)
@@ -1252,12 +1254,8 @@ class ExperimentalNpcDialogueTests(unittest.IsolatedAsyncioTestCase):
                 raise CampaignStorageError("synthetic save failure")
             return original_save(*args, **kwargs)
 
-        with (
-            patch.object(self.store, "save_campaign", side_effect=fail_once),
-            self.assertLogs("ai_dnd.api", "ERROR") as logged,
-        ):
+        with patch.object(self.store, "save_campaign", side_effect=fail_once):
             failed = await test_campaign_api.CampaignApiTests.post_scene_turn(self, turn_url, client, body)
-        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         self.assertEqual(failed.status_code, 503, failed.text)
         first_call_count = client.chat_calls
         self.assertEqual(call_kinds(client.schemas), with_reading("speech"))

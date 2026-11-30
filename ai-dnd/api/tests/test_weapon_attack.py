@@ -23,6 +23,7 @@ from api.session_manager import SessionManager
 
 
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 def armed(weapon="Longsword", *, mastery=False, distance=5):
     s, n = ready()
     s.character.update(current_hp=100, max_hp=100, strength=16, dexterity=14,
@@ -2527,6 +2528,7 @@ class WeaponApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(receipt["response"], first.json())
         self.assertEqual(len(self.app.state.ollama_adapter._client.calls), 0)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_autosave_failure_restores_every_attack_mutation(self):
         s, n, command = self.bow_command()
         before = copy.deepcopy((s.world_state, s.character, s.rng.getstate()))

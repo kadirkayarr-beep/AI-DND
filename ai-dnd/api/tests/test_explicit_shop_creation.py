@@ -21,6 +21,7 @@ from api.tests.front_reading import call_kind, with_reading
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8170
 REQUEST = "Bu kampanya için burada küçük bir yerel dükkân ve onu işleten tek bir dükkâncı oluştur."
@@ -166,6 +167,7 @@ class ShopTransactionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(world["shops"][0]["shopkeeper_id"], world["npcs"][0]["id"])
         self.assertEqual(world["npcs"][0]["shop_id"], world["shops"][0]["id"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_autosave_restores_complete_state_and_has_no_receipt(self):
         session = self.record.game_session
         engine_before = copy.deepcopy(session.serialize_game_state())

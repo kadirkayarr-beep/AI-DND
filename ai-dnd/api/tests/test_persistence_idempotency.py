@@ -31,6 +31,7 @@ from api import campaign_journal
 from api.tests.claim_race import racing_claims
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
@@ -3133,6 +3134,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(replay.status_code, 200, replay.text)
             self.assertEqual(replay.json(), {**accepted_response, "session_id": sid})
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_late_receipt_sql_failure_rolls_back_all_writes_then_retry_commits_once(self):
         a = await self.create_campaign()
         record, command = self.prepare_spell(a)
@@ -3159,6 +3161,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.snapshot(record), committed)
         self.assertEqual(len(self.store.get_campaign(a["campaign_id"]).history), 1)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_spell_attack_deferred_commit_failure_rolls_back_then_retries_and_replays_after_resume(self):
         created = await self.create_campaign()
         campaign_id, sid = created["campaign_id"], created["session_id"]
@@ -3363,9 +3366,11 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(fresh_store.get_turn_action(campaign_id, command["action_id"]),
                              receipt)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 1})
     async def test_ambient_event_late_receipt_sql_failure_rolls_back_then_retries_and_replays(self):
         await self.assert_ambient_event_save_failure_retries_and_replays(at_commit=False)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 1})
     async def test_ambient_event_deferred_commit_failure_rolls_back_then_retries_and_replays(self):
         await self.assert_ambient_event_save_failure_retries_and_replays(at_commit=True)
 
@@ -3583,6 +3588,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(fresh_store.get_turn_action(campaign_id, command["action_id"]),
                              receipt)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_late_pruning_sql_failure_preserves_full_combat_history_on_resume_then_retry(self):
         a = await self.create_campaign()
         record, command = self.prepare_spell(a)
@@ -3890,9 +3896,11 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(saved_rows(fresh_store), rows)
                         self.assertEqual(fresh_store.get_turn_action(campaign_id, action_id), receipt)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_independent_ambient_and_rest_saves_preserve_first_commit(self):
         await self.assert_independent_ambient_and_rest_race(distinct_ids=False)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_independent_distinct_action_ids_reject_stale_save_then_retry_once(self):
         await self.assert_independent_ambient_and_rest_race(distinct_ids=True)
 
@@ -4936,21 +4944,25 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                 for guard in guards:
                     guard.assert_not_called()
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_independent_duplicate_combat_spells_roll_back_and_rebind_replay(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
                 await self.assert_independent_duplicate_command("combat", winner)
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_independent_duplicate_react_rolls_back_and_replays_after_resume(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
                 await self.assert_independent_duplicate_command("react", winner)
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_independent_duplicate_decline_reaction_rolls_back_and_replays_after_resume(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
                 await self.assert_independent_duplicate_command("decline_reaction", winner)
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_independent_competing_reactions_conflict_and_only_winner_replays_after_resume(self):
         # Two sessions race different commands on one campaign. This test pins the lower optimistic-revision layer
         # (loser rolled back, only the winner replays); the play-turn intent guard, which would refuse the second
@@ -4962,6 +4974,7 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                     "react", winner, competing_reactions=True,
                 )
 
+    @expects_error_logs({"Campaign autosave failed": 4})
     async def test_independent_duplicate_readied_movement_rolls_back_and_replays_after_resume(self):
         for operation in ("react", "decline_reaction"):
             for winner in (0, 1):
@@ -4970,11 +4983,13 @@ class PersistenceIdempotencyTests(unittest.IsolatedAsyncioTestCase):
                         operation, winner, response_kind="move",
                     )
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_independent_duplicate_ambient_interact_rolls_back_and_replays(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):
                 await self.assert_independent_duplicate_command("ambient", winner)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 2})
     async def test_independent_distinct_interactions_resolve_one_ambient_event(self):
         for winner in (0, 1):
             with self.subTest(winner=winner):

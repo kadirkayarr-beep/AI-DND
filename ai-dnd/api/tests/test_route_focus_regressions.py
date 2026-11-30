@@ -5,6 +5,7 @@ from api.tests import test_campaign_api as api
 from api.tests.test_local_person_persistence import LocalPersonModel
 import local_dialogue
 from api.tests.town_seed import fixed_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED=2801  # a new campaign's town (its people too) comes from its id; unpinned, a seeded person could join the people list
 
@@ -79,6 +80,7 @@ class RouteFocusRegressionTests(unittest.IsolatedAsyncioTestCase):
   r,b=await self.ok(text,mode='say',kind='search');self.assertEqual(r.json()['turn_outcome']['status'],'created_local_person');self.assertEqual(len(self.session.world_state['npcs']),2);self.assertEqual(self.rows[-1]['chat_calls'],1);self.unchanged(self.rows[-1])
   r,b=await self.ok(text,mode='say',kind='search');self.assertEqual(r.json()['turn_outcome']['status'],'reused_local_person');self.assertEqual(len(self.session.world_state['npcs']),2);self.assertEqual(self.rows[-1]['chat_calls'],1)
   await self.replay_cold(b,r)
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_empty_search_save_failure_retry_one_person(self):
   from api.persistence.campaign_models import CampaignStorageError
   await self.prepare();self.session.world_state['npcs']=[]
@@ -109,6 +111,7 @@ class RouteFocusRegressionTests(unittest.IsolatedAsyncioTestCase):
  async def test_end_clears_focus_reopen(self):
   await self.purpose();r,b=await self.ok('Konuşmayı bitiriyorum.');self.assertFalse(r.json()['state']['conversation']['active']);self.assertEqual(self.rows[-1]['chat_calls'],0);self.assertIsNone(self.snap()['conversation_focus']);await self.replay_cold(b,r)
   r,b=await self.ok('Marek ile konuşmak istiyorum.',target=self.npc['id']);self.assertTrue(r.json()['state']['conversation']['active']);self.assertIsNone(self.snap()['conversation_focus'])
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_rejected_wrong_speaker_and_save_failure_preserve_focus(self):
   from api.tests.test_experimental_npc_dialogue import ScriptedNpcSpeechClient
   from api.persistence.campaign_models import CampaignStorageError

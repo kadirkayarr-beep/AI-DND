@@ -19,6 +19,7 @@ from api.schemas import PublicEconomicResolution as PublicEconomicResolutionSche
 from api.tests.test_economic_offer import proposal, room
 from api.tests.test_economic_action_http import TIP, EconomicHttpFixture
 from api.tests.test_economic_resolution import ResolutionFixture
+from api.tests.expected_logs import expects_error_logs
 
 
 def validation_rejected(before: ea.EconomicFacts, after: ea.EconomicFacts, resolution: ea.EconomicResolution,
@@ -155,6 +156,7 @@ class TheReceiptIsIndependent(ResolutionFixture):
 class TheReceiptOverHttp(EconomicHttpFixture):
     """A3: the confirm's answer is part of the commit; losing the answer never pays twice, failing it pays nothing."""
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_economic_response_ack_loss_after_commit_does_not_pay_twice(self):
         card = await self.card(**TIP)
         real_save = self.manager.autosave_turn

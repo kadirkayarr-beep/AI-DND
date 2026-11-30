@@ -25,6 +25,7 @@ from api.persistence.campaign_store import CampaignStore
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_validation import serialize_campaign_payload, restore_campaign_session
 from combat_lifecycle import CombatRequestError
+from api.tests.expected_logs import expects_error_logs
 
 ROOT=Path(__file__).resolve().parents[3]
 
@@ -174,6 +175,7 @@ class SlotTwoApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(replay.json()['combat_result'],first.json()['combat_result'])
         self.assertEqual(restored._capture_runtime_snapshot(),before)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_slot_two_save_failure_rolls_back_and_retry_spends_once(self):
         created,record,e,request,url=await self.setup_slot2();s=record.game_session
         before=s._capture_runtime_snapshot();stored=self.store.get_campaign(created['campaign_id'])

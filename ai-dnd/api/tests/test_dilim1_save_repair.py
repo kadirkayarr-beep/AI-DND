@@ -18,6 +18,7 @@ from api.tests import test_campaign_api as api
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.test_npc_told import ChoosingClient, FACT
 from api.tests.journeys.runner import ScriptedClient
+from api.tests.expected_logs import expects_error_logs
 
 
 class SaveRepair(unittest.IsolatedAsyncioTestCase):
@@ -77,6 +78,7 @@ class SaveRepair(unittest.IsolatedAsyncioTestCase):
         _, _, again = self.fresh()
         self.assertEqual(again.game_session.world_state["npc_told_v1"], world["npc_told_v1"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_a_failure_before_the_save_keeps_the_old_world_and_memory(self):
         await self.ready()
         before = copy.deepcopy(self.world)

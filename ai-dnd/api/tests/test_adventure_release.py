@@ -15,6 +15,7 @@ from api.tests.test_phase7_package import bound_state
 
 
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 class _FixedRandom(random.Random):
     def randint(self, a, b):
         return b
@@ -110,6 +111,7 @@ class AdventureReleaseTests(unittest.IsolatedAsyncioTestCase):
             "faction_followups": [item["quest_id"] for item in _faction_quests(world)],
         }
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_save_rolls_back_the_reward_and_retry_pays_once(self):
         campaign = await self.create_campaign()
         record, _quest = self._prepare(campaign)

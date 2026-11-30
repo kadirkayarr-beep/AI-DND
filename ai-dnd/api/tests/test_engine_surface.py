@@ -91,8 +91,8 @@ class SurfaceTests(unittest.TestCase):
         if live != self.golden:
             self.fail("\n".join(diff_rule(self.golden, live, moved=set())) or "the surface differs from surface.json")
 
-    def test_environment_only_entries_have_one_platform_independent_form(self):
-        # D-668: the lock text must not depend on the OS or on the Python version
+    def test_environment_only_entries_have_one_platform_independent_form(self) -> None:
+        """D-668: the lock text must not depend on the OS or on the Python version."""
         posix, windows = PurePosixPath("x"), PureWindowsPath("x")
         fake = types.ModuleType("fake_engine")
         vars(fake).update(

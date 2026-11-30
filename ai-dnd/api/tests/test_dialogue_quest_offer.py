@@ -3,6 +3,7 @@ from unittest.mock import patch
 import local_places
 from api.tests import test_dialogue_runtime as base
 from api.persistence.campaign_models import CampaignStorageError
+from api.tests.expected_logs import expects_error_logs
 class DialogueJobTests(unittest.IsolatedAsyncioTestCase):
  asyncSetUp=base.DialogueRuntimeTests.asyncSetUp
  asyncTearDown=base.DialogueRuntimeTests.asyncTearDown
@@ -28,6 +29,7 @@ class DialogueJobTests(unittest.IsolatedAsyncioTestCase):
  async def test_missing_recipient_rejected_before_commitment(self):
   await self.setup_job();raw=json.loads(self.reply.raw);raw['job_proposals'][0]['target_npc_id']='not-a-person';self.reply.raw=json.dumps(raw)
   before=copy.deepcopy(self.session.serialize_game_state());r=await self.send('İş var mı?');self.assertEqual(r.status_code,503,r.text);self.assertEqual(before,self.session.serialize_game_state())
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_offer_autosave_failure_rolls_back(self):
   await self.setup_job();before=copy.deepcopy(self.session.serialize_game_state())
   with patch.object(self.manager,'autosave_turn',side_effect=CampaignStorageError('synthetic')):r=await self.send('İş var mı?')

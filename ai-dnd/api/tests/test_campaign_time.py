@@ -30,6 +30,7 @@ from api.session_manager import SessionManager
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8090
 def scene():
@@ -283,6 +284,7 @@ class ClockApiTests(unittest.IsolatedAsyncioTestCase):
         await self.http.aclose()
         self.folder.cleanup()
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_wait_atomic_replay_conflict_and_restart(self):
         action = str(uuid4())
         session = self.manager.get(self.sid).game_session
@@ -307,12 +309,8 @@ class ClockApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(restarted.get_turn_action(record, action)["response"]["state"]["campaign_time"]["hour"], 12)
         failed_action = str(uuid4())
         before = copy.deepcopy(session.world_state)
-        with (
-            patch.object(self.store, "save_campaign", side_effect=CampaignStorageError("test")),
-            self.assertLogs("ai_dnd.api", "ERROR") as logged,
-        ):
+        with patch.object(self.store, "save_campaign", side_effect=CampaignStorageError("test")):
             failed = await self.http.post(path, json={"message": "1 saat bekliyorum", "action_id": failed_action})
-        self.assertIn("Campaign autosave failed", "\n".join(logged.output))
         self.assertGreaterEqual(failed.status_code, 400)
         self.assertEqual(session.world_state, before)
         self.assertIsNone(self.manager.get_turn_action(self.manager.get(self.sid), failed_action))

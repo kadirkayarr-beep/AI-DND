@@ -20,6 +20,7 @@ from api.schemas import LevelUpAsiChoice
 
 from api.tests.test_roadmap_c06_nondex_asi import PATTERNS
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8450
 FIXTURE = Path(__file__).parent/'fixtures/c06_checkpoint13_con_asi_receipt.json'
@@ -164,6 +165,7 @@ class NonDexAsiHttpTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(restored.serialize_game_state(),r.game_session.serialize_game_state())
         self.assertEqual(len(restored.character['asi_choices']),1)
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_sqlite_precommit_rollback_retry_and_committed_lost_ack(self):
         from contextlib import contextmanager
         from api.persistence.campaign_models import CampaignStorageError
