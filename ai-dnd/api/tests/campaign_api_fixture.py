@@ -8,7 +8,7 @@ from __future__ import annotations
 import gc
 import tempfile
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from unittest import IsolatedAsyncioTestCase
 
 import httpx
 
@@ -20,9 +20,6 @@ from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.fixed_street import use_fixed_street
 from api.tests.front_reading import UnscriptedReadingError, call_kind
 from api.tests.town_seed import seeded_manager
-
-if TYPE_CHECKING:
-    from unittest import IsolatedAsyncioTestCase
 
 
 class FakeOllamaClient:
@@ -47,8 +44,8 @@ class CampaignApiFixture:
         self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         # the mixin is always used with a test case, which supplies enterContext
-        case = cast("IsolatedAsyncioTestCase", self)
-        case.enterContext(adapter.engine_binding())
+        if isinstance(self, IsolatedAsyncioTestCase):
+            self.enterContext(adapter.engine_binding())
         self.app = create_app(
             session_manager=self.manager,
             ollama_adapter=adapter,

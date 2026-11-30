@@ -64,7 +64,6 @@ import './character-creation-screen.css';
 import { playGateSound, primeGateSound } from '@/lib/gate-sound';
 import './cinematic-gate.css';
 
-
 type Notice = { tone: 'error' | 'success' | 'warning'; title: string; detail: string };
 
 type CharacterCreationScreenProps = {
