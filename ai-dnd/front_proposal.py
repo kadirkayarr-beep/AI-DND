@@ -457,7 +457,7 @@ _COIN_WORDS = ("altin", "gumus", "bakir", "para", "sikke")
 _COIN_UNITS = {"altin": 100, "gumus": 10, "bakir": 1}
 _NUMBER_WORDS = {"bir": 1, "bi": 1, "iki": 2, "uc": 3, "dort": 4, "bes": 5, "alti": 6, "yedi": 7, "sekiz": 8, "dokuz": 9,
                  "on": 10, "yirmi": 20, "otuz": 30, "kirk": 40, "elli": 50, "altmis": 60, "yetmis": 70, "seksen": 80,
-                 "doksan": 90, "yarim": 0.5}
+                 "doksan": 90, "yarim": 0.5, "bucuk": 0.5}
 _HANDED_NOW = re.compile(r"\w+[iu]yo(?:r|m)\w*|\w+[dt][iu]m")
 UNNAMED_COIN_CP = 10  # 'biraz para': the hand holds a little; the line gave no figure to hold the reading to
 # English: whole words only ('golden' is no coin). A metal is coin only with a figure before it or 'coin'/'piece'
@@ -514,17 +514,19 @@ def _english_count(words: list[str], at: int) -> float | None:
     return count
 
 
-def _coin_said(words: list[str]) -> int | None:
+def _coin_said(words: list[str], *, every: bool = False) -> int | None:
     """The sum the player's own words name in copper, or None when they name no figure.
 
     One figure of one unit said twice in the line is paid once ('5 silver… five silver pieces'); different figures
     add up ('bir altın beş gümüş' is 150). Overpaying is the worse mistake: 'two silver, then two silver more' pays 20.
+    `every` (D-287, narration only): each saying counts, so 'beş bakır, beş bakır daha' is 10.
     """
     amounts = [(_number_before(words, at), unit) for at, word in enumerate(words)
                for stem, unit in _COIN_UNITS.items() if word.startswith(stem)]
     amounts += [(_english_count(words, at), _EN_COIN_UNITS[word]) for at, word in enumerate(words)
                 if _english_coin_at(words, at)]
-    named = {(count, unit) for count, unit in amounts if count}
+    named = [(count, unit) for count, unit in amounts if count]
+    named = named if every else set(named)
     return int(sum(count * unit for count, unit in named)) if named else None
 
 

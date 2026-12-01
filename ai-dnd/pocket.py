@@ -316,12 +316,12 @@ def _tells_the_purse(words: list[str]) -> bool:
 # 'kesenin içine', 'your purse'), coin named, and a verb of coin moving, all in one sentence. 'Kesene bakıyorsun' (no
 # coin) and 'bakır fenerli bir adam giriyor' (no purse) are story. Verb forms are spelled out where a bare stem is
 # another word: 'dokuz' (nine), 'düşün' (think), 'düşman', 'akşam', 'alın'.
-_PURSE_WAY = re.compile(r"\b(?:kesen(?:iz)?(?:e|den)|kesen(?:iz)?in (?:ic|dis)\w*|your (?:coin )?(?:purse|pouch))\b")
+_PURSE_WAY = re.compile(r"\b(?:kesen(?:iz)?(?:e|den)|kesen(?:iz)?in (?:ic|dis|alt)\w*|your (?:coin )?(?:purse|pouch))\b")
 # 'altına/altında/altından' is 'under it' ('masanın altına düşüyor'), not gold. 'ekle' narrows to 'ekli-' ('ekliyor'),
 # 'öde' to 'ödü-' ('ödüyor'); 'at', 'al' and 'dol' are spelled out ('at' a horse, 'alın', 'dolu' full).
 _COIN_WORD = re.compile(r"\b(?:bakir|gumus|altin|sikke|para|akce|copper|silver|gold|coins?)\w*")
 _COIN_MOVES = re.compile(
-    r"\b(?:gir\w*|cik\w*|eksil\w*|azal\w*|ekle\w*|ekli\w*|harc\w*|gid\w*|git\w*|gel\w*|dus(?:u|t|er|mus|up|en)\w*"
+    r"\b(?:gir\w*|cik\w*|birak(?:iyor|ti|ir|ip|mis)\w*|eksil\w*|azal\w*|ekle\w*|ekli\w*|harc\w*|gid\w*|git\w*|gel\w*|dus(?:u|t|er|mus|up|en)\w*"
     r"|ode\w*|oduy\w*|at(?:iyor|ti|ar|ip|mis)\w*|al(?:iyor|di|ip|ir|mis)\w*|dol(?:uyor|du|ar|up|mus)\w*"
     r"|dok(?:uy|ul|t|er|up)\w*|ak(?:iyor|ti|ar|ip|mis)\w*|koy(?:u|d|ar|mus|up)\w*|say(?:i|d|ar)\w*|ver(?:i|d|ec|ir)\w*"
     r"|goes|go|went|gone|enters?|entered|leaves?|leaving|falls?|fell|drops?|dropped|slips?|slipped|added|puts?"
@@ -351,7 +351,7 @@ def _coin_at(words: list[str], at: int) -> bool:
     word, after = words[at], words[at + 1] if at + 1 < len(words) else ""
     if not _COIN_WORD.match(word) or under_it(words, at):
         return False
-    return not (word in _METALS and _LOOK_WORD.fullmatch(after) and not _HOLDING.fullmatch(after))
+    return not (word in _METALS and _LOOK_WORD.fullmatch(after) and after != "ekli" and not _HOLDING.fullmatch(after))
 
 
 def _tells_coin_moving(sentence: str) -> bool:

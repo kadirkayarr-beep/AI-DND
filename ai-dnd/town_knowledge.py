@@ -637,6 +637,11 @@ _HANDING_REST = frozenset({"bakalim", "sunu", "bunu", "sunlari", "bunlari", "had
                            "sana", "size", "iste", "al", "alin", "tut", "buyur", "buyurun"})
 
 
+_EN_OPENERS = frozenset({"here", "take"})  # D-289: 'Here, take twenty gold.'
+_EN_METALS = frozenset({"gold", "silver"})  # D-291: 'Al, birkaç gold.' names no figure and no Turkish coin word
+_YOURS = frozenset({"senin", "sizin", "yours"})  # D-289: 'Yirmi altın senin.' hands with no verb
+
+
 def _hands_money(sentence: str, table: dict[str, frozenset[str]]) -> bool:
     """A handing verb ('uzatıyorum', 'sayıyor'); or an opener ('al', 'tut', 'işte', 'buyur') that names a sum, coin or
     the purse, whatever else it says (reviews: reading a 'no' or an 'işte bu yüzden' explanation leaked handings, so
@@ -645,14 +650,21 @@ def _hands_money(sentence: str, table: dict[str, frozenset[str]]) -> bool:
     words = world_threads._folded(sentence).split()
     if not words:
         return False
-    if set(words) & table["hands_any"]:
+    if set(words) & table["hands_any"] or any(word.startswith(tuple(table["units"])) and after in _YOURS
+                                                for word, after in zip(words, words[1:])):
         return True
-    if words[0] not in table["hands_first"]:
+    # D-291: a later clause that opens with a handing word ('Hayır demem, al şu parayı') is read on its own.
+    clauses = [world_threads._folded(piece).split() for piece in re.split(r"[,;]", sentence)[1:]]
+    return any(_opens_a_handing(piece, table) for piece in [words, *clauses] if piece)
+
+
+def _opens_a_handing(words: list[str], table: dict[str, frozenset[str]]) -> bool:
+    if words[0] not in table["hands_first"] | _EN_OPENERS:
         return False
     import front_proposal
     if front_proposal._coin_said(words) is not None:
         return True  # a sum named is never let through, whatever else the sentence says
-    if _names_coin(words, table) or any(word.startswith("kese") for word in words):
+    if _names_coin(words, table) or any(word.startswith("kese") or word in _EN_METALS for word in words):
         return True
     return all(word in _HANDING_REST for word in words[1:])
 
@@ -677,10 +689,10 @@ def _without_other_sum(text: Any, moved: int) -> Any:
 
     def other(sentence: str) -> bool:
         words = world_threads._folded(sentence).split()
-        said = front_proposal._coin_said(words)
+        said = front_proposal._coin_said(words, every=True)
         if said is None:
             said_metal = any(word.startswith(("gumus", "altin")) and not pocket.under_it(words, at)
-                             for at, word in enumerate(words))
+                             or word in _EN_METALS for at, word in enumerate(words))
             return said_metal and _hands_money(sentence, table)
         return said != moved and _hands_money(sentence, table)
     return " ".join(part for part in _SENTENCE_END.split(text.strip()) if not other(part))
@@ -794,6 +806,11 @@ def settle_reply(world: dict[str, Any], npc: dict[str, Any], player_text: Any, r
             asked = front_proposal._coin_said(living_world.normalize_text(str(player_text or "")).split())
             # D-268: a sum under one copper ('yarım bakır') asks for the smallest coin, never the whole cap.
             amount = min(max(asked, 1), cap) if type(asked) is int else cap
+            # D-289: '0 bakır' asks for nothing; the cap is no answer to it.
+            words = living_world.normalize_text(str(player_text or "")).split()
+            if any(word.startswith(tuple(front_proposal._COIN_UNITS)) and front_proposal._number_before(words, at) == 0
+                   for at, word in enumerate(words)):
+                amount = 0
             if persuade is not None and influence.coin_willingness(world, npc_id, cap) == "hesitant":
                 rolled = persuade(influence.dc(npc), influence.attitude(world, npc_id) == "friendly")
                 if rolled is not None:
