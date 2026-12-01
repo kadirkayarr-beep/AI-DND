@@ -810,9 +810,7 @@ def settle_reply(world: dict[str, Any], npc: dict[str, Any], player_text: Any, r
             # the engine sets the sum from the purse and the attitude; the model's figure only stood for "give".
             # Only a line that asks for coin rolls (`asks_for_pay`); one that only speaks of money rolls nothing.
             import economic_actions
-            import front_proposal
             import influence
-            import living_world
             npc_id = str(npc.get("id"))
             cap = economic_actions.npc_gift_cap(world, npc_id)
             # The cap is a ceiling, not the sum: a smaller sum the player names is what moves.
