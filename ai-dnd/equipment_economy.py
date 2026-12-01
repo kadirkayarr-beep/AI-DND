@@ -11,7 +11,7 @@ from typing import Any, NoReturn
 import purse_question
 import turn_close
 from game_errors import GameInputError
-from weapon_catalog import lookup
+from weapon_catalog import bundle_extra_cp, lookup
 
 # A refused counter trade tells the player in Turkish, as the shop panel does; the engine code stays in the outcome.
 _COUNTER_REFUSALS = {
@@ -742,6 +742,8 @@ def price(item):
     counted = re.match(r"\s*(\d+)\s+", item.get("name")) if isinstance(item.get("name"), str) else None
     if counted and (lookup(item["name"]) or {}).get("weapon_id") == weapon["weapon_id"]:
         value *= int(counted.group(1))
+    extra = bundle_extra_cp(item.get("name"))  # D-253: a bundle ("Kısa Yay & 20 Ok") is worth its parts
+    value += extra if extra is not None else fail("price_source_unavailable")
     if value != value.to_integral_value() or value < 0:
         fail("invalid_catalog_price")
     return int(value)

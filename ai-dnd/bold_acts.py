@@ -1111,7 +1111,7 @@ def _open_room(session, server: dict[str, Any]) -> dict[str, Any]:
         paid_with = f" Uzattığın {tender} bakır bu kartın parası sayılıyor." if tender is not None else ""
         return {**answer, "status": "offered", "offer_id": prepared.offer.offer_id,
                 "line": (f"{who} başıyla merdivenleri gösteriyor. “Gecelik {price} bakır.” "
-                         f"{prepared.public_message}{paid_with}{note}")}
+                         f"{prepared.public_message.replace(f': en çok {price} bakır.', '.')}{paid_with}{note}")}  # D-334: price said once
     if prepared.reason_code == "purse_below_base":
         return {**answer, "status": "clarification", "reason_code": prepared.reason_code,
                 "line": f"{who} kesene bakıp başını sallıyor. “Parası yoksa oda da yok.”{note}"}

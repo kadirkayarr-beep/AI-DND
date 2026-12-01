@@ -109,6 +109,17 @@ def _label_core(text):
     return inner.group(2) if inner and fold(inner.group(1)) in TURKISH_NAMES else bare
 
 
+AMMO_ARROW_CP = 5  # SRD 5.2.1: 20 Arrows cost 1 gp
+
+
+def bundle_extra_cp(name):
+    """D-253: the copper the "&" parts after the weapon of a label like "Kısa Yay & 20 Ok" add; None when a part has no price."""
+    if not isinstance(name, str):
+        return 0
+    counts = [re.fullmatch(r"\s*(\d+)\s+Ok\s*", part) for part in name.split("&")[1:]]
+    return None if None in counts else sum(AMMO_ARROW_CP * int(count.group(1)) for count in counts)
+
+
 def lookup(identity):
     if not isinstance(identity, str):
         return None

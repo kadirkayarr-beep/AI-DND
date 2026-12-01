@@ -893,14 +893,23 @@ class DialoguePart(unittest.TestCase):
         self.assertEqual(game.historical_claim_denial(None, "x"),
                          "Bu kişi omuz silkiyor. “Yanlış kapıyı çalıyorsun, dostum. Ben böyle bir şey söylemedim.”")
 
-    def test_coin_persuasion_answers_as_before(self):  # Plan 4 T5.4f
-        # captured on 893655cc before the move: a Persuasion this turn rolled is reused against the DC, never
-        # rerolled; a roll of another skill gives no coin; no session and no fresh roll is needed for either
-        persuasion = game._coin_persuasion({"action": "skill_check", "skill": "Persuasion", "total": 15})
-        self.assertEqual(persuasion(12, False), {"success": True})
-        self.assertEqual(persuasion(16, False), {"success": False})
-        athletics = game._coin_persuasion({"action": "skill_check", "skill": "Athletics", "total": 19})
-        self.assertIsNone(athletics(12, False))
+    def test_coin_persuasion_answers_as_before(self):  # Plan 4 T5.4f; D-265 (G3.2): a roll the turn made is not reused
+        # rewritten (approval list, may loosen, equally strict): the ask always rolls its own Persuasion at the DC
+        rolls = []
+
+        def check(skill, dc, *args, advantage=False, **kwargs):
+            rolls.append((skill, dc, advantage))
+            return {"skill": skill, "ability": "charisma", "dice": 15, "modifier": 0, "proficiency_bonus": 0,
+                    "expertise": False, "advantage": advantage, "disadvantage": False,
+                    "resolution": {"action_id": "a", "resolution_id": "r"}, "total": 15, "dc": dc, "result": "BAŞARILI"}
+
+        session = MagicMock(spec=game.GameSession, character={"modifiers": {}, "proficient_skills": [], "proficiency_bonus": 2})
+        with patch.object(game, "_session", return_value=session), \
+                patch.object(game, "perform_skill_check", check), \
+                patch.object(game, "_skill_result_category", return_value="success"):
+            for skill in ("Persuasion", "Athletics"):
+                game._coin_persuasion({"action": "skill_check", "skill": skill, "total": 25})(12, False)
+        self.assertEqual(rolls, [("Persuasion", 12, False)] * 2)
 
 
 LORE = tuple(batch_names("lore"))
@@ -1841,13 +1850,13 @@ class TurnFrontPart(unittest.TestCase):
         self.assertEqual(_money_helper_outcome(self, "_sleep_after_walk", 20261432), {
             "cards": [("prepared", "room", "t8_marek", None, "t8-walk")], "purse": 500,
             "narration": "Hana giriyorsun. Marek başıyla merdivenleri gösteriyor. “Gecelik 50 bakır.” Marek için "
-                         "teklif hazır: en çok 50 bakır. Onaylarsan işlem yapılır.",
+                         "teklif hazır. Onaylarsan işlem yapılır.",
             "coin_seen_by": None, "rest_left": "", "all_reads_given": True, "default_unchanged": True})
 
     def test_a_coin_without_a_reading_answers_as_before(self):
         # D-429's two lines (its row: the beer twin, the named non-innkeeper with a bed asked for), each in both flags,
         # three rows as on 26f0b226; the flag-on beer row is the Task 14 outcome (D-429 fix)
-        room = ("Marek başıyla merdivenleri gösteriyor. “Gecelik 50 bakır.” Marek için teklif hazır: en çok 50 bakır. "
+        room = ("Marek başıyla merdivenleri gösteriyor. “Gecelik 50 bakır.” Marek için teklif hazır. "
                 "Onaylarsan işlem yapılır.")
         expected = {
             ("barmene 2 bakır verip bi bira istiyorum", "0"): {
