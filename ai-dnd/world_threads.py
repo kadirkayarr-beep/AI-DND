@@ -1388,7 +1388,7 @@ def parcel_thread(world: dict[str, Any], item_id: Any) -> Thread | None:
 # 'veremem', 'veremiyorum'), or its infinitive with a 'no' after it ('vermek istemiyorum', 'vermeyi düşünmüyorum',
 # 'vermeye niyetim yok', 'vermekten vazgeçtim'). Only the verb's own ending and the words after an infinitive are read,
 # so 'vermek istiyorum', 'rica ederim', 'umarım' and 'getirmişim' refuse nothing.
-_GIVE_ROOT = re.compile(r"(?:getir|gotur|ver|birak|uzat|sun)(\w*)")
+_GIVE_ROOT = re.compile(r"(?:getir|gotur|ver|birak|uzat|sun(?=m|d[iu]|[ua]y|[ua]r|acak))(\w*)")
 # What `_REFUSED_DOING` does not read: the first person past ('getirmedim', 'veremedik'), the soft-g and casual 'will
 # not' ('vermeyeceğim', 'vermeyecem', 'vermiycem', 'vermicem'), the casual present ('vermiyom') and the hearsay past
 # ('vermemişim'). 'Vermedin' is somebody else's not giving.
@@ -1402,6 +1402,19 @@ def _says_no(word: str, table: dict[str, Any]) -> bool:
     """A word after an infinitive that says no: 'istemiyorum', 'düşünmüyorum', 'yok', 'vazgeçtim', 'değilim'."""
     return word not in table["accept"] and (word == "yok" or word.startswith(("vazgec", "degil"))
                                             or bool(_REFUSED_DOING.search(word) or _NOT_GIVEN.search(word)))
+
+
+_ASIDE = {"hic", "pek", "simdilik", "artik", "henuz", "sana", "bana", "ona", "falan", "gibi", "bir"}
+_LEAD = ("hazir", "zorunda", "kabul", "icimden", "niyet")  # 'hazır değilim', 'kabul etmiyorum', 'niyetim yok'
+
+
+def _infinitive_no(after: list[str], table: dict[str, Any]) -> bool:
+    """The words after an infinitive, adverbs skipped: one word ('getirmekte hiç gecikmedim' refuses nothing), three
+    after 'hazır', 'zorunda', 'kabul', 'içimden' or 'niyet'."""
+    after = [word for word in after if word not in _ASIDE]
+    if not after:
+        return False
+    return any((_says_no(word, table) and not word.startswith("gecik")) or word.startswith("gelm") for word in after[:3 if after[0].startswith(_LEAD) else 1])
 
 
 def _giving(tokens: list[str]) -> bool | None:
@@ -1419,8 +1432,7 @@ def _giving(tokens: list[str]) -> bool | None:
         if after[:1] in (["mi"], ["mu"]):
             no = False  # 'getirmedim mi sanıyorsun': asked back, not refused
         elif _INFINITIVE.fullmatch(end):
-            # only the word after the infinitive ('getirmekte hiç gecikmedim' refuses nothing), two for 'niyetim yok'
-            no = any(_says_no(word, table) for word in after[:1 + " ".join(after[:1]).startswith("niyet")])
+            no = _infinitive_no(after, table)
         else:
             no = bool(_REFUSED_DOING.search(end) or _NOT_GIVEN.match(end)) and not (
                 re.search(r"m[ae]m$", end) and after[:1] and after[0].startswith(_NEED))

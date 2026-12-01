@@ -717,6 +717,25 @@ class EnglishAnswers(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertTrue(self.refuses(text))
 
+    def test_a_refusal_after_an_infinitive_is_read_through_adverbs_and_phrases(self):
+        for text in ("takımı vermeye hiç niyetim yok", "takımı vermeyi hiç düşünmüyorum", "takımı vermek hiç istemiyorum",
+                     "takımı vermek pek istemiyorum", "takımı vermeyi şimdilik istemiyorum",
+                     "takımı vermeye hazır değilim", "takımı vermek zorunda değilim", "takımı vermeyi kabul etmiyorum",
+                     "takımı vermek içimden gelmiyor", "takımı sana vermek gibi bir niyetim yok",
+                     "takımı teslim etmeyi kabul etmiyorum", "al takımı görme, vermeye hiç niyetim yok"):
+            with self.subTest(text=text):
+                self.assertTrue(self.refuses(text))
+                self.assertFalse(world_threads.gives_item(text, {"name": "Brenna"}, self.THREAD))
+
+    def test_sun_root_is_the_verb_not_the_pronoun(self):
+        for text in ("şunu bil, bahşiş vermiyorum", "şuna bak, bahşiş vermiyorum"):
+            with self.subTest(text=text):
+                self.assertTrue(self.refuses(text))
+        for word in ("sunu", "suna", "sundan", "sunlar"):
+            self.assertIsNone(world_threads._giving([word]))
+        self.assertTrue(world_threads._giving(["sunmuyorum"]))
+        self.assertFalse(world_threads._giving(["sunuyorum"]))
+
     def test_not_now_is_a_no_even_beside_a_yes(self):
         thread = self.THREAD
         self.assertEqual(world_threads.read_answer("Şimdi değil.", None, thread)["meaning"], "decline")
