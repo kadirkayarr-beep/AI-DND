@@ -6,13 +6,18 @@ No real model is called; rolls are injected. Purse tests need no campaign; roll 
 
 from __future__ import annotations
 
+import unittest
+
 import game
 import front_proposal
 import pocket
 from api.tests import test_d5_money_text as d5
 
 
-class PurseLines(d5.unittest.TestCase):
+__all__ = ("PurseLines", "WonRollLines")  # named so the dead-code scan sees the test classes used
+
+
+class PurseLines(unittest.TestCase):
     def setUp(self):
         self.s = game.create_session(seed=7)
         self.s.world_state["currency"] = {"player": 10}

@@ -514,6 +514,13 @@ def _english_count(words: list[str], at: int) -> float | None:
     return count
 
 
+def _coin_amounts(words: list[str]) -> list[tuple[float | None, int]]:
+    amounts = [(_number_before(words, at), unit) for at, word in enumerate(words)
+               for stem, unit in _COIN_UNITS.items() if word.startswith(stem)]
+    return amounts + [(_english_count(words, at), _EN_COIN_UNITS[word]) for at, word in enumerate(words)
+                      if _english_coin_at(words, at)]
+
+
 def _coin_said(words: list[str], *, every: bool = False) -> int | None:
     """The sum the player's own words name in copper, or None when they name no figure.
 
@@ -521,11 +528,7 @@ def _coin_said(words: list[str], *, every: bool = False) -> int | None:
     add up ('bir altın beş gümüş' is 150). Overpaying is the worse mistake: 'two silver, then two silver more' pays 20.
     `every` (D-287, narration only): each saying counts, so 'beş bakır, beş bakır daha' is 10.
     """
-    amounts = [(_number_before(words, at), unit) for at, word in enumerate(words)
-               for stem, unit in _COIN_UNITS.items() if word.startswith(stem)]
-    amounts += [(_english_count(words, at), _EN_COIN_UNITS[word]) for at, word in enumerate(words)
-                if _english_coin_at(words, at)]
-    named = [(count, unit) for count, unit in amounts if count]
+    named = [(count, unit) for count, unit in _coin_amounts(words) if count]
     named = named if every else set(named)
     return int(sum(count * unit for count, unit in named)) if named else None
 

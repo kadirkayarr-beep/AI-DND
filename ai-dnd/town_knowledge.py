@@ -651,7 +651,7 @@ def _hands_money(sentence: str, table: dict[str, frozenset[str]]) -> bool:
     if not words:
         return False
     if set(words) & table["hands_any"] or any(word.startswith(tuple(table["units"])) and after in _YOURS
-                                                for word, after in zip(words, words[1:])):
+                                                for word, after in zip(words, words[1:], strict=False)):
         return True
     # D-291: a later clause that opens with a handing word ('Hayır demem, al şu parayı') is read on its own.
     clauses = [world_threads._folded(piece).split() for piece in re.split(r"[,;]", sentence)[1:]]
@@ -696,6 +696,19 @@ def _without_other_sum(text: Any, moved: int) -> Any:
             return said_metal and _hands_money(sentence, table)
         return said != moved and _hands_money(sentence, table)
     return " ".join(part for part in _SENTENCE_END.split(text.strip()) if not other(part))
+
+
+def _asked_cp(player_text: Any, cap: int) -> int:
+    """The sum a coin ask moves: the cap, or the smaller sum the line names.
+
+    D-268: a sum under one copper ('yarım bakır') asks for the smallest coin. D-289: '0 bakır' asks for nothing."""
+    import front_proposal
+    words = living_world.normalize_text(str(player_text or "")).split()
+    if any(word.startswith(tuple(front_proposal._COIN_UNITS)) and front_proposal._number_before(words, at) == 0
+           for at, word in enumerate(words)):
+        return 0
+    asked = front_proposal._coin_said(words)
+    return min(max(asked, 1), cap) if type(asked) is int else cap
 
 
 def money_backed_by(world: dict[str, Any], npc: Any) -> set[int]:
@@ -803,14 +816,7 @@ def settle_reply(world: dict[str, Any], npc: dict[str, Any], player_text: Any, r
             npc_id = str(npc.get("id"))
             cap = economic_actions.npc_gift_cap(world, npc_id)
             # The cap is a ceiling, not the sum: a smaller sum the player names is what moves.
-            asked = front_proposal._coin_said(living_world.normalize_text(str(player_text or "")).split())
-            # D-268: a sum under one copper ('yarım bakır') asks for the smallest coin, never the whole cap.
-            amount = min(max(asked, 1), cap) if type(asked) is int else cap
-            # D-289: '0 bakır' asks for nothing; the cap is no answer to it.
-            words = living_world.normalize_text(str(player_text or "")).split()
-            if any(word.startswith(tuple(front_proposal._COIN_UNITS)) and front_proposal._number_before(words, at) == 0
-                   for at, word in enumerate(words)):
-                amount = 0
+            amount = _asked_cp(player_text, cap)
             if persuade is not None and influence.coin_willingness(world, npc_id, cap) == "hesitant":
                 rolled = persuade(influence.dc(npc), influence.attitude(world, npc_id) == "friendly")
                 if rolled is not None:
