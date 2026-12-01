@@ -216,3 +216,4 @@ Module set (286 modules): global set + every api/tests module that names a touch
   - off: RESULT tests 558 skipped 2 failing_ids 0 PAR_EXIT=0 (20261125T221648-t3f1-off)
   - fon (gate_boot first): RESULT tests 558 skipped 2 failing_ids 0 PAR_EXIT=0 (20261125T221900-t3f1-fon)
 - Quality gate against origin/main: ruff=0 ruffshrink=0 names=0 size=0 vulture=0.
+Ruling (controller): re-review of d46d268a skipped — one-condition red-green fix in log_fallback, not money/save/Undo, logging level only; the end-of-plan branch review covers it — cost if wrong: a wrong log level only.
