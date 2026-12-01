@@ -97,7 +97,7 @@ class FailedReading(unittest.IsolatedAsyncioTestCase):
         # D-406: a non-outage error is a failed reading (label fallback:failed:<kind>), not an unusable one.
         await self.begin()
         self.offer()
-        setattr(self.client, "fails", RuntimeError("no outage"))
+        self.client.__dict__["fails"] = RuntimeError("no outage")
         await self.line("tamam, yaparım")
         self.assertEqual(self.status(), "accepted")
         self.assertEqual(self.routes()[-1]["route"], "fallback:failed:offer_answer")
