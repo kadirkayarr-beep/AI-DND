@@ -1392,7 +1392,7 @@ _GIVE_ROOT = re.compile(r"(?:getir|gotur|ver|birak|uzat|sun)(\w*)")
 # What `_REFUSED_DOING` does not read: the first person past ('getirmedim', 'veremedik'), the soft-g and casual 'will
 # not' ('vermeyeceğim', 'vermeyecem', 'vermiycem', 'vermicem'), the casual present ('vermiyom') and the hearsay past
 # ('vermemişim'). 'Vermedin' is somebody else's not giving.
-_NOT_GIVEN = re.compile(r"[ae]?m(?:[ae]d[iu][mk]|[ae]y[ae]ce[gk]|(?:[ae]y[ae]|[iu]y[ae]?|[iu])c[ae]|[iu]yo|[ae]m[iu]s[iu][mz])")
+_NOT_GIVEN = re.compile(r"[ae]?m(?:[ae]den|[ae]d[iu][mk]|[ae]y[ae]ce[gk]|(?:[ae]y[ae]|[iu]y[ae]?|[iu])c[ae]|[iu]yo|[ae]m[iu]s[iu][mz])")
 _INFINITIVE = re.compile(r"m[ae](?:k\w*|y[iuea])")
 _NEED = ("gerek", "lazim", "sart")  # 'vermem gereken': the one I am to give, no 'I won't'
 _TALK = ("laf", "soz", "konu", "muhabbet")  # 'lafı uzatmıyorum' holds out no hand
@@ -1419,10 +1419,10 @@ def _giving(tokens: list[str]) -> bool | None:
         if after[:1] in (["mi"], ["mu"]):
             no = False  # 'getirmedim mi sanıyorsun': asked back, not refused
         elif _INFINITIVE.fullmatch(end):
-            no = bool(after) and (_says_no(after[0], table) or (after[0].startswith("niyet") and any(
-                _says_no(word, table) for word in after[1:2])))  # only the word after the infinitive: 'getirmekte hiç gecikmedim' refuses nothing
+            # only the word after the infinitive ('getirmekte hiç gecikmedim' refuses nothing), two for 'niyetim yok'
+            no = any(_says_no(word, table) for word in after[:1 + " ".join(after[:1]).startswith("niyet")])
         else:
-            no = bool(_REFUSED_DOING.search(end) or _NOT_GIVEN.match(end) or end.startswith("meden")) and not (
+            no = bool(_REFUSED_DOING.search(end) or _NOT_GIVEN.match(end)) and not (
                 re.search(r"m[ae]m$", end) and after[:1] and after[0].startswith(_NEED))
         found = found or no
     return found
