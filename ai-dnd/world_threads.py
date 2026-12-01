@@ -1434,6 +1434,11 @@ def hand_over_clauses(text: Any) -> list[tuple[str, bool | None]]:
     return [(" ".join(tokens), _giving(tokens)) for tokens, _, _ in _clauses(line)] if line else []
 
 
+def _bare_no(text: Any, clauses: list[tuple[str, bool | None]]) -> bool:
+    """No clause speaks of a hand-over and the whole line reads as a plain no."""
+    return bool(clauses) and all(no is None for _, no in clauses) and read_answer(text)["meaning"] == "decline"
+
+
 def refuses_hand_over(text: Any, names_a_parcel: Any) -> bool:
     """D-276: a clause of the line takes the hand-over back, read over the whole line. Only a 'not' on coin alone (the
     clause speaks of money or pay and `names_a_parcel` finds no parcel in it) beside a clause that hands over plainly
@@ -1441,7 +1446,7 @@ def refuses_hand_over(text: Any, names_a_parcel: Any) -> bool:
     import front_proposal
     clauses = hand_over_clauses(text)
     refused = [clause for clause, no in clauses if no]
-    if clauses and all(no is None for _, no in clauses) and read_answer(text)["meaning"] == "decline":
+    if _bare_no(text, clauses):
         return True  # D-284: a bare 'hayır' hands nothing over
     return bool(refused) and not (any(no is False for _, no in clauses) and all(
         (front_proposal.says_money(clause) or speaks_of_pay(clause)) and not names_a_parcel(clause)
