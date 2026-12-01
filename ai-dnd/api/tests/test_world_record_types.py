@@ -82,7 +82,7 @@ class ThreadKeysUsedByCallers(unittest.TestCase):
 
     FILES = ("adventure/dialogue_jobs.py", "pocket.py", "quest_log.py", "town_knowledge.py", "world_happenings.py",
              "world_reactions.py", "world_threads.py")
-    USE = re.compile(r"\b(?:thread|trouble|errand)(?:\.get\(|\[)[\"'](\w+)[\"']")
+    USE = re.compile(r"\bbw*(?:thread|trouble|errand|job)w*(?:\.get\(|\[)[\"'](\w+)[\"']")
 
     def test_every_thread_key_the_callers_touch_is_declared(self):
         root = Path(__file__).resolve().parents[2]
