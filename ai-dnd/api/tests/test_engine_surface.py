@@ -155,6 +155,8 @@ class SurfaceTests(unittest.TestCase):
         if inspect.isfunction(own):
             if getattr(game, "_narrative_context_adapter_installed", False) and name in ADAPTER_ORIGINALS:
                 # D-349: api.main wraps three engine names; the wrapper's captured original gets the same checks
+                # D-454: only the real api.narrative_director wrapper counts, not any closure with that nonlocal
+                self.assertTrue(seen.__qualname__.startswith("install_narrative_context_adapter.<locals>."), name)
                 seen = inspect.getclosurevars(seen).nonlocals[ADAPTER_ORIGINALS[name]]
             self.assertIs(seen.__wrapped__, own, name)
             self.assertTrue(seen._session_bound, name)
@@ -192,7 +194,7 @@ class SurfaceTests(unittest.TestCase):
     def test_the_identity_check_sees_through_the_narrative_adapter(self):
         # D-349: the adapter's wrapper has no __wrapped__; the original it captured passes the same check
         part = self._narration_part()
-        engine = self._adapted_engine(vars(part))
+        engine = self._adapted_engine({name: vars(part)[name] for name in ADAPTER_ORIGINALS})
         with mock.patch.object(game, "_narrative_context_adapter_installed", True, create=True):
             for name in ADAPTER_ORIGINALS:
                 with self.subTest(name=name):
@@ -210,6 +212,20 @@ class SurfaceTests(unittest.TestCase):
                 with self.subTest(name=name):
                     with self.assertRaises(AssertionError):
                         self._assert_part_object(part, name, getattr(engine, name))
+
+    def test_the_identity_check_refuses_a_foreign_closure_with_the_adapter_nonlocal(self):
+        # D-454 (b): a closure that merely holds original_ask is not the narrative adapter's wrapper
+        part = self._narration_part()
+        engine = self._adapted_engine({name: vars(part)[name] for name in ADAPTER_ORIGINALS})
+        original_ask = inspect.getclosurevars(engine.ask_dungeon_master).nonlocals["original_ask"]
+
+        def foreign(*args, **kwargs):
+            return original_ask(*args, **kwargs)
+
+        with mock.patch.object(game, "_narrative_context_adapter_installed", True, create=True):
+            self._assert_part_object(part, "ask_dungeon_master", engine.ask_dungeon_master)
+            with self.assertRaises(AssertionError):
+                self._assert_part_object(part, "ask_dungeon_master", foreign)
 
     def test_t3_batches_are_movable(self):
         # Plan 2 T3 batches (Tasks 9-14) against game.py before each move; a moved batch is checked by its re-exports

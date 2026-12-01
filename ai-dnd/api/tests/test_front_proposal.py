@@ -56,7 +56,10 @@ class FrontClient(speech.ScriptedNpcSpeechClient):
                                                   ensure_ascii=False)}}
 
 
-class FrontTable(unittest.IsolatedAsyncioTestCase):
+class FrontTableBase(unittest.IsolatedAsyncioTestCase):
+    """D-388: the shared setup and helpers only; classes that reuse the table derive from this, so FrontTable's own
+    tests run once, not once per derived class."""
+
     asyncSetUp = speech.ExperimentalNpcDialogueTests.asyncSetUp
     asyncTearDown = speech.ExperimentalNpcDialogueTests.asyncTearDown
     campaign_with_npc = speech.ExperimentalNpcDialogueTests.campaign_with_npc
@@ -93,6 +96,8 @@ class FrontTable(unittest.IsolatedAsyncioTestCase):
                     if isinstance(value, dict) and value.get("parent_location_id") == self.world["location"]
                     and living_world.scene_kind(self.world, key) == "tavern")
 
+
+class FrontTable(FrontTableBase):
     async def test_a_person_the_model_picked_from_the_list_answers(self):
         await self.begin()
         self.client.front = {"kind": "speak_to", "person_id": self.npc["id"]}
