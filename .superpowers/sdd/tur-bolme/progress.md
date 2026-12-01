@@ -323,3 +323,6 @@ Task 13 fix round 2
 - Ruling: T10 last-round 'important' (money modules not in the fon/off targeted run, regex double prefix) is closed by the T13 full suites tb13-gate-off2 / tb13-gate-fon at d065e8b6 (11289 tests, failing_ids 0, both flags; full suite includes all money_tests.txt modules); commits after d065e8b6 are docs/ledger/preamble only — if wrong: a money regression from T10 is unseen (low: full suite ran).
 - Ruling: stage 2 commits push to the same branch, updating PR #151 (stacked on #149) instead of a new PR — one stack, one play — if wrong: one bigger PR to read.
 - Stage 2 workflow: 37 agents, 3.84M subagent tokens, 4.4 h wall. Stage 1+2 total about 8.3M tokens (estimate 7.5M).
+
+- 2026-11-24: oynayış yapıldı (Kadir, 10/15 geçti; 6 sorun turn-split gerilemesi değil, Opus doğruladı). #149 birleşti (5c812859). #151 main tabanına taşındı, main birleştirildi, kalite kapısı düzeltmesi b4bc24da.
+- Ruling: game.py yeniden dışa aktarımlara noqa F401 (silmek yerine) — testler/yamalar game.<ad> kullanıyor olabilir, #149 ile aynı yol — yanlışsa maliyet: ölü ad listesi D-517/D-531 sonrası temizlenir.
