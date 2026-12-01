@@ -390,11 +390,16 @@ def _says_it(text: str, stem: str) -> bool:
     return any(word.startswith(stem) for word in living_world.normalize_text(text).split())
 
 
+def without_sentences(text: str, drops: Any) -> str:
+    """The sentences `drops` says yes to leave the text; a paragraph break beside them stays (D-330)."""
+    return _joined([(gap, sentence, not drops(sentence)) for gap, sentence in _sentences_with_gaps(text)])
+
+
 def without_said(text: Any, stem: str) -> Any:
     """Repair: the sentences that name a thing nobody moved leave the line."""
     if not isinstance(text, str) or not text.strip() or not stem:
         return text
-    return " ".join(part for part in re.split(r"(?<=[.!?…])\s+", text.strip()) if not _says_it(part, stem))
+    return without_sentences(text, lambda part: _says_it(part, stem))
 
 
 def _named_in_bag(world: dict[str, Any], stem: str) -> bool:
