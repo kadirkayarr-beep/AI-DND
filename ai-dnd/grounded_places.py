@@ -268,13 +268,17 @@ def short_name_scores(world: dict[str, Any], cands: list[dict[str, Any]],
                 for name in cand["names"] if name != cand.get("resident"))}
 
 
+def _walks_out_of_town(step: dict[str, Any]) -> bool:
+    words = step["tokens"]
+    return step["verb"] == "go" and any(a.startswith(("sehr", "sehir", "kasaba")) and b.startswith("disi")
+                                        for a, b in zip(words, words[1:], strict=False))
+
+
 def robbed_on_the_way_out(steps: list[dict[str, Any]]) -> str | None:
     """The question when one line walks out of town and robs a townsman's place: is he in town? (D-381, S33 b)."""
     import tr_case
-    out = any(s["verb"] == "go" and any(a.startswith(("sehr", "sehir", "kasaba")) and b.startswith("disi")
-                                        for a, b in zip(s["tokens"], s["tokens"][1:])) for s in steps)
     robbed = next((s["target"] for s in steps if s["verb"] == "rob" and (s["target"] or {}).get("kind") == "place"), None)
-    if not (out and robbed):
+    if robbed is None or not any(_walks_out_of_town(s) for s in steps):
         return None
     return (f"{tr_case.upper_first(robbed.get('resident') or robbed['label'])} kasabada mı? Şehrin dışına gidiyorum "
             "diyorsun; onu mu arıyorsun, yoksa şehirden mi çıkıyorsun?")

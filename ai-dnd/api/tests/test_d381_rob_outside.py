@@ -16,9 +16,10 @@ LINE = "Şehrin dışına gidiyorum ve Zivanel'i soyuyorum."
 PARAGRAPHS = "Kesene bakıyorsun. Bir şey yok.\n\nKapıya yürüyorsun. Dışarısı soğuk."
 
 
-class RobOutside(unittest.IsolatedAsyncioTestCase):
+class TestRobOutside(unittest.IsolatedAsyncioTestCase):
     # The failed-reading table's helpers only: its own tests are not run again here.
     world: Any
+    session: Any
     asyncSetUp = failed.FailedReading.asyncSetUp
     asyncTearDown = failed.FailedReading.asyncTearDown
     campaign_with_npc = failed.FailedReading.campaign_with_npc
