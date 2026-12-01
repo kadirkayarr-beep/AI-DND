@@ -576,7 +576,7 @@ def _time_outcome(world, thread, now, seed):
     if _dead(owner_of(world, thread)) or _dead(recipient_of(world, thread)) or _route_lost(world, thread):
         return "expired", now
     until = thread.get("work_until")
-    if thread.get("type") in WORKED and now > until and thread.get("days_worked", 0) < (thread["terms"].get("work_days") or 0):
+    if thread.get("type") in WORKED and now > until and (thread.get("days_worked") or 0) < (thread["terms"].get("work_days") or 0):
         return "failed", until
     return None
 
@@ -822,6 +822,8 @@ def _read_clause(tokens, asked, table, names, item_stems):
         return "terms"
     if phrase in table["unclear"] or (set(body) & _REPORTED):
         return "unclear"
+    if phrase in _NOT_NOW:
+        return "decline"  # D-293: 'şimdi değil' is a no, whatever follows it
     listed = any(phrase in table[meaning] for meaning in _DECISIONS)  # 'of course' is no 'olursa'
     if not listed and any(word.endswith(_CONDITIONAL_ENDS) for word in body):
         return "unclear"
@@ -1019,6 +1021,7 @@ def holds_a_yes(text: Any, npc: Any, thread: Thread, *, firm: bool = False) -> b
                for kind, (tokens, _, _) in zip(read, clauses))
 
 
+_NOT_NOW = frozenset({"simdi degil", "henuz degil", "daha degil"})
 _FINITE_ENDS = ("yorum", "yoruz", "dum", "dim", "tum", "tim", "rim", "yim", "lim", "cagim", "cegim", "cam", "cem")
 _NOT_A_YES = frozenset({"degil", "sanma", "yalan", "diye", "asla", "hayir", "yok"})  # a no, a lie or a pretence beside it
 
@@ -1068,7 +1071,7 @@ def says_yes_in_a_longer_line(text: Any, npc: Any, thread: Thread) -> bool:
     return not any(word.endswith(_FINITE_ENDS) and word not in allowed for word in rest)
 
 
-_REFUSED_DOING = re.compile(r"(?:m[aeiu]yor|mam$|mem$|mayacag|meyecek|meyecen|mayacan|amam$|emem$)")
+_REFUSED_DOING = re.compile(r"(?:m[aeiu]yor|m[ae]yiz|mam$|mem$|mayacag|meyecek|meyecen|mayacan|amam$|emem$)")
 
 
 def goes_to_the_work(text: Any, thread: Thread) -> bool:
@@ -1166,8 +1169,9 @@ def answers_the_offer(world: dict[str, Any], thread: Thread, npc: Any) -> bool:
     line = thread.get("offer_line")
     said = thread.get("offer_line_turn", thread.get("offered_turn"))
     turn = (world.get("flags") or {}).get("turn_index", 0)
-    return (bool(last and line and last.get("npc") == line) and type(said) is int and said >= turn
-            and not _asks_something_else(line, thread, answer_table()))
+    if not (last and line and last.get("npc") == line):
+        return False
+    return type(said) is int and said >= turn and not _asks_something_else(line, thread, answer_table())
 
 
 def _last_line_is_the_job(world: dict[str, Any], thread: Thread, npc: Any) -> bool:
@@ -1386,13 +1390,13 @@ def parcel_thread(world: dict[str, Any], item_id: Any) -> Thread | None:
 # 'veremem', 'veremiyorum'), or its infinitive with a 'no' after it ('vermek istemiyorum', 'vermeyi düşünmüyorum',
 # 'vermeye niyetim yok', 'vermekten vazgeçtim'). Only the verb's own ending and the words after an infinitive are read,
 # so 'vermek istiyorum', 'rica ederim', 'umarım' and 'getirmişim' refuse nothing.
-_GIVE_ROOT = re.compile(r"(?:getir|ver|birak|uzat)(\w*)")
+_GIVE_ROOT = re.compile(r"(?:getir|gotur|ver|birak|uzat|sun)(\w*)")
 # What `_REFUSED_DOING` does not read: the first person past ('getirmedim', 'veremedik'), the soft-g and casual 'will
 # not' ('vermeyeceğim', 'vermeyecem', 'vermiycem', 'vermicem'), the casual present ('vermiyom') and the hearsay past
 # ('vermemişim'). 'Vermedin' is somebody else's not giving.
 _NOT_GIVEN = re.compile(r"[ae]?m(?:[ae]d[iu][mk]|[ae]y[ae]ce[gk]|(?:[ae]y[ae]|[iu]y[ae]?|[iu])c[ae]|[iu]yo|[ae]m[iu]s[iu][mz])")
 _INFINITIVE = re.compile(r"m[ae](?:k\w*|y[iuea])")
-_NEED = ("gerek", "lazim", "icin", "sart")  # 'vermem gereken': the one I am to give, no 'I won't'
+_NEED = ("gerek", "lazim", "sart")  # 'vermem gereken': the one I am to give, no 'I won't'
 _TALK = ("laf", "soz", "konu", "muhabbet")  # 'lafı uzatmıyorum' holds out no hand
 
 
@@ -1417,9 +1421,10 @@ def _giving(tokens: list[str]) -> bool | None:
         if after[:1] in (["mi"], ["mu"]):
             no = False  # 'getirmedim mi sanıyorsun': asked back, not refused
         elif _INFINITIVE.fullmatch(end):
-            no = any(_says_no(word, table) for word in after)
+            no = bool(after) and (_says_no(after[0], table) or (after[0].startswith("niyet") and any(
+                _says_no(word, table) for word in after[1:2])))  # only the word after the infinitive: 'getirmekte hiç gecikmedim' refuses nothing
         else:
-            no = bool(_REFUSED_DOING.search(end) or _NOT_GIVEN.match(end)) and not (
+            no = bool(_REFUSED_DOING.search(end) or _NOT_GIVEN.match(end) or end.startswith("meden")) and not (
                 re.search(r"m[ae]m$", end) and after[:1] and after[0].startswith(_NEED))
         found = found or no
     return found
@@ -1438,6 +1443,8 @@ def refuses_hand_over(text: Any, names_a_parcel: Any) -> bool:
     import front_proposal
     clauses = hand_over_clauses(text)
     refused = [clause for clause, no in clauses if no]
+    if clauses and all(no is None for _, no in clauses) and read_answer(text)["meaning"] == "decline":
+        return True  # D-284: a bare 'hayır' hands nothing over
     return bool(refused) and not (any(no is False for _, no in clauses) and all(
         (front_proposal.says_money(clause) or speaks_of_pay(clause)) and not names_a_parcel(clause)
         for clause in refused))
@@ -1706,7 +1713,7 @@ def _day_wage(thread: Thread, *, worked: int | None = None) -> int:
     if pay_basis(thread) == "daily":
         return pay
     if worked is None:
-        worked = thread.get("days_worked", 0)  # already includes today
+        worked = thread.get("days_worked") or 0  # already includes today
     return pay - (pay // days) * (days - 1) if worked >= days else pay // days
 
 
@@ -1728,7 +1735,7 @@ def _credit_day(world: dict[str, Any], thread: Thread, day: int) -> tuple[int, b
     entitlement ledger, and only a new payment (or a day with no pay) moves the counters: a day already paid is
     neither counted nor paid again, and does not close the job early.
     """
-    worked = thread.get("days_worked", 0) + 1
+    worked = (thread.get("days_worked") or 0) + 1
     amount = _day_wage(thread, worked=worked)
     if amount:
         paid = _pay_wage(world, thread, amount, day)
@@ -1738,7 +1745,7 @@ def _credit_day(world: dict[str, Any], thread: Thread, day: int) -> tuple[int, b
     thread["last_paid_day_index"] = day
     thread["shift_seconds"] = 0
     if amount:
-        thread["paid_cp"] = thread.get("paid_cp", 0) + amount
+        thread["paid_cp"] = (thread.get("paid_cp") or 0) + amount
         note_event(world, thread, "paid", f"{amount} bakır ödendi", npc=owner_of(world, thread))
     if thread["days_worked"] < (thread["terms"].get("work_days") or 1):
         return amount, False
@@ -1779,9 +1786,10 @@ def wage_due(world: dict[str, Any], thread: Thread) -> tuple[int, str | None]:
     if thread.get("last_paid_day_index") == _today(world):
         return 0, "paid_today"
     turn = int((world.get("flags") or {}).get("turn_index", 0) or 0)
-    if turn - thread.get("accepted_turn", turn) < 2 and _now(world) - (thread.get("accepted_at") or 0) < HOUR:
+    taken = thread.get("accepted_turn")
+    if turn - (turn if taken is None else taken) < 2 and _now(world) - (thread.get("accepted_at") or 0) < HOUR:
         return 0, "not_yet"
-    return _day_wage({**thread, "days_worked": thread.get("days_worked", 0) + 1}), None
+    return _day_wage({**thread, "days_worked": (thread.get("days_worked") or 0) + 1}), None
 
 
 def pay_day(world: dict[str, Any], thread: Thread) -> tuple[int, bool]:
@@ -1822,7 +1830,7 @@ def spoken_recipient(world: dict[str, Any], thread: Thread) -> str:
 def _shift_text(world, thread, *parts, short=False, worked=0):
     import bound_text
     lines = ([job_lines("text", "shift_some")] if short else job_lines("shift")) or []
-    day = thread.get("days_worked", 0)
+    day = (thread.get("days_worked") or 0)
     seed = living_world._campaign_seed(world)
     place = world.get("locations", {}).get(thread.get("place_id")) or {}
     first = bound_text.work_line(world, thread, worked, day) or (
@@ -1838,7 +1846,7 @@ def _shift_plan(world: dict[str, Any], thread: Thread, text: Any, hours: int) ->
     except ValueError:
         wanted = 0
     if wanted >= DAY:
-        left = (thread["terms"].get("work_days") or 1) - thread.get("days_worked", 0)
+        left = (thread["terms"].get("work_days") or 1) - (thread.get("days_worked") or 0)
         return [hours * HOUR] * max(1, min(wanted // DAY, left)), False, True
     until = campaign_time.until_named_hour(world, _folded(text))
     if until is not None and until < DAY / 2:

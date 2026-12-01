@@ -693,3 +693,43 @@ class EnglishAnswers(unittest.TestCase):
                 self.assertTrue(world_threads._bare_answer(tokens, table, frozenset()))
         self.assertFalse(world_threads._bare_answer(["of", "course"], table, frozenset()))
         self.assertFalse(world_threads._bare_answer(["tabii"], table, frozenset()))
+
+
+class B1HandOverReading(unittest.TestCase):
+    """D-284 / D-293 / D-596: hand-over refusals, 'not now', and a hand-edited record with None counters."""
+    THREAD = {"thread_id": "t", "type": "errand", "item_noun": "takım", "quest_id": "q"}
+
+    def refuses(self, text):
+        return world_threads.refuses_hand_over(text, lambda clause: "takim" in clause)
+
+    def test_said_in_the_negative_hands_nothing_over(self):
+        for text in ("takımı götürmedim", "takımı sunmuyorum", "takımı veremeyiz", "takımı vermeyiz", "hayır",
+                     "henüz değil", "daha değil", "takımı vermem için önce paramı görmem lazım",
+                     "takımı vermeden önce paramı isterim"):
+            with self.subTest(text=text):
+                self.assertTrue(self.refuses(text))
+                self.assertFalse(world_threads.gives_item(text, {"name": "Brenna"}, self.THREAD))
+
+    def test_an_infinitive_reads_only_the_word_after_it(self):
+        for text in ("takımı getirmek hiç kolay değildi, al", "vermekten başka çarem yok, al",
+                     "getirmekte hiç gecikmedim, işte"):
+            with self.subTest(text=text):
+                self.assertFalse(self.refuses(text))
+        for text in ("takımı vermek istemiyorum", "takımı vermeye niyetim yok", "takımı vermekten vazgeçtim"):
+            with self.subTest(text=text):
+                self.assertTrue(self.refuses(text))
+
+    def test_not_now_is_a_no_even_beside_a_yes(self):
+        thread = self.THREAD
+        self.assertEqual(world_threads.read_answer("Şimdi değil.", None, thread)["meaning"], "decline")
+        for text in ("Şimdi değil, kabul ederim", "şimdi değil, olur"):
+            with self.subTest(text=text):
+                self.assertFalse(world_threads.holds_a_yes(text, None, thread))
+                self.assertFalse(world_threads.holds_a_yes(text, None, thread, firm=True))
+
+    def test_a_none_counter_in_an_open_record_does_not_break_the_work_day(self):
+        world = city()
+        thread = {"status": "accepted", "type": "hiring", "terms": {"pay": 6, "work_days": 2, "pay_basis": "total"},
+                  "days_worked": None, "paid_cp": None, "accepted_turn": None, "accepted_at": None}
+        self.assertEqual(world_threads._day_wage(thread), 3)
+        self.assertEqual(world_threads.wage_due(world, thread), (0, "not_yet"))
