@@ -316,7 +316,7 @@ def _tells_the_purse(words: list[str]) -> bool:
 # 'kesenin içine', 'your purse'), coin named, and a verb of coin moving, all in one sentence. 'Kesene bakıyorsun' (no
 # coin) and 'bakır fenerli bir adam giriyor' (no purse) are story. Verb forms are spelled out where a bare stem is
 # another word: 'dokuz' (nine), 'düşün' (think), 'düşman', 'akşam', 'alın'.
-_PURSE_WAY = re.compile(r"\b(?:kesen(?:iz)?(?:e|den)|kesen(?:iz)?in (?:ic|dis|alt)\w*|your (?:coin )?(?:purse|pouch))\b")
+_PURSE_WAY = re.compile(r"\b(?:kesen(?:iz)?(?:e|den)|kesen(?:iz)?in (?:ic\w*|dis\w*|altindan)|your (?:coin )?(?:purse|pouch))\b")
 # 'altına/altında/altından' is 'under it' ('masanın altına düşüyor'), not gold. 'ekle' narrows to 'ekli-' ('ekliyor'),
 # 'öde' to 'ödü-' ('ödüyor'); 'at', 'al' and 'dol' are spelled out ('at' a horse, 'alın', 'dolu' full).
 _COIN_WORD = re.compile(r"\b(?:bakir|gumus|altin|sikke|para|akce|copper|silver|gold|coins?)\w*")

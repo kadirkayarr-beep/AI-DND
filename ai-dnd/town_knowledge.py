@@ -650,15 +650,24 @@ def _hands_money(sentence: str, table: dict[str, frozenset[str]]) -> bool:
     words = world_threads._folded(sentence).split()
     if not words:
         return False
-    if set(words) & table["hands_any"] or any(word.startswith(tuple(table["units"])) and after in _YOURS
-                                                for word, after in zip(words, words[1:], strict=False)):
+    if set(words) & table["hands_any"]:
         return True
-    # D-291: a later clause that opens with a handing word ('Hayır demem, al şu parayı') is read on its own.
-    clauses = [world_threads._folded(piece).split() for piece in re.split(r"[,;]", sentence)[1:]]
-    return any(_opens_a_handing(piece, table) for piece in [words, *clauses] if piece)
+    # D-291: a later clause that opens with a handing word is read on its own, and only when it names money itself.
+    clauses = [world_threads._folded(piece).split() for piece in re.split(r"[,;]", sentence)]
+    if any(_yours(piece, table) for piece in clauses):
+        return True
+    return _opens_a_handing(words, table) or any(_opens_a_handing(piece, table, later=True) for piece in clauses[1:] if piece)
 
 
-def _opens_a_handing(words: list[str], table: dict[str, frozenset[str]]) -> bool:
+def _yours(words: list[str], table: dict[str, frozenset[str]]) -> bool:
+    """D-289: 'Yirmi altın senin.' (a figure, a unit, then 'senin' closing the clause, 'olsun' allowed)."""
+    import front_proposal
+    return any(word.startswith(tuple(table["units"])) and front_proposal._number_before(words, at) is not None
+               and words[at + 1:at + 2] and words[at + 1] in _YOURS and words[at + 2:] in ([], ["olsun"])
+               for at, word in enumerate(words))
+
+
+def _opens_a_handing(words: list[str], table: dict[str, frozenset[str]], later: bool = False) -> bool:
     if words[0] not in table["hands_first"] | _EN_OPENERS:
         return False
     import front_proposal
@@ -666,7 +675,7 @@ def _opens_a_handing(words: list[str], table: dict[str, frozenset[str]]) -> bool
         return True  # a sum named is never let through, whatever else the sentence says
     if _names_coin(words, table) or any(word.startswith("kese") or word in _EN_METALS for word in words):
         return True
-    return all(word in _HANDING_REST for word in words[1:])
+    return not later and words[0] not in _EN_OPENERS and all(word in _HANDING_REST for word in words[1:])
 
 
 def _without_handing(text: Any) -> Any:

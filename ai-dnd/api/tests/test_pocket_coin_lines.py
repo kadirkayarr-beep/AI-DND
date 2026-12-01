@@ -32,7 +32,7 @@ class PurseLines(unittest.TestCase):
 
     def test_denied_or_unrelated_stays(self):
         self.check(("Kesene 5 bakır bırakmıyor.", "Masanın altından on bakır çıkıyor.",
-                    "Kesene gümüş yüzüklü bir el bakıyor."), False)
+                    "Kesene gümüş yüzüklü bir el bakıyor.", "Kesenin altını yokluyorsun, sonra gidiyorsun."), False)
 
 
 class WonRollLines(d5.LostRoll):
@@ -55,6 +55,14 @@ class WonRollLines(d5.LostRoll):
         self.assertEqual(self.spoken("Hayır demem, al şu parayı."), "Hmm. Yolun açık olsun.")
         self.setUp()
         self.assertEqual(self.spoken("Hayır demem, ama yolun açık olsun."), "Hmm. Hayır demem, ama yolun açık olsun. Yolun açık olsun.")
+
+    def test_later_clause_and_yours_edges_stay(self):  # D-291 / D-289 review: price talk, refusals, place talk
+        for line in ("Ekmek iki bakır, buyur.", "Yok, işte.", "Bu altın senin değil.", "Tezgahın altında senin için bir şey yok.",
+                     "Here.", "On altın senin neyine?"):
+            for success in (False, True):
+                with self.subTest(line=line, success=success):
+                    self.setUp()
+                    self.assertEqual(self.spoken(line, success=success), f"Hmm. {line} Yolun açık olsun.")
 
     def test_one_and_a_half_copper_is_one_and_zero_moves_nothing(self):  # D-289 requested sums
         self.assertEqual(front_proposal._coin_said(["bir", "bucuk", "bakir"]), 1)
