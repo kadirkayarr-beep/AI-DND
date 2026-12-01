@@ -93,6 +93,15 @@ class FailedReading(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.status(), "accepted")
         self.assertEqual(self.routes()[-1]["route"], "front:offer_answer")
 
+    async def test_a_reading_that_raises_still_takes_a_plain_yes_to_an_open_offer(self):
+        # D-406: a non-outage error is a failed reading (label fallback:failed:<kind>), not an unusable one.
+        await self.begin()
+        self.offer()
+        self.client.fails = RuntimeError("no outage")
+        await self.line("tamam, yaparım")
+        self.assertEqual(self.status(), "accepted")
+        self.assertEqual(self.routes()[-1]["route"], "fallback:failed:offer_answer")
+
     async def test_a_cut_reading_still_takes_a_plain_yes_to_an_open_offer(self):
         await self.begin()
         self.offer()

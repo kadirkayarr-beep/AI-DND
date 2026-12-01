@@ -332,6 +332,16 @@ class ActionEconomyTests(unittest.TestCase):
                 step(self.s, {"kind": "ready", "trigger": trigger, "response": response})
             self.assertEqual(self.s.world_state, before)
 
+    def test_saved_magic_ready_with_spell_metadata_is_rejected(self):
+        # D-582: no writer produces a readied spell any more, so a saved one is invalid.
+        self.prepare()
+        combat = copy.deepcopy(self.s.world_state["combat"])
+        ready_row = combat["turn_resources"]["player"]["ready"]
+        ready_row["response"] = {"kind": "magic", "ability": "Magic Missile", "target_id": self.n["id"]}
+        ready_row["spell_metadata"] = {"name": "Magic Missile"}
+        with self.assertRaisesRegex(ValueError, "Invalid Ready state"):
+            ae.validate_saved(combat)
+
     def test_ready_own_turn_trigger_and_reaction_miss_consumes_reaction(self):
         self.prepare()
         step(self.s, {"kind": "move", "distance_ft": 5})

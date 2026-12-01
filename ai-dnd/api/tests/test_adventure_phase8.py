@@ -611,6 +611,25 @@ class AdventurePhase8Tests(unittest.TestCase):
             rumor="Hizip.", evidence_id="evidence:faction", campaign_id="campaign-a",
         ))
 
+    def test_follow_up_opens_when_the_target_died_in_the_job(self):
+        # D-290: a bounty that ended by killing its target still gets its follow-up.
+        session, place = _session()
+        bindings = _bindings(place)
+        quest = templates.instantiate(
+            "BOUNTY", quest_id="adv.bounty", turn=1, opportunity_key="opportunity:bounty",
+            creation_evidence="event:bounty", bindings=bindings, rumor="Ödül avı.",
+        )
+        quest.update(status="COMPLETED", outcome="success")
+        next(n for n in session.world_state["npcs"] if n["id"] == "npc.missing").update(
+            current_hp=0, combat_status="dead")
+        created = followup.maybe_follow_up(
+            session.world_state, quest, bindings=bindings, rumor="Takip izi.",
+            evidence_id="evidence:follow-dead", campaign_id="campaign-a",
+        )
+        self.assertIsNotNone(created)
+        self.assertEqual(quest["follow_up_key"], created["opportunity_key"])
+        self.assertEqual(created["bindings"]["target_npc_id"], "npc.bandit")
+
     def test_combat_resolution_and_campaigns_stay_apart(self):
         session, place = _session()
         quest = templates.instantiate(
