@@ -335,7 +335,7 @@ class ActionEconomyTests(unittest.TestCase):
     def test_saved_magic_ready_with_spell_metadata_is_rejected(self):
         # D-582: no writer produces a readied spell any more, so a saved one is invalid.
         self.prepare()
-        ready_row = self.r["ready"]
+        ready_row = self.r.get("ready", {})
         ready_row["response"] = {"kind": "magic", "ability": "Magic Missile", "target_id": self.n["id"]}
         ready_row["spell_metadata"] = {"name": "Magic Missile"}
         with self.assertRaisesRegex(ValueError, "Invalid Ready state"):
