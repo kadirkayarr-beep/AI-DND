@@ -198,11 +198,11 @@ def validate_saved(combat):
                     or type(grant.get("refresh_each_turn", False)) is not bool):
                     raise ValueError("Invalid restricted action grant.")
         ready = r.get("ready")
-        if ready is not None:
-            if (not isinstance(ready, dict) or ready.get("trigger", {}).get("event") not in {"actor_moves", "actor_attacks"}
-                or ready["trigger"].get("actor_id") not in combat["participants"]
-                or ready.get("response", {}).get("kind") not in {"attack", "move"}):
-                raise ValueError("Invalid Ready state.")
+        if ready is not None and (
+            not isinstance(ready, dict) or ready.get("trigger", {}).get("event") not in {"actor_moves", "actor_attacks"}
+            or ready["trigger"].get("actor_id") not in combat["participants"]
+            or ready.get("response", {}).get("kind") not in {"attack", "move"}):
+            raise ValueError("Invalid Ready state.")
         opportunity = r.get("opportunity")
         if opportunity is not None and (
             not ready or not isinstance(opportunity, dict)

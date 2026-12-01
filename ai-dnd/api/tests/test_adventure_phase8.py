@@ -626,7 +626,7 @@ class AdventurePhase8Tests(unittest.TestCase):
             session.world_state, quest, bindings=bindings, rumor="Takip izi.",
             evidence_id="evidence:follow-dead", campaign_id="campaign-a",
         )
-        self.assertIsNotNone(created)
+        assert created is not None
         self.assertEqual(quest["follow_up_key"], created["opportunity_key"])
         self.assertEqual(created["bindings"]["target_npc_id"], "npc.bandit")
 
