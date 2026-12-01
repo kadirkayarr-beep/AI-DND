@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import unittest
+from typing import Any
 from unittest.mock import patch
 
 import ambient_event_catalog
@@ -694,10 +695,7 @@ class EnglishAnswers(unittest.TestCase):
         self.assertFalse(world_threads._bare_answer(["of", "course"], table, frozenset()))
         self.assertFalse(world_threads._bare_answer(["tabii"], table, frozenset()))
 
-
-class B1HandOverReading(unittest.TestCase):
-    """D-284 / D-293 / D-596: hand-over refusals, 'not now', and a hand-edited record with None counters."""
-    THREAD = {"thread_id": "t", "type": "errand", "item_noun": "takım", "quest_id": "q"}
+    THREAD: Any = {"thread_id": "t", "type": "errand", "item_noun": "takım", "quest_id": "q"}
 
     def refuses(self, text):
         return world_threads.refuses_hand_over(text, lambda clause: "takim" in clause)
@@ -729,7 +727,7 @@ class B1HandOverReading(unittest.TestCase):
 
     def test_a_none_counter_in_an_open_record_does_not_break_the_work_day(self):
         world = city()
-        thread = {"status": "accepted", "type": "hiring", "terms": {"pay": 6, "work_days": 2, "pay_basis": "total"},
+        thread: Any = {"status": "accepted", "type": "hiring", "terms": {"pay": 6, "work_days": 2, "pay_basis": "total"},
                   "days_worked": None, "paid_cp": None, "accepted_turn": None, "accepted_at": None}
         self.assertEqual(world_threads._day_wage(thread), 3)
         self.assertEqual(world_threads.wage_due(world, thread), (0, "not_yet"))

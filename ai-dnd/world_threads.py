@@ -71,6 +71,7 @@ TRANSITIONS = {
 _OPTIONAL_INTS = ("offered_turn", "offered_at", "declined_turn", "accepted_at", "accepted_turn", "starts_at", "work_until",
                   "days_worked", "shift_seconds", "shift_until", "last_paid_day_index", "paid_cp",
                   "outcome_known_turn", "offer_line_turn", "fires_at", "xp_due")
+_NOT_NOW = ("şimdi değil", "henüz değil", "daha değil")  # D-293: a no, whatever follows it
 _OPTIONAL_TEXTS = ("owner_npc_id", "recipient_npc_id", "quest_id", "item_noun", "filled_by_npc_id", "filled_by_name",
                    "offer_line", "job_line", "letter_line")
 _LOG = logging.getLogger(__name__)
@@ -110,7 +111,7 @@ def answer_table() -> dict[str, Any]:
             data = {}
         lists = {
             "accept": [e["expression"] for e in data.get("kabul", [])] + list(extra.get("accept", ())),
-            "decline": [e["expression"] for e in data.get("ret", [])] + list(extra.get("decline", ())),
+            "decline": [e["expression"] for e in data.get("ret", [])] + list(extra.get("decline", ())) + list(_NOT_NOW),
             "withdraw": [e["expression"] for e in data.get("vazgeçme", [])] + list(extra.get("withdraw", ())),
             "unclear": [e["expression"] for e in data.get("belirsizler", [])] + list(extra.get("hedges", ())),
         }
@@ -822,8 +823,6 @@ def _read_clause(tokens, asked, table, names, item_stems):
         return "terms"
     if phrase in table["unclear"] or (set(body) & _REPORTED):
         return "unclear"
-    if phrase in _NOT_NOW:
-        return "decline"  # D-293: 'şimdi değil' is a no, whatever follows it
     listed = any(phrase in table[meaning] for meaning in _DECISIONS)  # 'of course' is no 'olursa'
     if not listed and any(word.endswith(_CONDITIONAL_ENDS) for word in body):
         return "unclear"
@@ -1021,7 +1020,6 @@ def holds_a_yes(text: Any, npc: Any, thread: Thread, *, firm: bool = False) -> b
                for kind, (tokens, _, _) in zip(read, clauses))
 
 
-_NOT_NOW = frozenset({"simdi degil", "henuz degil", "daha degil"})
 _FINITE_ENDS = ("yorum", "yoruz", "dum", "dim", "tum", "tim", "rim", "yim", "lim", "cagim", "cegim", "cam", "cem")
 _NOT_A_YES = frozenset({"degil", "sanma", "yalan", "diye", "asla", "hayir", "yok"})  # a no, a lie or a pretence beside it
 
