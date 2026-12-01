@@ -681,7 +681,12 @@ def test_unsupported_attack():
                 patch.object(ollama_mock, "chat") as chat:
             asked = run_turn("düşmana saldırıyorum")
             assert asked["action_result"]["status"] == "clarification", asked
-            parse.assert_not_called()
+            # Flag on, the front reading is the one allowed call and its result is rejected without side effects.
+            import front_proposal
+            if front_proposal.enabled():
+                assert parse.call_count == 1, parse.call_args_list
+            else:
+                parse.assert_not_called()
             chat.assert_not_called()
 
         # a clarification turn legitimately notes the combat category (6522af70), as test_combat_v2 expects
