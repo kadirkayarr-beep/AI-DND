@@ -1,5 +1,6 @@
 """Direct unit tests for incidents.gate: one verdict per proposal, no model retry."""
 
+import dataclasses
 import json
 import unittest
 
@@ -149,7 +150,7 @@ class GateVerdictTests(unittest.TestCase):
 class GateResultTests(unittest.TestCase):
     def test_result_is_frozen(self):
         result = gate.GateResult(gate.ACCEPT)
-        with self.assertRaises(Exception):
+        with self.assertRaises(dataclasses.FrozenInstanceError):
             result.outcome = gate.HARD_REJECT
 
     def test_faction_ranks_are_ordered_low_to_high(self):

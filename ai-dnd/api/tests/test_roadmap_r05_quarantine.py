@@ -5,6 +5,7 @@ Real FastAPI app, real SessionManager, temporary SQLite store; only the model bo
 The faults are injected at the real seams (the engine turn and session._restore_runtime_snapshot).
 """
 from __future__ import annotations
+from api.persistence.campaign_models import CampaignNotActiveError
 
 import copy
 from pathlib import Path
@@ -140,7 +141,7 @@ class DoubleFaultQuarantineTests(unittest.IsolatedAsyncioTestCase):
         self.assert_quarantined(await self.all_routes())
         # The dirty runtime was never persisted: durable truth is the pre-turn revision, and saving is refused.
         self.assertEqual(self.persisted(), before)
-        with self.assertRaises(Exception):
+        with self.assertRaises(CampaignNotActiveError):
             self.manager.save_campaign(self.cid)
         self.assertEqual(self.persisted(), before)
 

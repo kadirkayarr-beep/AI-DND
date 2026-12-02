@@ -618,6 +618,7 @@ def resolve_python_world_action(player_input):
     if re.search(r"\bgeri geldim\b", text):
         return "Nereye döndüğünü söylemedin; hâlâ buradasın."
 
+    item_name = ""  # read below only while missing_item still holds the match that set it
     missing_item = re.search(
         r"\b([a-zçğıöşü]+(?:['’][a-zçğıöşü]+)?)\s+([a-zçğıöşü]+)\s+(?:ver|getir|hazırla)\b",
         text,

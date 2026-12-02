@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from dnd_2024_rules import (  # noqa: F401
+from dnd_2024_rules import (  # noqa: F401 - re-export: callers read these rule names as character_progression.<name>
     ARMOR_CLASS_RULES,
     CLASS_DEFINITIONS,
     armor_class_total,
@@ -24,7 +24,7 @@ from dnd_2024_rules import (  # noqa: F401
     proficiency_bonus_for_level,
 )
 from class_progression import for_class, registered
-from class_progression.barbarian import (  # noqa: F401
+from class_progression.barbarian import (  # noqa: F401 - re-export: callers read these as character_progression.<name>
     _barbarian_asi_options,
     _validate_primal_knowledge,
     barbarian_level_five_applied,
@@ -34,11 +34,11 @@ from class_progression.barbarian import (  # noqa: F401
     EXTRA_ATTACK_ATTACKS,
     FAST_MOVEMENT_FT,
 )
-from class_progression.fighter import fighter_starting_creation_options  # noqa: F401
-from class_progression.paladin import paladin_starting_creation_options  # noqa: F401
-from class_progression.rogue import rogue_starting_creation_options  # noqa: F401
-from class_progression.monk import monk_starting_creation_options  # noqa: F401
-from class_progression.sorcerer import sorcerer_starting_creation_options  # noqa: F401
+from class_progression.fighter import fighter_starting_creation_options  # noqa: F401 - re-export: callers read it as character_progression.fighter_starting_creation_options
+from class_progression.paladin import paladin_starting_creation_options  # noqa: F401 - re-export: callers read it as character_progression.paladin_starting_creation_options
+from class_progression.rogue import rogue_starting_creation_options  # noqa: F401 - re-export: callers read it as character_progression.rogue_starting_creation_options
+from class_progression.monk import monk_starting_creation_options  # noqa: F401 - re-export: callers read it as character_progression.monk_starting_creation_options
+from class_progression.sorcerer import sorcerer_starting_creation_options  # noqa: F401 - re-export: callers read it as character_progression.sorcerer_starting_creation_options
 
 _CLASS_DIR = Path(__file__).resolve().parents[1] / "content" / "rules" / "phb2024" / "classes"
 _cache: dict[str, dict[str, Any] | None] = {}

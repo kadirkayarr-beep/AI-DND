@@ -73,7 +73,7 @@ def _thing_in(words: list[str], shown: list[str], fixed: tuple[str, ...] = ()) -
         stem = living_world.normalize_text(raw)
         return stem not in _NOT_THINGS and any(word.startswith(stem) for word in wanted)
 
-    for first, second in zip(shown, shown[1:]):
+    for first, second in zip(shown, shown[1:], strict=False):
         if said(first) and said(second):
             return f"{first} {second}"
     return next((word for word in shown if said(word)), None)
@@ -238,7 +238,7 @@ def not_in_bag(world: dict[str, Any], stems: Any) -> tuple[str, ...]:
 def _sentences_with_gaps(narration: str) -> list[tuple[str, str]]:
     """Each sentence with the white space that stood before it, so a repair can keep a paragraph break."""
     parts = re.split(r"(?<=[.!?…])(\s+)", narration.strip())
-    return list(zip(["", *parts[1::2]], parts[0::2]))
+    return list(zip(["", *parts[1::2]], parts[0::2], strict=False))
 
 
 def _joined(sentences: list[tuple[str, str, bool]]) -> str:

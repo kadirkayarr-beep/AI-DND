@@ -787,7 +787,7 @@ def only_what_recognition_backs(world: dict[str, Any], npc: dict[str, Any], play
 
     parts = re.split(r"([,.;!?…]+|\s+(?:%s)\s+)" % "|".join(_BUT), reply.strip().strip("“”\"'‘’"))
     pieces = []  # (clause, the mark after it, stands)
-    for clause, mark in zip(parts[0::2], [*parts[1::2], ""]):
+    for clause, mark in zip(parts[0::2], [*parts[1::2], ""], strict=False):
         folded = fold(clause)
         if not folded:
             continue  # blank, or a stray quote mark: not a clause

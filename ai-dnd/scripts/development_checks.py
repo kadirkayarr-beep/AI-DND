@@ -308,6 +308,7 @@ def main(kind, argv=None):
         "GITHUB_EVENT_NAME", "GITHUB_JOB") if os.environ.get(key)}
     # Retain raw Git state; exempt only locally receipted, byte-unchanged outputs.
     preflight_error = None
+    state = source_start = None  # read only when no preflight error was set
     try:
         state = ownership.classify(REPO, repository_state(REPO))
         source_start = evidence.source_snapshot(args.archive_root)

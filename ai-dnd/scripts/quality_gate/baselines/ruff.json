@@ -43,7 +43,6 @@
   "ruff|api/tests/test_town_knowledge.py|F841|world": 1,
   "ruff|api/tests/test_truth_card.py|F811|patch": 1,
   "ruff|api/tests/test_world_keeps_its_word.py|F841|here": 1,
-  "ruff|game_parts/__init__.py|F401|game": 1,
   "ruff|live_integration_test.py|F841|result1": 1,
   "ruff|live_integration_test.py|F841|test_resp": 1,
   "ruff|live_intent_test.py|F541|f-string without any placeholders": 1,

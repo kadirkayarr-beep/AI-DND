@@ -3,6 +3,7 @@
 All encounters enter through the normal creation/turn APIs. Negative owner
 checks invalidate canonical state; they do not supply replacement geometry.
 """
+from combat_lifecycle import CombatRequestError
 import copy
 from pathlib import Path
 import sys
@@ -375,7 +376,7 @@ class ReadiedMovementRegressionTests(MovementRegressionBase):
     def test_failed_compound_reaction_restores_geometry_resources_and_rng(self):
         identity = self.prepare_movement()
         before = self.canonical()
-        with self.assertRaises(Exception):
+        with self.assertRaises(CombatRequestError):
             action_economy.execute(self.session, {"steps": [
                 {"kind": "react", "opportunity_id": identity},
                 {"kind": "attack", "target_id": "foreign"},
@@ -447,7 +448,7 @@ class CloudJauntRegressionTests(MovementRegressionBase):
         # Negative fixture: consume the shared Bonus Action, not the teleport.
         action_economy.ensure(self.session)["player"]["bonus_action_spent"] = True
         before = self.canonical()
-        with self.assertRaises(Exception):
+        with self.assertRaises(CombatRequestError):
             action_economy.execute(self.session, {"steps": [
                 {"kind": "species", "ability": "cloud_jaunt"},
             ]})
@@ -468,7 +469,7 @@ class CloudJauntRegressionTests(MovementRegressionBase):
     def test_compound_failure_restores_cloud_jaunt_anchor_and_use(self):
         self.walk_to_contact()
         before = self.canonical()
-        with self.assertRaises(Exception):
+        with self.assertRaises(CombatRequestError):
             action_economy.execute(self.session, {"steps": [
                 {"kind": "species", "ability": "cloud_jaunt"},
                 {"kind": "attack", "target_id": "foreign"},

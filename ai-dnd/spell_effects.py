@@ -313,9 +313,9 @@ def resolve(session: Any, reading: tuple[str, str]) -> dict[str, Any]:
         except combat_lifecycle.CombatRequestError:
             return _not_cast(f"Ellerinin durumu bilinmiyor; {tr} ({spell_id}) yapılmadı.", spell_id,
                              "equipment_unknown")
-    if parts["s"] and not any(value is None for value in hands.values()):
-        return _not_cast(f"{tr} ({spell_id}) için bir elinin boş olması gerekir; büyü yapılmadı.", spell_id,
-                         "spell_components_unavailable")
+        if not any(value is None for value in hands.values()):
+            return _not_cast(f"{tr} ({spell_id}) için bir elinin boş olması gerekir; büyü yapılmadı.", spell_id,
+                             "spell_components_unavailable")
     now = spell_scope.clock_second(world)
     validate_saved(world)  # an unreadable saved list is never overwritten
     fact = {"id": _fact_id(spell_id, now), "spell_id": spell_id, "kind": "narrative",

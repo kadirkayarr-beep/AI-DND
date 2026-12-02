@@ -116,7 +116,7 @@ def _bound(row: dict[str, Any], links: list[dict[str, Any]], limit: int) -> dict
         return {"id": row["id"], "text": row["text"]} if len(row["text"]) <= limit else None
     for link in links:
         if all(slot in link for slot in slots):
-            text = _SLOT.sub(lambda found: link[found.group(1)], row["text"])
+            text = _SLOT.sub(lambda found, link=link: link[found.group(1)], row["text"])
             if len(text) <= limit:
                 return {"id": row["id"], "text": text, "thread_id": link["thread_id"]}
     return None

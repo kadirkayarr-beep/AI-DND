@@ -502,7 +502,7 @@ class SqliteClaimTests(unittest.TestCase):
         store.save_campaign(self.campaign_id, record.game_session, emergence_attempt=pending)
         row = store.get_emergence_attempt(self.campaign_id, self.envelope["trigger_id"])
         self.assertEqual((row["status"], row["incident_id"]), ("accepted", "inc.saved"))
-        with self.assertRaises(Exception):
+        with self.assertRaises(CampaignValidationError):
             store.save_campaign(self.campaign_id, record.game_session, emergence_attempt=pending)
 
     def test_compaction_keeps_tombstones_and_blocks_regeneration(self):

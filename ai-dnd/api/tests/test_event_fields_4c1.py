@@ -1,4 +1,5 @@
 """4C.1: every damage event names its damage_type, every healing event its heal_source (event fields only, no saved key)."""
+from pydantic import ValidationError
 import copy
 import unittest
 from unittest.mock import patch
@@ -157,7 +158,7 @@ class HealSourceEverywhere(unittest.TestCase):
     def test_allowed_values_include_the_reserved_potion(self):
         self.assertEqual(set(HEAL_SOURCES), {"spell", "rest", "class_feature", "species", "death_save", "potion"})
         CombatTurnResult.model_validate({"heal_source": "potion"}, strict=True)
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValidationError):
             CombatTurnResult.model_validate({"heal_source": "magic"}, strict=True)
         TurnOutcome(heal_source="death_save", healing=1)
 

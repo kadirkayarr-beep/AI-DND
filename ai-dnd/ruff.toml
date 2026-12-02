@@ -1,0 +1,4 @@
+# Quality gate: see ../.github/workflows/ai-dnd-quality.yml (the test-file exemption for B023/B904/B905 lives there).
+[lint.per-file-ignores]
+# The package entry must hold exactly `import game` (engine routing rule R13), so it cannot carry a noqa comment.
+"game_parts/__init__.py" = ["F401"]

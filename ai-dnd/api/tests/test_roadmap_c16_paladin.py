@@ -4,6 +4,7 @@ Values only, read from the page renders (no book text): Paladin Features table P
 Divinity -/-/2/2/2, Prepared Spells 2/3/4/5/6, slots {1:2}/{1:2}/{1:3}/{1:3}/{1:4,2:2}), core traits and Spellcasting PDF 108,
 Oath of Devotion spells PDF 112. Effects are in test_roadmap_c16_paladin_features. Synthetic faults are unit boundaries, not campaign evidence.
 """
+from api.persistence.campaign_models import CampaignCorruptError
 import copy
 import unittest
 from unittest.mock import patch
@@ -393,7 +394,7 @@ class SavedState(unittest.TestCase):
         session = earned(self, 3)
         payload = serialize_campaign_payload(session)
         payload["engine_save"]["player"]["paladin_uses"] = {**features.fresh_uses(), "channel_divinity_spent": 9}
-        with self.assertRaises(Exception):
+        with self.assertRaises(CampaignCorruptError):
             restore_campaign_session(game.create_session(seed=1), payload)
 
     def test_paladin_fields_are_refused_on_other_classes(self):

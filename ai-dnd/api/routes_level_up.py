@@ -42,6 +42,7 @@ def level_up_projection(record: Any, session_id: str) -> dict[str, Any]:
           or type(character.get("level")) is not int or not target <= character["level"] <= xp.MAX_LEVEL):
         result["reason"] = "level_not_earned"
     else:
+        state: Any = None  # read only for a Sorcerer, which is the branch that sets it
         try:
             progression.validate_saved(character, session.world_state)
             if cls == "Sorcerer":
