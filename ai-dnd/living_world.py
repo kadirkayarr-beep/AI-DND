@@ -1746,10 +1746,16 @@ def _alias_in_text(alias: Any, text: Any) -> bool:
     if re.search(rf"(?<!\w){re.escape(normalized_alias)}(?!\w)", normalized_text):
         return True
     if " " not in normalized_alias:
-        # "ulak" is "ulağa" once a vowel follows: the last consonant softens (D-652)
+        # "ulak" is "ulağa" once a vowel follows: the last consonant of a word with two vowels or more softens (D-652);
+        # "at" / "ok" stay as they are, so they are never "adımı" / "oğlana"
         softened = normalized_alias[:-1] + {"k": "g", "t": "d", "p": "b"}.get(normalized_alias[-1], normalized_alias[-1])
+        can_soften = softened != normalized_alias and sum(char in "aeiou" for char in normalized_alias) >= 2
         return any(
-            token.startswith((normalized_alias, softened)) and len(token) <= len(normalized_alias) + 8
+            len(token) <= len(normalized_alias) + 8
+            and (
+                token.startswith(normalized_alias)
+                or (can_soften and token.startswith(softened) and token[len(softened) : len(softened) + 1] in tuple("aeiou"))
+            )
             for token in normalized_text.split()
         )
     return False

@@ -64,6 +64,11 @@ class TestRobOutside(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(living_world._alias_in_text("kitap", "kitaba bakıyorum"))
         self.assertFalse(living_world._alias_in_text("ulak", "ulu adama sesleniyorum"))
 
+    def test_a_short_alias_does_not_soften_into_another_word(self):
+        self.assertFalse(living_world._alias_in_text("at", "Adımı söylüyorum"))
+        self.assertFalse(living_world._alias_in_text("ok", "oğlana bakıyorum"))
+        self.assertTrue(living_world._alias_in_text("at", "ata bakıyorum"))
+
     def test_the_money_filters_keep_the_paragraph_break(self):
         text = "Kesene bakıyorsun. Yüz altın veriyor.\n\nKapıya yürüyorsun. Dışarısı soğuk."
         for made in (
