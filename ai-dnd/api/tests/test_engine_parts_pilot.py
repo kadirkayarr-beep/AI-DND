@@ -1911,11 +1911,13 @@ class TurnFrontPart(unittest.TestCase):
             default_before = _session_snapshot(default)
             s.world_state["locations"]["t9_oda"] = {"id": "t9_oda", "name": "Han Odası", "type": "city", "description": ""}
             s.world_state["location"] = "t9_oda"  # a registered scene: the rest needs a clock
-            s._front_rest = "t9-kalan"
+            loose: Any = s  # the engine reads private fields the type does not list
+            loose._front_rest = "t9-kalan"
             walked = {"narration": "", "action_result": {"action": "lodging", "status": "rented"}}
-            game._sleep_after_walk(walked, "odama gidip uyuyorum", s.world_state["location"], None, session=s)
+            engine: Any = game
+            engine._sleep_after_walk(walked, "odama gidip uyuyorum", s.world_state["location"], None, session=s)
             self.assertTrue(walked["narration"])
-            self.assertEqual(s._front_rest, "")
+            self.assertEqual(loose._front_rest, "")
             self.assertNotEqual(_session_snapshot(s), _session_snapshot(default))
             self.assertEqual(_session_snapshot(default), default_before)
             self.assertNotEqual(getattr(default, "_front_rest", None), "")
@@ -2150,7 +2152,8 @@ class TurnPart(unittest.TestCase):
     def test_a_sense_command_is_answered_by_monster_sense_for_the_given_session(self):  # D-476 (e)
         with fixed_town(self, 20261471), patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
             s = game.create_session(seed=13)
-            out = game.run_player_turn("/sense", interaction_mode="do", session=s)
+            engine: Any = game
+            out = engine.run_player_turn("/sense", interaction_mode="do", session=s)
         self.assertEqual((out["action_result"]["action"], out["action_result"]["success"], out.get("model_calls")),
                          ("sense", False, 0))
         self.assertIn("Önce avlu karşılaşmasını başlat.", out["narration"])
@@ -2158,7 +2161,8 @@ class TurnPart(unittest.TestCase):
     def test_no_owner_command_is_answered_on_another_actors_combat_turn(self):  # D-476 (e)
         with fixed_town(self, 20261472):
             s = game.create_session(seed=13)
-            token = game._ACTIVE_SESSION.set(s)
+            active: Any = game._ACTIVE_SESSION
+            token = active.set(s)
             try:
                 self.assertIsNotNone(game._owner_module_reply("/sense", "do"))
                 s.world_state["combat"] = {"active": True, "current_actor_id": "t12-goblin"}
@@ -2166,7 +2170,7 @@ class TurnPart(unittest.TestCase):
                 s.world_state["combat"]["current_actor_id"] = "player"
                 self.assertIsNotNone(game._owner_module_reply("/sense", "do"))
             finally:
-                game._ACTIVE_SESSION.reset(token)
+                active.reset(token)
 
     def test_the_turn_resolved_signal_is_one_class(self):
         # _run_player_turn_internal (in game.py until turn-3) raises TurnResolved; the moved _dispatch_turn_body catches

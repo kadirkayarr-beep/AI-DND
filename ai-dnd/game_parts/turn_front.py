@@ -1909,9 +1909,7 @@ def _coin_not_parcel(session, world, person, item_id, player_input):
         return False
     if item_id is not None and not item_id.startswith("parcel:"):
         return False  # a plain thing from the bag goes only if the line means it (_line_gives)
-    if any(no is False and not (front_proposal.says_money(clause, outside=own) or front_proposal.names_coin(clause)
-                                or world_threads.speaks_of_pay(clause))
-           for clause, no in world_threads.hand_over_clauses(player_input)):
+    if front_proposal.hands_over_plainly(player_input, own):
         return False
     return game._names_no_parcel(world, person, item_id, player_input)
 
@@ -1919,6 +1917,7 @@ def _names_no_parcel(world, person, item_id, player_input):
     """No word of the line meets a parcel this person could take (see `_coin_not_parcel`). A word meets a parcel word
     by its stem ('eşyayı' of 'eşyası', 'kitap' of 'kitabı'), never by a verb ('duyuruyorum' of 'duyurusu'); a
     parcel word in a clause that asks ('paket servis yok mu') names nothing."""
+    import front_proposal
     import world_threads
     from adventure import dialogue_jobs
     threads = ([world_threads.parcel_thread(world, item_id)] if item_id is not None
@@ -1926,19 +1925,10 @@ def _names_no_parcel(world, person, item_id, player_input):
                                      *world_threads.late_parcels(world, person)]
                      if dialogue_jobs.holds_parcel(world, job)])
     table = world_threads.answer_table()
-    stems = set()
-    for word in (set(table["item_words"]) - set(table["pointing"])) | {
-            noun[-1] for job in threads if job is not None
-            for noun in [living_world.normalize_text(job.get("item_noun")).split()] if noun}:
-        base = re.sub(r"(?:s[iu]|[iu])$", "", word)
-        base = base if len(base) >= 4 else word
-        stems |= {word, base, base[:-1] + {"b": "p", "d": "t", "g": "k"}.get(base[-1], base[-1])}
-    for clause, end in re.findall(r"([^,.;!?]+)([,.;!?]?)", living_world._text_outside_quotes(player_input)):
-        words = living_world.normalize_text(clause).split()
-        if end != "?" and not {"mi", "mu"} & set(words) and any(
-                word.startswith(stem) and "yor" not in word[len(stem):] for stem in stems for word in words):
-            return False
-    return True
+    stems = front_proposal.word_stems((set(table["item_words"]) - set(table["pointing"])) | {
+        noun[-1] for job in threads if job is not None
+        for noun in [living_world.normalize_text(job.get("item_noun")).split()] if noun})
+    return not front_proposal.names_stem(player_input, stems)
 
 def _front_hand_over(route, player_input):
     """The model read a hand-over and named a listed thing. Python moves it; failing that the person hears the line."""
