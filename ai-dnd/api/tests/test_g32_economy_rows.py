@@ -22,7 +22,7 @@ class PurseAnswer(unittest.TestCase):
         world = {"currency": {"player": purse}, "inventory": [], "npcs": [], "location": "x"}
         with patch.object(game, "_session", return_value=MagicMock(spec=game.GameSession, world_state=world)), \
                 patch.object(game, "_current_door", return_value=None):
-            return game.resolve_python_world_action("barmene 5 altın veriyorum")
+            return str(game.resolve_python_world_action("barmene 5 altın veriyorum"))
 
     def test_a_purse_of_500_copper_is_not_called_empty_of_gold(self):
         text = self.say(500)

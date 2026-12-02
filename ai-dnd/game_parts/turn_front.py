@@ -1444,19 +1444,9 @@ def _front_economic_offer(route, player_input):
         return None  # the existing law owner alone prepares/pauses/escalates a bribe
     if amount is not None and purpose in {"gift", "tip"} and bold_acts.offer_still_open(session.world_state, person):
         session._coin_paid = (amount, person, session.world_state.get("location"))
-        standing = bold_acts.standing_offer(session, person)
+        standing = bold_acts.standing_offer(session, person, amount)
         session._coin_paid = None
         if standing is not None:
-            import shop_trade
-            opened = (session.world_state.get("flags") or {}).get("counter_offer_v1") or {}
-            quoted = shop_trade.quote(session.world_state, person["id"], str(opened.get("key")), 1)
-            if standing["action_result"]["status"] == "offer_open" and quoted and quoted["total_cp"] == amount:
-                # D-334: the open offer's exact price is its purchase, not a tip: the same card as keep-change
-                prepared = shop_trade.prepare_keep_change(session, person["id"], str(opened.get("key")), amount)
-                result = bold_acts._reply(session, prepared.public_message, "narrative", prepared.status, None, [],
-                                          reason_code=prepared.reason_code)
-                result["action_result"]["success"] = prepared.status == "prepared"
-                return result
             return standing
         result = bold_acts._reply(session, economic_actions._CLARIFY["shop_not_now"], "narrative", "clarification", None, [], reason_code="shop_not_now")
         result["action_result"]["success"] = False
