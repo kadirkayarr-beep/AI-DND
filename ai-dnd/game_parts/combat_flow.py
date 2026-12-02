@@ -14,6 +14,7 @@ import initiative
 import scheduled_events
 import living_world
 import re
+from typing import Any
 
 
 def long_rest_gap_seconds(world):
@@ -870,7 +871,7 @@ def resolve_species_trait_action(action, form=None, ancestry=None, armed=None, e
                                  draconic_ancestry=None, shape=None, target_id=None):
     game.require_player_can_act()
     import character_progression
-    rest_time = None  # set in the rest block just below; the closing rest block reads it for the same two actions
+    rest_time: Any = None  # set in the rest block just below; the closing rest block reads it for the same two actions
     if action in {"short_rest", "long_rest"}:
         import barbarian_rage
         barbarian_rage.prepare_restore(game._session())
