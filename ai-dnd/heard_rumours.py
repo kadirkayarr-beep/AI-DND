@@ -97,17 +97,20 @@ def _exact_place(world: dict[str, Any], settlement_id: str, folded: str) -> str 
     return None
 
 
+def _rumour_place(locations: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any] | None:
+    held = locations.get(str(entry.get("place_id")))
+    if isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour":
+        return held
+    return None
+
+
 def _repeat(locations: dict[str, Any], entry: dict[str, Any], npc: dict[str, Any], about: str, turn: int) -> dict[str, Any]:
     """Said again: every speaker is kept (first first), the first claim wins (a bare entry and its place take one), the turn is renewed."""
     speakers = entry.get("speakers")
     if not isinstance(speakers, list):
         speakers = [entry["said_by"]] if entry.get("said_by") else []
-    if npc.get("id") not in speakers:
-        speakers.append(npc.get("id"))
-    entry["speakers"] = speakers
-    held = locations.get(str(entry.get("place_id")))
-    if not (isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour"):
-        held = None
+    entry["speakers"] = speakers if npc.get("id") in speakers else [*speakers, npc.get("id")]
+    held = _rumour_place(locations, entry)
     if about and ": " not in str(entry.get("text", "")):
         entry["text"] = f"{entry['text']}: {about}"
         if held is not None:
