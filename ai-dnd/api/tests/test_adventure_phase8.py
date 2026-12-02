@@ -550,30 +550,33 @@ class AdventurePhase8Tests(unittest.TestCase):
         )
         return session, quest, next(item for item in quest["objectives"] if item["objective_id"] == "threat")
 
-    def test_missing_person_threat_step_is_not_closed_by_combat(self):
-        # D-221 (owner decision a, interim): the abductors are not a separate NPC yet, so combat cannot close this step.
+    def test_missing_person_threat_step_is_closed_by_combat_on_the_captor_not_the_rescuee(self):
+        # YENİDEN YAZIM (D-279, gevşetme olabilir): the abductors are their own enemy now, so combat closes this step
+        # on the captor and still never on the one to be saved.
         _, quest, threat = self._missing_person_threat()
-        self.assertNotIn("combat", threat["resolution_kinds"])
-        self.assertEqual(set(threat["resolution_kinds"]), {"persuasion", "intimidation"})
+        captor = quest["bindings"]["captor_npc_ids"][0]
+        self.assertEqual(threat["target"], captor)
+        self.assertEqual(set(threat["resolution_kinds"]), {"combat", "persuasion", "intimidation"})
         threat.update(graph_state="ACTIVE", visibility="known")
         for dep in ("hook", "clue", "site"):
             next(item for item in quest["objectives"] if item["objective_id"] == dep).update(graph_state="COMPLETE")
         self.assertEqual(
             evidence._matching(quest, "defeat_entity", "npc.missing", "combat", "defeat:1:npc.missing"), [],
         )
+        self.assertEqual(len(evidence._matching(quest, "defeat_entity", captor, "combat", "defeat:1:c")), 1)
         self.assertEqual(
-            len(evidence._matching(quest, "defeat_entity", "npc.missing", "intimidation", "check:sindir")), 1,
+            len(evidence._matching(quest, "defeat_entity", captor, "intimidation", "check:sindir")), 1,
         )
 
-    def test_missing_person_threat_label_is_persuade_or_intimidate_not_encounter(self):
+    def test_missing_person_threat_label_is_encounter_again(self):
         _, quest, threat = self._missing_person_threat()
         quest.update(status="ACTIVE")
         next(item for item in quest["objectives"] if item["objective_id"] == "hook").update(graph_state="COMPLETE")
         threat.update(graph_state="ACTIVE", visibility="known")
-        self.assertEqual(projection.affordances(quest), ["İkna et / Sindir"])
-        # A defeat step that combat can close keeps the old label.
-        threat["resolution_kinds"] = ["combat"]
         self.assertEqual(projection.affordances(quest), ["Karşılaş"])
+        # A defeat step that only words can close keeps the words label (D-221).
+        threat["resolution_kinds"] = ["persuasion", "intimidation"]
+        self.assertEqual(projection.affordances(quest), ["İkna et / Sindir"])
 
     def test_one_active_one_follow_up_and_one_faction_gate(self):
         session, place = _session()

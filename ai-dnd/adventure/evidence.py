@@ -119,6 +119,8 @@ def _evidence_from_turn(quest, world, before_world, action_result):
         if not isinstance(target, str):
             target = action_result.get("target_id") or action_result.get("npc_id")
         targets = [target] if isinstance(target, str) else _skill_targets(quest, world, kind)
+        if kind in {"persuasion", "intimidation"} and isinstance(target, str):
+            targets = targets + [item for item in _captors_for_words(quest, world) if item not in targets]
         if kind in {"persuasion", "intimidation"}:
             # Words never reach someone senseless or dead: no rescue, no dispersed threat (D-183).
             targets = [item for item in targets if item not in _downed_npcs(world)]
@@ -173,9 +175,17 @@ def _skill_targets(quest, world, kind):
     if kind in {"persuasion", "intimidation", "stealth"} and _dungeon_node(world) == "captive":
         bindings = quest.get("bindings") if isinstance(quest.get("bindings"), dict) else {}
         bound = bindings.get("target_npc_id")
-        if isinstance(bound, str):
-            return [bound]
+        found = [bound] if isinstance(bound, str) else []
+        return found + _captors_for_words(quest, world)
     return []
+
+
+def _captors_for_words(quest, world):
+    """In the captive room words reach the abductors too (D-279); a captive who is down keeps D-183: nothing is dispersed."""
+    bindings = quest.get("bindings") if isinstance(quest.get("bindings"), dict) else {}
+    if _dungeon_node(world) != "captive" or bindings.get("target_npc_id") in _downed_npcs(world):
+        return []
+    return [item for item in bindings.get("captor_npc_ids") or [] if isinstance(item, str)]
 
 
 def _matching(quest, objective_type, target, resolution_kind, action_id):

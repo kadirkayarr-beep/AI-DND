@@ -108,3 +108,14 @@ def open_door(world, campaign_id, edge_id):
     if edge_id not in state["opened_doors"]:
         state["opened_doors"].append(edge_id)
     return copy.deepcopy(state)
+
+
+def place_captors(world, bindings):
+    """The abductors stand in the captive room as their own enemies; the one to be saved is never one of them (D-279)."""
+    known = {npc.get("id") for npc in world.get("npcs", []) if isinstance(npc, dict)}
+    for npc_id in (bindings or {}).get("captor_npc_ids") or []:
+        if npc_id not in known:
+            world.setdefault("npcs", []).append({
+                "id": npc_id, "name": "Kaçıran", "location": f"{HIDEOUT_ID}:captive",
+                "current_hp": 11, "max_hp": 11, "combat_status": "active",
+            })

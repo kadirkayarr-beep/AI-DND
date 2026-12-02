@@ -499,9 +499,13 @@ def _bind_room_encounter(world, node_id):
     if not isinstance(recipe_id, str):
         return
     bindings = _active_bindings(world)
+    if node_id == "captive":
+        dungeon.place_captors(world, bindings)
     target = bindings.get("target_npc_id") if isinstance(bindings, dict) else None
     known = {npc.get("id") for npc in world.get("npcs", []) if isinstance(npc, dict)}
     entities = [target] if isinstance(target, str) and target in known else []
+    if node_id == "captive":
+        entities += [item for item in bindings.get("captor_npc_ids") or [] if item in known]
     bound = encounters.bind(
         recipe_id,
         entities=entities,

@@ -63,6 +63,8 @@ def _require_bindings(bindings, *keys):
 def _missing_person(*, quest_id, turn, opportunity_key, creation_evidence, bindings, rumor):
     _require_bindings(bindings, "source_npc_id", "target_npc_id", "location_ids")
     place = bindings["location_ids"][0]
+    if not bindings.get("captor_npc_ids"):
+        bindings = {**bindings, "captor_npc_ids": [f"captor.{quest_id}"]}  # the abductors are their own enemy (D-279)
     return new_dynamic_quest(
         quest_id=quest_id,
         title="Kayıp kişi",
@@ -107,8 +109,8 @@ def _missing_person(*, quest_id, turn, opportunity_key, creation_evidence, bindi
                 "threat",
                 "Tehdidi dağıt",
                 "defeat_entity",
-                bindings["target_npc_id"],
-                ["persuasion", "intimidation"],
+                bindings["captor_npc_ids"][0],
+                ["combat", "persuasion", "intimidation"],
                 ("site",),
                 hidden=True,
             ),

@@ -74,6 +74,7 @@ BINDING_FIELDS = frozenset({
     "location_ids",
     "faction_ids",
     "encounter_recipe_ids",
+    "captor_npc_ids",
 })
 
 THREAT_BANDS = frozenset({"low", "moderate", "high"})
@@ -95,6 +96,7 @@ def empty_bindings():
         "location_ids": [],
         "faction_ids": [],
         "encounter_recipe_ids": [],
+        "captor_npc_ids": [],
     }
 
 
@@ -396,7 +398,7 @@ def _bindings(bindings):
         fail()
     _optional_id(bindings.get("source_npc_id"))
     _optional_id(bindings.get("target_npc_id"))
-    for key in ("location_ids", "faction_ids", "encounter_recipe_ids"):
+    for key in ("location_ids", "faction_ids", "encounter_recipe_ids", "captor_npc_ids"):
         values = bindings.get(key)
         if (
             not isinstance(values, list)
