@@ -400,6 +400,8 @@ class TestEachActInALineHasItsOwnWhen(FrontTable):
     world: dict[str, Any]
     npc: dict[str, Any]
     session: Any
+    http: Any
+    turn_url: str
 
     async def table(self, seed=10921):
         with fixed_town(self, seed):
@@ -467,7 +469,7 @@ class TestEachActInALineHasItsOwnWhen(FrontTable):
         from game_parts import turn_front
         session, npc = self.stock_table()
         self.enterContext(patch("api.ollama_adapter.model_calls_left", return_value=True))  # only the decision stops a re-run
-        session.thread_wrote = True  # the accept or decline was written this turn
+        session.__dict__.update(thread_wrote=True)  # the accept or decline was written this turn
         undone = self.enterContext(patch.object(session, "_restore_runtime_snapshot"))
         result = {"narration": self.STOCK, "action_result": {"npc_id": npc["id"]}}
         answered = turn_front._person_answers_stock(result, "kabul ediyorum", [], npc["id"], None, "a1", "s1", object())
