@@ -238,7 +238,7 @@ class ACrimeOrAThreatIsAskedFirst(FrontTable):
         self.assertEqual(len(threats), 1, threats)  # the threat was not said a second time (the theft has its own cost)
 
     async def test_a_theft_with_no_reading_is_still_asked_first(self):
-        """Review: a dead model (or the reading switched off) used to let the old words steal with no question."""
+        """Review: an unusable reading (or the reading switched off) used to let the old words steal with no question."""
         await self.table()
         self.client.unusable = ("tamam, anladım", "stop")  # a lost provider is a 503 now (G6); no usable reading here
         line = "kesesini fark ettirmeden calmak icin zar atiyorum"

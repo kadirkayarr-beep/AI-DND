@@ -274,6 +274,7 @@ def _commit_dungeon(session, choice, check):
     kind = choice["kind"]
     if kind == "enter":
         state = dungeon.ensure(world, campaign_id)
+        dungeon.hold_captors(world, _active_bindings(world), dungeon.HIDEOUT["entry"])
         state["node"] = dungeon.HIDEOUT["entry"]  # back in after "Dışarı": the walk starts at the entrance again
         return {"action": "dungeon_enter", "success": True, "changes": ["dungeon"], "narration": "Saklı girişin içindesin. İleride bir koridor var."}
     if kind == "refuse":
@@ -333,6 +334,7 @@ def _commit_dungeon(session, choice, check):
     if hazard is not None and not check(*hazard):
         return {"action": "dungeon_traverse", "success": False, "changes": [], "narration": "Geçit hâlâ tehlikeli; olduğun yerde kaldın."}
     dungeon.move(world, campaign_id, edge["destination"])
+    dungeon.hold_captors(world, _active_bindings(world), edge["destination"])
     _bind_room_encounter(world, edge["destination"])
     return {
         "action": "dungeon_traverse",
@@ -499,9 +501,13 @@ def _bind_room_encounter(world, node_id):
     if not isinstance(recipe_id, str):
         return
     bindings = _active_bindings(world)
+    if node_id == "captive":
+        dungeon.place_captors(world, bindings)
     target = bindings.get("target_npc_id") if isinstance(bindings, dict) else None
     known = {npc.get("id") for npc in world.get("npcs", []) if isinstance(npc, dict)}
     entities = [target] if isinstance(target, str) and target in known else []
+    if node_id == "captive":
+        entities += [item for item in bindings.get("captor_npc_ids") or [] if item in known]
     bound = encounters.bind(
         recipe_id,
         entities=entities,

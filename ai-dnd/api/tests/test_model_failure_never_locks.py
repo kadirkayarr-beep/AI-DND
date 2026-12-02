@@ -163,6 +163,8 @@ class ClassifierCallIsSmall(PlayFixture):
             # $defs), and the reading's own cap (D-240: 700); the old classifier is not asked again.
             self.assertEqual(call_kind(call["format"]), "front")
             self.assertNotIn("$defs", call["format"])
+            # D-407: the reading's schema carries no evidence-id array at all (so none unbounded to loop on).
+            self.assertNotIn("candidate_evidence_ids", json.dumps(call["format"]))
             self.assertEqual(call["options"]["num_predict"], 700)
             self.assertEqual(self.model.kinds, ["classifier", "narration"])
             return

@@ -100,7 +100,7 @@ class SayLineIsRead(TalkFrontTable):
 
     async def test_failed_reading_skips_old_classifier(self):
         await self.start()
-        self.client.fails = RuntimeError("provider gone")
+        self.client.fails = RuntimeError("reading failed")
         body = await self.say(LINE)
         self.assertLessEqual(self.client.chat_calls, 2)
         self.assertEqual(len(self.classifier_calls()), 0)
@@ -188,7 +188,7 @@ class SayOwnersAreFallback(TalkFrontTable):
 
     async def test_shop_line_when_the_reading_failed(self):
         await self.vendor(None)
-        self.client.fails = RuntimeError("provider gone")
+        self.client.fails = RuntimeError("reading failed")
         body = await self.say("Satıcı esnafı arasında ne dönüyor?")
         self.assertEqual(self.action(body), "shop_inquiry", str({k: body[k] for k in body if k != "state"})[:900])
 
@@ -204,7 +204,7 @@ class SayOwnersAreFallback(TalkFrontTable):
 
     async def test_unknown_name_line_when_the_reading_failed(self):
         await self.start()
-        self.client.fails = RuntimeError("provider gone")
+        self.client.fails = RuntimeError("reading failed")
         body = await self.say("Zoltan, merhaba", target=False)
         self.assertIn("Burada Zoltan adıyla tanıdığın biri görünmüyor.", body["narration"])
 
@@ -220,7 +220,7 @@ class SayOwnersAreFallback(TalkFrontTable):
 
     async def test_name_disclosure_pool_when_the_reading_failed(self):
         await self.start()
-        self.client.fails = RuntimeError("provider gone")
+        self.client.fails = RuntimeError("reading failed")
         body = await self.say("Adım Dorin.")
         self.assertEqual(game._known_player_name(self.marek), "Dorin")
         self.assertTrue(any(reply.format(name="Dorin") in body["narration"]
@@ -247,7 +247,7 @@ class SayOwnersAreFallback(TalkFrontTable):
 
     async def test_place_name_line_when_the_reading_failed(self):
         await self.start()
-        self.client.fails = RuntimeError("provider gone")
+        self.client.fails = RuntimeError("reading failed")
         with patch.object(game, "_topic_place_name", return_value="Kızıl Geçit"):
             body = await self.say("Peki oranın adı ne?")
         self.assertIn("Kızıl Geçit", body["narration"])
@@ -359,7 +359,7 @@ class RemainingSayOwnersAreFallback(TalkFrontTable):
         await self.start(front=None)
         if role:
             self.marek["role"] = role
-        self.client.fails = RuntimeError("provider gone")
+        self.client.fails = RuntimeError("reading failed")
         body = await self.say(line, mode=mode, target=target)
         self.assertNotIn(SPOKEN, body["narration"])
         self.assertTrue(body["narration"].strip(), body)
@@ -413,7 +413,7 @@ class RemainingSayOwnersAreFallback(TalkFrontTable):
             "id": "rum_own", "settlement_id": self.world.get("current_settlement_id") or "x",
             "text": "Kespur Tapınağı: kilitte taze çizikler", "said_by": self.marek["id"],
             "speakers": [self.marek["id"]]}]
-        self.client.fails = RuntimeError("provider gone")
+        self.client.fails = RuntimeError("reading failed")
         self.client.narration = ""  # and the speech call gives no usable line either
         body = await self.say("Bana Kespur Tapınağı'ndan bahsetmiştin")
         self.assertIn("kilitte taze çizikler", body["narration"])

@@ -198,13 +198,11 @@ def validate_saved(combat):
                     or type(grant.get("refresh_each_turn", False)) is not bool):
                     raise ValueError("Invalid restricted action grant.")
         ready = r.get("ready")
-        if ready is not None:
-            if (not isinstance(ready, dict) or ready.get("trigger", {}).get("event") not in {"actor_moves", "actor_attacks"}
-                or ready["trigger"].get("actor_id") not in combat["participants"]
-                or ready.get("response", {}).get("kind") not in {"attack", "move", "magic"}):
-                raise ValueError("Invalid Ready state.")
-            if ready["response"]["kind"] == "magic" and not isinstance(ready.get("spell_metadata"), dict):
-                raise ValueError("Readied spell metadata is missing.")
+        if ready is not None and (
+            not isinstance(ready, dict) or ready.get("trigger", {}).get("event") not in {"actor_moves", "actor_attacks"}
+            or ready["trigger"].get("actor_id") not in combat["participants"]
+            or ready.get("response", {}).get("kind") not in {"attack", "move"}):
+            raise ValueError("Invalid Ready state.")
         opportunity = r.get("opportunity")
         if opportunity is not None and (
             not ready or not isinstance(opportunity, dict)
@@ -642,8 +640,6 @@ def react(session, opportunity_id, actor="player", *, reckless_attack=None):
     response = r["ready"]["response"]
     if reckless_attack is not None and response["kind"] != "attack":
         fail("invalid_attack_choice", "Reckless Attack requires an attack response.")
-    if response["kind"] == "magic":
-        fail("spell_mechanic_unavailable", "Spell resolution is outside this lock.")
     if response["kind"] == "attack":
         npc = target(session, response["target_id"])
         weapon, data = session.find_weapon_in_inventory(session.world_state.get("equipment", {}).get("main_hand"))

@@ -149,6 +149,8 @@ def _walk_kind(step: dict[str, Any]) -> str | None:
 def generic_walk_question(run, steps: list[dict[str, Any]], text: str,
                           cands: list[dict[str, Any]]):
     """D-610: a walk that says only a kind word, with several places of the kind, is asked, never guessed."""
+    if (robbed := robbed_on_the_way_out(steps)) is not None:
+        return "clarify", (run, [], robbed)  # D-381: a walk out that robs a townsman is asked, not walked
     walks = [s for s in steps if s["verb"] in {"go", "enter", "approach"} and s["target"] is None
              and not (s["other"] or s["negated"] or s.get("condition"))]
     for step in walks:
@@ -264,3 +266,19 @@ def short_name_scores(world: dict[str, Any], cands: list[dict[str, Any]],
             if cand["kind"] in {"place", "reference"} and any(
                 local_places.short_named(world, name, text)
                 for name in cand["names"] if name != cand.get("resident"))}
+
+
+def _walks_out_of_town(step: dict[str, Any]) -> bool:
+    words = step["tokens"]
+    return step["verb"] == "go" and any(a.startswith(("sehr", "sehir", "kasaba")) and b.startswith("disi")
+                                        for a, b in zip(words, words[1:], strict=False))
+
+
+def robbed_on_the_way_out(steps: list[dict[str, Any]]) -> str | None:
+    """The question when one line walks out of town and robs a townsman's place: is he in town? (D-381, S33 b)."""
+    import tr_case
+    robbed = next((s["target"] for s in steps if s["verb"] == "rob" and (s["target"] or {}).get("kind") == "place"), None)
+    if robbed is None or not any(_walks_out_of_town(s) for s in steps):
+        return None
+    return (f"{tr_case.upper_first(robbed.get('resident') or robbed['label'])} kasabada mı? Şehrin dışına gidiyorum "
+            "diyorsun; onu mu arıyorsun, yoksa şehirden mi çıkıyorsun?")

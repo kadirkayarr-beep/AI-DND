@@ -628,8 +628,8 @@ def without_unbacked_money(text: Any, *, allowed: set[int] | None = None, moved:
     table = _money_words()
     if not table:
         return text
-    kept = [part for part in _SENTENCE_END.split(text.strip()) if not _unbacked(part, table, allowed or set(), moved)]
-    return " ".join(kept)
+    import pocket
+    return pocket.without_sentences(text, lambda part: _unbacked(part, table, allowed or set(), moved))
 
 
 # D-266: after 'al/tut/işte/buyur', only words that go with handing ('Al bakalım', 'Al, senin olsun', 'Tut şunu').
@@ -683,7 +683,8 @@ def _without_handing(text: Any) -> Any:
     table = _money_words()
     if not isinstance(text, str) or not text.strip() or not table:
         return text
-    return " ".join(part for part in _SENTENCE_END.split(text.strip()) if not _hands_money(part, table))
+    import pocket
+    return pocket.without_sentences(text, lambda part: _hands_money(part, table))
 
 
 def _without_other_sum(text: Any, moved: int) -> Any:
@@ -704,7 +705,7 @@ def _without_other_sum(text: Any, moved: int) -> Any:
                              or word in _EN_METALS for at, word in enumerate(words))
             return said_metal and _hands_money(sentence, table)
         return said != moved and _hands_money(sentence, table)
-    return " ".join(part for part in _SENTENCE_END.split(text.strip()) if not other(part))
+    return pocket.without_sentences(text, other)
 
 
 def _asked_cp(player_text: Any, cap: int) -> int:
