@@ -631,8 +631,7 @@ _SAID_NONE = re.compile(r"\b(?:yok(?:tu|tur|mus)?|degil(?:di|dir|mis)?|bos(?:tu|
                         # fourth review: "hiçbir", a verb said in the negative ("bulunmuyor", "görmüyorsun"), "göremiyor",
                         # "gitmiş", "satılmış", "bomboş"
                         r"|\b(?:hicbir\w*|\w+m[iu]yor\w*|bulunm\w*|gorem\w*|git(?:ti|mis)\w*|satil(?:di|mis)\w*|bombos\w*"
-                        # D-278: "çalınmış", "alınmış", "götürmüşler", "kaybolmuş", "eksik", "yerinde yeller esiyor"; "hiç" alone
-                        # ("hiç kıpırdamadan mızrağını tutuyor") says nothing is gone
+                        # D-278: "çalınmış", "alınmış", "götürmüşler", "kaybolmuş", "eksik", "yeller"; lone "hiç" says nothing is gone
                         r"|calin(?:di|mis)\w*|alin(?:di|mis)\w*|goturmus\w*|goturdu\w*|kaybol\w*|eksik\w*|yeller)")
 
 
@@ -1380,13 +1379,11 @@ def standing_offer(session, server: Any, buys: int | None = None) -> dict[str, A
             or world_reactions.refuses(session.world_state, server)):
         return None
     reply = _with_tender(session, server, opened["key"], held_out_coin(session, "goods"))
-    price = (shop_trade.quote(session.world_state, server["id"], opened["key"], 1) or {}).get("total_cp")
-    if buys is None or price != buys:
+    if buys is None or (shop_trade.quote(session.world_state, server["id"], opened["key"], 1) or {}).get("total_cp") != buys:
         return reply
     done = shop_trade.prepare_keep_change(session, server["id"], opened["key"], buys)  # D-334: the exact price buys
     card = _reply(session, done.public_message, "narrative", done.status, None, [], reason_code=done.reason_code)
-    card["action_result"]["success"] = done.status == "prepared"
-    return card
+    return {**card, "action_result": {**card["action_result"], "success": done.status == "prepared"}}
 
 
 def _open_offer(session, server: dict[str, Any], key: str) -> dict[str, Any]:
