@@ -86,7 +86,7 @@ def _fx_skill_check(*, before, check_evidence, check_feature, difficulty, intent
     return game._TURN_FALL_THROUGH
 
 
-def _fx_check_skill(*, deterministic, explore_type, intent_type, player_input, skill):
+def _fx_pick_skill(*, deterministic, explore_type, intent_type, player_input, skill):
     if deterministic and deterministic.get("action_type") == "check":
         skill = deterministic.get("skill")
     else:

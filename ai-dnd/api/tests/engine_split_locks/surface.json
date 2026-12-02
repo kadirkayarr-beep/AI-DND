@@ -1789,12 +1789,6 @@
   "session_bound": true,
   "signature": "(*, before, enemy_actions, result, started, target_npc, world_state)"
  },
- "_fx_check_skill": {
-  "kind": "function",
-  "module": "game_parts.turn_front_steps",
-  "session_bound": true,
-  "signature": "(*, deterministic, explore_type, intent_type, player_input, skill)"
- },
  "_fx_door_inspection": {
   "kind": "function",
   "module": "game_parts.turn_front_steps",
@@ -1812,6 +1806,12 @@
   "module": "game_parts.turn_front_steps",
   "session_bound": true,
   "signature": "(*, intent_type, player_input, result)"
+ },
+ "_fx_pick_skill": {
+  "kind": "function",
+  "module": "game_parts.turn_front_steps",
+  "session_bound": true,
+  "signature": "(*, deterministic, explore_type, intent_type, player_input, skill)"
  },
  "_fx_query": {
   "kind": "function",

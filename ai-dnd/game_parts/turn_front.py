@@ -304,7 +304,7 @@ def _execute_intent_internal(intent, player_input, npc_target=None, target_id=No
     deterministic = game.deterministic_check_for_action(player_input)
     skill = None
     difficulty = "medium"
-    skill = game._fx_check_skill(deterministic=deterministic, explore_type=explore_type, intent_type=intent_type, player_input=player_input, skill=skill)
+    skill = game._fx_pick_skill(deterministic=deterministic, explore_type=explore_type, intent_type=intent_type, player_input=player_input, skill=skill)
     # A grounded request to bargain is an engine Persuasion attempt even when phrased as ordinary speech.
     # Missing/unclear proposals leave the original action and its existing skill routing untouched.
     negotiation = money_owner.price_negotiation(world_state, intent.get("price_negotiation"), player_input)
@@ -1793,8 +1793,7 @@ def _front_offer_gate(route, player_input):
     except game.PlayerCannotAct:
         raise
     except Exception:
-        town_knowledge.log_failure()
-        session._thread_turn = None
+        town_knowledge.log_thread_failure(session)
         return None
 
 def _line_gives(item_id, player_input):
@@ -1984,8 +1983,7 @@ def _front_hand_over(route, player_input):
     except game.PlayerCannotAct:
         raise
     except Exception:
-        town_knowledge.log_failure()
-        session._thread_turn = None
+        town_knowledge.log_thread_failure(session)
         return heard
 
 def _front_work(route, player_input):
@@ -2007,8 +2005,7 @@ def _front_work(route, player_input):
     except game.PlayerCannotAct:
         raise
     except Exception:
-        town_knowledge.log_failure()
-        session._thread_turn = None
+        town_knowledge.log_thread_failure(session)
         return None
 
 def _take_names_a_job(route):

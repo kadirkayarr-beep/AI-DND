@@ -405,7 +405,7 @@ from game_parts.living_world_steps import _lw_explicit_npc_ref  # noqa: F401 - r
 from game_parts.living_world_steps import _lw_anchored_exit  # noqa: F401 - re-export: game._lw_anchored_exit is read by game_parts, tests or patches
 from game_parts.turn_front_steps import _fx_inventory_reply  # noqa: F401 - re-export: game._fx_inventory_reply is read by game_parts, tests or patches
 from game_parts.turn_front_steps import _fx_skill_check  # noqa: F401 - re-export: game._fx_skill_check is read by game_parts, tests or patches
-from game_parts.turn_front_steps import _fx_check_skill  # noqa: F401 - re-export: game._fx_check_skill is read by game_parts, tests or patches
+from game_parts.turn_front_steps import _fx_pick_skill  # noqa: F401 - re-export: game._fx_pick_skill is read by game_parts, tests or patches
 from game_parts.turn_front_steps import _fx_travel  # noqa: F401 - re-export: game._fx_travel is read by game_parts, tests or patches
 from game_parts.turn_front_steps import _fx_query  # noqa: F401 - re-export: game._fx_query is read by game_parts, tests or patches
 from game_parts.turn_front_steps import _fx_negated_attack  # noqa: F401 - re-export: game._fx_negated_attack is read by game_parts, tests or patches
