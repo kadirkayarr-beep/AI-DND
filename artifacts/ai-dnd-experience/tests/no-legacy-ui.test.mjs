@@ -19,7 +19,7 @@ const REMAINING = {
 const src = path.join(process.cwd(), 'src');
 const walk = (dir) => readdirSync(dir).flatMap((n) => { const f = path.join(dir, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
 
-test('noRawSelectOrLegacyClass: raw <select> count per file never exceeds the shrinking allowlist', () => {
+test('noRawSelect: raw <select> count per file never exceeds the shrinking allowlist', () => {
   const found = {};
   for (const file of walk(src).filter((f) => /\.tsx$/.test(f))) {
     const n = (readFileSync(file, 'utf8').match(/<select[\s>]/g) ?? []).length;
