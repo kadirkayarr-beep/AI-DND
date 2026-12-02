@@ -116,8 +116,9 @@ def bundle_extra_cp(name):
     """D-253: the copper the "&" parts after the weapon of a label like "Kısa Yay & 20 Ok" add; None when a part has no price."""
     if not isinstance(name, str):
         return 0
-    counts = [re.fullmatch(r"\s*(\d+)\s+Ok\s*", part) for part in name.split("&")[1:]]
-    return None if None in counts else sum(AMMO_ARROW_CP * int(count.group(1)) for count in counts)
+    parts = [re.fullmatch(r"\s*(\d+)\s+Ok\s*", part) for part in name.split("&")[1:]]
+    arrows = [int(part[1]) for part in parts if part]
+    return AMMO_ARROW_CP * sum(arrows) if len(arrows) == len(parts) else None
 
 
 def lookup(identity):

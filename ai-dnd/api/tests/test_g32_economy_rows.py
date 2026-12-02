@@ -6,7 +6,7 @@ import equipment_economy
 import game
 
 
-class BundlePrice(unittest.TestCase):
+class TestBundlePrice(unittest.TestCase):
     def test_bow_and_arrows_is_priced_by_both_parts(self):
         bow = equipment_economy.price({"name": "Kısa Yay", "weapon_id": "shortbow"})
         both = equipment_economy.price({"name": "Kısa Yay & 20 Ok", "weapon_id": "shortbow"})
@@ -17,7 +17,7 @@ class BundlePrice(unittest.TestCase):
             equipment_economy.price({"name": "Kısa Yay & Kalkan", "weapon_id": "shortbow"})
 
 
-class PurseAnswer(unittest.TestCase):
+class TestPurseAnswer(unittest.TestCase):
     def say(self, purse):
         world = {"currency": {"player": purse}, "inventory": [], "npcs": [], "location": "x"}
         with patch.object(game, "_session", return_value=MagicMock(spec=game.GameSession, world_state=world)), \
