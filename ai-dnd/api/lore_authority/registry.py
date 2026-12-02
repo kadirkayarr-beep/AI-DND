@@ -1188,16 +1188,6 @@ def _trim_packet(packet: dict[str, Any], max_bytes: int) -> None:
         ]
 
 
-def default_lore_registry() -> LoreRegistry:
-    """Return an empty registry for fixtures that have not loaded a pack.
-
-    Deprecated for new callers. Production answers use ``PRODUCTION_REGISTRY``
-    or ``registry_for_pack``. An explicit ``LoreRegistry.empty()`` is the
-    fixture form. This helper stays only so older tests keep that empty path.
-    """
-    return LoreRegistry.empty()
-
-
 def resolve_entity(
     registry: LoreRegistry,
     name_or_id: str,
@@ -1289,8 +1279,22 @@ def retrieve_lore_context(
     return registry.retrieve_lore_context(**kwargs)
 
 
-def validate_lore_claim(registry: LoreRegistry, **kwargs: Any) -> LoreClaimValidation:
-    return registry.validate_lore_claim(**kwargs)
+def validate_lore_claim(
+    registry: LoreRegistry,
+    *,
+    subject_id: str,
+    predicate: str,
+    object_id_or_value: str | int | bool,
+    player_known_fact_ids: Iterable[str] = (),
+    region_ids: Iterable[str] = (),
+) -> LoreClaimValidation:
+    return registry.validate_lore_claim(
+        subject_id=subject_id,
+        predicate=predicate,
+        object_id_or_value=object_id_or_value,
+        player_known_fact_ids=player_known_fact_ids,
+        region_ids=region_ids,
+    )
 
 
 def get_player_known_lore(
