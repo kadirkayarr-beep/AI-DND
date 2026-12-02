@@ -6,6 +6,7 @@ GameSession calls this module. It does not own XP, gold, time, lore, or combat.
 from __future__ import annotations
 
 import copy
+import re
 
 import adventure.deadlines as deadlines
 import adventure.director as director
@@ -492,8 +493,16 @@ def _is_persuade(folded):
     return any(word in folded for word in ("ikna", "sessizce yaklas", "sessizce yaklaş"))
 
 
+_RESCUE_VERB = re.compile(r"\bka[cç][iı]r(?:[iı]yorum|[iı]yom|mayı|mayi|ayım|ayim|[iı]rım|[iı]rim|mak|ma)?\b")
+_ATTACK_ROOTS = ("saldır", "saldir", "vur", "öldür", "oldur", "kılıç", "kilic", "bıçak", "bicak", "dövü", "dovu")
+
+
 def _is_stealth_rescue(folded):
-    return any(word in folded for word in ("gizlice", "kacir", "kaçır"))
+    """D-680: a rescue intent, not any line that holds the root: "kaçıran" / "kaçırdığı" name a crime, and an attack
+    line is never a rescue."""
+    if any(root in folded for root in _ATTACK_ROOTS):
+        return False
+    return "gizlice" in folded or _RESCUE_VERB.search(folded) is not None
 
 
 def _bind_room_encounter(world, node_id):
