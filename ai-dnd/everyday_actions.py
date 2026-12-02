@@ -35,8 +35,7 @@ _CONDITIONAL_ENTRY = re.compile(
 )
 
 
-def _fold(value: Any) -> str:
-    return living_world.normalize_text(value)
+_fold = living_world.normalize_text
 
 
 def _person_by_sight(people, text):
