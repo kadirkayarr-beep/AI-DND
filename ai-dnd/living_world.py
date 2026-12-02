@@ -1738,6 +1738,14 @@ def expire_referents(
         state["active_referent_id"] = None
 
 
+def _softened_start(token: str, alias: str) -> bool:
+    """"ulak" is "ulağa" once a vowel follows: the last consonant of a word with two vowels or more softens (D-652);
+    "at" / "ok" stay as they are, so they are never "adımı" / "oğlana"."""
+    softened = alias[:-1] + {"k": "g", "t": "d", "p": "b"}.get(alias[-1], alias[-1])
+    return (softened != alias and sum(char in "aeiou" for char in alias) >= 2
+            and token.startswith(softened) and token[len(softened):][:1] in tuple("aeiou"))
+
+
 def _alias_in_text(alias: Any, text: Any) -> bool:
     normalized_alias = normalize_text(alias)
     normalized_text = normalize_text(text)
@@ -1745,12 +1753,13 @@ def _alias_in_text(alias: Any, text: Any) -> bool:
         return False
     if re.search(rf"(?<!\w){re.escape(normalized_alias)}(?!\w)", normalized_text):
         return True
-    if " " not in normalized_alias:
-        return any(
-            token.startswith(normalized_alias) and len(token) <= len(normalized_alias) + 8
-            for token in normalized_text.split()
-        )
-    return False
+    if " " in normalized_alias:
+        return False
+    return any(
+        len(token) <= len(normalized_alias) + 8
+        and (token.startswith(normalized_alias) or _softened_start(token, normalized_alias))
+        for token in normalized_text.split()
+    )
 
 
 # "Biri geldi mi?", "kim gelecek?": asking after somebody is pointing at nobody yet.

@@ -11,6 +11,7 @@ import tempfile
 import unittest
 import uuid
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -893,14 +894,47 @@ class DialoguePart(unittest.TestCase):
         self.assertEqual(game.historical_claim_denial(None, "x"),
                          "Bu kişi omuz silkiyor. “Yanlış kapıyı çalıyorsun, dostum. Ben böyle bir şey söylemedim.”")
 
-    def test_coin_persuasion_answers_as_before(self):  # Plan 4 T5.4f
-        # captured on 893655cc before the move: a Persuasion this turn rolled is reused against the DC, never
-        # rerolled; a roll of another skill gives no coin; no session and no fresh roll is needed for either
-        persuasion = game._coin_persuasion({"action": "skill_check", "skill": "Persuasion", "total": 15})
-        self.assertEqual(persuasion(12, False), {"success": True})
-        self.assertEqual(persuasion(16, False), {"success": False})
-        athletics = game._coin_persuasion({"action": "skill_check", "skill": "Athletics", "total": 19})
-        self.assertIsNone(athletics(12, False))
+    def test_coin_persuasion_answers_as_before(self):  # Plan 4 T5.4f; D-265 (G3.2): a roll the turn made is not reused
+        # rewritten (approval list, may loosen, equally strict): the ask always rolls its own Persuasion at the DC
+        rolls = []
+
+        def check(skill, dc, *args, advantage=False, **kwargs):
+            rolls.append((skill, dc, advantage))
+            return {"skill": skill, "ability": "charisma", "dice": 15, "modifier": 0, "proficiency_bonus": 0,
+                    "expertise": False, "advantage": advantage, "disadvantage": False,
+                    "resolution": {"action_id": "a", "resolution_id": "r"}, "total": 15, "dc": dc, "result": "BAŞARILI"}
+
+        session = MagicMock(spec=game.GameSession, character={"modifiers": {}, "proficient_skills": [], "proficiency_bonus": 2})
+        with patch.object(game, "_session", return_value=session), \
+                patch.object(game, "perform_skill_check", check), \
+                patch.object(game, "_skill_result_category", return_value="success"):
+            for skill in ("Persuasion", "Athletics"):
+                game._coin_persuasion({"action": "skill_check", "skill": skill, "total": 25})(12, False)
+        self.assertEqual(rolls, [("Persuasion", 12, False)] * 2)
+
+    def test_coin_persuasion_fresh_roll_reads_the_game_session(self):  # D-462 (b)
+        # no roll this turn: one fresh Persuasion from the character game._session() returns, card keys as the turn shows them
+        with fixed_town(self, 20261462):
+            s = game.create_session(seed=21)
+            s.character["proficiency_bonus"] = 9
+            s.character["proficient_skills"] = ["Persuasion"]
+            seen = []
+
+            def record():
+                seen.append(s)
+                return s
+
+            with patch.object(game, "_session", side_effect=record):
+                answer: Any = game._coin_persuasion({"action": "talk"})(12, False)
+            self.assertTrue(seen)
+            self.assertEqual(set(answer), {"success", "card"})
+            card = answer["card"]
+            self.assertEqual({"action", "skill", "ability", "dice", "modifier", "proficiency_bonus", "expertise", "advantage",
+                              "disadvantage", "action_id", "resolution_id", "resolution", "total", "dc", "outcome", "success",
+                              "status"} - set(card), set())
+            self.assertEqual((card["skill"], card["dc"], card["status"]), ("Persuasion", 12, "resolved"))
+            self.assertEqual(card["proficiency_bonus"], 9)
+            self.assertEqual(answer["success"], card["success"])
 
 
 LORE = tuple(batch_names("lore"))
@@ -1073,6 +1107,8 @@ class NarrationPart(unittest.TestCase):
                                           "location": s.world_state["location"], "name_known_to_player": True,
                                           "role_known_to_player": True})
             default_world = json.dumps(game._session().world_state, sort_keys=True, default=str)
+            default_session: Any = game._session()
+            default_recent = list(default_session.recent_dm_narrations)  # D-462 (c)
             tracks_failed = {"target_kind": "tracks", "target_id": None, "target_name": "izler", "found": False,
                              "text": "İzler birbirine karışmış; bu bakışla bir şey çıkaramıyorsun."}
             well_failed = {"target_kind": "feature", "target_id": "t17_kuyu", "target_name": "Kuyu", "found": False,
@@ -1111,6 +1147,9 @@ class NarrationPart(unittest.TestCase):
                     self.assertTrue(all(value is s for value in seen))
             self.assertEqual(model.chat.call_count, 1)
             self.assertEqual(json.dumps(game._session().world_state, sort_keys=True, default=str), default_world)
+            # D-462 (c): finalize_narration kept its line in the given session, never in the default one
+            self.assertIn("tarvek başını kaldırıp sana bakıyor.", s.recent_dm_narrations)  # stored normalized
+            self.assertEqual(list(default_session.recent_dm_narrations), default_recent)
 
     def test_world_updates_validate_as_before(self):
         # two update dicts from test_shops.py (a shopkeeper through generic NPC updates; a plain shop proposal);
@@ -1288,6 +1327,30 @@ class LivingWorldTurnPart(unittest.TestCase):
         self.assertEqual(str(caught.exception), "Rule order table is missing: regeneration")
         self.assertEqual(json.dumps(s.world_state["campaign_time"], sort_keys=True), clock)
 
+    def test_the_rule_order_decides_effects_against_the_death_timer(self):  # D-462 (d)
+        # the second game.RULE_ORDER read: effects that run out and the death timer fall due in the same second;
+        # the complete table decides which runs first (default: effects first; reordered: the death save first)
+        import campaign_time
+        engine: Any = game
+
+        def run(order):
+            with fixed_town(self, 20261372):
+                s = game.create_session(seed=11)
+                campaign_time.initialize(s.world_state)
+                s.character["current_hp"] = 0
+                calls = []
+                patches = (patch.object(game, "RULE_ORDER", order),
+                           patch.object(game.effect_lifecycle, "advance_effects",
+                                        side_effect=lambda *a, **k: calls.append("effects") or []),
+                           patch.object(game, "_resolve_player_death_turn",
+                                        side_effect=lambda *a, **k: calls.append("death") or None))
+                with patches[0], patches[1], patches[2]:
+                    engine.advance_campaign_time(6, "wait", session=s)
+                return calls
+
+        self.assertEqual(run(dict(game.RULE_ORDER)), ["effects", "death"])
+        self.assertEqual(run({"damage": 0, "death": 1, "effect_expiry": 2, "regeneration": 3}), ["death", "effects"])
+
     def test_living_world_session_helpers_use_the_given_session(self):  # Review Focus 4
         # both names read game._session() (measured on 30c48f41): record what it returns during the session= call
         # Plan 4 T5.5: advance_campaign_time joins (measured on 7bb78b5e); the clock exists only in s (D-447)
@@ -1309,6 +1372,8 @@ class LivingWorldTurnPart(unittest.TestCase):
                     return value
 
                 with self.subTest(name=name), patch.object(game, "_session", side_effect=record):
+                    if name == "advance_campaign_time":  # D-462 (e): the case order must not hide a missing clock
+                        self.assertIn("campaign_time", s.world_state)
                     answer = getattr(game, name)(*args, session=s)
                     self.assertTrue(seen)
                     self.assertTrue(all(value is s for value in seen))
@@ -1427,6 +1492,8 @@ class CombatFlowPart(unittest.TestCase):
                                         for value in others))
                     if name != "_restore_combat_death_checkpoint":
                         self.assertEqual(others, [])
+                    else:  # D-462 (a): one candidate object, not a third stale session
+                        self.assertEqual(len({id(value) for value in others}), 1)
                     if name == "ensure_death_state":  # the restore below swaps s.world_state's dicts for copies
                         self.assertIs(answers[name], s.world_state["death_state"])
                         self.assertEqual(answers[name]["mode"], "IRONMAN")
@@ -1835,19 +1902,39 @@ class TurnFrontPart(unittest.TestCase):
                 "same_result": True, "narration": "Kese şıngırdıyor. Kuzey kapısında bir kule var.", "rest_left": "",
                 "all_reads_given": True, "default_unchanged": True})
 
+    def test_the_sleep_branch_of_the_sleep_after_walk_helper_uses_the_given_session(self) -> None:  # D-476 (d)
+        # the room is already held (a "rented" receipt) and the line sleeps: the rest is read for s, the line's rest is
+        # cleared on s, and the default session is left whole
+        with fixed_town(self, 20261470):
+            s = game.create_session(seed=11)
+            default = game._session()
+            default_before = _session_snapshot(default)
+            s.world_state["locations"]["t9_oda"] = {"id": "t9_oda", "name": "Han Odası", "type": "city", "description": ""}
+            s.world_state["location"] = "t9_oda"  # a registered scene: the rest needs a clock
+            loose: Any = s  # the engine reads private fields the type does not list
+            loose._front_rest = "t9-kalan"
+            walked = {"narration": "", "action_result": {"action": "lodging", "status": "rented"}}
+            engine: Any = game
+            engine._sleep_after_walk(walked, "odama gidip uyuyorum", s.world_state["location"], None, session=s)
+            self.assertTrue(walked["narration"])
+            self.assertEqual(loose._front_rest, "")
+            self.assertNotEqual(_session_snapshot(s), _session_snapshot(default))
+            self.assertEqual(_session_snapshot(default), default_before)
+            self.assertNotEqual(getattr(default, "_front_rest", None), "")
+
     def test_the_sleep_after_walk_helper_uses_the_given_session(self) -> None:  # T6.1c, Review Focus 5, D-447, D-477 (c)
         # its own test so its town does not move with the subtests above: the answer was captured on 25afc54e on seed
         # 20261432, which it took as the third campaign of one test; as the first campaign of this test it is pinned so
         self.assertEqual(_money_helper_outcome(self, "_sleep_after_walk", 20261432), {
             "cards": [("prepared", "room", "t8_marek", None, "t8-walk")], "purse": 500,
             "narration": "Hana giriyorsun. Marek başıyla merdivenleri gösteriyor. “Gecelik 50 bakır.” Marek için "
-                         "teklif hazır: en çok 50 bakır. Onaylarsan işlem yapılır.",
+                         "teklif hazır. Onaylarsan işlem yapılır.",
             "coin_seen_by": None, "rest_left": "", "all_reads_given": True, "default_unchanged": True})
 
     def test_a_coin_without_a_reading_answers_as_before(self):
         # D-429's two lines (its row: the beer twin, the named non-innkeeper with a bed asked for), each in both flags,
         # three rows as on 26f0b226; the flag-on beer row is the Task 14 outcome (D-429 fix)
-        room = ("Marek başıyla merdivenleri gösteriyor. “Gecelik 50 bakır.” Marek için teklif hazır: en çok 50 bakır. "
+        room = ("Marek başıyla merdivenleri gösteriyor. “Gecelik 50 bakır.” Marek için teklif hazır. "
                 "Onaylarsan işlem yapılır.")
         expected = {
             ("barmene 2 bakır verip bi bira istiyorum", "0"): {
@@ -2061,6 +2148,29 @@ class TurnPart(unittest.TestCase):
         for flag, outcome in expected.items():
             with self.subTest(flag=flag):
                 self.assertEqual(_owner_turn_outcome(self, 20261450, flag), outcome)
+
+    def test_a_sense_command_is_answered_by_monster_sense_for_the_given_session(self):  # D-476 (e)
+        with fixed_town(self, 20261471), patch("game.ollama.chat", side_effect=AssertionError("Unexpected model call")):
+            s = game.create_session(seed=13)
+            engine: Any = game
+            out = engine.run_player_turn("/sense", interaction_mode="do", session=s)
+        self.assertEqual((out["action_result"]["action"], out["action_result"]["success"], out.get("model_calls")),
+                         ("sense", False, 0))
+        self.assertIn("Önce avlu karşılaşmasını başlat.", out["narration"])
+
+    def test_no_owner_command_is_answered_on_another_actors_combat_turn(self):  # D-476 (e)
+        with fixed_town(self, 20261472):
+            s = game.create_session(seed=13)
+            active: Any = game._ACTIVE_SESSION
+            token = active.set(s)
+            try:
+                self.assertIsNotNone(game._owner_module_reply("/sense", "do"))
+                s.world_state["combat"] = {"active": True, "current_actor_id": "t12-goblin"}
+                self.assertIsNone(game._owner_module_reply("/sense", "do"))
+                s.world_state["combat"]["current_actor_id"] = "player"
+                self.assertIsNotNone(game._owner_module_reply("/sense", "do"))
+            finally:
+                active.reset(token)
 
     def test_the_turn_resolved_signal_is_one_class(self):
         # _run_player_turn_internal (in game.py until turn-3) raises TurnResolved; the moved _dispatch_turn_body catches

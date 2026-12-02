@@ -1,6 +1,7 @@
 """Tests for the N2 patch census (scripts/engine_split/patch_census.py)."""
 from __future__ import annotations
 
+import ast
 import json
 import sys
 import tempfile
@@ -21,11 +22,29 @@ from engine_split.patch_census import (  # noqa: E402
 LOCK = Path(__file__).parent / "engine_split_locks" / "patch_census.json"
 SURFACE = Path(__file__).parent / "engine_split_locks" / "surface.json"
 GAME_NAMES = set(json.loads(SURFACE.read_text(encoding="utf-8")))
-# file -> reason: sites whose attribute name is computed and cannot be resolved (target "<dynamic>"). Empty = none allowed.
-DYNAMIC_REASONS: dict[str, str] = {
-    "api/tests/test_engine_module_alias.py": "setattr(game, name, ...) over every _CHARACTER_GLOBALS alias (Plan 4 Task 1); "
-                                             "the aliases are session-core class properties, never moved",
+# (file, function) -> reason: sites whose attribute name is computed and cannot be resolved (target "<dynamic>").
+# D-453: the allowance is per named function, so a new computed patch name elsewhere in the same file stays red.
+DYNAMIC_REASONS: dict[tuple[str, str], str] = {
+    ("api/tests/test_engine_module_alias.py", "test_every_character_alias_reads_and_writes_the_default_character"):
+        "setattr(game, name, ...) over every _CHARACTER_GLOBALS alias (Plan 4 Task 1); the aliases are session-core class properties, never moved",
+    ("api/tests/test_engine_module_alias.py", "test_the_alias_shapes_tests_use_are_unchanged"):
+        "setattr(game, name, original) restoring the same alias loop (Plan 4 Task 1); never moved",
 }
+
+
+def enclosing_function(root: Path, rel: str, line: int) -> str:
+    """Name of the innermost def that contains `line` of `root/rel` ('' at module level)."""
+    best = None
+    for node in ast.walk(ast.parse((root / rel).read_text(encoding="utf-8"))):
+        if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.lineno <= line <= (node.end_lineno or 0)
+                and (best is None or node.lineno > best.lineno)):
+            best = node
+    return best.name if best else ""
+
+
+def unexplained_dynamic(root: Path, sites: list[dict], reasons: dict[tuple[str, str], str]) -> list[tuple[str, str]]:
+    found = {(s["file"], enclosing_function(root, s["file"], s["line"])) for s in sites if s["target"] == "<dynamic>"}
+    return sorted(found - set(reasons))
 
 
 class PatchCensusTests(unittest.TestCase):
@@ -44,7 +63,7 @@ class PatchCensusTests(unittest.TestCase):
         lock = json.loads(LOCK.read_text(encoding="utf-8"))
         sites = scan(ROOT, GAME_NAMES)
         self.assertEqual(lock["targets"], targets(sites))
-        unexplained = sorted({s["file"] for s in sites if s["target"] == "<dynamic>"} - set(DYNAMIC_REASONS))
+        unexplained = unexplained_dynamic(ROOT, sites, DYNAMIC_REASONS)
         self.assertEqual(unexplained, [], "computed patch names that cannot be resolved; resolve them or list them with a reason")
         self.assertEqual(lock["not_called_tests"], not_called_tests(ROOT))
 
@@ -137,6 +156,15 @@ def test_x():
         patch.object(game, name, return_value=result)
 """
         self.assertEqual([s["target"] for s in scan(self.fixture(src), set())], ["a", "b"])
+
+    def test_a_computed_name_outside_the_listed_functions_stays_red(self):
+        # D-453: the same file, another function: not covered by the allowance
+        src = "import game\n\ndef listed(name):\n    setattr(game, name, 1)\n\ndef other(name):\n    setattr(game, name, 2)\n"
+        root = self.fixture(src)
+        sites = scan(root, set())
+        self.assertEqual(unexplained_dynamic(root, sites, {("test_fixture.py", "listed"): "why"}), [("test_fixture.py", "other")])
+        both = {("test_fixture.py", "listed"): "a", ("test_fixture.py", "other"): "b"}
+        self.assertEqual(unexplained_dynamic(root, sites, both), [])
 
     def test_a_computed_name_is_recorded_as_dynamic(self):
         src = """import game

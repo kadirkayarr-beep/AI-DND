@@ -84,8 +84,13 @@ class BlankRunsFixtureTests(unittest.TestCase):
         new = "def a():\n    x = 1\n    return x\n"
         self.assertEqual(ast.dump(ast.parse(old)), ast.dump(ast.parse(new)))
         findings = blank_runs.verify(old, new)
-        self.assertTrue(findings)
-        self.assertTrue(any("3" in finding for finding in findings), findings)
+        self.assertEqual(
+            findings,
+            ["deleted lines [3] are not the found lines []", "deleted lines [3] are inside a top-level statement"],
+        )
+
+    def test_verify_refuses_a_lost_final_newline(self):
+        self.assertEqual(blank_runs.verify("x = 1\n", "x = 1"), ["final newline differs"])
 
     def test_a_form_feed_inside_a_string_does_not_shift_lines(self):
         text = 'X = "a\x0cb"\n' + "\n" * 5 + "def b():\n    pass\n"

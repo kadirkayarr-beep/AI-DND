@@ -111,6 +111,11 @@ class MentionOverHttp(MentionTurnFixture):
         self.assertEqual(self.rumoured(), [])
         self.assertEqual(self.world["locations"], before)
 
+    async def undo(self, action_id):
+        undone = await self.http.post(f"/api/game/sessions/{self.session_id}/undo",
+                                      json={"action_id": str(uuid.uuid4()), "target_action_id": action_id})
+        self.assertEqual(undone.status_code, 200, undone.text)
+
     def add_second_speaker(self):
         npc = {"id": "npc_t2_mara", "name": "Mara", "role": "Oduncu", "location": self.world["location"],
                "reality_layer": "PROCEDURAL_LOCAL_FICTION"}
@@ -124,11 +129,18 @@ class MentionOverHttp(MentionTurnFixture):
         self.assertEqual(len(self.world["heard_rumours"]), 1)
         self.assertEqual(self.world["heard_rumours"][0]["speakers"], ["npc_t2_edric", "npc_t2_mara"])
         self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen: Kuyunun dibinde bir kapı var")
-        undone = await self.http.post(f"/api/game/sessions/{self.session_id}/undo",
-                                      json={"action_id": str(uuid.uuid4()), "target_action_id": action_id})
-        self.assertEqual(undone.status_code, 200, undone.text)
+        await self.undo(action_id)
         self.assertEqual(self.world["heard_rumours"][0]["speakers"], ["npc_t2_edric"])
         self.assertEqual(self.world["heard_rumours"][0]["said_by"], "npc_t2_edric")
+
+    async def test_undo_returns_a_repeat_claim_to_the_bare_name(self):
+        self.add_second_speaker()
+        await self.say({**MENTION, "about": ""})
+        self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen")
+        _, _, action_id = await self.say({**MENTION, "about": "Kuyunun dibinde bir kapı var"}, target_id="npc_t2_mara")
+        self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen: Kuyunun dibinde bir kapı var")
+        await self.undo(action_id)
+        self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen")
 
     async def test_save_load_keeps_every_speaker(self):
         self.add_second_speaker()
@@ -313,6 +325,43 @@ class SubstringAliasDoesNotLink(unittest.TestCase):
         entry = self.mention(smithy["name"].split()[0], "graveyard")
         self.assertIsNotNone(entry)
         self.assertNotEqual(entry["place_id"], smithy["id"])
+
+    def mention_full(self, name, kind="place", place_kind="archive", about="", turn=1):
+        entry = heard_rumours.record_mention(game, self.world, self.world["npcs"][0],
+                                             {"kind": kind, "name": name, "place_kind": place_kind, "about": about}, turn)
+        assert entry is not None
+        return entry
+
+    def test_trail_and_place_of_one_name_are_both_kept(self):
+        trail = self.mention_full("Kara Yol", kind="trail")
+        place = self.mention_full("Kara Yol", kind="place")
+        self.assertNotEqual(trail["id"], place["id"])
+        self.assertEqual(len(self.world["heard_rumours"]), 2)
+        self.assertIsNotNone(place["place_id"])
+
+    def test_long_suffixes_go_and_a_lowercase_name_part_stays(self):
+        for given, expected in (("Eski Mahzen'lerinde", "Eski Mahzen"), ("Kuyu'ndakiler", "Kuyu"),
+                                ("Ba'al", "Ba'al"), ("Çınar’ında", "Çınar"), ("Şah'ın", "Şah"),
+                                ("Kara Su'ya", "Kara Su"), ("Ak Su'dan", "Ak Su"), ("Ay'a", "Ay")):
+            self.assertEqual(heard_rumours.base_name(given), expected)
+
+    def test_repeat_claim_also_fills_the_place_description(self):
+        first = self.mention_full("Eski Mahzen")
+        place = self.world["locations"][first["place_id"]]
+        self.assertNotEqual(place.get("description"), "Kuyunun altında")
+        self.mention_full("Eski Mahzen", about="Kuyunun altında", turn=2)
+        self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen: Kuyunun altında")
+        self.assertEqual(place["description"], "Kuyunun altında")
+
+    def test_repeat_refreshes_turn_and_the_old_place_is_not_evicted(self):
+        with patch.object(heard_rumours, "MAX_RUMOURED_PER_SETTLEMENT", 2):
+            first = self.mention_full("Eski Mahzen", turn=1)
+            second = self.mention_full("Kara Mezarlık", place_kind="graveyard", turn=2)
+            self.mention_full("Eski Mahzen", turn=3)
+            self.assertEqual(self.world["heard_rumours"][0]["turn"], 3)
+            self.mention_full("Demirci Sokağı", place_kind="smithy", turn=4)
+        self.assertIn(first["place_id"], self.world["locations"])
+        self.assertNotIn(second["place_id"], self.world["locations"])
 
 
 class SpeechRulesFollowTheLane(unittest.TestCase):

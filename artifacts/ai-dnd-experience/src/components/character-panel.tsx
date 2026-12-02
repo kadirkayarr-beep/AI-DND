@@ -23,7 +23,7 @@ import { RogueStatus } from '@/components/rogue-controls';
 import { MonkStatus } from '@/components/monk-controls';
 import { skillLabel } from '@/lib/skill-label';
 import { TOP_LEVEL_LABEL, xpProgress } from '@/lib/xp-progress';
-import { inventoryDisplay, inventoryHand } from '@/lib/inventory-display';
+import { inventoryDisplay, inventoryHand, inventoryTwoHanded } from '@/lib/inventory-display';
 import { trName } from '@/lib/tr-names';
 import { CharacterIdentityNotes } from '@/components/character-identity-notes';
 import { classLabel, speciesLabel } from '@/lib/campaign-presentation';
@@ -48,7 +48,7 @@ export function StoredProgressionChoices({ character, catalog }: { character: Ga
 
 /** Main hand and off hand, read from the labels the server put its hand marks on; a shield stands in the off hand. */
 function HandsLine({ items }: { items: string[] }) {
-  const held = (hand: 'main' | 'off') => { const label = items.find(item => inventoryHand(item) === hand); return label ? trName(inventoryDisplay(label).name, 'items') : 'boş'; };
+  const held = (hand: 'main' | 'off') => { const label = items.find(item => inventoryHand(item) === hand); return label ? trName(inventoryDisplay(label).name, 'items') : hand === 'off' && items.some(inventoryTwoHanded) ? 'İki elli silahla dolu' : 'boş'; };
   return <div className="key-values mt-3"><div className="key-value" data-testid="text-character-main-hand"><Kicker>Ana el</Kicker><span>{held('main')}</span></div><div className="key-value" data-testid="text-character-off-hand"><Kicker>İkinci el</Kicker><span>{held('off')}</span></div></div>;
 }
 

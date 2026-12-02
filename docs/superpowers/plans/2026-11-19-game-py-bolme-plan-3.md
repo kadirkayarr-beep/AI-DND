@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Move the 241 non-sensitive names of spec stage T4 (about 7 363 lines; 15 names that reach a money, death or save/Undo writer, or are helpers of only those, held for Plan 4, appendix A "Fix-wave holds" and "Fix-wave 2 holds") out of `ai-dnd/game.py` into seven new parts and the existing `character_rules.py`, move `_EXPERIMENTAL_NPC_SPEECH_OPTIONS` to `schemas.py` as the live proof of the D-376 fix, and pass spec gate TM3. TM3 ends with Kadir playing for at least 10 minutes.
+**Goal:** Move the 241 non-sensitive names of spec stage T4 (about 7 363 lines; 15 names that reach a money, death or save/Undo writer, or are helpers of only those, held for Plan 4, appendix A "Fix-wave holds" and "Fix-wave 2 holds") out of `ai-dnd/game.py` into eight new parts and the existing `character_rules.py`, move `_EXPERIMENTAL_NPC_SPEECH_OPTIONS` to `schemas.py` as the live proof of the D-376 fix, and pass spec gate TM3. TM3 ends with Kadir playing for at least 10 minutes.
 
 **Architecture:** Unchanged from Plans 1-2. Moved code lives in `ai-dnd/game_parts/`. It reaches engine names as `game.X` (centre rule), with the prefix added in place by the mover. `game.py` re-exports every moved name with explicit `from game_parts.<part> import ...` lines. Every new part with a re-exported function joins `_PART_MODULES`, so the session wrapper still binds it. Stage A first fixes the net debts that a T4 move can hit, then rehearses the whole move on a throwaway branch to measure the turn cost of the `game.X` reads before any real move.
 
@@ -236,7 +236,7 @@ Measurement wins over the appendix (Task 4 Step 3).
   - (0) The freeze starts now and holds until PR 7 merges: no other job edits `ai-dnd/game.py` or `ai-dnd/game_parts/` (for example the D-377/D-381 fixes wait).
   - (a) A time window for TM3: six full suites, one after another, about 3 h of machine time. Ruling: the N4/N7 bases are taken at TM3, on the Stage A tip merged with the same `origin/main` commit as the gate tree, in a detached worktree. This keeps "full suites only at TM3" and still gives TM3 a like-for-like base. If wrong: a pre-existing flag-on red shows only at TM3; it is traced and excluded by the `F_fon` rule.
   - (b) D-387/D-393: the fixed-town slice proposed "before Plan 3 bases". Plan 3 does not wait: two bases per flag measure the noise and N4/N7 subtract it. If Kadir wants the slice first, it must merge before Task 17 Step 3.
-  - (c) News: seven new parts; a rehearsal measures the turn cost before any real move; a speed stop is possible (Review Focus 1).
+  - (c) News: eight new parts; a rehearsal measures the turn cost before any real move; a speed stop is possible (Review Focus 1).
 - [ ] **Step 2: Precondition.**
   - `git fetch origin`; `git merge-base --is-ancestor <x> origin/main` for `b1150df8`, `36daaa1b`, `origin/task/fon-a` and `origin/task/fon-b` (a squash merge or a fon-b outside fon-a would hide from a `git log --merges | grep fon`; if a squash leaves the branch tips non-ancestors, find the squash commit by its PR number and write that `Ruling`). Write the shas in the ledger.
   - Read the D-369, D-370, D-371 rows on `origin/main`.

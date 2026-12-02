@@ -62,6 +62,8 @@ def verify(old: str, new: str, keep: int = 2) -> list[str]:
         else:
             deleted.append(number)
     findings = []
+    if old.endswith("\n") != new.endswith("\n"):
+        findings.append("final newline differs")
     if j < len(new_lines):
         findings.append(f"new has {len(new_lines) - j} line(s) from line {j + 1} on that are not in old")
     expected = find(old.split("\n"), keep)

@@ -102,7 +102,6 @@ REFUSAL_TEXT: dict[str, str] = {
     "reaction_spent": "Bu turdaki tepkini zaten kullandın.",
     "reckless_attack_unavailable": "Pervasız saldırı yalnız saldırı zarı atılan bir vuruşla yapılır.",
     "spell_components_unavailable": "Büyü için gereken sözleri ve el hareketlerini şu an yapamıyorsun.",
-    "spell_mechanic_unavailable": "Bu büyünün etkisi henüz oyunda çözülmüyor.",
     "spell_not_available": "Bu büyüyü şu an yapamazsın; hazırladığın büyüler arasında değil.",
     "spell_out_of_range": "Hedef büyünün menzilinin dışında; yaklaş ya da başka bir büyü seç.",
     "spell_path_blocked": "Hedefle aranda büyünün geçebileceği açık bir yol yok.",

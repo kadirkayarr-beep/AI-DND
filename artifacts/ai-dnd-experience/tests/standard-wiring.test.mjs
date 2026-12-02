@@ -5,7 +5,7 @@ import { test } from 'node:test';
 const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).scripts;
 const standard = scripts['test:standard'].split(/\s+/);
 
-for (const name of ['creation-summary', 'creation-step-order', 'step-dice', 'creation-declutter', 'standard-wiring']) {
+for (const name of ['creation-summary', 'creation-step-order', 'step-dice', 'creation-declutter', 'standard-wiring', 'no-legacy-ui', 'story-layout-explains']) {
   test(`test:standard runs ${name}`, () => {
     assert.ok(standard.includes(`tests/${name}.test.mjs`), `${name} is missing from test:standard`);
   });

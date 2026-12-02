@@ -107,6 +107,7 @@ VERBS: tuple[tuple[str, str], ...] = (
     ("take", r"(?:al(?=iyor|ip|mak|maya|irim|acag|dim))"),
     ("sit", r"(?:otur)"),
     ("attack", r"(?:saldir|bicakla|vurus)"),
+    ("rob", r"(?:soy(?=uyor|up|mak|maya|arim|dum|acag))"),
 )
 _VERB_RES = tuple((verb, re.compile(r"^" + stem)) for verb, stem in VERBS)
 # Two-word verbs: "göz atıyorum", "kulak veriyorum", "dikkat ediyorum".
@@ -114,7 +115,7 @@ _LIGHT = {"goz": "inspect", "kulak": "listen", "dikkat": "inspect", "kontrol": "
           "eslik": "follow", "yardim": "talk", "selam": "talk", "tekme": "force", "omuz": "force"}
 _LIGHT_VERB = re.compile(r"^(?:at|ver|ed|et|gezdir)\w*")
 
-DEFER_VERBS = frozenset({"talk", "hide", "follow", "take", "sit", "attack", "wait"})
+DEFER_VERBS = frozenset({"talk", "hide", "follow", "take", "sit", "attack", "wait", "rob"})
 TARGET_VERBS = frozenset({"approach", "go", "enter", "knock", "open", "unlock", "force", "close", "read", "touch"})
 
 _DOOR_NOUNS = ("kapi", "giris", "esik")
@@ -383,7 +384,7 @@ def _token_match_quality(name_token: str, text_token: str) -> int:
             continue
         if text_token.startswith(variant) and len(text_token) - len(variant) <= 7:
             return 2
-    if len(name_token) >= 5:
+    if len(name_token) >= 5 and not _SOMEONE.fullmatch(text_token):  # "birine" is no typo of a name (D-222)
         for size in (len(name_token) - 1, len(name_token), len(name_token) + 1):
             if size <= len(text_token) and _levenshtein(name_token, text_token[:size]) <= 1:
                 return 1
@@ -3742,13 +3743,9 @@ def _bookkeeping(run: _Run, narration: str, action_result: dict[str, Any]) -> di
 
 def _dedupe_sentences(text: str) -> str:
     """Two steps describing the same thing must not repeat the same sentence."""
-    seen, kept = set(), []
-    for sentence in re.split(r"(?<=[.!?…])\s+", text):
-        key = sentence.strip()
-        if key and key not in seen:
-            seen.add(key)
-            kept.append(key)
-    return " ".join(kept)
+    import pocket
+    seen: set[str] = set()
+    return pocket.without_sentences(text, lambda sentence: sentence.strip() in seen or seen.add(sentence.strip()))
 
 
 def _finish(run: _Run, results, p) -> dict[str, Any]:

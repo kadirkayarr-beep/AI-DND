@@ -238,7 +238,7 @@ class ACrimeOrAThreatIsAskedFirst(FrontTable):
         self.assertEqual(len(threats), 1, threats)  # the threat was not said a second time (the theft has its own cost)
 
     async def test_a_theft_with_no_reading_is_still_asked_first(self):
-        """Review: a dead model (or the reading switched off) used to let the old words steal with no question."""
+        """Review: an unusable reading (or the reading switched off) used to let the old words steal with no question."""
         await self.table()
         self.client.unusable = ("tamam, anladım", "stop")  # a lost provider is a 503 now (G6); no usable reading here
         line = "kesesini fark ettirmeden calmak icin zar atiyorum"
@@ -400,6 +400,8 @@ class TestEachActInALineHasItsOwnWhen(FrontTable):
     world: dict[str, Any]
     npc: dict[str, Any]
     session: Any
+    http: Any
+    turn_url: str
 
     async def table(self, seed=10921):
         with fixed_town(self, seed):
@@ -415,6 +417,73 @@ class TestEachActInALineHasItsOwnWhen(FrontTable):
 
     def elapsed(self):
         return self.world["campaign_time"]["elapsed_seconds"]
+
+    async def attack_table(self, armour_class):
+        """D-618, D-604: a table whose person has the given armour class (None: no number to answer a blow with)."""
+        await self.table()
+        for key in ("armor_class", "ac"):
+            self.npc.pop(key, None)
+        if armour_class is not None:
+            self.npc["armor_class"] = armour_class
+
+    async def post_line(self, line):
+        return await self.http.post(self.turn_url, json={"message": line, "action_id": str(uuid.uuid4())})
+
+    async def test_d618_a_later_blow_and_a_beer_now_is_played_with_no_armour_class(self):
+        await self.attack_table(None)
+        self.client.front = {"kind": "consume", "item_id": self.beer, "timing": "now",
+                             "strike_to": self.npc["id"], "strike_timing": "later"}
+        response = await self.post_line("yarın ona vuracağım ama şimdi biramı içiyorum")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(self.beers(), 0)  # the drink is now; the blow is for tomorrow
+        self.assertFalse((self.world.get("combat") or {}).get("active"))
+
+    async def test_d604_an_if_blow_is_played_with_and_without_armour_class(self):
+        for armour_class in (None, 12):
+            with self.subTest(armour_class=armour_class):
+                await self.attack_table(armour_class)
+                response = await self.post_line("Eğer Marek bana kızarsa ona vurabilirim.")
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertFalse((self.world.get("combat") or {}).get("active"))
+
+    async def test_a_blow_said_now_on_a_person_with_no_armour_class_is_still_refused(self):
+        await self.attack_table(None)
+        self.client.front = {"kind": "attempt", "timing": "now", "strike_to": self.npc["id"], "strike_timing": "now"}
+        response = await self.post_line("Marek'e vuruyorum")
+        self.assertEqual(response.status_code, 400, response.text)
+        self.assertEqual(response.json()["detail"]["code"], "invalid_attack_state")
+
+    def test_d656_a_stock_text_is_swapped_for_the_persons_own_line_in_speech(self):
+        session, npc = self.stock_table()
+        for speech, swapped in ((True, True), (False, False)):
+            with self.subTest(speech=speech):
+                after = game._speech_after_check(
+                    self.STOCK, world_state=session.world_state, npc_target=npc, player_input="nasılsın?",
+                    action_result={}, experimental_npc_dialogue=speech, experimental_unverified_claim=False,
+                    narration_source="qwen", python_town_response=None)
+                self.assertIs(after["stock_swapped"], swapped)
+                self.assertEqual(after["text"] == self.STOCK, not swapped)
+
+    def test_d635_a_stock_line_after_a_decision_is_the_persons_fallback_and_nothing_is_undone(self):
+        session, npc = self.stock_table()
+        self.enterContext(patch("api.ollama_adapter.model_calls_left", return_value=True))  # only the decision stops a re-run
+        session.__dict__.update(thread_wrote=True)  # the accept or decline was written this turn
+        undone = self.enterContext(patch.object(session, "_restore_runtime_snapshot"))
+        result = {"narration": self.STOCK, "action_result": {"npc_id": npc["id"]}}
+        answered = game._person_answers_stock(result, "kabul ediyorum", [], npc["id"], None, "a1", "s1", object())
+        undone.assert_not_called()  # a decision stays: the turn is not run again
+        self.assertNotIn(self.STOCK, answered["narration"])
+        self.assertTrue(answered["narration"].strip())
+
+    STOCK = "Sesin boşluğa karışıyor; kimse yanıt vermiyor."
+
+    def stock_table(self):
+        session = make_session("Human", level=3)
+        npc = {"id": "npc_marek", "name": "Marek", "role": "resident", "combat_status": "active"}
+        self.enterContext(patch.object(game, "_session", return_value=session))
+        self.enterContext(patch.object(game, "_conversation_npcs", return_value=[npc]))
+        game._stock(self.STOCK)
+        return session, npc
 
     async def test_mixed_timing_line_changes_only_now_actions(self):
         await self.table()

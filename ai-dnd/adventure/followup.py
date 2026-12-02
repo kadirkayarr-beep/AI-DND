@@ -12,6 +12,13 @@ def maybe_follow_up(world, quest, *, bindings, rumor, evidence_id, campaign_id="
         return None
     if active_count(world.get("quests", [])) > 1:
         return None
+    from adventure.evidence import _downed_npcs
+    if bindings.get("target_npc_id") in _downed_npcs(world):
+        # D-290: a target that fell in the job does not block the follow-up; the next living person there takes its place.
+        spare = _stand_in(world, bindings)
+        if spare is None:
+            return None
+        bindings = {**bindings, "target_npc_id": spare}
     created = refresh(
         world,
         reason="adventure_completed" if quest["status"] == "COMPLETED" else "adventure_failed",
@@ -26,6 +33,17 @@ def maybe_follow_up(world, quest, *, bindings, rumor, evidence_id, campaign_id="
         return None
     quest["follow_up_key"] = created["opportunity_key"]
     return created
+
+
+def _stand_in(world, bindings):
+    from adventure.evidence import _downed_npcs
+    down = _downed_npcs(world)
+    places = bindings.get("location_ids") or []
+    return next((
+        npc["id"] for npc in world.get("npcs", [])
+        if isinstance(npc, dict) and isinstance(npc.get("id"), str) and npc["id"] not in down
+        and npc["id"] != bindings.get("source_npc_id") and npc.get("location") in places
+    ), None)
 
 
 def faction_gate(world, standing, *, threshold, bindings, rumor, evidence_id, campaign_id=""):

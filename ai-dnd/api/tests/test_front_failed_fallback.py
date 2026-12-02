@@ -12,7 +12,6 @@ from unittest.mock import patch
 import economic_actions
 import front_proposal
 import grounded_action
-import local_places
 import money_owner
 import world_threads
 from api.tests import test_front_proposal as front_tests
@@ -93,6 +92,15 @@ class FailedReading(unittest.IsolatedAsyncioTestCase):
         await self.line("tamam, yaparım")
         self.assertEqual(self.status(), "accepted")
         self.assertEqual(self.routes()[-1]["route"], "front:offer_answer")
+
+    async def test_a_reading_that_raises_still_takes_a_plain_yes_to_an_open_offer(self):
+        # D-406: a non-outage error is a failed reading (label fallback:failed:<kind>), not an unusable one.
+        await self.begin()
+        self.offer()
+        self.client.__dict__["fails"] = RuntimeError("no outage")
+        await self.line("tamam, yaparım")
+        self.assertEqual(self.status(), "accepted")
+        self.assertEqual(self.routes()[-1]["route"], "fallback:failed:offer_answer")
 
     async def test_a_cut_reading_still_takes_a_plain_yes_to_an_open_offer(self):
         await self.begin()
@@ -217,13 +225,13 @@ class FailedReading(unittest.IsolatedAsyncioTestCase):
         # The fallback must not take the line for a walk out of town.
         line = "Şehrin dışına gidiyorum ve Zivanel'i soyuyorum."
         await self.begin(seed=seed)
+        here = self.world["location"]
         step = grounded_action.plan(self.session, line)["steps"][0]
-        self.assertEqual((step.get("target") or {}).get("kind"), "place")  # this town has a Zivanel: the case pinned
+        self.assertEqual(step["verb"], "go")  # this town has a Zivanel: the case pinned (D-381: the rob is its own step)
         self.lose_the_reading()
         await self.line(line)
         self.assertEqual(self.routes()[-1]["route"], "fallback:unusable")
-        record = self.world["locations"][self.world["location"]]
-        self.assertFalse(local_places.PLACE_KINDS.get(record.get("place_kind"), {}).get("outdoors"))
+        self.assertEqual(self.world["location"], here)  # D-392: neither out of town nor to Zivanel's place
 
     async def test_a_walk_out_that_robs_a_townsman_is_no_walk_out_in_town_12(self):
         await self.robs_a_townsman_on_the_way_out(12)

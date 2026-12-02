@@ -145,3 +145,4 @@ Task K25: complete (branch task/borc-k25-20261130, head 2e69e333, merge 1df3b491
 Task K26: complete (branch task/borc-k26-20261130, head 8974cc13, merge 2a085ecc)
 Task K27: complete (branch task/borc-k27-20261130, head 52deab5b; controller read the diff; D-665 closes when the CI fallow step prints no NEW line)
 Sweep gate: green. CI 46395884771 and 46395884520 success at 7bad4aac; D-665 closed; D-098/D-099/D-170 cells no longer say waiting (owner played them 2026-11-15). Partial left: D-091, D-221. PR #181 waits for owner play (oynayış bekliyor).
+2026-12-02: desktop tidied (idle worktrees moved to Calisma/AI-DND, map in AI-DND-TOOLS/MASAUSTU_TASIMA_20261202.tsv); HANDOFF is docs/agents/HANDOFF.md. Nothing running; next is wave 3, waits for the owner's start.

@@ -41,7 +41,7 @@ _STEAL_TRY = re.compile(
 # A wish or plan, a time or a condition, speech, a refusal, somebody else's purse or friend, an attack: not a try now.
 _NOT_NOW = re.compile(
     r"\b(?:yarin|sonra|once|eger|degil|ama|ancak|yoksa|diyorum|soyluyorum|fisildiyorum|diye|keske|belki|sanki|ruya\w*|hayal\w*|diyelim|farz|varsay\w*|kesemi|cebimi|cuzdanimi|"
-    r"keseni|arkadasim|dostum|ortagim|saldir\w*|vur\w*|oldur\w*|kilic\w*|bicakla\w*|hancerle\w*|bogazla\w*|tekmele\w*|yumrukla\w*|sapla\w*|des(?:ip|erek))\b|\w{2,}(?:unca|ince|inca|unce|sam|sem)\b"
+    r"keseni|arkadasim|dostum|ortagim|saldir\w*|vur\w*|oldur\w*|kilic\w*|bicakla\w*|hancerle\w*|bogazla\w*|tekmele\w*|yumrukla\w*|sapla\w*|des(?:ip|erek))\b|\b\w{2,}(?:unca|ince|inca|unce|sam|sem)\b"
 )
 # Any "...ip/-up/-arak/-erek" deed before the purse ("boğup", "yere serip", "kesip") makes it more than a pickpocket; a
 # quiet approach does not.
@@ -630,7 +630,9 @@ _SAID_NONE = re.compile(r"\b(?:yok(?:tu|tur|mus)?|degil(?:di|dir|mis)?|bos(?:tu|
                         # (bound words: "yokuş", "bostan", "boşluk" hide nothing)
                         # fourth review: "hiçbir", a verb said in the negative ("bulunmuyor", "görmüyorsun"), "göremiyor",
                         # "gitmiş", "satılmış", "bomboş"
-                        r"|\b(?:hic\w*|\w+m[iu]yor\w*|bulunm\w*|gorem\w*|git(?:ti|mis)\w*|satil(?:di|mis)\w*|bombos\w*)")
+                        r"|\b(?:hicbir\w*|\w+m[iu]yor\w*|bulunm\w*|gorem\w*|git(?:ti|mis)\w*|satil(?:di|mis)\w*|bombos\w*"
+                        # D-278: "çalınmış", "alınmış", "götürmüşler", "kaybolmuş", "eksik", "yeller"; lone "hiç" says nothing is gone
+                        r"|calin(?:di|mis)\w*|alin(?:di|mis)\w*|goturmus\w*|goturdu\w*|kaybol\w*|eksik\w*|yeller)")
 
 
 def _longer_names_out(folded: str, thing: str) -> str:
@@ -674,7 +676,7 @@ def _place_used_its_showing(world: dict[str, Any]) -> bool:
     """D-229 fourth review: one narration-made item per place, ever, whatever the weapon; a word list the next review
     finds a gap in cannot make more than one thing anywhere."""
     place = str(world.get("location"))
-    return any(key.partition("|")[0] == place for key in _showings_made(world))
+    return any(key.rpartition("|")[0] == place for key in _showings_made(world))
 
 
 def _showings_made(world: dict[str, Any]) -> list[str]:
@@ -731,9 +733,9 @@ def _hand_to_whom(session, text: str) -> dict[str, Any] | None:
 
 
 def _reply(session, narration: str, action: str, status: str, check: dict[str, Any] | None,
-           changes: list[str], **extra: Any) -> dict[str, Any]:
-    world = session.world_state
-    turn_close.advance(world)
+           changes: list[str], *, advance: bool = True, **extra: Any) -> dict[str, Any]:
+    if advance:  # False: the offer card this one follows already closed the turn
+        turn_close.advance(session.world_state)
     result = {"action": action, "status": status, "state_changes": changes, "direct_response": narration, **extra}
     if check is not None:
         import game
@@ -1111,7 +1113,7 @@ def _open_room(session, server: dict[str, Any]) -> dict[str, Any]:
         paid_with = f" Uzattığın {tender} bakır bu kartın parası sayılıyor." if tender is not None else ""
         return {**answer, "status": "offered", "offer_id": prepared.offer.offer_id,
                 "line": (f"{who} başıyla merdivenleri gösteriyor. “Gecelik {price} bakır.” "
-                         f"{prepared.public_message}{paid_with}{note}")}
+                         f"{prepared.public_message.replace(f': en çok {price} bakır.', '.')}{paid_with}{note}")}  # D-334: price said once
     if prepared.reason_code == "purse_below_base":
         return {**answer, "status": "clarification", "reason_code": prepared.reason_code,
                 "line": f"{who} kesene bakıp başını sallıyor. “Parası yoksa oda da yok.”{note}"}
@@ -1196,9 +1198,9 @@ def _with_tender(session, server: dict[str, Any], key: str, coin: int | None) ->
         _say_too(reply, COIN_NOT_TENDERED)
     if tip:
         world["flags"]["counter_offer_v1"]["tip_cp"] = tip
-        label = tr_case.upper_first(quoted["label"])
-        _say_too(reply, f"{label} {quoted['unit_cp']} bakır + bahşiş {tip} bakır = {tender} bakır; "
-                        f"onaylarsan {tender} bakır geçer.")
+        reply["narration"] = reply["narration"].split(" “")[0]  # D-334: this line says the price; not twice
+        _say_too(reply, f"{tr_case.upper_first(quoted['label'])} {quoted['unit_cp']} bakır + bahşiş {tip} bakır = "
+                        f"{tender} bakır; onaylarsan {tender} bakır geçer.")
     import economic_actions
     economic_actions.cancel_prepared(
         world, actor_id="player", predicate=lambda offer: offer.counter_binding is not None
@@ -1369,14 +1371,19 @@ def offer_still_open(world: dict[str, Any], npc: Any) -> dict[str, Any] | None:
     return opened if 0 <= world.get("flags", {}).get("turn_index", 0) - turn <= 2 else None
 
 
-def standing_offer(session, server: Any) -> dict[str, Any] | None:
+def standing_offer(session, server: Any, buys: int | None = None) -> dict[str, Any] | None:
     """Coin held out for an open offer pays nothing: the offer stands, read fresh, and only the counter trade takes it."""
     import world_reactions
     opened = offer_still_open(session.world_state, server)
     if (opened is None or not shop_trade.is_vendor(session.world_state, server)
             or world_reactions.refuses(session.world_state, server)):
         return None
-    return _with_tender(session, server, opened["key"], held_out_coin(session, "goods"))
+    reply = _with_tender(session, server, opened["key"], held_out_coin(session, "goods"))
+    if buys is None or (shop_trade.quote(session.world_state, server["id"], opened["key"], 1) or {}).get("total_cp") != buys:
+        return reply
+    done = shop_trade.prepare_keep_change(session, server["id"], opened["key"], buys)  # D-334: the exact price buys
+    card = _reply(session, done.public_message, "narrative", done.status, None, [], advance=False, reason_code=done.reason_code)
+    return {**card, "action_result": {**card["action_result"], "success": done.status == "prepared"}}
 
 
 def _open_offer(session, server: dict[str, Any], key: str) -> dict[str, Any]:

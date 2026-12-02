@@ -824,7 +824,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         ).get("conversation_focus")
         self.assertEqual(resumed_focus, stored_focus)
         if reading:
-            return  # the follow-ups below build on the owner-verified locked-door focus, which flag on is not written
+            return  # the follow-ups below build on the owner-verified locked-door focus, which only flag off writes by Python (flag on, the speech context above carries it)
         trace["focus_before_followup"] = {
             "raw": copy.deepcopy(stored_focus),
             "validated": game.interaction_adventure.current_conversation_focus(

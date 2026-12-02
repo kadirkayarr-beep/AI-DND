@@ -41,7 +41,7 @@ _Avoid_: kırmızı liste
 ### Kanıt ağı (N1-N8)
 
 **N1 (altın yüzey)**:
-`surface.json` ve `test_engine_surface`: `game` modülündeki her adın türü, imzası ve `__module__` değeri; kalıcı, CI'da; yeni ya da değişen herkese açık ad `surface.json`'u yeniden üretir (fark kuralı).
+`surface.json` ve `test_engine_surface`: `game` modülündeki her adın türü, imzası ve `__module__` değeri; kalıcı, CI'da; yeni ya da değişen herkese açık ad `surface.json`'u yeniden üretir (fark kuralı); `game.py`'ye yeni üst düzey işlev girmesini (spec §11 ad izin listesi) `test_engine_surface.test_a_new_top_level_function_in_game_is_refused` reddeder.
 
 **N2 (yama sayımı)**:
 `patch_census.py`, `patch_census.json` ve `test_engine_patch_census`: motor dışındaki her `.py` dosyasında `game` üzerine yapılan yamalar; kalıcı ve canlı: yeni bir yama hedefi CI'ı kırmızıya çevirir, kilit `patch_census.py --write` ile yeniden üretilir, incelemeyle ve onay listesi satırıyla.
