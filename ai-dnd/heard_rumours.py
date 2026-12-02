@@ -97,6 +97,26 @@ def _exact_place(world: dict[str, Any], settlement_id: str, folded: str) -> str 
     return None
 
 
+def _repeat(locations: dict[str, Any], entry: dict[str, Any], npc: dict[str, Any], about: str, turn: int) -> dict[str, Any]:
+    """Said again: every speaker is kept (first first), the first claim wins (a bare entry and its place take one), the turn is renewed."""
+    speakers = entry.get("speakers")
+    if not isinstance(speakers, list):
+        speakers = [entry["said_by"]] if entry.get("said_by") else []
+    if npc.get("id") not in speakers:
+        speakers.append(npc.get("id"))
+    entry["speakers"] = speakers
+    held = locations.get(entry.get("place_id"))
+    ours = isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour"
+    if about and ": " not in str(entry.get("text", "")):
+        entry["text"] = f"{entry['text']}: {about}"
+        if ours:
+            held["description"] = about
+    entry["turn"] = turn
+    if ours:
+        held["provenance"]["turn"] = turn
+    return entry
+
+
 def record_mention(game: Any, world: dict[str, Any], npc: dict[str, Any], mention: Any, turn: int) -> dict[str, Any] | None:
     """Store what an NPC said about a place or trail; None when rejected or the lane is off. Never raises on bad input."""
     if not lane_enabled() or not isinstance(mention, dict) or not isinstance(npc, dict):
@@ -140,23 +160,7 @@ def record_mention(game: Any, world: dict[str, Any], npc: dict[str, Any], mentio
             return None
     for entry in rumours:
         if entry.get("settlement_id") == settlement_id and entry.get("kind") == kind and npc_statements.fold(str(entry.get("text", "")).partition(": ")[0]) == folded:
-            # D-249 X2: every person who said it is kept (first speaker first); the first claim wins, a bare entry takes one.
-            speakers = entry.get("speakers")
-            if not isinstance(speakers, list):
-                speakers = [entry["said_by"]] if entry.get("said_by") else []
-            if npc.get("id") not in speakers:
-                speakers.append(npc.get("id"))
-            entry["speakers"] = speakers
-            if about and ": " not in str(entry.get("text", "")):
-                entry["text"] = f"{entry['text']}: {about}"
-                held = locations.get(entry.get("place_id"))
-                if isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour":
-                    held["description"] = about
-            entry["turn"] = turn
-            held = locations.get(entry.get("place_id"))
-            if isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour":
-                held["provenance"]["turn"] = turn
-            return entry
+            return _repeat(locations, entry, npc, about, turn)
     if kind == "place" and place_id is None:
         if len(_rumoured_places(world, settlement_id)) >= MAX_RUMOURED_PER_SETTLEMENT:
             _evict_oldest_unvisited(world, rumours, settlement_id)

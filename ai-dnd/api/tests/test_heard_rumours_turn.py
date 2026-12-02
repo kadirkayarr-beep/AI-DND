@@ -327,24 +327,13 @@ class SubstringAliasDoesNotLink(unittest.TestCase):
         self.assertIsNotNone(entry)
         self.assertNotEqual(entry["place_id"], smithy["id"])
 
-
-class RepeatMentionBookkeeping(unittest.TestCase):
-    """D-295/D-298/D-321/D-322: trail and place of one name, suffix cut, claim and turn on repeat."""
-
-    def setUp(self):
-        self.world = city("repeat-bookkeeping")
-        self.world["npcs"] = [{"id": "npc_001", "name": "Mira Dalgıç", "location": "city"}]
-        patcher = patch.object(game._DEFAULT_SESSION, "world_state", self.world)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def mention(self, name, kind="place", place_kind="archive", about="", turn=1):
+    def mention_full(self, name, kind="place", place_kind="archive", about="", turn=1):
         return heard_rumours.record_mention(game, self.world, self.world["npcs"][0],
                                             {"kind": kind, "name": name, "place_kind": place_kind, "about": about}, turn)
 
     def test_trail_and_place_of_one_name_are_both_kept(self):
-        trail = self.mention("Kara Yol", kind="trail")
-        place = self.mention("Kara Yol", kind="place")
+        trail = self.mention_full("Kara Yol", kind="trail")
+        place = self.mention_full("Kara Yol", kind="place")
         self.assertIsNotNone(place)
         self.assertNotEqual(trail["id"], place["id"])
         self.assertEqual(len(self.world["heard_rumours"]), 2)
@@ -356,20 +345,20 @@ class RepeatMentionBookkeeping(unittest.TestCase):
             self.assertEqual(heard_rumours.base_name(given), expected)
 
     def test_repeat_claim_also_fills_the_place_description(self):
-        first = self.mention("Eski Mahzen")
+        first = self.mention_full("Eski Mahzen")
         place = self.world["locations"][first["place_id"]]
         self.assertNotEqual(place.get("description"), "Kuyunun altında")
-        self.mention("Eski Mahzen", about="Kuyunun altında", turn=2)
+        self.mention_full("Eski Mahzen", about="Kuyunun altında", turn=2)
         self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen: Kuyunun altında")
         self.assertEqual(place["description"], "Kuyunun altında")
 
     def test_repeat_refreshes_turn_and_the_old_place_is_not_evicted(self):
         with patch.object(heard_rumours, "MAX_RUMOURED_PER_SETTLEMENT", 2):
-            first = self.mention("Eski Mahzen", turn=1)
-            second = self.mention("Kara Mezarlık", place_kind="graveyard", turn=2)
-            self.mention("Eski Mahzen", turn=3)
+            first = self.mention_full("Eski Mahzen", turn=1)
+            second = self.mention_full("Kara Mezarlık", place_kind="graveyard", turn=2)
+            self.mention_full("Eski Mahzen", turn=3)
             self.assertEqual(self.world["heard_rumours"][0]["turn"], 3)
-            self.mention("Demirci Sokağı", place_kind="smithy", turn=4)
+            self.mention_full("Demirci Sokağı", place_kind="smithy", turn=4)
         self.assertIn(first["place_id"], self.world["locations"])
         self.assertNotIn(second["place_id"], self.world["locations"])
 
