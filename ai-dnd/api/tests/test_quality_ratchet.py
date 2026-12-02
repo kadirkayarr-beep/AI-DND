@@ -15,7 +15,7 @@ BS = chr(92)
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from quality_gate import ratchet  # noqa: E402
+from quality_gate import lock_pins, ratchet  # noqa: E402
 from quality_gate.ratchet import (  # noqa: E402
     ToolOutputError,
     baseline_growth,
@@ -23,6 +23,9 @@ from quality_gate.ratchet import (  # noqa: E402
     count_findings,
     finding_key,
     load_baseline,
+    parse_pip_audit,
+    parse_pnpm_audit,
+    parse_pyright,
     parse_radon,
     parse_ruff,
 )
@@ -502,6 +505,154 @@ class TestRadonRatchet(unittest.TestCase):
                     "radon|game_parts/narration_safety.py|cc|_narration_safety_decision"):
             self.assertIn(key, baseline)
         self.assertTrue(all(v >= ratchet.RADON_MIN_CC for v in baseline.values()))
+
+
+def pyright_report(*diags) -> str:
+    """Real shape (pyright 1.1.414 --outputjson): generalDiagnostics with absolute file paths, 0-based ranges."""
+    return json.dumps({"version": "1.1.414", "generalDiagnostics": [
+        {"file": f, "severity": sev, "message": "msg " + str(line), "rule": rule,
+         "range": {"start": {"line": line, "character": 1}, "end": {"line": line, "character": 5}}}
+        for f, sev, rule, line in diags], "summary": {"errorCount": len(diags)}})
+
+
+class PyrightParserTests(unittest.TestCase):
+    ROOT = "/home/r/ai-dnd"
+
+    def counts(self, *diags):
+        return count_findings(parse_pyright(pyright_report(*diags), root=self.ROOT))
+
+    def test_key_is_rule_and_file_and_ignores_lines_and_warnings(self):
+        got = self.counts((self.ROOT + "/game_parts/turn.py", "error", "reportOptionalMemberAccess", 3),
+                          (self.ROOT + "/game_parts/turn.py", "error", "reportOptionalMemberAccess", 90),
+                          (self.ROOT + "/game_parts/turn.py", "warning", "reportUnusedImport", 4))
+        self.assertEqual(got, {"pyright|game_parts/turn.py|reportOptionalMemberAccess|": 2})
+
+    def test_windows_absolute_path_gives_the_same_key(self):
+        win = parse_pyright(pyright_report(("C:" + BS + "W" + BS + "ai-dnd" + BS + "a" + BS + "b.py", "error", "reportIndexIssue", 1)),
+                            root="C:/W/ai-dnd")
+        self.assertEqual(win, ["pyright|a/b.py|reportIndexIssue|"])
+
+    def test_a_new_optional_error_in_another_file_is_new_even_when_the_total_falls(self):
+        base = self.counts(*[(self.ROOT + "/a.py", "error", "reportOptionalMemberAccess", i) for i in range(5)])
+        cur = self.counts((self.ROOT + "/a.py", "error", "reportOptionalMemberAccess", 1),
+                          (self.ROOT + "/b.py", "error", "reportOptionalMemberAccess", 1))
+        self.assertEqual(compare(base, cur), ["pyright|b.py|reportOptionalMemberAccess|: 1 found, baseline allows 0"])
+
+    def test_bad_output_is_a_tool_error(self):
+        for text in ("", "boom", "[]", json.dumps({"summary": {}})):
+            with self.subTest(text=text), self.assertRaises(ToolOutputError):
+                parse_pyright(text)
+        self.assertEqual(parse_pyright(json.dumps({"generalDiagnostics": []})), [])
+
+
+PIP_AUDIT_REAL = json.dumps({"dependencies": [
+    {"name": "pyyaml", "version": "5.3", "vulns": [{"id": "PYSEC-2020-96", "fix_versions": ["5.4"], "aliases": ["CVE-2020-14343"]}]},
+    {"name": "idna", "version": "3.20", "vulns": []},
+    {"name": "repl-nix-workspace", "skip_reason": "Dependency not found on PyPI"},
+], "fixes": []})
+PNPM_AUDIT_REAL = json.dumps({"advisories": {"1": {
+    "id": 1, "module_name": "tar", "github_advisory_id": "GHSA-aaaa-bbbb-cccc", "severity": "high", "vulnerable_versions": "<6.2.1"}},
+    "metadata": {"vulnerabilities": {"high": 1}}})
+
+
+class DependencyAuditParserTests(unittest.TestCase):
+    def test_pip_audit_key_is_package_and_vulnerability_id_not_the_version(self):
+        self.assertEqual(parse_pip_audit(PIP_AUDIT_REAL), ["pip_audit|pyyaml|PYSEC-2020-96|"])
+        bumped = PIP_AUDIT_REAL.replace("5.3", "5.3.1")
+        self.assertEqual(compare(count_findings(parse_pip_audit(PIP_AUDIT_REAL)), count_findings(parse_pip_audit(bumped))), [])
+
+    def test_pip_audit_repeated_advisory_counts_once(self):
+        twice = json.loads(PIP_AUDIT_REAL)
+        twice["dependencies"][0]["vulns"] *= 2
+        self.assertEqual(parse_pip_audit(json.dumps(twice)), ["pip_audit|pyyaml|PYSEC-2020-96|"])
+
+    def test_pip_audit_a_new_advisory_is_new(self):
+        extra = json.loads(PIP_AUDIT_REAL)
+        extra["dependencies"][1]["vulns"] = [{"id": "GHSA-x"}]
+        new = compare(count_findings(parse_pip_audit(PIP_AUDIT_REAL)), count_findings(parse_pip_audit(json.dumps(extra))))
+        self.assertEqual(new, ["pip_audit|idna|GHSA-x|: 1 found, baseline allows 0"])
+
+    def test_pnpm_audit_key_and_clean_run(self):
+        self.assertEqual(parse_pnpm_audit(PNPM_AUDIT_REAL), ["pnpm_audit|tar|GHSA-aaaa-bbbb-cccc|high"])
+        self.assertEqual(parse_pnpm_audit(json.dumps({"advisories": {}, "metadata": {}})), [])
+
+    def test_audit_tool_errors_are_not_clean_runs(self):
+        for text in ("", "not json", "[]", json.dumps({"error": {"code": "ERR_PNPM_AUDIT_BAD_RESPONSE"}}),
+                     json.dumps({"metadata": {}})):
+            with self.subTest(text=text), self.assertRaises(ToolOutputError):
+                parse_pnpm_audit(text)
+        for text in ("", "not json", "[]", json.dumps({"dependencies": "x"})):
+            with self.subTest(text=text), self.assertRaises(ToolOutputError):
+                parse_pip_audit(text)
+
+    def test_the_committed_baselines_are_loadable_counts(self):
+        for tool, minimum in (("pyright", 1), ("pip_audit", 0), ("pnpm_audit", 0)):
+            data = load_baseline(ratchet.BASELINE_DIR / (tool + ".json"))
+            self.assertGreaterEqual(len(data), minimum)
+            for key in data:
+                self.assertTrue(key.startswith(tool + "|"), key)
+                self.assertNotRegex(key.split("|")[1], r"^(/|[A-Za-z]:|\.\./)", key)
+
+
+class ImportLinterEdgesShrinkTests(unittest.TestCase):
+    """Ignore list of the import-linter contract may only shrink versus the base ref."""
+
+    OLD = "[importlinter:contract:a]\nignore_imports =\n    x.a -> api.b\n    x.c -> api.d\n"
+
+    def run_cli(self, new_text, git_result):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "importlinter.ini"
+            f.write_text(new_text, encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(ratchet.subprocess, "run", return_value=git_result), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = ratchet.main(["check-edges-shrink", str(f), "origin/main"])
+            return code, out.getvalue() + err.getvalue()
+
+    @staticmethod
+    def git(code, out="", err=""):
+        return types.SimpleNamespace(returncode=code, stdout=out, stderr=err)
+
+    def test_added_edge_exits_1_and_is_named(self):
+        code, text = self.run_cli(self.OLD + "    x.e -> api.f\n", self.git(0, self.OLD))
+        self.assertEqual(code, 1)
+        self.assertIn("x.e -> api.f", text)
+
+    def test_removed_equal_and_other_sections_exit_0(self):
+        self.assertEqual(self.run_cli(self.OLD.replace("    x.c -> api.d\n", ""), self.git(0, self.OLD))[0], 0)
+        self.assertEqual(self.run_cli(self.OLD, self.git(0, self.OLD))[0], 0)
+        other = self.OLD + "[importlinter:contract:b]\nmodules =\n    api.q\n"
+        self.assertEqual(self.run_cli(other, self.git(0, self.OLD))[0], 0)
+
+    def test_absent_at_base_is_first_introduction_other_git_error_is_2(self):
+        self.assertEqual(self.run_cli(self.OLD, self.git(128, err="fatal: path 'x' does not exist in 'origin/main'"))[0], 0)
+        self.assertEqual(self.run_cli(self.OLD, self.git(128, err="fatal: bad object"))[0], 2)
+
+    def test_the_committed_ini_lists_edges(self):
+        ini = Path(__file__).resolve().parents[3] / "docs" / "agents" / "kalite-taramasi-20261125" / "importlinter.ini"
+        if not ini.is_file():
+            self.skipTest("docs/ is not in the test slot")  # the slot copy holds ai-dnd, content, tools, lib only
+        self.assertGreaterEqual(len(ratchet._edge_set(ini.read_text(encoding="utf-8"))), 21)
+
+
+class LockPinsTests(unittest.TestCase):
+    LOCK = (
+        'version = 1\n[[package]]\nname = "idna"\nversion = "3.20"\nsource = { registry = "https://pypi.org/simple" }\n'
+        '[[package]]\nname = "repl-nix-workspace"\nversion = "0.1.0"\nsource = { virtual = "." }\n'
+        '[[package]]\nname = "pyyaml"\nversion = "6.0.3"\nsource = { registry = "https://pypi.org/simple" }\n'
+    )
+
+    def test_only_registry_packages_become_pins_sorted(self):
+        self.assertEqual(lock_pins.pins(self.LOCK), ["idna==3.20", "pyyaml==6.0.3"])
+
+    def test_a_lock_without_packages_is_an_error(self):
+        with self.assertRaises(ValueError):
+            lock_pins.pins("version = 1\n")
+
+    def test_the_real_lock_yields_pins(self):
+        lock = Path(__file__).resolve().parents[3] / "uv.lock"
+        if lock.is_file():
+            self.assertGreaterEqual(len(lock_pins.pins(lock.read_text(encoding="utf-8"))), 20)
 
 
 if __name__ == "__main__":

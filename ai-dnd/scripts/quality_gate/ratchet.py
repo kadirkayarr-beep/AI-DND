@@ -2,6 +2,7 @@
 
 CLI (run from ai-dnd/): python -m scripts.quality_gate.ratchet check|update <tool> <report-file>
        python -m scripts.quality_gate.ratchet check-shrink <baseline-file> <base-ref>
+       python -m scripts.quality_gate.ratchet check-edges-shrink <importlinter.ini> <base-ref>
 Exit codes: 0 ok, 1 new findings (check) or baseline grew (check-shrink), 2 tool output or baseline unusable.
 """
 from __future__ import annotations
@@ -255,7 +256,60 @@ def parse_radon(text: str) -> list[str]:
     return keys
 
 
-PARSERS = {"ruff": parse_ruff, "knip": parse_knip, "fallow": parse_fallow, "radon": parse_radon}
+def parse_pyright(text: str, root: str | None = None) -> list[str]:
+    """Real shape (pyright 1.1.414, `--outputjson`): {"generalDiagnostics": [{"file", "severity", "rule", ...}]}.
+
+    Key = pyright|file|rule| with the error count as the baseline value (line-free, like ruff): a new Optional error
+    in any file is a new key or a higher count even when the total falls. Warnings are not findings."""
+    root = root if root is not None else str(BASELINE_DIR.parents[2])
+    data = _load_json(text, "pyright")
+    if not isinstance(data, dict) or not isinstance(data.get("generalDiagnostics"), list):
+        raise ToolOutputError("pyright: expected an object with a 'generalDiagnostics' list")
+    keys: list[str] = []
+    for d in data["generalDiagnostics"]:
+        if not isinstance(d, dict):
+            raise ToolOutputError("pyright: diagnostic items must be objects")
+        if d.get("severity") == "error":
+            keys.append(finding_key("pyright", _relativize(str(d.get("file", "")), root), str(d.get("rule") or "?"), ""))
+    return keys
+
+
+def parse_pip_audit(text: str) -> list[str]:
+    """Real shape (pip-audit 2.10, `--format json`): {"dependencies": [{"name", "version", "vulns": [{"id"}]}]}.
+
+    Key = pip_audit|package|advisory id|: the version is left out so a bump that still carries the advisory is not new."""
+    data = _load_json(text, "pip_audit")
+    if not isinstance(data, dict) or not isinstance(data.get("dependencies"), list):
+        raise ToolOutputError("pip_audit: expected an object with a 'dependencies' list")
+    keys: list[str] = []
+    for dep in data["dependencies"]:
+        if not isinstance(dep, dict) or not dep.get("name"):
+            raise ToolOutputError("pip_audit: unexpected dependency shape")
+        for v in dep.get("vulns") or []:
+            if not isinstance(v, dict) or not v.get("id"):
+                raise ToolOutputError("pip_audit: unexpected vulnerability shape")
+            keys.append(finding_key("pip_audit", str(dep["name"]).lower(), str(v["id"]), ""))
+    return list(dict.fromkeys(keys))  # the same advisory listed twice (two input files, two sources) is one finding
+
+
+def parse_pnpm_audit(text: str) -> list[str]:
+    """Real shape (pnpm 10, `audit --prod --json`): {"advisories": {id: {"module_name", "github_advisory_id", "severity"}}}.
+
+    A registry error prints {"error": ...} instead: that is a tool error, not a clean run."""
+    data = _load_json(text, "pnpm_audit")
+    if not isinstance(data, dict) or "error" in data or not isinstance(data.get("advisories"), dict):
+        raise ToolOutputError("pnpm_audit: expected an object with an 'advisories' object (an audit error is not a clean run)")
+    keys: list[str] = []
+    for adv in data["advisories"].values():
+        if not isinstance(adv, dict) or not adv.get("module_name"):
+            raise ToolOutputError("pnpm_audit: unexpected advisory shape")
+        keys.append(finding_key("pnpm_audit", str(adv["module_name"]), str(adv.get("github_advisory_id") or adv.get("id") or ""),
+                                str(adv.get("severity", ""))))
+    return keys
+
+
+PARSERS = {"ruff": parse_ruff, "knip": parse_knip, "fallow": parse_fallow, "radon": parse_radon,
+           "pyright": parse_pyright, "pip_audit": parse_pip_audit, "pnpm_audit": parse_pnpm_audit}
 
 
 def _whitelist_names(text: str) -> set[str]:
@@ -287,6 +341,42 @@ def _check_names_shrink(path: Path, ref: str) -> int:
     grown = sorted(new - _whitelist_names(res.stdout))
     for g in grown:
         print(f"GREW: whitelist name {g!r} is new")
+    return 1 if grown else 0
+
+
+_EDGE = re.compile(r"^\s*([\w.]+)\s*->\s*([\w.]+)\s*$")
+
+
+def _edge_set(text: str) -> set[str]:
+    """`a.b -> c.d` lines of an import-linter ini (the ignore_imports entries); contract headers never match."""
+    out = set()
+    for line in text.splitlines():
+        m = _EDGE.match(line.split("#", 1)[0])
+        if m:
+            out.add(f"{m.group(1)} -> {m.group(2)}")
+    return out
+
+
+def _check_edges_shrink(path: Path, ref: str) -> int:
+    """Import-linter ignore list: the open edges may only shrink versus `ref` (a new edge hides a layer break)."""
+    try:
+        new = _edge_set(path.read_text(encoding="utf-8"))
+        rel = os.path.relpath(path)
+        res = subprocess.run(  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
+            ["git", "show", f"{ref}:./{Path(rel).as_posix()}"],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+    except OSError as exc:
+        print(f"BASELINE ERROR: {exc}", file=sys.stderr)
+        return 2
+    if res.returncode != 0:
+        if "does not exist in" in res.stderr or "exists on disk, but not in" in res.stderr:
+            return 0
+        print(f"BASELINE ERROR: git show failed: {res.stderr.strip()}", file=sys.stderr)
+        return 2
+    grown = sorted(new - _edge_set(res.stdout))
+    for g in grown:
+        print(f"GREW: import-linter ignored edge {g!r} is new")
     return 1 if grown else 0
 
 
@@ -343,6 +433,13 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("base_ref")
         a = sp.parse_args(argv)
         return _check_fingerprints_shrink(a.baseline, a.base_ref)
+    if argv[:1] == ["check-edges-shrink"]:
+        sp = argparse.ArgumentParser(prog="ratchet check-edges-shrink")
+        sp.add_argument("mode")
+        sp.add_argument("ini", type=Path)
+        sp.add_argument("base_ref")
+        a = sp.parse_args(argv)
+        return _check_edges_shrink(a.ini, a.base_ref)
     if argv[:1] == ["check-names-shrink"]:
         sp = argparse.ArgumentParser(prog="ratchet check-names-shrink")
         sp.add_argument("mode")
