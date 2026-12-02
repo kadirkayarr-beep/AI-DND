@@ -1363,6 +1363,8 @@ def _coin_persuasion(action_result):
             "resolution": check["resolution"], "total": check["total"], "dc": check["dc"], "outcome": outcome,
             "success": outcome == "success", "status": "resolved",
         }
+        if action_result.get("action") == "skill_check":
+            card["roll_in_note"] = True  # the turn's one card slot is its own check; the coin roll is told in a line
         return {"success": outcome == "success", "card": card}
     return persuade
 
@@ -1393,6 +1395,7 @@ def _settle_spoken_commitment(world, npc, player_input, raw, spoken, *, threat=N
         )
         import pocket
         settled["spoken"], settled["unbacked"] = pocket.settle_claim(session, raw, settled["spoken"], npc)
+        town_knowledge.tell_hidden_roll(settled)
         return settled
     except Exception:
         town_knowledge.log_failure()

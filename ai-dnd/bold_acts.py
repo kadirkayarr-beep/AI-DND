@@ -1198,9 +1198,9 @@ def _with_tender(session, server: dict[str, Any], key: str, coin: int | None) ->
         _say_too(reply, COIN_NOT_TENDERED)
     if tip:
         world["flags"]["counter_offer_v1"]["tip_cp"] = tip
-        label = tr_case.upper_first(quoted["label"])
-        _say_too(reply, f"{label} {quoted['unit_cp']} bakır + bahşiş {tip} bakır = {tender} bakır; "
-                        f"onaylarsan {tender} bakır geçer.")
+        reply["narration"] = reply["narration"].split(" “")[0]  # D-334: this line says the price; not twice
+        _say_too(reply, f"{tr_case.upper_first(quoted['label'])} {quoted['unit_cp']} bakır + bahşiş {tip} bakır = "
+                        f"{tender} bakır; onaylarsan {tender} bakır geçer.")
     import economic_actions
     economic_actions.cancel_prepared(
         world, actor_id="player", predicate=lambda offer: offer.counter_binding is not None
