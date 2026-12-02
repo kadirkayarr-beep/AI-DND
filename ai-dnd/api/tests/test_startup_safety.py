@@ -15,7 +15,7 @@ import game
 import httpx
 from fastapi.testclient import TestClient
 
-from api.auth import FailClosedAuthenticator, FixedAuthenticator, loopback_allowed, select_authenticator
+from api.auth import FailClosedAuthenticator, FixedAuthenticator, select_authenticator
 from api.main import create_app
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import (
@@ -275,8 +275,6 @@ class StartupSafetyTests(unittest.TestCase):
             "AI_DND_LOOPBACK_ISSUER": "loopback-issuer",
             "AI_DND_LOOPBACK_SUBJECT": "loopback-player",
         }
-        self.assertFalse(loopback_allowed(local, "127.0.0.1"))
-        self.assertFalse(loopback_allowed(local, "0.0.0.0"))
         self.assertIsInstance(select_authenticator(local, "127.0.0.1"), FailClosedAuthenticator)
         self.assertIsInstance(select_authenticator(local, "0.0.0.0"), FailClosedAuthenticator)
         os.environ.update(local)

@@ -21,6 +21,10 @@ from typing import Any, Mapping, Protocol
 
 OIDC_PRODUCTION_STATUS = "BLOCKED: Replit verification required"
 SESSION_COOKIE = "ai_dnd_session"
+AUTH_MODE_ENV = "AI_DND_AUTH_MODE"
+AUTH_MODE_LOCAL = "local"
+AUTH_MODE_CLERK = "clerk"
+AUTH_MODE_OIDC = "oidc"
 REQUEST_MARKER = "X-AI-DND-Request"
 _OIDC_ENV = (
     "AI_DND_OIDC_ISSUER",
@@ -126,17 +130,6 @@ def oidc_settings_from_environ(environ: Mapping[str, str] | None = None) -> Oidc
     return OidcSettings(issuer, audience, client_id, client_secret, jwks)
 
 
-def loopback_allowed(environ: Mapping[str, str] | None = None, listen_host: str | None = None) -> bool:
-    """Loopback stays closed.
-
-    The listen address is not visible to the authenticator. An environment
-    string of 127.0.0.1 can disagree with a public bind, so this mode does
-    not install a fixed player.
-    """
-    del environ, listen_host
-    return False
-
-
 AuthenticatorFactory = Callable[[Mapping[str, str], str | None], Authenticator]
 
 
@@ -146,19 +139,19 @@ def _fail_closed(environ: Mapping[str, str], listen_host: str | None) -> Authent
 
 
 # api.local_play swaps the closed default in; this module never imports it (D-590).
-_FACTORIES: dict[str, AuthenticatorFactory] = {"local": _fail_closed}
+_FACTORIES: dict[str, AuthenticatorFactory] = {AUTH_MODE_LOCAL: _fail_closed}
 
 
 def register_local_authenticator(factory: AuthenticatorFactory) -> None:
     """Hand over the local play verifier factory."""
-    _FACTORIES["local"] = factory
+    _FACTORIES[AUTH_MODE_LOCAL] = factory
 
 
 def select_authenticator(
     environ: Mapping[str, str] | None = None,
     listen_host: str | None = None,
 ) -> Authenticator:
-    """Choose the server verifier. Incomplete OIDC and loopback stay closed.
+    """Choose the server verifier. Incomplete OIDC stays closed.
 
     ``AI_DND_AUTH_MODE=clerk`` uses the Clerk bearer verifier or fails closed.
     It never installs ``FixedAuthenticator``. An unknown mode fails closed
@@ -166,19 +159,17 @@ def select_authenticator(
     explicit test injection at ``create_app``.
     """
     source = os.environ if environ is None else environ
-    mode = source.get("AI_DND_AUTH_MODE")
-    if mode == "local":
-        return _FACTORIES["local"](source, listen_host)
-    if mode == "loopback":
-        return FailClosedAuthenticator()
-    if mode == "clerk":
+    mode = source.get(AUTH_MODE_ENV)
+    if mode == AUTH_MODE_LOCAL:
+        return _FACTORIES[AUTH_MODE_LOCAL](source, listen_host)
+    if mode == AUTH_MODE_CLERK:
         from api.clerk_auth import clerk_authenticator_from_environ
 
         try:
             return clerk_authenticator_from_environ(source)
         except AuthenticationError:
             return FailClosedAuthenticator()
-    if mode not in (None, "", "oidc"):
+    if mode not in (None, "", AUTH_MODE_OIDC):
         return FailClosedAuthenticator()
     settings = oidc_settings_from_environ(source)
     if settings is None:
