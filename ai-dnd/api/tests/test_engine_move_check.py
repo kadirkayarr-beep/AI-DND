@@ -303,6 +303,18 @@ class MoveCheckTests(unittest.TestCase):
             self.check(manual=manual)["changed"],
             ["manual entry exempts nothing: game.py:new:3:valid import"])
 
+    def test_an_exemption_is_judged_per_statement_line_of_a_multi_line_import(self) -> None:
+        """D-637: a continuation line holding only a moved name is not bad; the line holding the bad name is."""
+        game = GOOD_GAME.replace(
+            "from game_parts.dice import roll\n",
+            "from game_parts.dice import (\n    roll,\n    bogus,\n)\n")
+        self.build(game=game)
+        good, bad = "game.py:new:4:moved name", "game.py:new:5:bad name"
+        stale = self.check(manual=[good])["changed"]
+        self.assertEqual(stale[-1], f"manual entry exempts nothing: {good}", stale)
+        used = self.check(manual=[bad])["changed"]
+        self.assertNotIn(f"manual entry exempts nothing: {bad}", used)
+
     def test_a_manual_entry_for_another_part_needs_a_changed_line(self) -> None:
         """D-432: an entry for a part outside the check names a line that differs."""
         self.build()

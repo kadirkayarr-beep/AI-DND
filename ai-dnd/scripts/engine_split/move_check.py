@@ -216,18 +216,48 @@ def _deleted_line_findings(base_lines: list[str], gone: list[int], exempt_base: 
     return found
 
 
-def _used_new_exemptions(every: list[tuple[int, str]], exempt_new: set[int], moved: dict[str, str]) -> set[tuple[str, int]]:
-    """D-360, D-431: an exemption is used only when its own line is a bad line."""
-    exempt = [(number, line) for number, line in every if number in exempt_new]
+def _node_lines(node: ast.stmt | ast.alias) -> range:
+    return range(node.lineno, (node.end_lineno or node.lineno) + 1)
+
+
+def _bad_alias(stmt: ast.ImportFrom, alias: ast.alias, moved: dict[str, str]) -> bool:
+    return bool(alias.asname or alias.name not in moved or f"game_parts.{Path(moved[alias.name]).stem}" != stmt.module)
+
+
+def _bad_import_lines(new_game: Path, moved: dict[str, str]) -> set[int]:
+    """D-637: the lines of game.py that carry a problem, judged per top-level statement.
+
+    A statement that is not a `from game_parts.<x> import ...` is bad on all its lines. In such an import only the
+    lines of an alias that is not a moved name of that part are bad: the header, a good name and `)` are not.
+    """
+    bad: set[int] = set()
+    try:
+        body = ast.parse(_text(new_game)).body
+    except SyntaxError:  # reported by _game_py_findings
+        return bad
+    for stmt in body:
+        if isinstance(stmt, ast.ImportFrom) and stmt.level == 0 and (stmt.module or "").startswith("game_parts."):
+            for alias in stmt.names:
+                if _bad_alias(stmt, alias, moved):
+                    bad.update(_node_lines(alias))
+        else:
+            bad.update(_node_lines(stmt))
+    return bad
+
+
+def _used_new_exemptions(every: list[tuple[int, str]], exempt_new: set[int], moved: dict[str, str],
+                         bad_lines: set[int]) -> set[tuple[str, int]]:
+    """D-360, D-431, D-637: an exemption is used only when its own line carries a problem (statement level)."""
+    exempt = [number for number, _ in every if number in exempt_new]
     if not exempt or not _import_group_problem([line for _, line in every], moved):
         return set()
-    return {("game.py:new", number) for number, line in exempt if _import_group_problem([line], moved)}
+    return {("game.py:new", number) for number in exempt if number in bad_lines}
 
 
 def _inserted_line_findings(every: list[tuple[int, str]], exempt_new: set[int], moved: dict[str, str],
-                            used: set[tuple[str, int]]) -> list[str]:
+                            used: set[tuple[str, int]], bad_lines: set[int]) -> list[str]:
     group = [(number, line) for number, line in every if number not in exempt_new]
-    used |= _used_new_exemptions(every, exempt_new, moved)
+    used |= _used_new_exemptions(every, exempt_new, moved, bad_lines)
     if group:  # inserted or replaced lines must parse as import statements of moved names only
         problem = _import_group_problem([line for _, line in group], moved)
         if problem:
@@ -264,12 +294,13 @@ def _game_py_findings(base_game: Path, new_game: Path, spans: list[tuple], exemp
     shown = [j for j in range(len(new_lines)) if j + 1 not in reexport - other]
     rest, now = [base_lines[i] for i in kept], [new_lines[j] for j in shown]
     head, middle = _trimmed_middle(rest, now)
+    bad_lines = _bad_import_lines(new_game, moved)
     for tag, i1, i2, j1, j2 in middle.get_opcodes():
         if tag == "equal":
             continue
         found += _deleted_line_findings(base_lines, kept[head + i1:head + i2], exempt_base, used, deleted)
         every = [(j + 1, new_lines[j]) for j in shown[head + j1:head + j2] if new_lines[j].strip()]
-        found += _inserted_line_findings(every, exempt_new, moved, used)
+        found += _inserted_line_findings(every, exempt_new, moved, used, bad_lines)
     return found + _still_bound_findings(new_game, moved)
 
 
