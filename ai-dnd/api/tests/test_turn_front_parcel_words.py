@@ -6,9 +6,10 @@ import unittest
 from unittest.mock import patch
 
 import front_proposal
+import game
+import money_owner
 import world_threads
 from adventure import dialogue_jobs
-from game_parts import turn_front
 
 _PERSON = {"id": "tuna", "name": "Tuna"}
 
@@ -25,8 +26,8 @@ class CoinLineParcelWordsTests(unittest.TestCase):
               patch.object(world_threads, "late_parcels", lambda world, person: []),
               patch.object(world_threads, "parcel_thread", lambda world, item: job),
               patch.object(dialogue_jobs, "holds_parcel", lambda world, thread: True),
-              patch.object(turn_front.money_owner, "current", lambda session: None)):
-            return turn_front._coin_not_parcel(None, {}, _PERSON, item_id, line)
+              patch.object(money_owner, "current", lambda session: None)):
+            return game._coin_not_parcel(None, {}, _PERSON, item_id, line)
 
     def test_d277_a_root_prefix_of_an_unrelated_word_is_no_parcel(self):
         for noun, line in (("iade takımı", "paket servis yok mu, neyse bahşiş veriyorum"),
