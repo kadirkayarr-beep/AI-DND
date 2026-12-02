@@ -30,3 +30,9 @@ Eski devir notu (2026-11-26 - 30): `C:\Users\Kadir\Calisma\AI-DND\AI-DND-k2-kapi
 
 ## Masaüstü (2026-12-02)
 - Rehber: `C:\Users\Kadir\Desktop\MASAUSTU_REHBERI.md`. 50 boş worktree `C:\Users\Kadir\Calisma\AI-DND\` altına, inceleme kopyaları `inceleme-kopyalari\` altına taşındı. Kayıt: `AI-DND-TOOLS/MASAUSTU_TASIMA_20261202.tsv`. Eski belgelerdeki `Desktop\AI-DND-k2-*` yolları artık `Calisma\AI-DND\` altındadır.
+
+## Dalga 4 (2026-12-03, sürüyor)
+- Dal `borc/dalga-4-20261203`, PR #183 (#182 üstüne; main'e birleştirme yok, oynayış bekliyor). Defter: `.superpowers/sdd/borc-sifirlama/progress.md` "Dalga 4" bölümü (bütün Ruling ve parklar orada).
+- Bitti: G4.1 (D-588, D-589, D-591, D-556, D-600; CI'a static-gate işi), G4.2 A partisi. CI yeşil cf983caf.
+- Sürüyor: G4.2 B (Opus inceleme), C (yuva 9, AI-DND-borc-A), D (yuva 6, AI-DND-borc-C). Sonra G4.3 (D-598 mekanik kümeler), G4.4 son kapı.
+- D-599: 23 ARCH + 9 partisiz FIX_M bu dalgada yapılmaz, satır "kısmen" kalır (Ruling defterde).
