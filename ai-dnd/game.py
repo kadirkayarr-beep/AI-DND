@@ -19,7 +19,8 @@ import os
 import tempfile  # noqa: F401
 import contextlib  # noqa: F401
 import contextvars
-import functools, logging
+import functools
+import logging
 import sys
 import types
 from uuid import uuid4  # noqa: F401
