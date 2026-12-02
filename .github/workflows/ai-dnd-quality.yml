@@ -203,17 +203,21 @@ jobs:
           cd ai-dnd && python -m scripts.quality_gate.ratchet check pnpm_audit "$RUNNER_TEMP/gate/pnpm-audit.json"
       - name: Pyright baseline may only shrink
         run: |
-          git fetch --no-tags origin main
-          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pyright.json origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pyright.json "origin/$BASE"
       - name: Pip-audit baseline may only shrink
         run: |
-          git fetch --no-tags origin main
-          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pip_audit.json origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pip_audit.json "origin/$BASE"
       - name: Pnpm-audit baseline may only shrink
         run: |
-          git fetch --no-tags origin main
-          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pnpm_audit.json origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pnpm_audit.json "origin/$BASE"
       - name: Import-linter ignored edges may only shrink
         run: |
-          git fetch --no-tags origin main
-          cd ai-dnd && python -m scripts.quality_gate.ratchet check-edges-shrink ../docs/agents/kalite-taramasi-20261125/importlinter.ini origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-edges-shrink ../docs/agents/kalite-taramasi-20261125/importlinter.ini "origin/$BASE"

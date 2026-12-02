@@ -505,9 +505,8 @@ def _cast(session, spell_id, target_id, slot_level, *, metamagic=None):
         traits = character.get("species_trait_state") or {}
         if actor_conditions or target_conditions or traits.get("giant_ancestry_armed") or traits.get("celestial_revelation_turns_remaining"):
             fail("unsupported_spell_attack_mode", "Condition/rider-modified spell attacks are deferred.")
-        if (economy.ensure(session).get(target_id, {}).get("dodging")
-                or any(not isinstance(e, dict) or e.get("kind") not in RIDERS
-                       for e in session.world_state.get("attack_effects", []))):
+        if (economy.ensure(session).get(target_id, {}).get("dodging") or any(
+                not isinstance(e, dict) or e.get("kind") not in RIDERS for e in session.world_state.get("attack_effects", []))):
             fail("unsupported_spell_attack_mode", "Tracked attack modifiers require their spell-compatible owner.")
         if SPELL_ATTACKS[spell_id] == "ranged":
             for npc_id in combat["participants"]:

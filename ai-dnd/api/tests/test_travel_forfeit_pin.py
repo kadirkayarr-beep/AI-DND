@@ -53,7 +53,8 @@ class TravelTurnForfeitPin(unittest.TestCase):
     def test_narrate_resolved_turn_annotation_is_the_quoted_name(self):
         # Changed on purpose (Ruling T5 Step 2): game.py has no future import, so the
         # annotation was the class; it is now the quoted string. Introspection only.
-        self.assertEqual(inspect.get_annotations(game._narrate_resolved_turn), {"resolved_turn": "ResolvedTurn"})
+        # G4.1a (D-588): the string names game.ResolvedTurn so it resolves in resolved_narration.
+        self.assertEqual(inspect.get_annotations(game._narrate_resolved_turn), {"resolved_turn": "game.ResolvedTurn"})
 
 
 if __name__ == "__main__":

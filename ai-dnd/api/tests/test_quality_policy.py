@@ -328,11 +328,13 @@ class QualityStaticGateTest(unittest.TestCase):
     def test_every_baseline_and_the_ignore_list_may_only_shrink(self):
         for needle, arg in (("baselines/pyright.json", "check-shrink"), ("baselines/pip_audit.json", "check-shrink"),
                             ("baselines/pnpm_audit.json", "check-shrink"),
-                            ("importlinter.ini origin/main", "check-edges-shrink")):
+                            ("importlinter.ini \"origin/$BASE\"", "check-edges-shrink")):
             step = self._step(needle)
             self.assertIn(arg, step)
-            self.assertIn("git fetch --no-tags origin main", step)
-            self.assertIn("origin/main", step)
+            # a stacked PR compares with its own base; a push to main compares with main
+            self.assertIn('BASE="${GITHUB_BASE_REF:-main}"', step)
+            self.assertIn('git fetch --no-tags origin "$BASE"', step)
+            self.assertIn('"origin/$BASE"', step)
 
     def test_checked_in_gate_files_exist(self):
         gate = AI_DND / "scripts" / "quality_gate"
