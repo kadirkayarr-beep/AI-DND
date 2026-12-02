@@ -15,7 +15,7 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Any, Mapping, MutableMapping
+from typing import Any, Collection, Mapping, MutableMapping
 
 FLAG = "AI_DND_FRONT_PROPOSAL"
 ROUTE_LOG = "AI_DND_ROUTE_LOG"
@@ -97,9 +97,9 @@ def listing(session) -> dict[str, Any]:
             if thread.get("status") == "accepted" and world_threads.worked_on_the_spot(thread):
                 jobs.append({"id": thread["thread_id"], "person_id": person["id"],
                              "said": str(thread.get("job_line") or thread.get("owner_line") or "")[:200]})
-            if (thread.get("status") == "accepted" and thread.get("quest_id")
+            if (thread.get("status") == "accepted" and (quest_id := thread.get("quest_id"))
                     and not dialogue_jobs.holds_parcel(world, thread)):
-                parcels.append({"id": f"parcel:{thread['quest_id']}", "person_id": person["id"],
+                parcels.append({"id": f"parcel:{quest_id}", "person_id": person["id"],
                                 "thread_id": thread["thread_id"], "name": thread.get("item_noun") or "paket"})
             if thread.get("status") == "offered":
                 offers.append({"id": thread["thread_id"], "person_id": person["id"], "item": thread.get("item_noun"),
@@ -540,7 +540,10 @@ def _coin_clauses(line: str) -> list[str]:
     import world_threads
     import bold_acts
     # D-097 review: the owner leaves the question mark out ('ona 10 bakır versem mi'): such a line asks as '?' does.
-    if "?" not in str(line) and bold_acts._ASKS.search(living_world.normalize_text(line)):
+    folded = living_world.normalize_text(line)
+    # 'al şunu, ne olur' begs and orders: only 'ne olur' with no 'al' asks.
+    if "?" not in str(line) and bold_acts._ASKS.search(folded) and not (
+            re.search(r"\bne olur\W*$", folded) and {"al", "alsana", "alin"} & set(folded.split())):
         line = f"{line}?"
     # Each clause that names coin speaks for itself: 'bi altın atıyorum, ... laf isterim' pays, 'veririm' alone does not.
     pieces = re.split(r"([,.;!?])", str(line))
@@ -570,12 +573,14 @@ _COIN_SAID = re.compile(r"\b(?:para|bakir|gumus|sikke|harclik)\w*")
 _MONEY_GIFT_SAID = re.compile(r"\b(?:bahsis|hediye)\w*")
 
 
-def says_money(line: Any, *, coin_only: bool = False) -> bool:
-    """Whether the line's own words (outside quotes) speak of money given; no model is asked."""
+def says_money(line: Any, *, coin_only: bool = False, outside: Collection[str] = ()) -> bool:
+    """Whether the line's own words (outside quotes) speak of money given; no model is asked. `outside`: folded words
+    that are a thing's own name ('gümüş' of 'gümüş takım'), never money."""
     import living_world
     if not isinstance(line, str):
         return False
-    folded = living_world.normalize_text(living_world._text_outside_quotes(line))
+    folded = " ".join(word for word in living_world.normalize_text(living_world._text_outside_quotes(line)).split()
+                      if word not in outside)
     return bool(_COIN_SAID.search(folded) or (not coin_only and _MONEY_GIFT_SAID.search(folded)))
 
 
