@@ -4,13 +4,16 @@ Eski devir notu (2026-11-26 - 30): `C:\Users\Kadir\Calisma\AI-DND\AI-DND-k2-kapi
 
 ## Durum
 - main `5545f2bc`. Üst üste üç PR açık, üçü de Kadir'in oynayışını bekliyor, main'e birleştirme yok: #179 (dalga 1, main'e), #180 (dalga 2, #179 üstüne), #181 (kısmen turu, #180 üstüne, uç `c4e5c49f`, iki CI iş akışı yeşil).
-- Dal `borc/dalga-3-20261130` (taban `borc/kismen-20261129`): dalga 3 hızlı planı ve bu dosya. Kod değişikliği yok, PR yok. Çalışma yeri `C:\Users\Kadir\Desktop\AI-DND-borc-kontrol`; defteri ve birleştirmeyi yalnız denetleyici yazar.
-- Kulvarlar: A = `AI-DND-borc-A` (yuva 9), B = `AI-DND-borc-B` (yuva 2), C = `AI-DND-borc-C` (yuva 1, yalnız Python). D = yuva 6, henüz kurulmadı (plan T2).
+- Dal `borc/dalga-3-20261130` (taban `borc/kismen-20261129`, PR #182, #181 üstüne): dalga 3 iki turda bitti (kulvar A-D, sonra devir satırları için ikinci tur), bütün dal Opus incelemesi ve düzeltme dalgası yapıldı. Uç `9cccf419` ve sonrası (yalnız belge). main'e birleştirme yok.
+- Kulvar dalları `task/borc-d3b-A..D` ve birinci tur dalları bu dala birleşti; worktree'ler `AI-DND-borc-A..D` boşta.
 
-## Sıradaki iş: yalnız dalga 3
-- Plan: `docs/superpowers/plans/2026-11-30-dalga-3-hizli-plan.md`. Spec: `docs/superpowers/plans/2026-11-26-borc-sifirlama-plani.md` (G3.1-G3.12). Defter: `.superpowers/sdd/borc-sifirlama/progress.md`.
-- Başlama koşulu: Kadir "dalga 3'e başla" der (CLAUDE.md: oynayış beklerken sonraki dilim Kadir söylemeden başlamaz). Önce T1-T4 hazırlık, sonra kulvarlar.
-- Haftalık kota: 2026-11-30 gecesi %32 kullanılmıştı; 6 Aralık 20:00'de sıfırlanır. %88'de yeni aşama yok.
+## Dalga 3 sonucu
+- Plan `docs/superpowers/plans/2026-11-30-dalga-3-hizli-plan.md`, defter `.superpowers/sdd/borc-sifirlama/progress.md`.
+- Kapanan satırlar ve kanıtlar: `docs/agents/debt-register.md` ("dalga 3" geçen satırlar). Açık/kısmen kalanlar: D-476 (d), D-621, D-164, D-286 (devir), D-615 ve defterdeki diğer "açık" satırlar.
+- Onay listesi: `docs/agents/onay-listesi-20261115.md` sonundaki dalga 3 satırları (daraltmalar, etiket değişiklikleri, "gevşetme olabilir" işaretli D-680).
+- Park (dalga sonu listesi, sahibi sonraki borç dalgası): `_softened_start` tek heceli yumuşamayı düşürüyor (kap/kabı); `test_c4_rows` tam-para testi hazır kartı da sınamalı; `bold_acts._open_offer` gizli teklif satırını hâlâ kaydediyor; `turn_front._sleep_after_walk` içindeki `talk_mode.close` satırı ölü olabilir.
+- Oynayış bekliyor: Kadir #179-#182'yi oynamadan birleştirme yok.
+- Haftalık kota 2026-12-02'de %41.
 
 ## Dalga 3 dışında açık kalanlar (KOD 2'nin bekleyen işi değil)
 - Kadir: 10 dakikalık oynayış (#179, #180, #181). Sonra birleştirme.
