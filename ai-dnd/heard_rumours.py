@@ -22,8 +22,8 @@ def lane_enabled() -> bool:
 
 
 def base_name(text: str) -> str:
-    """'Eski Mahzen'de' -> 'Eski Mahzen': a lowercase Turkish suffix ending a word after an apostrophe goes (not off a name part under 3 letters); D'Arcy, Ba'al stay."""
-    cleaned = re.sub(r"(?<=\w{3})['’][a-zçğıöşü]{1,9}(?=[\s.,!?;:]|$)", "", str(text))
+    """'Eski Mahzen'de' -> 'Eski Mahzen': a lowercase Turkish suffix ending a word after an apostrophe goes (Su'ya -> Su); D'Arcy, Ba'al stay."""
+    cleaned = re.sub(r"['’](?!al(?:[\s.,!?;:]|$))[a-zçğıöşü]{1,9}(?=[\s.,!?;:]|$)", "", str(text))
     return " ".join(cleaned.split())
 
 

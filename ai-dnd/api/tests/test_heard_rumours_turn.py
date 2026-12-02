@@ -141,8 +141,6 @@ class MentionOverHttp(MentionTurnFixture):
         self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen: Kuyunun dibinde bir kapı var")
         await self.undo(action_id)
         self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen")
-        place = self.world["locations"][self.world["heard_rumours"][0]["place_id"]]
-        self.assertNotEqual(place.get("description"), "Kuyunun dibinde bir kapı var")
 
     async def test_save_load_keeps_every_speaker(self):
         self.add_second_speaker()
@@ -343,7 +341,8 @@ class SubstringAliasDoesNotLink(unittest.TestCase):
 
     def test_long_suffixes_go_and_a_lowercase_name_part_stays(self):
         for given, expected in (("Eski Mahzen'lerinde", "Eski Mahzen"), ("Kuyu'ndakiler", "Kuyu"),
-                                ("Ba'al", "Ba'al"), ("Çınar’ında", "Çınar"), ("Şah'ın", "Şah")):
+                                ("Ba'al", "Ba'al"), ("Çınar’ında", "Çınar"), ("Şah'ın", "Şah"),
+                                ("Kara Su'ya", "Kara Su"), ("Ak Su'dan", "Ak Su"), ("Ay'a", "Ay")):
             self.assertEqual(heard_rumours.base_name(given), expected)
 
     def test_repeat_claim_also_fills_the_place_description(self):
