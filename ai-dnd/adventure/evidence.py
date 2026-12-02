@@ -119,8 +119,7 @@ def _evidence_from_turn(quest, world, before_world, action_result):
         if not isinstance(target, str):
             target = action_result.get("target_id") or action_result.get("npc_id")
         targets = [target] if isinstance(target, str) else _skill_targets(quest, world, kind)
-        if kind in {"persuasion", "intimidation"} and isinstance(target, str):
-            targets = targets + [item for item in _captors_for_words(quest, world) if item not in targets]
+        targets = _with_captors(quest, world, kind, target, targets)
         if kind in {"persuasion", "intimidation"}:
             # Words never reach someone senseless or dead: no rescue, no dispersed threat (D-183).
             targets = [item for item in targets if item not in _downed_npcs(world)]
@@ -178,6 +177,13 @@ def _skill_targets(quest, world, kind):
         found = [bound] if isinstance(bound, str) else []
         return found + _captors_for_words(quest, world)
     return []
+
+
+def _with_captors(quest, world, kind, target, targets):
+    """A named target of a word check still reaches the abductors (D-279); an unnamed one got them from _skill_targets."""
+    if kind not in {"persuasion", "intimidation"} or not isinstance(target, str):
+        return targets
+    return targets + [item for item in _captors_for_words(quest, world) if item not in targets]
 
 
 def _captors_for_words(quest, world):
