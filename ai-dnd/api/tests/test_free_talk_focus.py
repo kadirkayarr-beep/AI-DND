@@ -8,8 +8,10 @@ write it, as before."""
 from __future__ import annotations
 
 import json
+import os
 import unittest
 import uuid
+from unittest.mock import patch
 
 import front_proposal
 import local_dialogue
@@ -121,3 +123,22 @@ class FreeTalkFocusTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(focus["epistemic"], "owner_verified")
         if reading:
             self.assertEqual(client.kinds[:1], ["front"])
+
+    async def test_say_mode_inn_answer_writes_the_locked_door_focus_with_the_reading_off(self):
+        # D-625: reading off, say mode, the person answers by speech: the locked inn they told is still the focus.
+        with patch.dict(os.environ, {front_proposal.FLAG: "0"}):
+            city_id, _, session, turn_url, _, door = await fixtures.create_city_with_locked_tavern(self)
+            marek = {"id": "npc_marek_inn", "name": "Marek", "role": "keeper", "location": city_id, "personality": "",
+                     "appearance": "", "relationship": "neutral", "knowledge": [], "memory": [],
+                     "combat_status": "active", "current_hp": 12, "status": "active"}
+            session.world_state.setdefault("npcs", []).append(marek)
+            client = PersonReadingClient(marek["id"])
+            client.conversation_replies = [{"narration": "Han var ama kapısı kilitli; şimdilik kimseyi almıyorlar."}]
+            response = await self.post_scene_turn(turn_url, client, {
+                "message": "Buralarda han var mı Marek?", "action_id": str(uuid.uuid4()),
+                "interaction_mode": "say", "target_id": marek["id"]})
+            self.assertEqual(response.status_code, 200, response.text)
+            focus = session.world_state.get("interaction_adventure_v1", {}).get("conversation_focus")
+            self.assertIsInstance(focus, dict)
+            self.assertEqual(focus["subject_id"], door["id"])
+            self.assertEqual(focus["epistemic"], "owner_verified")

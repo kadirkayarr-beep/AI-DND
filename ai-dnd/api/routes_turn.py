@@ -354,6 +354,15 @@ def _replay_stored_answer(run: TurnRun, campaign_http_exception: Any, replay_act
     return None
 
 
+def _reading_takes_over(error: combat_lifecycle.CombatRequestError, request: TurnRequest, session: Any) -> bool:
+    """A refusal the turn goes on from: walking off mid-fight, or (D-618) with the reading on, a blow the target's
+    numbers cannot answer yet, which waits for the reading's own timing (a later or an if blow is only words)."""
+    if error.code == "combat_travel":
+        return request.combat_action is None
+    return (error.code == "invalid_attack_state" and front_proposal.enabled() and request.combat_action is None
+            and not session.world_state.get("combat", {}).get("active"))
+
+
 def _validate_combat_request(run: TurnRun) -> None:
     """The combat request check; it may assume an opening step that every later refusal takes back (D-119)."""
     session, request, effective_mode = run.session, run.request, run.effective_mode
@@ -368,12 +377,7 @@ def _validate_combat_request(run: TurnRun) -> None:
             )
         except combat_lifecycle.CombatRequestError as error:
             # Walking off mid-fight is a plain line: the turn answers it in the fight.
-            # D-618: with the reading on, a blow the target's numbers cannot answer waits for the reading's own timing.
-            reading_decides = (error.code == "invalid_attack_state" and front_proposal.enabled()
-                               and request.combat_action is None
-                               and not session.world_state.get("combat", {}).get("active"))
-            if (error.code != "combat_travel" and not reading_decides) or (
-                    error.code == "combat_travel" and request.combat_action is not None):
+            if not _reading_takes_over(error, request, session):
                 raise run.refuse_before_commit(error.status_code, error.code, str(error)) from None
         except ValueError:
             raise run.refuse_before_commit(409, "invalid_combat_state", "Combat state is invalid.") from None
