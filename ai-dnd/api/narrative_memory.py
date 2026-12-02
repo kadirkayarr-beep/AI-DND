@@ -12,7 +12,7 @@ import hashlib
 import json
 import os
 import re
-from typing import Any
+from typing import Any, NoReturn
 
 import living_world
 
@@ -97,7 +97,7 @@ def empty_narrative_memory() -> dict[str, Any]:
     }
 
 
-def _invalid(error_type: type[Exception], message: str = "Narrative memory is invalid.") -> None:
+def _invalid(error_type: type[Exception], message: str = "Narrative memory is invalid.") -> NoReturn:
     raise error_type(message)
 
 

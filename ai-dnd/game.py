@@ -593,6 +593,7 @@ class GameSession:
         summary = award_owner(*args, **kwargs)
         crossing = (isinstance(summary, dict) and summary.get("xp_gained", 0) > 0
                     and summary.get("previous_level", 5) < 5 <= summary.get("new_level", 0))
+        written: list = []
         if crossing:
             written = [event_id for event_id in self.world_state.get("xp_awarded_event_ids", [])
                        if event_id not in held]  # this award's receipts: a retry of it is the same award (D-061)
@@ -1086,6 +1087,7 @@ if __name__ != "__main__":
     class _GameModule(types.ModuleType):
         pass
 
+    _alias_name = _alias_key = None
     for _alias_name, _alias_key in _CHARACTER_GLOBALS.items():
         setattr(_GameModule, _alias_name, property(
             lambda module, key=_alias_key: _DEFAULT_SESSION.character[key],

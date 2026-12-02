@@ -12,6 +12,7 @@ import spatial_rules
 import turn_close
 from contextlib import contextmanager
 from contextvars import ContextVar
+from typing import NoReturn
 from uuid import uuid4
 
 from combat_lifecycle import CombatRequestError
@@ -23,7 +24,7 @@ ACTION_TYPES = frozenset({
 _execution = ContextVar("economy_execution", default=None)
 
 
-def fail(code, message):
+def fail(code, message) -> NoReturn:
     raise CombatRequestError(code, message, 400)
 
 
@@ -738,6 +739,7 @@ def attack_step(session, identity, continuation=False, *, weapon_id=None, choice
     ongoing = r.get("attack_action")
     origin = origin or ("continuation" if continuation else "action")
     extra = origin in {"light", "nick"}
+    limit = 1  # set from the slot below on the plain Attack action, the only branch that reads it again
     if continuation:
         if not ongoing or ongoing["remaining_attacks"] <= 0:
             fail("no_attack_continuation", "No rule-granted attack remains inside this Attack Action.")

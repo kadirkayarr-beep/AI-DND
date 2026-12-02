@@ -34,7 +34,7 @@ import tr_case
 import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Callable, Literal
+from typing import Any, Callable, Literal, NoReturn
 
 from game_errors import GameError
 
@@ -1419,7 +1419,7 @@ def settle_entitlement(state: EconomicState, *, event_id: str, payer_id: str, re
     return apply_resolution(state, resolution, confirmed_offer=None)
 
 
-def _reject(reason: str) -> None:
+def _reject(reason: str) -> NoReturn:
     raise EconomicReceiptError(reason)
 
 

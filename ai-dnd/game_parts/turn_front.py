@@ -1432,8 +1432,9 @@ def _front_economic_offer(route, player_input):
     purpose = route["purpose"]
     coin = getattr(session, "_front_coin", 0)
     amount = coin if type(coin) is int and coin > 0 else None
+    import shop_trade
+    decision = None  # read by the second purchase check only; the first purchase check sets it
     if purpose == "purchase":
-        import shop_trade
         session._front_economic_none = True  # purchase stays with its counter, never room/gift guessing
         session._purchase_said = True  # whoever answers this line pays the player nothing for it (town_knowledge)
         if not shop_trade.is_vendor(session.world_state, person):

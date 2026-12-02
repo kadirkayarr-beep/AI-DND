@@ -573,6 +573,7 @@ def _narration_safety_decision(
         )
         return re.search(bound_outgoing_pattern, folded_clause) is not None
 
+    target_known_names: set[str] = set()  # filled in the NPC branch; speech_fields is only set for such a target
     if npc_target and isinstance(npc_target, dict) and npc_target.get("id"):
         target_name = str(npc_target.get("name", "")).strip()
         target_id = npc_target.get("id")
@@ -598,7 +599,6 @@ def _narration_safety_decision(
         other_disclosed_names = set()
         game._nsd_collect_other_npc_names(other_disclosed_names=other_disclosed_names, target_id=target_id, world_state=world_state)
 
-        target_known_names = set()
         for entry in npc_target.get("memory", []):
             if isinstance(entry, dict) and entry.get("speaker") == "player":
                 disclosed = game._explicit_player_name_disclosure(entry.get("text", ""))

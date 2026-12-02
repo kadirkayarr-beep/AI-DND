@@ -869,10 +869,11 @@ def _finish_species_player_turn():
 def resolve_species_trait_action(action, form=None, ancestry=None, armed=None, elapsed_seconds=None, *, healing_amount=None, remove_poisoned=None,
                                  draconic_ancestry=None, shape=None, target_id=None):
     game.require_player_can_act()
+    import character_progression
+    rest_time = None  # set in the rest block just below; the closing rest block reads it for the same two actions
     if action in {"short_rest", "long_rest"}:
         import barbarian_rage
         barbarian_rage.prepare_restore(game._session())
-        import character_progression
         character_progression.prepare_rest(game._session())
         if action == "long_rest":
             import sorcery_points
@@ -917,7 +918,6 @@ def resolve_species_trait_action(action, form=None, ancestry=None, armed=None, e
     state = game._species_trait_state()
     combat = game.ensure_combat_state()
     effects = {}
-
     def require_species(expected):
         if species not in expected:
             raise ValueError("Bu tür yeteneği karakterin için kullanılamaz.")
@@ -1743,6 +1743,7 @@ def _apply_attack_damage_to_player(damage, critical, hit):
             {"trait": "relentless_endurance", "current_hp": 1}
         )
     death_resolution = None
+    player_status_after = "active"  # the endurance branch keeps it; the hit and the miss branch read the real status
     if endurance_used:
         game._session().character["current_hp"] = player_hp_after
         world_state["player_combat_status"] = "active"

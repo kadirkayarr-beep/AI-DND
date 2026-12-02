@@ -327,11 +327,11 @@ def _dispatch_player_turn(
     read = game._dpt_front_step_read(check_feature=check_feature, combat_action=combat_action, front_proposal=front_proposal, interaction_mode=interaction_mode, player_input=player_input, read=read, target_id=target_id)
     if read is not None and read.get("kind") == "heavy_asked":
         return game._ask_before_the_heavy(read)  # D-109: asked, nothing moved
+    import bold_acts
     if getattr(game._session(), "_front_strike", None):
         target_id, interaction_mode = game._session()._front_strike["id"], "do"
     elif (target_id is not None and combat_action is None
           and not game._session().world_state.get("combat", {}).get("active")):
-        import bold_acts
         if bold_acts.is_act_not_talk(game._session(), player_input):
             # D-172: with the person chosen by the talk button, a scare or a look-over is still an act on them, not a
             # line to them; it takes the same route as without the button, so the dice and the narrator answer.
@@ -346,7 +346,6 @@ def _dispatch_player_turn(
     confessed = False
     if (combat_action is None and interaction_mode != "ask_dm"
             and not game._session().world_state.get("combat", {}).get("active")):
-        import bold_acts
         confessed = bold_acts.hear_confession(game._session(), player_input)
     _exit = game._dpt_economic_read_offer(action_id=action_id, confessed=confessed, interaction_mode=interaction_mode, player_input=player_input, read=read, session_id=session_id, target_id=target_id)
     if not isinstance(_exit, game._TurnOutputs):
@@ -1085,7 +1084,7 @@ def _run_player_turn_internal(
         return _exit
 
     experimental_unverified_claim = False
-    told_support = []
+    told_support, about, raw_intent = [], "", None  # about: read only once experimental_unverified_claim is set, which only the claim block below can do; raw_intent: a shop request has already left through _rpt_shop_request_import, the other routes set it
     spoken_reference = False
     recognised = False  # a recognition question backed by their words alone: the reply may add no event
     if (
@@ -1235,7 +1234,7 @@ def _run_player_turn_internal(
             model_raw_narration = raw_narration
             attributed_speech = None
             invalid_spoken_stage_direction = False
-            settled_money = {}
+            settled_money, raw_spoken, valid_speech_packet = {}, None, False  # the last two: set just below; read only while experimental_npc_dialogue
             if experimental_npc_dialogue:
                 raw_spoken = raw_intent.get("spoken_text") if isinstance(raw_intent, dict) else None
                 raw_stage = raw_intent.get("stage_direction") if isinstance(raw_intent, dict) else None

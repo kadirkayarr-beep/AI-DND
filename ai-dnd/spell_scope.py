@@ -499,6 +499,7 @@ def _cast(session, spell_id, target_id, slot_level, *, metamagic=None):
         clear_path = reverse.get("clear_path") if "clear_path" not in spatial else spatial["clear_path"]
         if cover == "total" or clear_path is False:
             fail("spell_path_blocked", "The target has no clear spell path.")
+    cover = "none"  # an attack spell sets it from the target's spatial facts just below; read again only for one
     if spell_id in SPELL_ATTACKS:
         # Restricted modes are rejected, not resolved with missing advantage rules.
         traits = character.get("species_trait_state") or {}
