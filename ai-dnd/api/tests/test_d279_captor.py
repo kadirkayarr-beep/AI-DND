@@ -2,6 +2,7 @@
 
 import copy
 import unittest
+from unittest.mock import patch
 
 import adventure.dungeon as dungeon
 import adventure.evidence as evidence
@@ -17,6 +18,7 @@ class CaptorTests(unittest.TestCase):
     def _quest(self):
         with fixed_town(self, 790):
             session = game.create_session(seed=4)
+        self.session = session
         world = session.world_state
         world["location"] = "tavern"
         world["campaign_id"] = "campaign-a"
@@ -55,7 +57,7 @@ class CaptorTests(unittest.TestCase):
         self.assertEqual(threat["target"], captor)
         placed = [n for n in world["npcs"] if n["id"] == captor]
         self.assertEqual(len(placed), 1)
-        self.assertEqual(placed[0]["location"], f"{dungeon.HIDEOUT_ID}:captive")
+        self.assertEqual(placed[0]["location"], world["location"])  # in the room, attackable
         self.assertIn(captor, world["dungeon_discovery"][dungeon.HIDEOUT_ID]["active_encounter"]["entities"])
         play._bind_room_encounter(world, "captive")
         self.assertEqual(len([n for n in world["npcs"] if n["id"] == captor]), 1)
@@ -66,9 +68,32 @@ class CaptorTests(unittest.TestCase):
         self.assertEqual(threat["graph_state"], "COMPLETE")
 
     def test_defeating_rescuee_does_not_close(self):
+        # Regression guard: D-183's rescue exclusion is covered where the missing one is the threat target.
         world, quest, threat = self._quest()
         self._down(world, "npc.missing")
         self.assertEqual(threat["graph_state"], "ACTIVE")
+
+    def test_captor_is_hidden_outside_and_attackable_inside(self):
+        world, quest, _ = self._quest()
+        captor = quest["bindings"]["captor_npc_ids"][0]
+        npc = next(n for n in world["npcs"] if n["id"] == captor)
+        self.assertEqual(npc["location"], "tavern")
+        self.assertIn(captor, [n["id"] for n in self.session.active_npcs()])
+        dungeon.hold_captors(world, quest["bindings"], "exit")
+        self.assertEqual(npc["location"], f"{dungeon.HIDEOUT_ID}:captive")
+        self.assertNotIn(captor, [n["id"] for n in self.session.active_npcs()])
+
+    def test_attacking_captor_through_a_turn_closes_threat_step(self):
+        world, quest, threat = self._quest()
+        captor = quest["bindings"]["captor_npc_ids"][0]
+        npc = next(n for n in world["npcs"] if n["id"] == captor)
+        with patch("game.roll_d20", return_value=20):
+            for _ in range(6):
+                if threat["graph_state"] == "COMPLETE":
+                    break
+                self.session.run_player_turn("Haydut'a saldırıyorum", target_id=captor)
+        self.assertLess(npc["current_hp"], 11)
+        self.assertEqual(threat["graph_state"], "COMPLETE")
 
     def test_words_still_close_threat_step(self):
         world, quest, threat = self._quest()

@@ -116,6 +116,16 @@ def place_captors(world, bindings):
     for npc_id in (bindings or {}).get("captor_npc_ids") or []:
         if npc_id not in known:
             world.setdefault("npcs", []).append({
-                "id": npc_id, "name": "Kaçıran", "location": f"{HIDEOUT_ID}:captive",
-                "current_hp": 11, "max_hp": 11, "combat_status": "active",
+                "id": npc_id, "name": "Haydut", "location": f"{HIDEOUT_ID}:captive",
+                "current_hp": 11, "max_hp": 11, "armor_class": 12, "combat_status": "active",
             })
+    hold_captors(world, bindings, "captive")
+
+
+def hold_captors(world, bindings, node):
+    """Attack paths look only at the player's own location: the abductors stand there while the player is in their room, and out of town otherwise."""
+    ids = set((bindings or {}).get("captor_npc_ids") or [])
+    where = world.get("location") if node == "captive" else f"{HIDEOUT_ID}:captive"
+    for npc in world.get("npcs", []):
+        if isinstance(npc, dict) and npc.get("id") in ids:
+            npc["location"] = where
