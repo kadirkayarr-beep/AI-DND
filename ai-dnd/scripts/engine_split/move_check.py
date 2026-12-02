@@ -216,6 +216,14 @@ def _deleted_line_findings(base_lines: list[str], gone: list[int], exempt_base: 
     return found
 
 
+def _node_lines(node: ast.stmt | ast.alias) -> range:
+    return range(node.lineno, (node.end_lineno or node.lineno) + 1)
+
+
+def _bad_alias(stmt: ast.ImportFrom, alias: ast.alias, moved: dict[str, str]) -> bool:
+    return bool(alias.asname or alias.name not in moved or f"game_parts.{Path(moved[alias.name]).stem}" != stmt.module)
+
+
 def _bad_import_lines(new_game: Path, moved: dict[str, str]) -> set[int]:
     """D-637: the lines of game.py that carry a problem, judged per top-level statement.
 
@@ -228,12 +236,12 @@ def _bad_import_lines(new_game: Path, moved: dict[str, str]) -> set[int]:
     except SyntaxError:  # reported by _game_py_findings
         return bad
     for stmt in body:
-        if not isinstance(stmt, ast.ImportFrom) or stmt.level != 0 or not (stmt.module or "").startswith("game_parts."):
-            bad.update(range(stmt.lineno, stmt.end_lineno + 1))
-            continue
-        for alias in stmt.names:
-            if alias.asname or alias.name not in moved or f"game_parts.{Path(moved[alias.name]).stem}" != stmt.module:
-                bad.update(range(alias.lineno, alias.end_lineno + 1))
+        if isinstance(stmt, ast.ImportFrom) and stmt.level == 0 and (stmt.module or "").startswith("game_parts."):
+            for alias in stmt.names:
+                if _bad_alias(stmt, alias, moved):
+                    bad.update(_node_lines(alias))
+        else:
+            bad.update(_node_lines(stmt))
     return bad
 
 
