@@ -893,28 +893,10 @@ def _rest_hearer(rest, read, walked):
     hearer = game._rest_default_hearer(read)
     return (False, hearer) if isinstance(hearer, dict) else None
 
-def _the_rest_of_the_line(result, messages, action_id, session_id, place_before):
-    """"Bira ver, soylu arayan var mı": the owner did the first part, so the person gets the second, as a paid word does.
-
-    "Hana gidiyorum, odayı soruyorum": a walk that got there takes the rest along, read as a line of its own at the
-    place walked to; a walk that stopped short (a locked door) drops it."""
-    session = game._session()
-    rest = getattr(session, "_front_rest", "")
-    action_result = result.get("action_result") if isinstance(result, dict) else None
+def _say_the_rest(session, rest, own_act, hearer, turn_ids):
+    """Say the rest as a line of its own (the player's own act) or to the person it was for; returns the reply."""
     from api import ollama_adapter
-    read = getattr(session, "_front_read", None) or {}
-    walk = isinstance(action_result, dict) and game._a_walk(read, action_result)
-    walked = walk and game._walked_there(read, action_result, place_before)
-    if (game._rest_unreachable(session, rest, action_result, walk, walked, place_before)
-            or game._rest_answered(session, walked, action_result)):
-        return result
-    who = game._rest_hearer(rest, read, walked)
-    if who is None:
-        return result
-    own_act, hearer = who
-    session._front_rest = ""
-    flags = session.world_state.setdefault("flags", {})
-    turn = flags.get("turn_index", 0)
+    messages, action_id, session_id = turn_ids
     if own_act:
         # "Yemeği yiyorum ve şarabı içiyorum": the first part was the player's own doing, so the second is no word to
         # whoever stands there; it is read as a line of its own (the turn's second call) and done by its own owner.
@@ -937,19 +919,49 @@ def _the_rest_of_the_line(result, messages, action_id, session_id, place_before)
                 said = game._dispatch_player_turn(rest, messages, hearer["id"], None, action_id, session_id, None, "say")
         finally:
             session._thread_gate_done = False
+    return said
+
+def _coin_rest_hint(session, rest, walked, place_before):
     import front_proposal
     if walked and front_proposal.names_coin(rest):
         # D-208 (Kadir, option D): the person's answer on arrival carries no word on the coin, so a refusal for want
         # of consent stands and says the coin can be held out again now that the player is there.
         inside = session.world_state.get("location") != place_before
         session._coin_rest_hint = f"{'İçerideyken parayı' if inside else 'Parayı'} yeniden uzatabilirsin."
-    if flags.get("turn_index", 0) > turn:
-        flags["turn_index"] = turn  # one line is one turn: the second part stands under the first part's index
+
+def _join_rest_line(result, said, session, hearer, rest):
     line = said.get("narration") or ""
     if hearer is not None and game._is_stock(line):
         line = game._person_fallback(session.world_state, hearer, rest)
     first_line = (result.get("narration") or "").strip()
     result["narration"] = first_line if line.strip() == first_line else f"{first_line} {line}".strip()
+
+def _the_rest_of_the_line(result, messages, action_id, session_id, place_before):
+    """"Bira ver, soylu arayan var mı": the owner did the first part, so the person gets the second, as a paid word does.
+
+    "Hana gidiyorum, odayı soruyorum": a walk that got there takes the rest along, read as a line of its own at the
+    place walked to; a walk that stopped short (a locked door) drops it."""
+    session = game._session()
+    rest = getattr(session, "_front_rest", "")
+    action_result = result.get("action_result") if isinstance(result, dict) else None
+    read = getattr(session, "_front_read", None) or {}
+    walk = isinstance(action_result, dict) and game._a_walk(read, action_result)
+    walked = walk and game._walked_there(read, action_result, place_before)
+    if (game._rest_unreachable(session, rest, action_result, walk, walked, place_before)
+            or game._rest_answered(session, walked, action_result)):
+        return result
+    who = game._rest_hearer(rest, read, walked)
+    if who is None:
+        return result
+    own_act, hearer = who
+    session._front_rest = ""
+    flags = session.world_state.setdefault("flags", {})
+    turn = flags.get("turn_index", 0)
+    said = game._say_the_rest(session, rest, own_act, hearer, (messages, action_id, session_id))
+    game._coin_rest_hint(session, rest, walked, place_before)
+    if flags.get("turn_index", 0) > turn:
+        flags["turn_index"] = turn  # one line is one turn: the second part stands under the first part's index
+    game._join_rest_line(result, said, session, hearer, rest)
     game._hand_on_evidence(result, said, action_result, turn)
     return result
 

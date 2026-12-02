@@ -1021,6 +1021,12 @@
   "session_bound": true,
   "signature": "(action_result)"
  },
+ "_coin_rest_hint": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(session, rest, walked, place_before)"
+ },
  "_coin_without_a_reading": {
   "kind": "function",
   "module": "game_parts.turn_front",
@@ -2166,6 +2172,12 @@
   "module": "game_parts.dialogue",
   "session_bound": true,
   "signature": "(npc)"
+ },
+ "_join_rest_line": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(result, said, session, hearer, rest)"
  },
  "_just_served": {
   "kind": "function",
@@ -4092,6 +4104,12 @@
   "module": "game_parts.text_rules_b",
   "session_bound": true,
   "signature": "(raw_intent)"
+ },
+ "_say_the_rest": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(session, rest, own_act, hearer, turn_ids)"
  },
  "_scene_detail_parent": {
   "kind": "function",
