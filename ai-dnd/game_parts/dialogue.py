@@ -1395,11 +1395,7 @@ def _settle_spoken_commitment(world, npc, player_input, raw, spoken, *, threat=N
         )
         import pocket
         settled["spoken"], settled["unbacked"] = pocket.settle_claim(session, raw, settled["spoken"], npc)
-        if (settled.get("check") or {}).get("roll_in_note"):
-            card = settled["check"]  # D-265: the coin ask's roll as one line, the card slot being the turn's own check
-            line = (f"(Para isteği için İkna zarı: {card['dice']}, toplam {card['total']}, ZK {card['dc']}: "
-                    f"{'başarılı' if card.get('success') else 'başarısız'}.)")
-            settled["note"] = " ".join(part for part in (settled.get("note"), line) if part)
+        town_knowledge.tell_hidden_roll(settled)
         return settled
     except Exception:
         town_knowledge.log_failure()

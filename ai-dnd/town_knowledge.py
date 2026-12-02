@@ -771,6 +771,16 @@ def _settle_offer(world, npc, proposal, spoken, *, allowed):
     return spoken if _shows_terms(thread, spoken) or thread["owner_line"] in spoken else f"{spoken} {thread['owner_line']}".strip()
 
 
+def tell_hidden_roll(settled: dict[str, Any]) -> None:
+    """D-265: a coin ask's roll whose card has no slot on the turn (the turn holds its own skill check) is told as one
+    line on the note, so a roll that decided money is never hidden."""
+    card = settled.get("check") or {}
+    if card.get("roll_in_note"):
+        verdict = "başarılı" if card.get("success") else "başarısız"
+        line = f"(Para isteği için İkna zarı: {card['dice']}, toplam {card['total']}, ZK {card['dc']}: {verdict}.)"
+        settled["note"] = " ".join(part for part in (settled.get("note"), line) if part)
+
+
 def settle_reply(world: dict[str, Any], npc: dict[str, Any], player_text: Any, raw: Any, spoken: str,
                  *, accept_job: Any, moved: int = 0, threat: Any = None, purchase: bool = False,
                  persuade: Any = None, stage: Any = None) -> dict[str, Any]:

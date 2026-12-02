@@ -4,10 +4,11 @@ import unittest
 from unittest.mock import patch
 
 import game
-import town_knowledge
 from api.tests import test_counter_keep_change as keep
 from api.tests import test_coin_ask_persuasion as coin
 from adventure import play
+
+__all__ = ["BeerPriceSaidOnce", "CoinRollBesideOwnCheck", "RescueIntent"]
 
 
 class BeerPriceSaidOnce(keep.KeepChangeHttp):
@@ -24,8 +25,7 @@ for _name in dir(keep.KeepChangeHttp):
 class CoinRollBesideOwnCheck(coin.Ask):
     def _ask(self, own_action):
         result = {"action": own_action}
-        token = game._ACTIVE_SESSION.set(self.s)
-        self.addCleanup(game._ACTIVE_SESSION.reset, token)
+        self.enterContext(patch("game._session", return_value=self.s))
         fake = {"skill": "Persuasion", "ability": "charisma", "dice": 14, "modifier": 2, "proficiency_bonus": 0,
                 "expertise": False, "advantage": False, "disadvantage": False,
                 "resolution": {"action_id": "a", "resolution_id": "r"}, "total": 16, "dc": 15, "result": "BAŞARILI"}
