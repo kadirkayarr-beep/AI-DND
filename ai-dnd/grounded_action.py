@@ -3632,7 +3632,7 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
         suggested = model_ground(run, player_input, p["candidates"])
         actionable = [m for m in suggested if m["verb"] not in {"talk", "other"}]
         if len(actionable) == len(steps):
-            for step, hint in zip(steps, actionable):
+            for step, hint in zip(steps, actionable, strict=False):
                 if step["target"] is None:
                     step["target"] = hint["target"]
                     step["detail"] = step["detail"] or hint["detail"]

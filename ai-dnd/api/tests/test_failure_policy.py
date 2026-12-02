@@ -1,5 +1,6 @@
 """Direct unit tests for api.failure_policy: the phase an action reached decides how the API answers a failure."""
 
+import dataclasses
 import unittest
 
 from api.failure_policy import (
@@ -95,7 +96,7 @@ class DetailTests(unittest.TestCase):
         self.assertNotIn("not_applied", self._decision(not_applied=None).detail())
 
     def test_decision_is_frozen(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(dataclasses.FrozenInstanceError):
             self._decision().code = "other"
 
 

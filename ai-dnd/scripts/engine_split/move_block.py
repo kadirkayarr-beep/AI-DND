@@ -327,7 +327,7 @@ def move(game_py: Path, part_py: Path, names: list[str], surface_targets: set[st
             if name in NEVER_MOVED:
                 raise MoveRefused(f"{name!r} never leaves game.py (spec section 5); it shares a statement with a moved name")
     ordered = sorted(spans)
-    for (_, end), (start, _) in zip(ordered, ordered[1:]):
+    for (_, end), (start, _) in zip(ordered, ordered[1:], strict=False):
         if start <= end:
             raise MoveRefused(f"blocks overlap near line {start}")
 

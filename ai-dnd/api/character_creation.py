@@ -139,7 +139,7 @@ def _random_scores(session: game.GameSession, plan: SimpleNamespace) -> None:
     assigned_scores = {primary: rolled_pool[0]}
     rem = [a for a in ABILITY_KEYS if a != primary]
     session.rng.shuffle(rem)
-    for a, s in zip(rem, rolled_pool[1:]):
+    for a, s in zip(rem, rolled_pool[1:], strict=False):
         assigned_scores[a] = s
     plan.ability_score_method = "rolled"
     plan.base_ability_scores = assigned_scores

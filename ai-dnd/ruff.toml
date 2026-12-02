@@ -1,0 +1,6 @@
+# Quality gate (see ../.github/workflows/ai-dnd-quality.yml): `ruff check . --select F,E9,B023,B904,B905`.
+# B023 (loop variable captured by an inner function), B904 (raise without `from`) and B905 (zip without
+# `strict=`) are held at zero in source (D-591). The test files are not under them yet: 572 B023, many B905.
+[lint.per-file-ignores]
+"api/tests/**" = ["B023", "B904", "B905"]
+"test_*.py" = ["B023", "B904", "B905"]

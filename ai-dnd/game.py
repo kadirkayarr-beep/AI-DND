@@ -656,7 +656,7 @@ class GameSession:
                     self._validate_save_payload(self.serialize_game_state())
                 except ValueError:
                     put_back(character, world)
-                    raise error.__cause__  # the record was refused before the award: not the award's doing
+                    raise error.__cause__  # noqa: B904 - re-raises the admission's own earlier error unchanged (a new link would overwrite its cause); the record was refused before the award: not the award's doing
                 put_back(character, world)  # the check's own default-fill (``scene_state``) goes back too
             import logging
             logging.getLogger(__name__).warning("An experience award could not be recorded and is forfeited (B1): %s",

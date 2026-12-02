@@ -358,7 +358,7 @@ def run_live_model_smoke():
                 for npc_index in range(1, case.get("npc_count", 0) + 1)
             ]
 
-            def tracked_chat(*args, **kwargs):
+            def tracked_chat(*args, captured_intents=captured_intents, **kwargs):
                 nonlocal classifier_call_count
                 nonlocal turn_call_attempts, turn_cap_hit
                 is_classifier_call = (

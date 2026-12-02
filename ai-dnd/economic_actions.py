@@ -794,7 +794,7 @@ def derive_acceptance(state: EconomicState, *, offer_id: str, proposal: Economic
         decisions.append(LineDecision(line_id=line.line_id,
                                       status="refused" if line_response in ("refuse", "unknown") else "accepted",
                                       reason_code=line_reason))
-    for line, decision in zip(lines, decisions):
+    for line, decision in zip(lines, decisions, strict=False):
         if decision.status == "refused" and (not line.optional or proposal.dependency == "all_or_none"):
             # D-096: confirmation could only refuse this card, so none opens and the reason is said now.
             who = living_world.turkish_initial_upper(living_world.public_npc_name(npc))

@@ -84,7 +84,7 @@ def main():
             "inventory": copy.deepcopy(session.world_state["inventory"]),
         }}
 
-        def chat(*args, **kwargs):
+        def chat(*args, trace=trace, **kwargs):
             call = {"model": kwargs.get("model"), "stage": "intent" if kwargs.get("format") == game.INTENT_SCHEMA else "narration"}
             trace["calls"].append(call)
             try:
@@ -95,19 +95,19 @@ def main():
                 call["error"] = repr(error)
                 raise
 
-        def parse(*args, **kwargs):
+        def parse(*args, trace=trace, **kwargs):
             trace["raw_intent"] = original_parse(*args, **kwargs)
             return trace["raw_intent"]
 
-        def normalize(*args, **kwargs):
+        def normalize(*args, trace=trace, **kwargs):
             trace["normalized_intent"] = original_normalize(*args, **kwargs)
             return trace["normalized_intent"]
 
-        def validate(*args, **kwargs):
+        def validate(*args, trace=trace, **kwargs):
             trace["validated_intent"] = original_validate(*args, **kwargs)
             return trace["validated_intent"]
 
-        def finalize(narration, *args, **kwargs):
+        def finalize(narration, *args, trace=trace, **kwargs):
             trace["model_narration"] = narration
             result = original_finalize(narration, *args, **kwargs)
             trace["narration_replaced"] = result != game.clean_dm_response(narration) if isinstance(narration, str) and narration.strip() else True

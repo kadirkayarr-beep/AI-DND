@@ -31,12 +31,12 @@ jobs:
           python-version: "3.13"
       - name: Install Python tools at the pinned versions
         run: python -m pip install -r ai-dnd/scripts/engine_split/requirements-dev.txt
-      - name: Ruff (F, E9) against the baseline
+      - name: Ruff (F, E9, B023, B904, B905 in source) against the baseline
         working-directory: ai-dnd
         run: |
           mkdir -p "$RUNNER_TEMP/gate"
           rc=0
-          ruff check . --select F,E9 --output-format json > "$RUNNER_TEMP/gate/ruff.json" || rc=$?
+          ruff check . --select F,E9,B023,B904,B905 --output-format json > "$RUNNER_TEMP/gate/ruff.json" || rc=$?
           if [ "$rc" -gt 1 ]; then echo "ruff crashed (exit $rc)"; exit 2; fi
           python -m scripts.quality_gate.ratchet check ruff "$RUNNER_TEMP/gate/ruff.json"
       - name: Ruff baseline may only shrink

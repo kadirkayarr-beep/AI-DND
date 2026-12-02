@@ -5,6 +5,7 @@ Numbers were read from the page renders (PHB 2024 PDF 128-130, 133): Sneak Attac
 rounds down; Assassin extra damage equals the Rogue level. Critical Hit doubling of Sneak Attack dice: K07 playing_the_game, PDF 26/27.
 Order of application: multipliers before Resistance, same source. Dice are deterministic; synthetic NPCs are unit fixtures.
 """
+from api.persistence.campaign_models import CampaignCorruptError
 import copy
 import unittest
 from unittest.mock import patch
@@ -647,7 +648,7 @@ class SavedTurnState(unittest.TestCase):
         payload = serialize_campaign_payload(session)
         change(payload["engine_save"]["world_state"])
         fresh = game.create_session(seed=19)
-        with self.assertRaises(Exception):
+        with self.assertRaises(CampaignCorruptError):
             restore_campaign_session(fresh, payload)
 
     def resources(self, world):
