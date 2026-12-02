@@ -878,12 +878,11 @@ def grant_plain(world, name):
 def public_inventory(world):
     """Preserve the API string-list contract; labels expose IDs and hand state."""
     hands = h if isinstance(h := world.get("equipment", {}), dict) else {}
-    shield, main = _shield_in_hand(world, hands), hands.get("main_hand")
-    worn = {*hands.values(), shield.get("item_id") if shield else None}
+    import equipment_ops
+    main, worn = hands.get("main_hand"), equipment_ops.worn_ids(world, hands)
     return [
         f'{i.get("name") or i.get("weapon_id", "Eşya")} [{i.get("item_id", "kimlik doğrulanmamış")}]'
-        + (" (kuşanılmış)" + (" (ana el)" if i["item_id"] == main else " (ikinci el)")
-           if i.get("item_id") and i["item_id"] in worn else "")
+        + (" (kuşanılmış)" + ((" (iki elli)" if equipment_ops.is_two_handed(i) else "") + " (ana el)" if i["item_id"] == main else " (ikinci el)") if i.get("item_id") and i["item_id"] in worn else "")
         if isinstance(i, dict) else i
         for i in world.get("inventory", [])
     ]
