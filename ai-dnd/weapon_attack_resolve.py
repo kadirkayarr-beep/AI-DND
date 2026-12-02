@@ -15,7 +15,6 @@ import item_use
 import monk_features
 import paladin_features
 import rogue_features
-import weapon_attack as wa
 from core_resolution import resolve_attack_roll
 from weapon_catalog import lookup
 
@@ -729,3 +728,6 @@ def _resolve(session, c):
     result = _attack_result(session, c, out)
     _finish_attack(session, c, result, out)
     return result
+
+
+import weapon_attack as wa  # noqa: E402 - last, so this half imports first too (weapon_attack reads _resolve from here)
