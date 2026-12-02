@@ -34,12 +34,12 @@ DYNAMIC_REASONS: dict[tuple[str, str], str] = {
 
 def enclosing_function(root: Path, rel: str, line: int) -> str:
     """Name of the innermost def that contains `line` of `root/rel` ('' at module level)."""
-    best, span = "", None
+    best = None
     for node in ast.walk(ast.parse((root / rel).read_text(encoding="utf-8"))):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.lineno <= line <= node.end_lineno:
-            if span is None or node.end_lineno - node.lineno < span:
-                best, span = node.name, node.end_lineno - node.lineno
-    return best
+        if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.lineno <= line <= (node.end_lineno or 0)
+                and (best is None or node.lineno > best.lineno)):
+            best = node
+    return best.name if best else ""
 
 
 def unexplained_dynamic(root: Path, sites: list[dict], reasons: dict[tuple[str, str], str]) -> list[tuple[str, str]]:

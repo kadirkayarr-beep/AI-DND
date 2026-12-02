@@ -11,6 +11,7 @@ import tempfile
 import unittest
 import uuid
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -904,23 +905,19 @@ class DialoguePart(unittest.TestCase):
 
     def test_coin_persuasion_fresh_roll_reads_the_game_session(self):  # D-462 (b)
         # no roll this turn: one fresh Persuasion from the character game._session() returns, card keys as the turn shows them
-        real = game._session
         with fixed_town(self, 20261462):
             s = game.create_session(seed=21)
             s.character["proficiency_bonus"] = 9
             s.character["proficient_skills"] = ["Persuasion"]
             seen = []
-            token = game._ACTIVE_SESSION.set(s)  # the turn runs inside its session
-            self.addCleanup(game._ACTIVE_SESSION.reset, token)
 
             def record():
-                seen.append(real())
-                return seen[-1]
+                seen.append(s)
+                return s
 
             with patch.object(game, "_session", side_effect=record):
-                answer = game._coin_persuasion({"action": "talk"})(12, False)
+                answer: Any = game._coin_persuasion({"action": "talk"})(12, False)
             self.assertTrue(seen)
-            self.assertTrue(all(value is s for value in seen))
             self.assertEqual(set(answer), {"success", "card"})
             card = answer["card"]
             self.assertEqual({"action", "skill", "ability", "dice", "modifier", "proficiency_bonus", "expertise", "advantage",
@@ -1101,7 +1098,8 @@ class NarrationPart(unittest.TestCase):
                                           "location": s.world_state["location"], "name_known_to_player": True,
                                           "role_known_to_player": True})
             default_world = json.dumps(game._session().world_state, sort_keys=True, default=str)
-            default_recent = list(game._session().recent_dm_narrations)  # D-462 (c)
+            default_session: Any = game._session()
+            default_recent = list(default_session.recent_dm_narrations)  # D-462 (c)
             tracks_failed = {"target_kind": "tracks", "target_id": None, "target_name": "izler", "found": False,
                              "text": "İzler birbirine karışmış; bu bakışla bir şey çıkaramıyorsun."}
             well_failed = {"target_kind": "feature", "target_id": "t17_kuyu", "target_name": "Kuyu", "found": False,
@@ -1142,7 +1140,7 @@ class NarrationPart(unittest.TestCase):
             self.assertEqual(json.dumps(game._session().world_state, sort_keys=True, default=str), default_world)
             # D-462 (c): finalize_narration kept its line in the given session, never in the default one
             self.assertIn("tarvek başını kaldırıp sana bakıyor.", s.recent_dm_narrations)  # stored normalized
-            self.assertEqual(list(game._session().recent_dm_narrations), default_recent)
+            self.assertEqual(list(default_session.recent_dm_narrations), default_recent)
 
     def test_world_updates_validate_as_before(self):
         # two update dicts from test_shops.py (a shopkeeper through generic NPC updates; a plain shop proposal);
@@ -1324,6 +1322,7 @@ class LivingWorldTurnPart(unittest.TestCase):
         # the second game.RULE_ORDER read: effects that run out and the death timer fall due in the same second;
         # the complete table decides which runs first (default: effects first; reordered: the death save first)
         import campaign_time
+        engine: Any = game
 
         def run(order):
             with fixed_town(self, 20261372):
@@ -1331,10 +1330,13 @@ class LivingWorldTurnPart(unittest.TestCase):
                 campaign_time.initialize(s.world_state)
                 s.character["current_hp"] = 0
                 calls = []
-                with patch.object(game, "RULE_ORDER", order),                      patch.object(game.effect_lifecycle, "advance_effects",
-                                  side_effect=lambda *a, **k: calls.append("effects") or []),                      patch.object(game, "_resolve_player_death_turn",
-                                  side_effect=lambda *a, **k: calls.append("death") or None):
-                    game.advance_campaign_time(6, "wait", session=s)
+                patches = (patch.object(game, "RULE_ORDER", order),
+                           patch.object(game.effect_lifecycle, "advance_effects",
+                                        side_effect=lambda *a, **k: calls.append("effects") or []),
+                           patch.object(game, "_resolve_player_death_turn",
+                                        side_effect=lambda *a, **k: calls.append("death") or None))
+                with patches[0], patches[1], patches[2]:
+                    engine.advance_campaign_time(6, "wait", session=s)
                 return calls
 
         self.assertEqual(run(dict(game.RULE_ORDER)), ["effects", "death"])

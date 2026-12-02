@@ -11,30 +11,38 @@ TESTS_DIR = Path(__file__).resolve().parent
 
 def _value(node: ast.AST, file: Path, env: dict):
     """Evaluate a path-building expression (Path, os.path, __file__, str, names set earlier); None if it cannot be."""
+    namespace = {"__builtins__": {}, "Path": Path, "os": os, "str": str, "__file__": str(file), **env}
     try:
-        code = compile(ast.Expression(node), str(file), "eval")
-        return eval(code, {"__builtins__": {}, "Path": Path, "os": os, "str": str, "__file__": str(file), **env})  # noqa: S307
-    except Exception:
+        return eval(ast.unparse(node), namespace)
+    except (SyntaxError, NameError, AttributeError, TypeError, IndexError, ValueError, KeyError, OSError):
         return None
+
+
+def _assigned_paths(tree: ast.AST, file: Path) -> dict:
+    env: dict = {}
+    for node in ast.walk(tree):  # simple assignments, in source order
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            value = _value(node.value, file, env)
+            if value is not None:
+                env[node.targets[0].id] = value
+    return env
+
+
+def _is_sys_path_call(node: ast.AST) -> bool:
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("insert", "append")
+            and ast.unparse(node.func.value) == "sys.path" and bool(node.args))
 
 
 def tests_dir_inserts(source: str, file: Path) -> list[int]:
     """Lines of `sys.path.insert/append(...)` calls whose path argument resolves to api/tests."""
     tree = ast.parse(source)
-    env: dict = {}
-    for node in ast.walk(tree):  # module-level and nested simple assignments, in source order
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            value = _value(node.value, file, env)
-            if value is not None:
-                env[node.targets[0].id] = value
+    env = _assigned_paths(tree, file)
     lines = []
     for node in ast.walk(tree):
-        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("insert", "append")
-                and ast.unparse(node.func.value) == "sys.path" and node.args):
-            continue
-        value = _value(node.args[-1], file, env)
-        if value is not None and Path(str(value)).resolve() == TESTS_DIR:
-            lines.append(node.lineno)
+        if isinstance(node, ast.Call) and _is_sys_path_call(node):
+            value = _value(node.args[-1], file, env)
+            if value is not None and Path(str(value)).resolve() == TESTS_DIR:
+                lines.append(node.lineno)
     return lines
 
 
