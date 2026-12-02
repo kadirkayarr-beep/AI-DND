@@ -170,12 +170,16 @@ def _take(world, inventory, args):
     return DONE
 
 
+def is_two_handed(item):
+    properties = (economy.lookup(item.get("weapon_id")) or {}).get("properties", [])
+    return "two_handed" in properties or "two-handed" in properties
+
+
 def _two_handed_for(item, hand):
     """Refuse a hand or an item that cannot be equipped; say whether the weapon takes both hands."""
-    weapon = economy.lookup(item.get("weapon_id"))
-    if hand not in {"main_hand", "off_hand"} or weapon is None:
+    if hand not in {"main_hand", "off_hand"} or economy.lookup(item.get("weapon_id")) is None:
         economy.fail("unsupported_equipment")
-    two_handed = "two_handed" in weapon.get("properties", []) or "two-handed" in weapon.get("properties", [])
+    two_handed = is_two_handed(item)
     if two_handed and hand != "main_hand":
         economy.fail("two_handed_owner_required")
     return two_handed
