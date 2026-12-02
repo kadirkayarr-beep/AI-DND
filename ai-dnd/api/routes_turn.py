@@ -368,7 +368,12 @@ def _validate_combat_request(run: TurnRun) -> None:
             )
         except combat_lifecycle.CombatRequestError as error:
             # Walking off mid-fight is a plain line: the turn answers it in the fight.
-            if error.code != "combat_travel" or request.combat_action is not None:
+            # D-618: with the reading on, a blow the target's numbers cannot answer waits for the reading's own timing.
+            reading_decides = (error.code == "invalid_attack_state" and front_proposal.enabled()
+                               and request.combat_action is None
+                               and not session.world_state.get("combat", {}).get("active"))
+            if (error.code != "combat_travel" and not reading_decides) or (
+                    error.code == "combat_travel" and request.combat_action is not None):
                 raise run.refuse_before_commit(error.status_code, error.code, str(error)) from None
         except ValueError:
             raise run.refuse_before_commit(409, "invalid_combat_state", "Combat state is invalid.") from None
