@@ -733,9 +733,9 @@ def _hand_to_whom(session, text: str) -> dict[str, Any] | None:
 
 
 def _reply(session, narration: str, action: str, status: str, check: dict[str, Any] | None,
-           changes: list[str], **extra: Any) -> dict[str, Any]:
-    world = session.world_state
-    turn_close.advance(world)
+           changes: list[str], *, advance: bool = True, **extra: Any) -> dict[str, Any]:
+    if advance:  # False: the offer card this one follows already closed the turn
+        turn_close.advance(session.world_state)
     result = {"action": action, "status": status, "state_changes": changes, "direct_response": narration, **extra}
     if check is not None:
         import game
@@ -1382,7 +1382,7 @@ def standing_offer(session, server: Any, buys: int | None = None) -> dict[str, A
     if buys is None or (shop_trade.quote(session.world_state, server["id"], opened["key"], 1) or {}).get("total_cp") != buys:
         return reply
     done = shop_trade.prepare_keep_change(session, server["id"], opened["key"], buys)  # D-334: the exact price buys
-    card = _reply(session, done.public_message, "narrative", done.status, None, [], reason_code=done.reason_code)
+    card = _reply(session, done.public_message, "narrative", done.status, None, [], advance=False, reason_code=done.reason_code)
     return {**card, "action_result": {**card["action_result"], "success": done.status == "prepared"}}
 
 

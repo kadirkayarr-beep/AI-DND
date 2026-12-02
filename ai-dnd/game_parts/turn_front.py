@@ -1468,7 +1468,7 @@ def _front_economic_offer(route, player_input):
                 opened = (session.world_state.get("flags") or {}).get("counter_offer_v1") or {}
                 prepared = shop_trade.prepare_keep_change(session, person["id"], str(opened.get("key")), amount)
                 result = bold_acts._reply(session, prepared.public_message, "narrative", prepared.status, None, [],
-                                          reason_code=prepared.reason_code)
+                                          advance=False, reason_code=prepared.reason_code)
                 result["action_result"]["success"] = prepared.status == "prepared"
                 return result
             return offered

@@ -1,4 +1,5 @@
 """C4: D-334 beer price said once, D-265 coin-ask roll visible beside the turn's own skill check, D-680 rescue intent."""
+import copy
 import re
 import unittest
 from unittest.mock import patch
@@ -9,7 +10,7 @@ from api.tests import test_coin_ask_persuasion as coin
 from api.tests import test_counter_tip as tip
 from adventure import play
 
-__all__ = ["BeerPriceSaidOnce", "BeerPriceWithTipSaidOnce", "CoinRollBesideOwnCheck", "RescueIntent", "ResolveHalfImportsAlone"]
+__all__ = ["BeerPriceSaidOnce", "BeerPriceWithTipSaidOnce", "CoinRollBesideOwnCheck", "RescueIntent", "ResolveHalfImportsAlone", "OneTurnOneAdvance"]
 
 
 class BeerPriceSaidOnce(keep.KeepChangeHttp):
@@ -86,3 +87,28 @@ class ResolveHalfImportsAlone(unittest.TestCase):
             for name in names:
                 sys.modules.pop(name, None)
             sys.modules.update(saved)
+
+
+class OneTurnOneAdvance(keep.KeepChangeHttp):
+    """D-334: a player line is one turn; the exact-coin and keep-change lines used to close two."""
+    def turn(self):
+        return self.world.get('flags', {}).get('turn_index', 0)
+
+    async def test_the_exact_coin_line_moves_the_turn_by_one(self):
+        await self.utter('bir bira alayim')
+        before, purse = self.turn(), copy.deepcopy(self.world['currency'])
+        await self.utter('barmene 4 bakir veriyorum', 4, False, economic_intent='gift', deal='tip')
+        self.assertEqual(self.turn() - before, 1)
+        self.assertEqual(self.world['currency'], purse)  # the card only prepares; no coin moved
+
+    async def test_the_keep_change_line_moves_the_turn_by_one(self):
+        await self.utter('bir bira alayim')
+        before, purse = self.turn(), copy.deepcopy(self.world['currency'])
+        await self.utter('5 bakir koyuyorum, ustu kalsin', 5, True)
+        self.assertEqual(self.turn() - before, 1)
+        self.assertEqual(self.world['currency'], purse)
+
+
+for _name in dir(keep.KeepChangeHttp):
+    if _name.startswith('test') and _name not in OneTurnOneAdvance.__dict__:
+        setattr(OneTurnOneAdvance, _name, None)
