@@ -1470,7 +1470,7 @@ def add_condition(data, name):
         data["prone"] = True
 
 
-def push(session, actor, target, distance, *, size_limit="large"):
+def push(session, actor, target, distance, *, size_limit: str | None = "large"):
     if size_limit and SIZES.index(actor_data(session, target).get("size", "medium")) > SIZES.index(size_limit):
         return {"kind": "push", "applied": False, "reason": "target_too_large"}
     spatial = pair(session, actor, target)

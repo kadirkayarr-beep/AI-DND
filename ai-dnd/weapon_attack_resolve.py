@@ -6,7 +6,7 @@ call time, so a patch on `weapon_attack` still reaches it. Import `weapon_attack
 import copy
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 import barbarian_rage
 import character_progression
@@ -60,7 +60,7 @@ def _roll_unarmed_save(session: Session, c: Data, out: _Outcome) -> None:
         dc,
         c["choice"].get("target_save_ability"),
     )
-    out.hit = out.unarmed_save["outcome"] == "FAILURE"
+    out.hit = cast(Data, out.unarmed_save)["outcome"] == "FAILURE"
     out.critical = False
 
 
@@ -347,7 +347,7 @@ def _damage_player(session: Session, c: Data, out: _Outcome) -> None:
                 c,
                 out.deflected,
                 damage,
-                max(out.raw_grouped, key=out.raw_grouped.get),
+                max(out.raw_grouped, key=lambda name: out.raw_grouped[name]),
             ),
         )
 
@@ -459,7 +459,7 @@ def _spend_thrown_weapon(session: Session, c: Data, out: _Outcome) -> None:
     hands = wa.equipment(session, actor, attacker)
     for hand, value in hands.items():
         if value == weapon["instance_id"] or (
-            lookup(value) and lookup(value)["weapon_id"] == weapon["instance_id"]
+            (found := lookup(value)) and found["weapon_id"] == weapon["instance_id"]
         ):
             hands[hand] = None
     session.world_state.setdefault("spent_thrown_weapons", []).append(
@@ -582,7 +582,7 @@ def _attack_header(c: Data, out: _Outcome, combat: Data) -> Data:
 
 def _attack_roll_fields(c: Data, out: _Outcome) -> Data:
     resolution = out.resolution
-    rolled = resolution or out.unarmed_save
+    rolled = cast(Data, resolution or out.unarmed_save)
     return {
         "attack_roll": resolution["selected_roll"] if resolution else None,
         "attack_rolls": resolution["raw_rolls"] if resolution else [],
