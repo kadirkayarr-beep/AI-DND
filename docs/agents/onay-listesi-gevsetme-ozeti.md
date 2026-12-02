@@ -134,7 +134,7 @@ Bölümün ortak anlamı: test artık ön okumayı da tam sayıyla sayıyor (0 �
 ### Bölüm 24 (bölme Plan 6, bu dal)
 - **Satır 479, `size_budget.json` game.py 1 450 ve `test_game_py_is_within_the_spec_cap`**. Bütçe gerçek boyut + 50 satır pay; tavan testi (< 1 500) sıkılaştırma. Kaçabilecek: game.py 50 satıra kadar büyüyebilir, her kullanım bir Ruling ve onay satırı ister. Öneri: onayla.
 - **Satır 484, N4, N5, N7, N8 zorunlu kapı adımı olmaktan çıktı**. Betikler ve testleri CI'da kalır; para ya da kayıt işlevi için `sensitive.json` satırı, güçlü inceleme ve onay satırı yine şart. Kaçabilecek: bölme dışı işlerde bu araçlar artık kendiliğinden koşmuyor. Öneri: onayla.
-- **Satır 8 (Görev 5 ile yazılır), ölü kod koşul 1.** Bölmenin kendi defter dosyaları (kilitler, parti dosyaları, plan belgeleri) "kullanım" sayılmaz; bölme sabitleme testleri ayrı sütunda gösterilir. Kaçabilecek: yalnız defterde adı geçen bir işlev "kullanılmıyor" görünür; silmek yine dört koşulu ve senin satır satır "evet"ini ister. Öneri: onayla.
+- **Satır 8 (Görev 5'te yazıldı), ölü kod koşul 1.** Bölmenin kendi defter dosyaları (kilitler, parti dosyaları, plan belgeleri) "kullanım" sayılmaz; bölme sabitleme testleri ayrı sütunda gösterilir. Kaçabilecek: yalnız defterde adı geçen bir işlev "kullanılmıyor" görünür; silmek yine dört koşulu ve senin satır satır "evet"ini ister. Öneri: onayla.
 
 ## 3. Mekanik satırlar (51)
 

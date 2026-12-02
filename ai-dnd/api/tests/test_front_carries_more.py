@@ -14,7 +14,7 @@ import fallen
 import front_proposal
 import grounded_action
 import living_world
-from api.tests.test_front_proposal import FrontClient, FrontTable
+from api.tests.test_front_proposal import FrontClient, FrontTableBase
 from api.tests.town_seed import fixed_town
 
 FIRST_TOWN = 1  # D-375: each test's first campaign is town 1, every further campaign the next town
@@ -22,7 +22,7 @@ FIRST_TOWN = 1  # D-375: each test's first campaign is town 1, every further cam
 
 class SeededTown:
     """Every campaign a test of this module starts gets a fixed town (CLAUDE.md "Sabit kasaba"); a test may set its own
-    ``first_town``. A mixin, not a test case, so FrontTable's own tests do not run once more under it."""
+    ``first_town``. A mixin, not a test case, so FrontTableBase carries no tests to run again under it."""
 
     first_town = FIRST_TOWN
 
@@ -31,7 +31,7 @@ class SeededTown:
             await super().begin(**kwargs)
 
 
-class ReadsBeforeThePlanner(SeededTown, FrontTable):
+class ReadsBeforeThePlanner(SeededTown, FrontTableBase):
     async def test_a_place_named_in_a_question_to_someone_does_not_walk_the_player(self):
         await self.begin()
         where = self.world["location"]
@@ -94,7 +94,7 @@ class ProposalClient(FrontClient):
         return reply
 
 
-class TheReadingCarriesTheProposal(SeededTown, FrontTable):
+class TheReadingCarriesTheProposal(SeededTown, FrontTableBase):
     async def set_up(self):
         await self.begin()
         # This fixture tests general proposals, not the random template's parcel job.
@@ -150,7 +150,7 @@ class TheReadingCarriesTheProposal(SeededTown, FrontTable):
         self.assertNotEqual(reply["turn_outcome"]["status"], "recorded")
 
 
-class ReadsBeforeTheOldOwners(SeededTown, FrontTable):
+class ReadsBeforeTheOldOwners(SeededTown, FrontTableBase):
     async def test_lighting_a_lantern_is_no_arson(self):
         await self.begin()
         self.client.front = {"kind": "attempt"}
@@ -271,7 +271,7 @@ class ReadsBeforeTheOldOwners(SeededTown, FrontTable):
         self.assertIn("24 altın 12 bakır", reply["narration"])
 
 
-class SomeoneLiesOutCold(SeededTown, FrontTable):
+class SomeoneLiesOutCold(SeededTown, FrontTableBase):
     async def lay_out(self):
         await self.begin()
         for npc in self.world["npcs"]:
@@ -308,7 +308,7 @@ class SomeoneLiesOutCold(SeededTown, FrontTable):
         self.assertIn("sesini duyacak durumda", reply["narration"])
 
 
-class TalkWithNobodyNamed(SeededTown, FrontTable):
+class TalkWithNobodyNamed(SeededTown, FrontTableBase):
     async def test_a_line_read_as_talk_with_nobody_named_walks_nowhere(self):
         await self.begin()
         for npc in self.world["npcs"]:
@@ -356,7 +356,7 @@ class TalkWithNobodyNamed(SeededTown, FrontTable):
         old_journey.assert_not_called()
 
 
-class TheOldOwnersThatLostTheirTraffic(SeededTown, FrontTable):
+class TheOldOwnersThatLostTheirTraffic(SeededTown, FrontTableBase):
     async def test_a_look_that_names_a_place_stays_a_look(self):
         await self.begin()
         where = self.world["location"]
@@ -387,7 +387,7 @@ class TheOldOwnersThatLostTheirTraffic(SeededTown, FrontTable):
         self.assertNotEqual(self.routes()[-1]["owner"], "dialogue")
 
 
-class SomeoneTheNarrationDescribed(SeededTown, FrontTable):
+class SomeoneTheNarrationDescribed(SeededTown, FrontTableBase):
     def narrated(self, text):
         self.session.messages.append({"role": "assistant", "content": text})
 
@@ -464,7 +464,7 @@ class SomeoneTheNarrationDescribed(SeededTown, FrontTable):
         self.assertEqual(self.routes()[-1]["route"], "front:speak_to")
 
 
-class WhatAClarificationNames(SeededTown, FrontTable):
+class WhatAClarificationNames(SeededTown, FrontTableBase):
     def place(self, label, known=False):
         record = {"id": f"place_{label}", "name": label, "visited": known}
         self.world["locations"][record["id"]] = record
@@ -488,7 +488,7 @@ class WhatAClarificationNames(SeededTown, FrontTable):
         self.assertEqual(options, [inn, known])
 
 
-class APassedCheckFindsSomething(SeededTown, FrontTable):
+class APassedCheckFindsSomething(SeededTown, FrontTableBase):
     FOUND = "Çamurda sağ ayağını sürüyen birinin izi var."
     session: Any  # set by the borrowed asyncSetUp, which the checker cannot see
 
