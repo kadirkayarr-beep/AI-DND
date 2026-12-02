@@ -2547,17 +2547,3 @@ class WeaponApiTests(unittest.IsolatedAsyncioTestCase):
         response = await self.post(command)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(len(self.app.state.ollama_adapter._client.calls), 0)
-
-
-class ResolveHalfImportsAlone(unittest.TestCase):
-    def test_the_resolution_module_imports_before_weapon_attack(self):
-        import importlib
-        import sys
-        names = ("weapon_attack", "weapon_attack_resolve")
-        saved = {name: sys.modules.pop(name) for name in names if name in sys.modules}
-        try:
-            importlib.import_module("weapon_attack_resolve")
-        finally:
-            for name in names:
-                sys.modules.pop(name, None)
-            sys.modules.update(saved)

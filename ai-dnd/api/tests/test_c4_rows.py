@@ -9,7 +9,7 @@ from api.tests import test_coin_ask_persuasion as coin
 from api.tests import test_counter_tip as tip
 from adventure import play
 
-__all__ = ["BeerPriceSaidOnce", "BeerPriceWithTipSaidOnce", "CoinRollBesideOwnCheck", "RescueIntent"]
+__all__ = ["BeerPriceSaidOnce", "BeerPriceWithTipSaidOnce", "CoinRollBesideOwnCheck", "RescueIntent", "ResolveHalfImportsAlone"]
 
 
 class BeerPriceSaidOnce(keep.KeepChangeHttp):
@@ -72,3 +72,17 @@ class RescueIntent(unittest.TestCase):
         for text in ("kaçırdığı çocuk için haydutlara saldırıyorum", "bizi kaçıran adama kılıç saplıyorum",
                      "kaçıranlara saldırıyorum", "bizi kaçıran adam kim"):
             self.assertFalse(play._is_stealth_rescue(play._fold(text)), text)
+
+
+class ResolveHalfImportsAlone(unittest.TestCase):
+    def test_the_resolution_module_imports_before_weapon_attack(self):
+        import importlib
+        import sys
+        names = ("weapon_attack", "weapon_attack_resolve")
+        saved = {name: sys.modules.pop(name) for name in names if name in sys.modules}
+        try:
+            importlib.import_module("weapon_attack_resolve")
+        finally:
+            for name in names:
+                sys.modules.pop(name, None)
+            sys.modules.update(saved)
