@@ -840,13 +840,16 @@ def _tell_the_coin(result):
         session._coin_answer_for = None
         session._coin_answer_npc = None
 
-def _rest_dropped(session, rest, action_result, walk, walked, place_before):
-    """True when the rest of the line is not for anyone now (nothing to say, combat, a stopped walk, a spent call)."""
-    from api import ollama_adapter
+def _rest_unreachable(session, rest, action_result, walk, walked, place_before):
+    """True when nobody is left for the rest of the line: no rest, combat, a stopped walk, a place left behind."""
     return bool(not rest or not isinstance(action_result, dict) or session.world_state.get("combat", {}).get("active")
             or (walk and not walked)  # stopped short: nobody the rest was for is here
-            or (session.world_state.get("location") != place_before and not walked)  # the one asked is left behind
-            or (walked and (getattr(session, "_front_coin", 0) or getattr(session, "_coin_paid", None)))  # coin read once
+            or (session.world_state.get("location") != place_before and not walked))  # the one asked is left behind
+
+def _rest_answered(session, walked, action_result):
+    """True when the first part already answered for the rest, or the turn has no call left for it."""
+    from api import ollama_adapter
+    return bool((walked and (getattr(session, "_front_coin", 0) or getattr(session, "_coin_paid", None)))  # coin read once
             or action_result.get("action") in {"dialogue", "query", "lodging", "shop_inquiry"}  # a room taken has answered its own price
             or action_result.get("status") in {"experimental_attributed_speech", "clarification"}
             # D-419 (S20 a): the rest may take the third call
@@ -867,23 +870,28 @@ def _hand_on_evidence(result, said, action_result, turn):
     if kept:
         kept.update(turn_index=turn, action_id=f"turn:{turn}")
 
+def _rest_named_hearer(rest):
+    """"yemeği yiyorum, Marek'e şehri soruyorum": the second part names someone here, so it is said to them."""
+    named = game._addressed_in(rest, or_the_talk=False)
+    if isinstance(named, dict) and named.get("id") in {npc.get("id") for npc in game._conversation_npcs()}:
+        return named
+    return None
+
+def _rest_default_hearer(read):
+    here = game._conversation_npcs()
+    return next((npc for npc in here if npc.get("id") == read.get("id")), None) or game._active_interlocutor() or (
+        here[0] if len(here) == 1 else None)
+
 def _rest_hearer(rest, read, walked):
     """Who the rest of the line is for: (True, None) as the player's own act, (False, npc) said to a person, None for nobody."""
     own_act = walked or read.get("kind") in game._OWN_ACTS
-    hearer = None
+    hearer = game._rest_named_hearer(rest) if own_act else None
+    if hearer is not None:
+        return False, hearer  # (the say path keeps the turn's second call for their answer), not read again
     if own_act:
-        named = game._addressed_in(rest, or_the_talk=False)
-        if isinstance(named, dict) and named.get("id") in {npc.get("id") for npc in game._conversation_npcs()}:
-            # "yemeği yiyorum, Marek'e şehri soruyorum": the second part names someone here, so it is said to them
-            # (the say path keeps the turn's second call for their answer), not read again.
-            own_act, hearer = False, named
-    if not own_act and hearer is None:
-        here = game._conversation_npcs()
-        hearer = next((npc for npc in here if npc.get("id") == read.get("id")), None) or game._active_interlocutor() or (
-            here[0] if len(here) == 1 else None)
-        if not isinstance(hearer, dict):
-            return None
-    return own_act, hearer
+        return True, None
+    hearer = game._rest_default_hearer(read)
+    return (False, hearer) if isinstance(hearer, dict) else None
 
 def _the_rest_of_the_line(result, messages, action_id, session_id, place_before):
     """"Bira ver, soylu arayan var mı": the owner did the first part, so the person gets the second, as a paid word does.
@@ -897,7 +905,8 @@ def _the_rest_of_the_line(result, messages, action_id, session_id, place_before)
     read = getattr(session, "_front_read", None) or {}
     walk = isinstance(action_result, dict) and game._a_walk(read, action_result)
     walked = walk and game._walked_there(read, action_result, place_before)
-    if game._rest_dropped(session, rest, action_result, walk, walked, place_before):
+    if (game._rest_unreachable(session, rest, action_result, walk, walked, place_before)
+            or game._rest_answered(session, walked, action_result)):
         return result
     who = game._rest_hearer(rest, read, walked)
     if who is None:

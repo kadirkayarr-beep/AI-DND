@@ -3463,17 +3463,35 @@
   "session_bound": true,
   "signature": "(result)"
  },
- "_rest_dropped": {
+ "_rest_answered": {
   "kind": "function",
   "module": "game_parts.turn_front",
   "session_bound": true,
-  "signature": "(session, rest, action_result, walk, walked, place_before)"
+  "signature": "(session, walked, action_result)"
+ },
+ "_rest_default_hearer": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(read)"
  },
  "_rest_hearer": {
   "kind": "function",
   "module": "game_parts.turn_front",
   "session_bound": true,
   "signature": "(rest, read, walked)"
+ },
+ "_rest_named_hearer": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(rest)"
+ },
+ "_rest_unreachable": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(session, rest, action_result, walk, walked, place_before)"
  },
  "_restore_combat_death_checkpoint": {
   "kind": "function",
