@@ -175,6 +175,13 @@ def is_two_handed(item):
     return "two_handed" in properties or "two-handed" in properties
 
 
+def worn_ids(world, hands):
+    """Item ids in a hand, plus the bag's shield unless another item holds the off hand (D-641)."""
+    shield = economy._shield_in_hand(world, hands)
+    off = hands.get("off_hand")
+    return {*hands.values(), shield.get("item_id") if shield and off in (None, shield.get("item_id")) else None}
+
+
 def _two_handed_for(item, hand):
     """Refuse a hand or an item that cannot be equipped; say whether the weapon takes both hands."""
     if hand not in {"main_hand", "off_hand"} or economy.lookup(item.get("weapon_id")) is None:
