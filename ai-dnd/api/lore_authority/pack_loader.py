@@ -57,13 +57,11 @@ def load_pack_index() -> list[dict[str, Any]]:
 
 def registry_for_pack(pack_id: str) -> LoreRegistry:
     """Load one indexed pack. An incomplete pack answers unknown."""
-    from .registry import default_lore_registry
-
     for entry in load_pack_index():
         if entry["pack_id"] != pack_id:
             continue
         if entry["coverage_status"] not in _VERIFIED_COVERAGE:
-            return default_lore_registry()
+            return LoreRegistry.empty()
         return _load_reviewed_files(
             PACK_DIRECTORY / entry["extraction"],
             PACK_DIRECTORY / entry["review"],

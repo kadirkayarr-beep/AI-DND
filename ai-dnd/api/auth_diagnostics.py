@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from api.auth import AUTH_MODE_CLERK
+
 
 _SAFE_CATEGORIES = frozenset({
     "bearer_parse_rejected",
@@ -35,7 +37,7 @@ def enabled_for_request(flag: str | None, auth_mode: str | None, server: Any) ->
     """Enable only for an explicitly opted-in Clerk request served on port 8017."""
     return (
         flag == "1"
-        and auth_mode == "clerk"
+        and auth_mode == AUTH_MODE_CLERK
         and isinstance(server, tuple)
         and len(server) > 1
         and server[1] == 8017
