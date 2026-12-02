@@ -624,6 +624,31 @@ class ImportLinterEdgesShrinkTests(unittest.TestCase):
         other = self.OLD + "[importlinter:contract:b]\nmodules =\n    api.q\n"
         self.assertEqual(self.run_cli(other, self.git(0, self.OLD))[0], 0)
 
+    def test_wildcard_edge_is_parsed_and_a_new_one_exits_1(self):
+        code, text = self.run_cli(self.OLD + "    adventure.* -> api.x\n", self.git(0, self.OLD))
+        self.assertEqual(code, 1)
+        self.assertIn("adventure.* -> api.x", text)
+        code, _ = self.run_cli(self.OLD + "    adventure.a -> api.*\n", self.git(0, self.OLD))
+        self.assertEqual(code, 1)
+
+    def test_an_unparsable_edge_line_exits_2(self):
+        for bad in ("    x.a -> api.b -> api.c\n", "    x.a ->\n", "    x-a -> api.b\n"):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.run_cli(self.OLD + bad, self.git(0, self.OLD))[0], 2)
+
+    CONTRACT = ("[importlinter:contract:a]\nname = A\ntype = forbidden\nsource_modules =\n    p\n    q\n"
+                "forbidden_modules =\n    api\nignore_imports =\n    x.a -> api.b\n")
+
+    def test_a_missing_contract_or_a_shorter_module_list_exits_1(self):
+        base = self.git(0, self.CONTRACT)
+        self.assertEqual(self.run_cli(self.CONTRACT, base)[0], 0)
+        self.assertEqual(self.run_cli(self.CONTRACT + "[importlinter:contract:b]\nmodules =\n    api.q\n", base)[0], 0)
+        self.assertEqual(self.run_cli("[importlinter]\nroot_packages =\n    api\n", base)[0], 1)
+        code, text = self.run_cli(self.CONTRACT.replace("    q\n", ""), base)
+        self.assertEqual((code, "source_modules" in text and "q" in text), (1, True))
+        self.assertEqual(self.run_cli(self.CONTRACT.replace("    api\nignore", "    other\nignore"), base)[0], 1)
+        self.assertEqual(self.run_cli(self.CONTRACT.replace("    q\n", "    q\n    r\n"), base)[0], 0)  # longer is fine
+
     def test_absent_at_base_is_first_introduction_other_git_error_is_2(self):
         self.assertEqual(self.run_cli(self.OLD, self.git(128, err="fatal: path 'x' does not exist in 'origin/main'"))[0], 0)
         self.assertEqual(self.run_cli(self.OLD, self.git(128, err="fatal: bad object"))[0], 2)
@@ -648,6 +673,10 @@ class LockPinsTests(unittest.TestCase):
     def test_a_lock_without_packages_is_an_error(self):
         with self.assertRaises(ValueError):
             lock_pins.pins("version = 1\n")
+
+    def test_a_lock_whose_packages_are_all_filtered_out_is_an_error(self):
+        with self.assertRaises(ValueError):
+            lock_pins.pins('version = 1\n[[package]]\nname = "w"\nversion = "0.1.0"\nsource = { virtual = "." }\n')
 
     def test_the_real_lock_yields_pins(self):
         lock = Path(__file__).resolve().parents[3] / "uv.lock"

@@ -299,6 +299,16 @@ class QualityStaticGateTest(unittest.TestCase):
         self.assertIn("pyright -p scripts/quality_gate/pyrightconfig.json --outputjson", step)
         self.assertIn("exit 2", step)
 
+    def test_pyright_report_is_uploaded_on_failure_and_pip_installs_are_wheels_only(self):
+        job = _job_text("static-gate")
+        up = self._step("actions/upload-artifact@v4")
+        self.assertIn("if: failure()", up)
+        self.assertIn("gate/pyright.json", up)
+        self.assertLess(job.index("ratchet check pyright"), job.index("upload-artifact"))
+        for line in job.splitlines():
+            if "pip install" in line:
+                self.assertIn("--only-binary=:all:", line)
+
     def test_import_linter_step(self):
         step = self._step("lint-imports")
         self.assertIn("PYTHONPATH=ai-dnd", step)

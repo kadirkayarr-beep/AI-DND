@@ -13,7 +13,10 @@ def pins(lock_text: str) -> list[str]:
     packages = tomllib.loads(lock_text).get("package")
     if not packages:
         raise ValueError("uv.lock has no [[package]] entries")
-    return sorted(f"{p['name']}=={p['version']}" for p in packages if "registry" in p.get("source", {}))
+    found = sorted(f"{p['name']}=={p['version']}" for p in packages if "registry" in p.get("source", {}))
+    if not found:
+        raise ValueError("uv.lock has no registry packages")
+    return found
 
 
 if __name__ == "__main__":

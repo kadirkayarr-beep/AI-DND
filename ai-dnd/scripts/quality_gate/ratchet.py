@@ -8,6 +8,7 @@ Exit codes: 0 ok, 1 new findings (check) or baseline grew (check-shrink), 2 tool
 from __future__ import annotations
 
 import argparse
+import configparser
 import json
 import os
 import re
@@ -344,40 +345,72 @@ def _check_names_shrink(path: Path, ref: str) -> int:
     return 1 if grown else 0
 
 
-_EDGE = re.compile(r"^\s*([\w.]+)\s*->\s*([\w.]+)\s*$")
+_EDGE = re.compile(r"^([\w.*]+)\s*->\s*([\w.*]+)$")
+_CONTRACT_LISTS = ("source_modules", "forbidden_modules", "modules")
+
+
+def _ini_model(text: str) -> tuple[set[str], dict[str, dict[str, set[str]]]]:
+    """(ignored edges, contracts) of an import-linter ini. A line with `->` in ignore_imports that does not parse
+    (a wildcard `a.* -> b.x` does) raises ValueError: an edge the gate cannot read must not pass."""
+    cp = configparser.ConfigParser(interpolation=None, delimiters=("=",))
+    cp.optionxform = str  # type: ignore[assignment,method-assign]
+    try:
+        cp.read_string(text)
+    except configparser.Error as exc:
+        raise ValueError(f"importlinter ini is unreadable: {exc}") from exc
+    edges: set[str] = set()
+    contracts: dict[str, dict[str, set[str]]] = {}
+    for section in cp.sections():
+        for line in cp.get(section, "ignore_imports", fallback="").splitlines():
+            code = line.split("#", 1)[0].strip()
+            if "->" not in code:
+                continue
+            m = _EDGE.match(code)
+            if not m:
+                raise ValueError(f"unparsable ignore_imports line in [{section}]: {code!r}")
+            edges.add(f"{m.group(1)} -> {m.group(2)}")
+        if section.startswith("importlinter:contract:"):
+            contracts[section] = {
+                k: {x.split("#", 1)[0].strip() for x in cp.get(section, k).splitlines() if x.split("#", 1)[0].strip()}
+                for k in _CONTRACT_LISTS if cp.has_option(section, k)
+            }
+    return edges, contracts
 
 
 def _edge_set(text: str) -> set[str]:
-    """`a.b -> c.d` lines of an import-linter ini (the ignore_imports entries); contract headers never match."""
-    out = set()
-    for line in text.splitlines():
-        m = _EDGE.match(line.split("#", 1)[0])
-        if m:
-            out.add(f"{m.group(1)} -> {m.group(2)}")
-    return out
+    return _ini_model(text)[0]
 
 
 def _check_edges_shrink(path: Path, ref: str) -> int:
-    """Import-linter ignore list: the open edges may only shrink versus `ref` (a new edge hides a layer break)."""
+    """Import-linter ini versus `ref`: ignored edges may only shrink (a new edge hides a layer break); a contract may
+    not disappear and its source/forbidden/modules lists may not lose an entry."""
     try:
-        new = _edge_set(path.read_text(encoding="utf-8"))
+        new_edges, new_contracts = _ini_model(path.read_text(encoding="utf-8"))
         rel = os.path.relpath(path)
         res = subprocess.run(  # nosec B603 B607 - fixed argv list, no shell, no user input; git/taskkill resolved from PATH on the developer machine
             ["git", "show", f"{ref}:./{Path(rel).as_posix()}"],
             capture_output=True, text=True, encoding="utf-8", check=False,
         )
-    except OSError as exc:
+        if res.returncode != 0:
+            if "does not exist in" in res.stderr or "exists on disk, but not in" in res.stderr:
+                return 0
+            print(f"BASELINE ERROR: git show failed: {res.stderr.strip()}", file=sys.stderr)
+            return 2
+        old_edges, old_contracts = _ini_model(res.stdout)
+    except (OSError, ValueError) as exc:
         print(f"BASELINE ERROR: {exc}", file=sys.stderr)
         return 2
-    if res.returncode != 0:
-        if "does not exist in" in res.stderr or "exists on disk, but not in" in res.stderr:
-            return 0
-        print(f"BASELINE ERROR: git show failed: {res.stderr.strip()}", file=sys.stderr)
-        return 2
-    grown = sorted(new - _edge_set(res.stdout))
-    for g in grown:
-        print(f"GREW: import-linter ignored edge {g!r} is new")
-    return 1 if grown else 0
+    problems = [f"GREW: import-linter ignored edge {g!r} is new" for g in sorted(new_edges - old_edges)]
+    for name, lists in sorted(old_contracts.items()):
+        if name not in new_contracts:
+            problems.append(f"LOST: contract [{name}] is missing")
+            continue
+        for key, entries in sorted(lists.items()):
+            for lost in sorted(entries - new_contracts[name].get(key, set())):
+                problems.append(f"LOST: [{name}] {key} lost {lost!r}")
+    for p in problems:
+        print(p)
+    return 1 if problems else 0
 
 
 def _fingerprints(text: str) -> set[str]:
