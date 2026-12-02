@@ -494,7 +494,7 @@ def _is_persuade(folded):
 
 
 _RESCUE_VERB = re.compile(r"\bka[cç][iı]r(?!an|d[iıu]|[iı]l)")  # not the crime forms: kaçıran, kaçırdı/kaçırdığı, kaçırıl...
-_WITHOUT_ACT = re.compile(r"\b\w*m[ae]dan\b")  # "vurmadan": the attack is named only to be left out
+_WITHOUT_ACT = re.compile(r"\b\w*m[ae]d[ae]n\b")  # "vurmadan": the attack is named only to be left out
 _ATTACK_ROOTS = ("saldır", "saldir", "vur", "öldür", "oldur", "kılıç", "kilic", "bıçak", "bicak", "dövü", "dovu")
 
 

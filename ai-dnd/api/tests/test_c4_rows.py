@@ -64,10 +64,11 @@ class RescueIntent(unittest.TestCase):
     def test_rescue_phrases_match(self):
         for text in ("onu gizlice kaçırıyorum", "onu kaçır", "gizlice çıkar", "esiri kaçırmayı deniyorum",
                      "esiri kaçırmaya çalışıyorum", "onu buradan kaçıracağım", "kızı kaçırıp çıkıyorum",
-                     "esiri kaçıralım", "kaçırıyoruz onu", "kimseyi vurmadan onu kaçırıyorum"):
+                     "esiri kaçıralım", "kaçırıyoruz onu", "kimseyi vurmadan onu kaçırıyorum",
+                     "kimseyi öldürmeden onu kaçırıyorum", "dövüşmeden onu gizlice kaçırıyorum"):
             self.assertTrue(play._is_stealth_rescue(play._fold(text)), text)
 
     def test_an_attack_that_contains_the_root_is_not_a_rescue(self):
         for text in ("kaçırdığı çocuk için haydutlara saldırıyorum", "bizi kaçıran adama kılıç saplıyorum",
-                     "kaçıranlara saldırıyorum"):
+                     "kaçıranlara saldırıyorum", "bizi kaçıran adam kim"):
             self.assertFalse(play._is_stealth_rescue(play._fold(text)), text)
