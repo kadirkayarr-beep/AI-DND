@@ -3283,6 +3283,12 @@
   "session_bound": true,
   "signature": "(session, person, amount, player_input)"
  },
+ "_purse_unchanged": {
+  "kind": "function",
+  "module": "game_parts.intent",
+  "session_bound": true,
+  "signature": "(world_state)"
+ },
  "_query_location_candidates": {
   "kind": "function",
   "module": "game_parts.intent",

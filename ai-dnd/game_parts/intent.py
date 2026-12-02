@@ -600,7 +600,7 @@ def resolve_python_world_action(player_input):
     if re.search(r"\böldürdüm\b", text):
         return "Etrafına bakıyorsun; yerde yatan kimseyi görmüyorsun."
     if re.search(r"\b\d+\s+altın\b|\baltın ver\b|\bpara ver\b", text):
-        return _purse_unchanged(world_state)
+        return game._purse_unchanged(world_state)
     if re.search(r"\bkapı(?:yı|sı)?\s+açık\b", text) and door:
         state = "açık" if door["open"] else "kilitli ve kapalı" if door["locked"] else "kapalı"
         return f"{door['name']} aslında {state}."
