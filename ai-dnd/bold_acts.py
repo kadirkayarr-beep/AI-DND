@@ -1111,7 +1111,7 @@ def _open_room(session, server: dict[str, Any]) -> dict[str, Any]:
         paid_with = f" Uzattığın {tender} bakır bu kartın parası sayılıyor." if tender is not None else ""
         return {**answer, "status": "offered", "offer_id": prepared.offer.offer_id,
                 "line": (f"{who} başıyla merdivenleri gösteriyor. “Gecelik {price} bakır.” "
-                         f"{prepared.public_message}{paid_with}{note}")}
+                         f"{prepared.public_message.replace(f': en çok {price} bakır.', '.')}{paid_with}{note}")}  # D-334: price said once
     if prepared.reason_code == "purse_below_base":
         return {**answer, "status": "clarification", "reason_code": prepared.reason_code,
                 "line": f"{who} kesene bakıp başını sallıyor. “Parası yoksa oda da yok.”{note}"}
@@ -1369,14 +1369,21 @@ def offer_still_open(world: dict[str, Any], npc: Any) -> dict[str, Any] | None:
     return opened if 0 <= world.get("flags", {}).get("turn_index", 0) - turn <= 2 else None
 
 
-def standing_offer(session, server: Any) -> dict[str, Any] | None:
+def standing_offer(session, server: Any, buys: int | None = None) -> dict[str, Any] | None:
     """Coin held out for an open offer pays nothing: the offer stands, read fresh, and only the counter trade takes it."""
     import world_reactions
     opened = offer_still_open(session.world_state, server)
     if (opened is None or not shop_trade.is_vendor(session.world_state, server)
             or world_reactions.refuses(session.world_state, server)):
         return None
-    return _with_tender(session, server, opened["key"], held_out_coin(session, "goods"))
+    reply = _with_tender(session, server, opened["key"], held_out_coin(session, "goods"))
+    price = (shop_trade.quote(session.world_state, server["id"], opened["key"], 1) or {}).get("total_cp")
+    if buys is None or price != buys:
+        return reply
+    done = shop_trade.prepare_keep_change(session, server["id"], opened["key"], buys)  # D-334: the exact price buys
+    card = _reply(session, done.public_message, "narrative", done.status, None, [], reason_code=done.reason_code)
+    card["action_result"]["success"] = done.status == "prepared"
+    return card
 
 
 def _open_offer(session, server: dict[str, Any], key: str) -> dict[str, Any]:

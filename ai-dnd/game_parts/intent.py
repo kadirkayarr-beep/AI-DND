@@ -595,7 +595,9 @@ def resolve_python_world_action(player_input):
     if re.search(r"\böldürdüm\b", text):
         return "Etrafına bakıyorsun; yerde yatan kimseyi görmüyorsun."
     if re.search(r"\b\d+\s+altın\b|\baltın ver\b|\bpara ver\b", text):
-        return "Öyle bir altın ortada yok; kesen olduğu gibi duruyor."
+        import shop_trade
+        held = shop_trade.purse_held(shop_trade.purse_cp(world_state))  # D-412
+        return f"{held}; sözle para el değiştirmez, kesen olduğu gibi duruyor."
     if re.search(r"\bkapı(?:yı|sı)?\s+açık\b", text) and door:
         state = "açık" if door["open"] else "kilitli ve kapalı" if door["locked"] else "kapalı"
         return f"{door['name']} aslında {state}."

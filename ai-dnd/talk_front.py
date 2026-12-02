@@ -57,6 +57,10 @@ def remember_verified_focus(session, player_input, npc, spoken, action_id) -> No
     import game
     import interaction_adventure
     import local_dialogue
+    import front_proposal
+    if not front_proposal.enabled():
+        game._remember_owner_locked_tavern_focus(player_input, npc, action_id)  # D-625: no reading; the profile fact is the classifier's
+        return
     if getattr(session, "_front_kind", None) != "speak_to":
         return
     game._remember_owner_locked_tavern_focus(player_input, npc, action_id)

@@ -285,19 +285,24 @@ class TheOwnerHoldsTheCap(Ask):
 
 
 class TheTurnsRoll(Ask):
-    """`game._coin_persuasion`: this turn's own Persuasion roll is reused, never rerolled; otherwise one fresh roll."""
+    """`game._coin_persuasion`: the coin ask rolls its own Persuasion at the person's DC; a roll the turn already made
+    is never reused (D-265, Kadir 2026-11-16). Rewritten from the reuse tests: may loosen (see the approval list)."""
 
-    def test_a_persuasion_already_rolled_this_turn_is_reused_against_the_persons_dc(self):
-        earlier = {"action": "skill_check", "skill": "Persuasion", "total": 16, "status": "resolved"}
-        with patch("game.perform_skill_check", side_effect=AssertionError("rerolled")):
-            persuade = game._coin_persuasion(earlier)
-            self.assertEqual(persuade(15, False), {"success": True})
-            self.assertEqual(persuade(18, True), {"success": False})
+    def test_a_persuasion_already_rolled_this_turn_is_not_reused(self):
+        calls = []
 
-    def test_another_roll_this_turn_asks_for_no_coin(self):
-        earlier = {"action": "skill_check", "skill": "Intimidation", "total": 25, "status": "resolved"}
-        with patch("game.perform_skill_check", side_effect=AssertionError("rerolled")):
-            self.assertIsNone(game._coin_persuasion(earlier)(15, False))
+        def check(skill, dc, *args, advantage=False, **kwargs):
+            calls.append((skill, dc, advantage))
+            return {"skill": skill, "ability": "charisma", "dice": 3, "modifier": 0, "proficiency_bonus": 0,
+                    "expertise": False, "advantage": advantage, "disadvantage": False,
+                    "resolution": {"action_id": "a", "resolution_id": "r"}, "total": 3, "dc": dc, "result": "BAŞARISIZ"}
+
+        for skill in ("Persuasion", "Intimidation"):  # a high earlier total must not buy the coin
+            with self.subTest(skill=skill), patch("game.perform_skill_check", side_effect=check):
+                earlier = {"action": "skill_check", "skill": skill, "total": 25, "status": "resolved"}
+                result = game._coin_persuasion(earlier)(15, True)
+                self.assertFalse(result["success"])
+        self.assertEqual(calls, [("Persuasion", 15, True)] * 2)
 
     def test_the_roll_shows_on_a_talk_that_stays_a_talk(self):
         card = {"action": "skill_check", "skill": "Persuasion", "dice": 4, "total": 6, "dc": 15, "outcome": "failure",
