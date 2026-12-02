@@ -183,6 +183,9 @@
     "_purchase_refused": [
       "money"
     ],
+    "_purse_unchanged": [
+      "money"
+    ],
     "_record_spoken_coin_response": [
       "money"
     ],
@@ -379,9 +382,6 @@
       "snapshot"
     ],
     "plan_living_world_turn": [
-      "money"
-    ],
-    "resolve_python_world_action": [
       "money"
     ],
     "run": [

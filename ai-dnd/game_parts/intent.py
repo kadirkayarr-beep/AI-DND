@@ -528,6 +528,11 @@ def _query_location_candidates(player_input):
         )
     ]
 
+def _purse_unchanged(world_state):  # D-412: a spoken payment moves no coin; the purse says what it holds
+    import shop_trade
+    return f"{shop_trade.purse_held(shop_trade.purse_cp(world_state))}; sözle para el değiştirmez, kesen olduğu gibi duruyor."
+
+
 def resolve_python_world_action(player_input):
     """Resolve explicit world interactions and reject unsupported assertions safely."""
     world_state = game._session().world_state
@@ -595,9 +600,7 @@ def resolve_python_world_action(player_input):
     if re.search(r"\böldürdüm\b", text):
         return "Etrafına bakıyorsun; yerde yatan kimseyi görmüyorsun."
     if re.search(r"\b\d+\s+altın\b|\baltın ver\b|\bpara ver\b", text):
-        import shop_trade
-        held = shop_trade.purse_held(shop_trade.purse_cp(world_state))  # D-412
-        return f"{held}; sözle para el değiştirmez, kesen olduğu gibi duruyor."
+        return _purse_unchanged(world_state)
     if re.search(r"\bkapı(?:yı|sı)?\s+açık\b", text) and door:
         state = "açık" if door["open"] else "kilitli ve kapalı" if door["locked"] else "kapalı"
         return f"{door['name']} aslında {state}."
