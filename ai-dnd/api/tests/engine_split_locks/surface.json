@@ -1021,12 +1021,6 @@
   "session_bound": true,
   "signature": "(action_result)"
  },
- "_coin_rest_hint": {
-  "kind": "function",
-  "module": "game_parts.turn_front",
-  "session_bound": true,
-  "signature": "(session, rest, walked, place_before)"
- },
  "_coin_without_a_reading": {
   "kind": "function",
   "module": "game_parts.turn_front",
@@ -2598,6 +2592,12 @@
   "module": "game_parts.text_rules_a",
   "session_bound": true,
   "signature": "(text)"
+ },
+ "_note_coin_again": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(session, rest, walked, place_before)"
  },
  "_npc_answers_to": {
   "kind": "function",

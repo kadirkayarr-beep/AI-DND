@@ -921,7 +921,7 @@ def _say_the_rest(session, rest, own_act, hearer, turn_ids):
             session._thread_gate_done = False
     return said
 
-def _coin_rest_hint(session, rest, walked, place_before):
+def _note_coin_again(session, rest, walked, place_before):
     import front_proposal
     if walked and front_proposal.names_coin(rest):
         # D-208 (Kadir, option D): the person's answer on arrival carries no word on the coin, so a refusal for want
@@ -958,7 +958,7 @@ def _the_rest_of_the_line(result, messages, action_id, session_id, place_before)
     flags = session.world_state.setdefault("flags", {})
     turn = flags.get("turn_index", 0)
     said = game._say_the_rest(session, rest, own_act, hearer, (messages, action_id, session_id))
-    game._coin_rest_hint(session, rest, walked, place_before)
+    game._note_coin_again(session, rest, walked, place_before)
     if flags.get("turn_index", 0) > turn:
         flags["turn_index"] = turn  # one line is one turn: the second part stands under the first part's index
     game._join_rest_line(result, said, session, hearer, rest)
