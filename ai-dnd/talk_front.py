@@ -59,9 +59,7 @@ def remember_verified_focus(session, player_input, npc, spoken, action_id) -> No
     import local_dialogue
     import front_proposal
     if not front_proposal.enabled():  # D-625: no reading; only a spoken locked inn, the profile fact is the classifier's
-        if "kilit" in local_dialogue.normalize_text(spoken):
-            game._remember_owner_locked_tavern_focus(player_input, npc, action_id)
-        return
+        return _remember_spoken_lock(player_input, npc, spoken, action_id)
     if getattr(session, "_front_kind", None) != "speak_to":
         return
     game._remember_owner_locked_tavern_focus(player_input, npc, action_id)
@@ -72,6 +70,13 @@ def remember_verified_focus(session, player_input, npc, spoken, action_id) -> No
     repeated = [field for field, fact in facts.items() if fact and fact in said]
     if len(repeated) == 1:
         game._remember_accepted_profile_focus(player_input, npc, action_id, field=repeated[0])
+
+
+def _remember_spoken_lock(player_input, npc, spoken, action_id) -> None:
+    import game
+    import local_dialogue
+    if "kilit" in local_dialogue.normalize_text(spoken):
+        game._remember_owner_locked_tavern_focus(player_input, npc, action_id)
 
 
 def current(session) -> dict | None:
