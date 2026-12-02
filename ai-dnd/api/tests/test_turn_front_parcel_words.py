@@ -37,10 +37,11 @@ class CoinLineParcelWordsTests(unittest.TestCase):
                 self.assertTrue(self.coin_not_parcel(noun, line))
 
     def test_d277_a_softened_or_possessive_word_still_names_the_parcel(self):
-        for noun, line in (("iade eşyası", "eşyayı getirdim, bu da bahşişin"),
-                           ("iade kitabı", "kitap getirdim, bu da bahşişin"),
-                           ("iade kitabı", "kitabı getirdim, bu da bahşişin"),
-                           ("yol kapanışı duyurusu", "duyurusunu getirdim, bu da bahşişin")):
+        # no hand-over verb in the lines: only the stem reading (word_stems) can name the parcel
+        for noun, line in (("iade eşyası", "eşyayı al, bu da bahşişin"),
+                           ("iade kitabı", "kitap al, bu da bahşişin"),
+                           ("iade kitabı", "kitabı al, bu da bahşişin"),
+                           ("yol kapanışı duyurusu", "duyurusunu al, bu da bahşişin")):
             with self.subTest(line=line):
                 self.assertFalse(self.coin_not_parcel(noun, line))
 
@@ -57,6 +58,13 @@ class CoinLineParcelWordsTests(unittest.TestCase):
         for line in ("teslim ediyorum, para istemiyorum", "getirdim, para istemiyorum"):
             with self.subTest(line=line):
                 self.assertFalse(self.coin_not_parcel("iade takımı", line))
+
+    def test_d284_a_bare_give_verb_or_a_question_is_no_hand_over(self):
+        for line in ("Tuna, sana veriyorum, bahşişin olsun", "bunu sana veriyorum, bahşiş", "5 bakır, sana veriyorum",
+                     "al, veriyorum, bahşiş", "sana bırakıyorum, bahşiş olarak", "gereci de mi getirdin? bahşiş",
+                     "getirdim mi? bahşiş"):
+            with self.subTest(line=line):
+                self.assertTrue(self.coin_not_parcel("iade takımı", line))
 
     def test_d284_a_tip_alone_is_still_no_hand_over(self):
         for line in ("bahşiş veriyorum", "sana küçük bir hediye veriyorum", "biraz harçlık veriyorum"):

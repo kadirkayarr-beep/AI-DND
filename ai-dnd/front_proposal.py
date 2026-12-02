@@ -585,12 +585,17 @@ def says_money(line: Any, *, coin_only: bool = False, outside: Collection[str] =
 
 
 def hands_over_plainly(line: Any, own: Collection[str] = ()) -> bool:
-    """D-284: a clause hands over plainly ('teslim ediyorum') and speaks of no money: 'teslim ediyorum, para istemiyorum'
-    is the hand-over. `own`: the parcel name's folded words, never money."""
+    """D-284: a clause hands over plainly and speaks of no money: 'teslim ediyorum, para istemiyorum' is the hand-over.
+    A bare 'veriyorum' or 'bırakıyorum' is no parcel ('sana veriyorum, bahşişin olsun' is a tip); only teslim, getir,
+    götür or a clause that names a parcel word is. A clause that asks names nothing. `own`: the parcel name's folded
+    words, never money."""
     import world_threads
+    table = world_threads.answer_table()
+    stems = word_stems((set(table["item_words"]) - set(table["pointing"])) | set(own))
     return any(no is False and not (says_money(clause, outside=own) or names_coin(clause)
                                     or world_threads.speaks_of_pay(clause))
-               for clause, no in world_threads.hand_over_clauses(line))
+               and (re.search(r"(?:^|\s)(?:teslim|getir|gotur)", clause) or names_stem(clause, stems))
+               for clause, no in world_threads.hand_over_clauses(line, skip_asked=True))
 
 
 def word_stems(words: Collection[str]) -> set[str]:
