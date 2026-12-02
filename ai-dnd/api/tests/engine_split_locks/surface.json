@@ -1861,6 +1861,12 @@
   "session_bound": true,
   "signature": "(inventory, held)"
  },
+ "_hand_on_evidence": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(result, said, action_result, turn)"
+ },
  "_hand_over_coin": {
   "kind": "function",
   "module": "game_parts.turn_front",
@@ -3456,6 +3462,18 @@
   "module": "game_parts.text_rules_b",
   "session_bound": true,
   "signature": "(result)"
+ },
+ "_rest_dropped": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(session, rest, action_result, walk, walked, place_before)"
+ },
+ "_rest_hearer": {
+  "kind": "function",
+  "module": "game_parts.turn_front",
+  "session_bound": true,
+  "signature": "(rest, read, walked)"
  },
  "_restore_combat_death_checkpoint": {
   "kind": "function",

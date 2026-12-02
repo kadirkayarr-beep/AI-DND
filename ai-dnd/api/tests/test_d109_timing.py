@@ -454,11 +454,10 @@ class TestEachActInALineHasItsOwnWhen(FrontTable):
         self.assertEqual(response.json()["detail"]["code"], "invalid_attack_state")
 
     def test_d656_a_stock_text_is_swapped_for_the_persons_own_line_in_speech(self):
-        from game_parts import dialogue
         session, npc = self.stock_table()
         for speech, swapped in ((True, True), (False, False)):
             with self.subTest(speech=speech):
-                after = dialogue._speech_after_check(
+                after = game._speech_after_check(
                     self.STOCK, world_state=session.world_state, npc_target=npc, player_input="nasılsın?",
                     action_result={}, experimental_npc_dialogue=speech, experimental_unverified_claim=False,
                     narration_source="qwen", python_town_response=None)
@@ -466,13 +465,12 @@ class TestEachActInALineHasItsOwnWhen(FrontTable):
                 self.assertEqual(after["text"] == self.STOCK, not swapped)
 
     def test_d635_a_stock_line_after_a_decision_is_the_persons_fallback_and_nothing_is_undone(self):
-        from game_parts import turn_front
         session, npc = self.stock_table()
         self.enterContext(patch("api.ollama_adapter.model_calls_left", return_value=True))  # only the decision stops a re-run
         session.__dict__.update(thread_wrote=True)  # the accept or decline was written this turn
         undone = self.enterContext(patch.object(session, "_restore_runtime_snapshot"))
         result = {"narration": self.STOCK, "action_result": {"npc_id": npc["id"]}}
-        answered = turn_front._person_answers_stock(result, "kabul ediyorum", [], npc["id"], None, "a1", "s1", object())
+        answered = game._person_answers_stock(result, "kabul ediyorum", [], npc["id"], None, "a1", "s1", object())
         undone.assert_not_called()  # a decision stays: the turn is not run again
         self.assertNotIn(self.STOCK, answered["narration"])
         self.assertTrue(answered["narration"].strip())

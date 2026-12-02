@@ -840,27 +840,35 @@ def _tell_the_coin(result):
         session._coin_answer_for = None
         session._coin_answer_npc = None
 
-def _the_rest_of_the_line(result, messages, action_id, session_id, place_before):
-    """"Bira ver, soylu arayan var mı": the owner did the first part, so the person gets the second, as a paid word does.
-
-    "Hana gidiyorum, odayı soruyorum": a walk that got there takes the rest along, read as a line of its own at the
-    place walked to; a walk that stopped short (a locked door) drops it."""
-    session = game._session()
-    rest = getattr(session, "_front_rest", "")
-    action_result = result.get("action_result") if isinstance(result, dict) else None
+def _rest_dropped(session, rest, action_result, walk, walked, place_before):
+    """True when the rest of the line is not for anyone now (nothing to say, combat, a stopped walk, a spent call)."""
     from api import ollama_adapter
-    read = getattr(session, "_front_read", None) or {}
-    walk = isinstance(action_result, dict) and game._a_walk(read, action_result)
-    walked = walk and game._walked_there(read, action_result, place_before)
-    if (not rest or not isinstance(action_result, dict) or session.world_state.get("combat", {}).get("active")
+    return bool(not rest or not isinstance(action_result, dict) or session.world_state.get("combat", {}).get("active")
             or (walk and not walked)  # stopped short: nobody the rest was for is here
             or (session.world_state.get("location") != place_before and not walked)  # the one asked is left behind
             or (walked and (getattr(session, "_front_coin", 0) or getattr(session, "_coin_paid", None)))  # coin read once
             or action_result.get("action") in {"dialogue", "query", "lodging", "shop_inquiry"}  # a room taken has answered its own price
             or action_result.get("status") in {"experimental_attributed_speech", "clarification"}
             # D-419 (S20 a): the rest may take the third call
-            or not ollama_adapter.model_calls_left(third=True)):
-        return result
+            or not ollama_adapter.model_calls_left(third=True))
+
+def _hand_on_evidence(result, said, action_result, turn):
+    # Both parts are one turn: what each proved is handed on together, under that one turn's index.
+    first, last = result.get("_engine_event_evidence"), said.get("_engine_event_evidence")
+    if last and not first and action_result.get("quest_outcomes"):
+        # a first part with no evidence of its own (a delivery) still proved its outcomes in the action result
+        first = {"quest_outcomes": copy.deepcopy(action_result["quest_outcomes"]), "procedural_entity_ids": []}
+    if first and last:
+        last["quest_outcomes"] = [*first["quest_outcomes"], *last["quest_outcomes"]]
+        last["procedural_entity_ids"] = sorted({*first["procedural_entity_ids"], *last["procedural_entity_ids"]})
+    if last:
+        result["_engine_event_evidence"] = last
+    kept = result.get("_engine_event_evidence")
+    if kept:
+        kept.update(turn_index=turn, action_id=f"turn:{turn}")
+
+def _rest_hearer(rest, read, walked):
+    """Who the rest of the line is for: (True, None) as the player's own act, (False, npc) said to a person, None for nobody."""
     own_act = walked or read.get("kind") in game._OWN_ACTS
     hearer = None
     if own_act:
@@ -874,7 +882,27 @@ def _the_rest_of_the_line(result, messages, action_id, session_id, place_before)
         hearer = next((npc for npc in here if npc.get("id") == read.get("id")), None) or game._active_interlocutor() or (
             here[0] if len(here) == 1 else None)
         if not isinstance(hearer, dict):
-            return result
+            return None
+    return own_act, hearer
+
+def _the_rest_of_the_line(result, messages, action_id, session_id, place_before):
+    """"Bira ver, soylu arayan var mı": the owner did the first part, so the person gets the second, as a paid word does.
+
+    "Hana gidiyorum, odayı soruyorum": a walk that got there takes the rest along, read as a line of its own at the
+    place walked to; a walk that stopped short (a locked door) drops it."""
+    session = game._session()
+    rest = getattr(session, "_front_rest", "")
+    action_result = result.get("action_result") if isinstance(result, dict) else None
+    from api import ollama_adapter
+    read = getattr(session, "_front_read", None) or {}
+    walk = isinstance(action_result, dict) and game._a_walk(read, action_result)
+    walked = walk and game._walked_there(read, action_result, place_before)
+    if game._rest_dropped(session, rest, action_result, walk, walked, place_before):
+        return result
+    who = game._rest_hearer(rest, read, walked)
+    if who is None:
+        return result
+    own_act, hearer = who
     session._front_rest = ""
     flags = session.world_state.setdefault("flags", {})
     turn = flags.get("turn_index", 0)
@@ -913,19 +941,7 @@ def _the_rest_of_the_line(result, messages, action_id, session_id, place_before)
         line = game._person_fallback(session.world_state, hearer, rest)
     first_line = (result.get("narration") or "").strip()
     result["narration"] = first_line if line.strip() == first_line else f"{first_line} {line}".strip()
-    # Both parts are one turn: what each proved is handed on together, under that one turn's index.
-    first, last = result.get("_engine_event_evidence"), said.get("_engine_event_evidence")
-    if last and not first and action_result.get("quest_outcomes"):
-        # a first part with no evidence of its own (a delivery) still proved its outcomes in the action result
-        first = {"quest_outcomes": copy.deepcopy(action_result["quest_outcomes"]), "procedural_entity_ids": []}
-    if first and last:
-        last["quest_outcomes"] = [*first["quest_outcomes"], *last["quest_outcomes"]]
-        last["procedural_entity_ids"] = sorted({*first["procedural_entity_ids"], *last["procedural_entity_ids"]})
-    if last:
-        result["_engine_event_evidence"] = last
-    kept = result.get("_engine_event_evidence")
-    if kept:
-        kept.update(turn_index=turn, action_id=f"turn:{turn}")
+    game._hand_on_evidence(result, said, action_result, turn)
     return result
 
 def _person_answers_stock(result, player_input, messages, target_id, interaction_mode, action_id, session_id, snapshot):
