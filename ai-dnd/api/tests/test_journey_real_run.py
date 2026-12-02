@@ -298,7 +298,9 @@ class TheRealRun(Offline):
             code, printed = self.run_command("--yap", "--scenarios", "all", "--out", str(self.out),
                                              "--max-calls", "3", chain=chain)
         self.assertEqual(code, 0, printed)
-        self.assertIn("_CallCapReached", " ".join(engine_logs.output))
+        # the same line the old print carried: the narration request fell back on the call cap
+        self.assertTrue(any("Narration request fell back" in line and "error_type=_CallCapReached" in line
+                            for line in engine_logs.output), engine_logs.output)
         self.assertLessEqual(chain.local.calls, 3)
         self.assertLessEqual(len(chain.cloud_requests), 3)
         report = self.report()
