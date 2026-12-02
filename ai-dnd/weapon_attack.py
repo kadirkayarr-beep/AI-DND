@@ -23,7 +23,6 @@ import initiative
 import spatial_rules
 from combat_lifecycle import CombatRequestError
 from core_resolution import resolve_saving_throw, resolution_identity, resolution_action_scope
-from weapon_attack_resolve import _resolve
 from weapon_catalog import lookup
 
 Session = Any  # the game session: its attributes come from the engine parts and are not typed
@@ -1539,6 +1538,7 @@ def resolve(session, actor, target, weapon_id=None, choice=None, *, origin="acti
         action_id, _, _ = resolution_identity("weapon_context")
         scope = nullcontext() if action_id else resolution_action_scope(str(uuid4()))
         with scope:
+            from weapon_attack_resolve import _resolve  # here, so the resolution half imports on its own too
             return _resolve(session, context)
 
 
