@@ -1,4 +1,7 @@
-"""Validated HTTP request and response models for the AI-DND API."""
+"""Validated HTTP request and response models for the AI-DND API.
+
+No ``from __future__ import annotations`` here: pydantic reads these annotations at class creation.
+"""
 
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -7,8 +10,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, RootModel, St
 
 from dnd_2024_rules import ABILITY_KEYS
 from api.local_model_config import DEFAULT_LOCAL_MODEL, LocalModelName
-
-from api.local_model_config import DEFAULT_LOCAL_MODEL, LocalModelName
+from death_mode import DeathMode
 
 
 def require_non_blank(value: str | None, message: str) -> str:
@@ -369,7 +371,7 @@ class CombatStateProjection(BaseModel):
 class DeathResolutionResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    mode: Literal["NORMAL", "PERMADEATH", "IRONMAN"]
+    mode: DeathMode
     outcome: Literal["rolled_back", "dead"]
     # Exhaustion 6 kills (PHB 2024); its owners name the cause: thirst, hunger or a forced march (D-145).
     cause: Literal["massive_damage", "failed_death_saves", "dehydration", "malnutrition", "extended_travel"]
@@ -405,7 +407,7 @@ class DeathSaveResult(BaseModel):
 class DeathStateProjection(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    mode: Literal["NORMAL", "PERMADEATH", "IRONMAN"]
+    mode: DeathMode
     status: Literal["active", "unconscious", "stable", "dead"]
     successes: int = Field(ge=0, le=3)
     failures: int = Field(ge=0, le=3)
@@ -1776,7 +1778,7 @@ class CampaignCreateRequest(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     character: CharacterCreateInput | None = None
     campaign_start: CampaignStartSelection | None = None
-    death_mode: Literal["NORMAL", "PERMADEATH", "IRONMAN"] = "PERMADEATH"
+    death_mode: DeathMode = "PERMADEATH"
 
     @field_validator("name")
     @classmethod

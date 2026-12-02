@@ -1,4 +1,5 @@
 import effect_targeting
+from death_mode import DEATH_MODES  # noqa: F401 - re-exported through game.DEATH_MODES
 
 
 RACES = [
@@ -385,7 +386,5 @@ _ORIGIN_TEXT_KEYS = ("background", "alignment", "ability_score_method", "backgro
 _ORIGIN_LIST_KEYS = ("languages", "origin_feats")
 
 _ORIGIN_SCORE_KEYS = ("background_ability_bonuses", "base_ability_scores")
-
-DEATH_MODES = ("NORMAL", "PERMADEATH", "IRONMAN")
 
 CHECK_FEATURES = ('primal_knowledge', 'tactical_mind')
