@@ -78,10 +78,10 @@ class CaptorTests(unittest.TestCase):
         captor = quest["bindings"]["captor_npc_ids"][0]
         npc = next(n for n in world["npcs"] if n["id"] == captor)
         self.assertEqual(npc["location"], "tavern")
-        self.assertIn(captor, [n["id"] for n in self.session.active_npcs()])
+        self.assertIn(captor, [n["id"] for n in list(getattr(self.session, "active_npcs")())])
         dungeon.hold_captors(world, quest["bindings"], "exit")
         self.assertEqual(npc["location"], f"{dungeon.HIDEOUT_ID}:captive")
-        self.assertNotIn(captor, [n["id"] for n in self.session.active_npcs()])
+        self.assertNotIn(captor, [n["id"] for n in list(getattr(self.session, "active_npcs")())])
 
     def test_attacking_captor_through_a_turn_closes_threat_step(self):
         world, quest, threat = self._quest()
