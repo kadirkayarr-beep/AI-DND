@@ -19,7 +19,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ValidationError
 
-from api import action_contract, failure_policy, runtime_recovery
+from api import action_contract, body_limit, failure_policy, runtime_recovery
 from api.auth import (
     AuthenticationError,
     FixedAuthenticator,
@@ -589,9 +589,8 @@ def create_app(
 
     @application.middleware("http")
     async def require_verified_principal(request: Any, call_next: Any) -> Any:
-        # D-313: a body over the limit is refused by its declared length, unread.
-        declared = request.headers.get("content-length", "")
-        if declared.isdigit() and int(declared) > MAX_REQUEST_BYTES:
+        # D-313, D-627: a body over the limit is refused, by its declared length or counted as it arrives.
+        if await body_limit.too_large(request, MAX_REQUEST_BYTES):
             return JSONResponse(status_code=413, content={"detail": {
                 "code": "request_too_large",
                 "message": "The request body is too large.",

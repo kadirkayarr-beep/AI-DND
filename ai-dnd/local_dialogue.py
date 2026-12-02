@@ -404,14 +404,14 @@ def explicit_player_name_disclosure(value: Any) -> str | None:
     name_pattern = r"([A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'’-]{1,})"
     patterns = (
         rf"\b(?:benim\s+)?(?:adım|ismim)\s+{name_pattern}\b",
-        rf"\badımı\s+söylüyorum\s*[:;,]?\s*{name_pattern}\b",
+        rf"\badımı\s+söylüyorum\s*+[:;,]?\s*+{name_pattern}\b",
         rf"\bben\s+{name_pattern}\s*[,!.]?\s*$",
     )
     for pattern in patterns:
         match = re.search(pattern, value, re.IGNORECASE)
         if match:
             if re.match(
-                r"""^\s*(?:[,;:]\s*)?["'“”‘’]?\s*(?:[,;:]\s*)?"""
+                r"""^\s*+(?:[,;:]\s*+)?["'“”‘’]?\s*+(?:[,;:]\s*+)?"""  # D-318: possessive, no backtracking over spaces
                 r"""(?:diye\s+)?(?:dedi|demiş|söyledi|söylemiş|"""
                 r"""anlattı|anlatmış|aktardı|konuştu)\b""",
                 value[match.end():],

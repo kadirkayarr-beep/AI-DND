@@ -41,7 +41,7 @@ _STEAL_TRY = re.compile(
 # A wish or plan, a time or a condition, speech, a refusal, somebody else's purse or friend, an attack: not a try now.
 _NOT_NOW = re.compile(
     r"\b(?:yarin|sonra|once|eger|degil|ama|ancak|yoksa|diyorum|soyluyorum|fisildiyorum|diye|keske|belki|sanki|ruya\w*|hayal\w*|diyelim|farz|varsay\w*|kesemi|cebimi|cuzdanimi|"
-    r"keseni|arkadasim|dostum|ortagim|saldir\w*|vur\w*|oldur\w*|kilic\w*|bicakla\w*|hancerle\w*|bogazla\w*|tekmele\w*|yumrukla\w*|sapla\w*|des(?:ip|erek))\b|\w{2,}(?:unca|ince|inca|unce|sam|sem)\b"
+    r"keseni|arkadasim|dostum|ortagim|saldir\w*|vur\w*|oldur\w*|kilic\w*|bicakla\w*|hancerle\w*|bogazla\w*|tekmele\w*|yumrukla\w*|sapla\w*|des(?:ip|erek))\b|\b\w{2,}(?:unca|ince|inca|unce|sam|sem)\b"
 )
 # Any "...ip/-up/-arak/-erek" deed before the purse ("boğup", "yere serip", "kesip") makes it more than a pickpocket; a
 # quiet approach does not.
@@ -630,7 +630,10 @@ _SAID_NONE = re.compile(r"\b(?:yok(?:tu|tur|mus)?|degil(?:di|dir|mis)?|bos(?:tu|
                         # (bound words: "yokuş", "bostan", "boşluk" hide nothing)
                         # fourth review: "hiçbir", a verb said in the negative ("bulunmuyor", "görmüyorsun"), "göremiyor",
                         # "gitmiş", "satılmış", "bomboş"
-                        r"|\b(?:hic\w*|\w+m[iu]yor\w*|bulunm\w*|gorem\w*|git(?:ti|mis)\w*|satil(?:di|mis)\w*|bombos\w*)")
+                        r"|\b(?:hicbir\w*|\w+m[iu]yor\w*|bulunm\w*|gorem\w*|git(?:ti|mis)\w*|satil(?:di|mis)\w*|bombos\w*"
+                        # D-278: "çalınmış", "alınmış", "götürmüşler", "kaybolmuş", "eksik", "yerinde yeller esiyor"; "hiç" alone
+                        # ("hiç kıpırdamadan mızrağını tutuyor") says nothing is gone
+                        r"|calin(?:di|mis)\w*|alin(?:di|mis)\w*|goturmus\w*|goturdu\w*|kaybol\w*|eksik\w*|yeller)")
 
 
 def _longer_names_out(folded: str, thing: str) -> str:
@@ -674,7 +677,7 @@ def _place_used_its_showing(world: dict[str, Any]) -> bool:
     """D-229 fourth review: one narration-made item per place, ever, whatever the weapon; a word list the next review
     finds a gap in cannot make more than one thing anywhere."""
     place = str(world.get("location"))
-    return any(key.partition("|")[0] == place for key in _showings_made(world))
+    return any(key.rpartition("|")[0] == place for key in _showings_made(world))
 
 
 def _showings_made(world: dict[str, Any]) -> list[str]:
