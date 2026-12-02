@@ -1039,7 +1039,9 @@ class CampaignStore:
     def _attempt_row(row: sqlite3.Row | None) -> dict[str, Any] | None:
         return None if row is None else {key: row[key] for key in _EMERGENCE_ATTEMPT_COLUMNS}
 
-    def claim_emergence_attempt(self, row: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
+    def claim_emergence_attempt(
+        self, row: dict[str, Any], principal: Principal | None = None,
+    ) -> tuple[bool, dict[str, Any]]:
         """Insert-first claim. The loser reads the row that already exists."""
         self._validate_campaign_id(row["campaign_id"])
         values = dict(row, status="claiming", created_at=_now(), completed_at=None,
@@ -1049,7 +1051,7 @@ class CampaignStore:
             with self._transaction() as connection:
                 owned = connection.execute(
                     f"SELECT 1 FROM campaigns WHERE campaign_id = ? AND {_OWNED_SQL}",  # nosec B608 - SQL text from module constants or allowlisted column names; values are bound parameters
-                    (row["campaign_id"], *self._owner_pair(None)),
+                    (row["campaign_id"], *self._owner_pair(principal)),
                 ).fetchone()
                 if owned is None:
                     raise CampaignNotFoundError("Campaign not found.")
@@ -1074,7 +1076,7 @@ class CampaignStore:
 
     def update_emergence_attempt(
         self, campaign_id: str, trigger_id: str, owner_token: str,
-        expected: tuple[str, ...], fields: dict[str, Any],
+        expected: tuple[str, ...], fields: dict[str, Any], principal: Principal | None = None,
     ) -> bool:
         """Owner-only move. Terminal rows never move again."""
         self._validate_campaign_id(campaign_id)
@@ -1085,7 +1087,7 @@ class CampaignStore:
         if fields.get("status") in _EMERGENCE_TERMINAL:
             fields = dict(fields, completed_at=_now())
         assignments = ", ".join(f"{key} = ?" for key in fields)
-        issuer, subject = self._owner_pair(None)
+        issuer, subject = self._owner_pair(principal)
         try:
             with self._transaction() as connection:
                 owned = connection.execute(
@@ -1119,9 +1121,11 @@ class CampaignStore:
         if cursor.rowcount != 1:
             raise CampaignValidationError("Emergence attempt is no longer owned by this turn.")
 
-    def get_emergence_attempt(self, campaign_id: str, trigger_id: str) -> dict[str, Any] | None:
+    def get_emergence_attempt(
+        self, campaign_id: str, trigger_id: str, principal: Principal | None = None,
+    ) -> dict[str, Any] | None:
         self._validate_campaign_id(campaign_id)
-        issuer, subject = self._owner_pair(None)
+        issuer, subject = self._owner_pair(principal)
         connection = self._connect()
         try:
             return self._attempt_row(connection.execute(
@@ -1140,10 +1144,10 @@ class CampaignStore:
         finally:
             connection.close()
 
-    def compact_emergence_attempts(self, campaign_id: str) -> int:
+    def compact_emergence_attempts(self, campaign_id: str, principal: Principal | None = None) -> int:
         """Drop raw proposal bytes on terminal rows. Keys and hashes stay."""
         self._validate_campaign_id(campaign_id)
-        issuer, subject = self._owner_pair(None)
+        issuer, subject = self._owner_pair(principal)
         try:
             with self._transaction() as connection:
                 owned = connection.execute(
@@ -1409,6 +1413,8 @@ class CampaignStore:
         if not recorded:
             return {"state": "applied"}
         stored = self.get_refused_action(campaign_id, action_id, principal=principal)
+        if stored is None:  # the row just written is gone: a race or an ownership change
+            raise CampaignStorageError("Campaign action refusal could not be loaded safely.")
         return {"state": "not_applied", "status_code": stored["status_code"], "detail": stored["detail"]}
 
     def get_refused_action(
