@@ -22,7 +22,7 @@ def _tools() -> dict:
 class QualityPinsTest(unittest.TestCase):
     def test_pins_are_exact(self):
         tools = _tools()
-        for name in ("ruff", "vulture", "skylos", "knip", "fallow"):
+        for name in ("ruff", "vulture", "skylos", "knip", "fallow", "pyright", "import-linter", "pip-audit"):
             self.assertRegex(tools[name], EXACT, name)
         self.assertRegex(tools["gitleaks"]["version"], EXACT)
         self.assertRegex(tools["gitleaks"]["sha256"], r"^[0-9a-f]{64}$")
@@ -268,6 +268,80 @@ class QualityUiGateTest(unittest.TestCase):
         job = _job_text("ui-gate")
         for bad in ("--upload", "skylos cloud", "upload-artifact"):
             self.assertNotIn(bad, job)
+
+
+class QualityStaticGateTest(unittest.TestCase):
+    """G4.1b (D-589, D-600): pyright, import-linter, pip-audit and pnpm audit --prod as shrink-only blocking steps."""
+
+    def _step(self, needle: str) -> str:
+        job = _job_text("static-gate")
+        self.assertTrue(job, "static-gate job missing")
+        hits = [s for s in _job_steps(job) if needle in s]
+        self.assertEqual(len(hits), 1, needle)
+        return hits[0]
+
+    def test_job_is_blocking_and_pins_come_from_tools_json(self):
+        job = _job_text("static-gate")
+        self.assertTrue(job, "static-gate job missing")
+        self.assertNotIn("continue-on-error", job)
+        self.assertIn("fetch-depth: 0", job)
+        self.assertIn('python-version: "3.13"', job)
+        self.assertIn('version: "10.26.1"', job)
+        self.assertIn("tools.json", job)
+
+    def test_pyright_runs_before_the_other_tools_are_installed(self):
+        job = _job_text("static-gate")
+        self.assertLess(job.index("pyright=="), job.index("import-linter=="))
+        self.assertLess(job.index("ratchet check pyright"), job.index("import-linter=="))
+
+    def test_pyright_step_is_ratcheted_and_a_crash_is_red(self):
+        step = self._step("ratchet check pyright")
+        self.assertIn("pyright -p scripts/quality_gate/pyrightconfig.json --outputjson", step)
+        self.assertIn("exit 2", step)
+
+    def test_pyright_report_is_uploaded_on_failure_and_pip_installs_are_wheels_only(self):
+        job = _job_text("static-gate")
+        up = self._step("actions/upload-artifact@v4")
+        self.assertIn("if: failure()", up)
+        self.assertIn("gate/pyright.json", up)
+        self.assertLess(job.index("ratchet check pyright"), job.index("upload-artifact"))
+        for line in job.splitlines():
+            if "pip install" in line:
+                self.assertIn("--only-binary=:all:", line)
+
+    def test_import_linter_step(self):
+        step = self._step("lint-imports")
+        self.assertIn("PYTHONPATH=ai-dnd", step)
+        self.assertIn("docs/agents/kalite-taramasi-20261125/importlinter.ini", step)
+
+    def test_pip_audit_step(self):
+        step = self._step("ratchet check pip_audit")
+        self.assertIn("pip-audit", step)
+        self.assertIn("--no-deps --disable-pip", step)
+        self.assertIn("uv.lock", step)
+        self.assertIn("requirements-dev.txt", step)
+
+    def test_pnpm_audit_step(self):
+        step = self._step("ratchet check pnpm_audit")
+        self.assertIn("pnpm audit --prod --json", step)
+
+    def test_every_baseline_and_the_ignore_list_may_only_shrink(self):
+        for needle, arg in (("baselines/pyright.json", "check-shrink"), ("baselines/pip_audit.json", "check-shrink"),
+                            ("baselines/pnpm_audit.json", "check-shrink"),
+                            ("importlinter.ini origin/main", "check-edges-shrink")):
+            step = self._step(needle)
+            self.assertIn(arg, step)
+            self.assertIn("git fetch --no-tags origin main", step)
+            self.assertIn("origin/main", step)
+
+    def test_checked_in_gate_files_exist(self):
+        gate = AI_DND / "scripts" / "quality_gate"
+        for name in ("pyrightconfig.json", "lock_pins.py", "baselines/pyright.json",
+                     "baselines/pip_audit.json", "baselines/pnpm_audit.json"):
+            self.assertTrue((gate / name).is_file(), name)
+        cfg = json.loads((gate / "pyrightconfig.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["pythonPlatform"], "Linux")
+        self.assertEqual(cfg["pythonVersion"], "3.13")
 
 
 if __name__ == "__main__":

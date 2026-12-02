@@ -1,6 +1,6 @@
 name: AI-DND quality gate
 
-# Blocking gate (Task 9): python-gate, secrets-gate and ui-gate (knip) fail a PR; fallow and skylos only report.
+# Blocking gate (Task 9): python-gate, secrets-gate, ui-gate (knip) and static-gate (pyright, import-linter, pip-audit, pnpm audit) fail a PR; fallow and skylos only report.
 # Tool pins live in ai-dnd/scripts/quality_gate/tools.json (single source).
 
 on:
@@ -143,3 +143,77 @@ jobs:
           python -m pip install --only-binary=:all: "$PKG"
           skylos ai-dnd --no-upload --json > "$RUNNER_TEMP/gate/skylos.json" || true
           python -c "import json,os;d=json.load(open(os.environ['RUNNER_TEMP']+'/gate/skylos.json'));print({k:len(v) for k,v in d.items() if isinstance(v,list)})"
+
+  static-gate:
+    # G4.1b (D-589, D-600): pyright, import-linter, pip-audit and pnpm audit --prod. Findings may only shrink.
+    # pyright runs before the other tools are installed, so it sees the same bare environment as the baseline run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install pyright at the pinned version
+        run: |
+          PKG=$(python -c "import json;t=json.load(open('ai-dnd/scripts/quality_gate/tools.json'));print('pyright=='+t['pyright'])")
+          python -m pip install --only-binary=:all: "$PKG"
+      - name: Pyright against the baseline
+        working-directory: ai-dnd
+        run: |
+          mkdir -p "$RUNNER_TEMP/gate"
+          rc=0
+          pyright -p scripts/quality_gate/pyrightconfig.json --outputjson > "$RUNNER_TEMP/gate/pyright.json" || rc=$?
+          if [ "$rc" -gt 1 ]; then echo "pyright crashed (exit $rc)"; exit 2; fi
+          python -m scripts.quality_gate.ratchet check pyright "$RUNNER_TEMP/gate/pyright.json"
+      - name: Upload the pyright report when the gate is red (regenerate the baseline from the Linux output)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyright-report
+          path: ${{ runner.temp }}/gate/pyright.json
+          if-no-files-found: ignore
+      - name: Install import-linter and pip-audit at the pinned versions
+        run: |
+          PKGS=$(python -c "import json;t=json.load(open('ai-dnd/scripts/quality_gate/tools.json'));print('import-linter=='+t['import-linter'],'pip-audit=='+t['pip-audit'])")
+          python -m pip install --only-binary=:all: $PKGS
+      - name: Import-linter contracts
+        run: PYTHONPATH=ai-dnd lint-imports --config docs/agents/kalite-taramasi-20261125/importlinter.ini
+      - name: Pip-audit against the baseline
+        working-directory: ai-dnd
+        run: |
+          mkdir -p "$RUNNER_TEMP/gate"
+          python -m scripts.quality_gate.lock_pins ../uv.lock > "$RUNNER_TEMP/gate/pins.txt"
+          pip-audit -r "$RUNNER_TEMP/gate/pins.txt" -r scripts/engine_split/requirements-dev.txt --no-deps --disable-pip --format json -o "$RUNNER_TEMP/gate/pip-audit.json" || true
+          python -m scripts.quality_gate.ratchet check pip_audit "$RUNNER_TEMP/gate/pip-audit.json"
+      - name: Pnpm audit (prod) against the baseline
+        run: |
+          mkdir -p "$RUNNER_TEMP/gate"
+          pnpm audit --prod --json > "$RUNNER_TEMP/gate/pnpm-audit.json" || true
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check pnpm_audit "$RUNNER_TEMP/gate/pnpm-audit.json"
+      - name: Pyright baseline may only shrink
+        run: |
+          git fetch --no-tags origin main
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pyright.json origin/main
+      - name: Pip-audit baseline may only shrink
+        run: |
+          git fetch --no-tags origin main
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pip_audit.json origin/main
+      - name: Pnpm-audit baseline may only shrink
+        run: |
+          git fetch --no-tags origin main
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/pnpm_audit.json origin/main
+      - name: Import-linter ignored edges may only shrink
+        run: |
+          git fetch --no-tags origin main
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-edges-shrink ../docs/agents/kalite-taramasi-20261125/importlinter.ini origin/main

@@ -1,0 +1,8 @@
+{
+  "include": ["../.."],
+  "exclude": ["**/node_modules", "**/__pycache__", "**/.venv", "../../api/tests"],
+  "extraPaths": ["../.."],
+  "pythonVersion": "3.13",
+  "pythonPlatform": "Linux",
+  "typeCheckingMode": "standard"
+}
