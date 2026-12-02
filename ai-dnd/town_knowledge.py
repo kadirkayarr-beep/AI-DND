@@ -533,8 +533,8 @@ def promise_note(world: dict[str, Any], npc: Any) -> str:
     lines = [shared.get("commitment_rule", "")]
     if jobs:
         lines.append(world_threads._fill(shared.get("listed_jobs", ""), jobs="; ".join(jobs)))
-    parcels = [f"parcel:{t['quest_id']} ({t.get('item_noun') or 'paket'})" for t in world_threads.jobs_of(world, npc)
-               if t["status"] == "accepted" and t.get("quest_id")]
+    parcels = [f"parcel:{quest_id} ({t.get('item_noun') or 'paket'})" for t in world_threads.jobs_of(world, npc)
+               if t["status"] == "accepted" and (quest_id := t.get("quest_id"))]
     if parcels:
         lines.append(world_threads._fill(shared.get("listed_parcels", ""), parcels="; ".join(parcels)))
     if promises:
