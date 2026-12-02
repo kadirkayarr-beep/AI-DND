@@ -294,6 +294,14 @@ class QuestDelivery(JourneyCase):
         self.assertEqual((self.bag(), self.open_quests(), self.thread()["status"]), ({}, [], "done"))
         self.assertEqual((self.thread()["paid_cp"], len(self.paid_rows())), (12, 1))
 
+    async def test_d476_a_patched_thread_gate_reaches_the_hand_over_caller(self):
+        # a hand-over reading on a line that asks goes to the old reader through `game._thread_gate`
+        await self.accept(); await self.at_recipient()
+        with patch.object(game, "_thread_gate", wraps=game._thread_gate) as gate:
+            await self.say("Tuna, iade takımını getirdim, alır mısın?",
+                           front={"kind": "hand_over", "person_id": self.tuna, "item_id": "none"})
+        gate.assert_called()
+
     # --- D-276: a line that refuses the hand-over hands nothing over and pays nothing ---------------------------------
     _REFUSED = "olmadı: teslim etmediğini söyledin; eşya sende kaldı, hiçbir şey el değiştirmedi"
     _REFUSING_LINES = ("takımı getirmedim", "takımı vermiyorum, bahşiş veriyorum", "paketi vermeyeceğim",
