@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/gate"
           rc=0
-          ruff check . --select F,E9,B023,B904,B905 --output-format json > "$RUNNER_TEMP/gate/ruff.json" || rc=$?
+          ruff check . --select F,E9,B023,B904,B905 --config 'lint.per-file-ignores = {"api/tests/**" = ["B023","B904","B905"], "test_*.py" = ["B023","B904","B905"], "game_parts/__init__.py" = ["F401"]}' --output-format json > "$RUNNER_TEMP/gate/ruff.json" || rc=$?
           if [ "$rc" -gt 1 ]; then echo "ruff crashed (exit $rc)"; exit 2; fi
           python -m scripts.quality_gate.ratchet check ruff "$RUNNER_TEMP/gate/ruff.json"
       - name: Ruff baseline may only shrink

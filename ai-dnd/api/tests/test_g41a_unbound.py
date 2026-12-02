@@ -6,6 +6,7 @@ restructured (no real UnboundLocalError path was found), so a later edit cannot 
 
 from __future__ import annotations
 
+import copy
 import typing
 import unittest
 from unittest.mock import patch
@@ -26,7 +27,7 @@ class ResolvedNarrationAnnotation(unittest.TestCase):
 class ItemCommandRefusals(unittest.TestCase):
     def test_unbalanced_quote_is_refused_without_a_crash(self):
         session = game.create_session(seed=1)
-        before = dict(session.world_state)
+        before = copy.deepcopy(session.world_state)
         result = equipment_economy.execute(session, '/item give "unterminated')
         action = result["action_result"]
         self.assertFalse(action["success"])

@@ -457,6 +457,7 @@ def _cast(session, spell_id, target_id, slot_level, *, metamagic=None):
         fail("spell_components_unavailable", "Required V/S components are unavailable.")
     if not isinstance(target_id, str) or not target_id:
         fail("spell_target_required", "Choose an explicit canonical creature target.")
+    cover = "none"  # set from the target's spatial facts below; read again only for an attack spell
     if spell_id in SELF_SPELLS:
         if target_id != "player":
             fail("unsupported_spell_mode", "Only the player has an existing healing/Bless target owner.")
@@ -499,7 +500,6 @@ def _cast(session, spell_id, target_id, slot_level, *, metamagic=None):
         clear_path = reverse.get("clear_path") if "clear_path" not in spatial else spatial["clear_path"]
         if cover == "total" or clear_path is False:
             fail("spell_path_blocked", "The target has no clear spell path.")
-    cover = "none"  # an attack spell sets it from the target's spatial facts just below; read again only for one
     if spell_id in SPELL_ATTACKS:
         # Restricted modes are rejected, not resolved with missing advantage rules.
         traits = character.get("species_trait_state") or {}
