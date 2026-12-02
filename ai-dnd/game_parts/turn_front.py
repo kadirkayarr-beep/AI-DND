@@ -1898,17 +1898,26 @@ def _front_wield(route, player_input):
 def _coin_not_parcel(session, world, person, item_id, player_input):
     """D-239: the line holds out coin, says money ('bahşiş', 'hediye', 'para'), or the reading gave it a money deal, and
     it names no parcel this person could take: no word of it meets the parcel's head noun ('duyurusu' of 'yol kapanışı
-    duyurusu', never 'yol') or a parcel word ('mektup', 'paket', 'emanet'; 'bunu' only points)."""
+    duyurusu', never 'yol') or a parcel word ('mektup', 'paket', 'emanet'; 'bunu' only points). D-284: a clause that
+    hands over plainly and speaks of no money ('teslim ediyorum, para istemiyorum') is the hand-over; the parcel goes."""
     import front_proposal
+    import world_threads
+    jobs = [world_threads.parcel_thread(world, item_id)] if item_id is not None else world_threads.deliveries_to(world, person)
+    own = {word for job in jobs if job for word in living_world.normalize_text(job.get("item_noun")).split()}
     if (money_owner.current(session) is None and not front_proposal.names_coin(player_input)
-            and not front_proposal.says_money(player_input)):
+            and not front_proposal.says_money(player_input, outside=own)):
         return False
     if item_id is not None and not item_id.startswith("parcel:"):
         return False  # a plain thing from the bag goes only if the line means it (_line_gives)
+    if front_proposal.hands_over_plainly(player_input, own):
+        return False
     return game._names_no_parcel(world, person, item_id, player_input)
 
 def _names_no_parcel(world, person, item_id, player_input):
-    """No word of the line meets a parcel this person could take (see `_coin_not_parcel`)."""
+    """No word of the line meets a parcel this person could take (see `_coin_not_parcel`). A word meets a parcel word
+    by its stem ('eşyayı' of 'eşyası', 'kitap' of 'kitabı'), never by a verb ('duyuruyorum' of 'duyurusu'); a
+    parcel word in a clause that asks ('paket servis yok mu') names nothing."""
+    import front_proposal
     import world_threads
     from adventure import dialogue_jobs
     threads = ([world_threads.parcel_thread(world, item_id)] if item_id is not None
@@ -1916,11 +1925,10 @@ def _names_no_parcel(world, person, item_id, player_input):
                                      *world_threads.late_parcels(world, person)]
                      if dialogue_jobs.holds_parcel(world, job)])
     table = world_threads.answer_table()
-    roots = {game._word_root(word) for word in set(table["item_words"]) - set(table["pointing"])}
-    roots |= {game._word_root(noun[-1]) for job in threads if job is not None
-              for noun in [living_world.normalize_text(job.get("item_noun")).split()] if noun}
-    words = living_world.normalize_text(living_world._text_outside_quotes(player_input)).split()
-    return not any(word.startswith(root) for root in roots for word in words)
+    stems = front_proposal.word_stems((set(table["item_words"]) - set(table["pointing"])) | {
+        noun[-1] for job in threads if job is not None
+        for noun in [living_world.normalize_text(job.get("item_noun")).split()] if noun})
+    return not front_proposal.names_stem(player_input, stems)
 
 def _front_hand_over(route, player_input):
     """The model read a hand-over and named a listed thing. Python moves it; failing that the person hears the line."""

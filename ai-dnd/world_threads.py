@@ -1381,7 +1381,7 @@ def parcel_thread(world: dict[str, Any], item_id: Any) -> Thread | None:
     """The job a parcel in the bag belongs to, open or closed."""
     state = view(world)
     return next((t for t in (*state["threads"], *state["history"])
-                 if t.get("quest_id") and item_id == f"parcel:{t['quest_id']}"), None) if state else None
+                 if (quest_id := t.get("quest_id")) and item_id == f"parcel:{quest_id}"), None) if state else None
 
 
 # D-276: the hand-over verb itself said in the negative ('getirmedim', 'vermiyorum', 'vermeyeceğim', 'teslim etmiyorum',
@@ -1440,10 +1440,12 @@ def _giving(tokens: list[str]) -> bool | None:
     return found
 
 
-def hand_over_clauses(text: Any) -> list[tuple[str, bool | None]]:
-    """Each clause of the player's own line (folded), with `_giving` of it; [] for anyone else's words."""
+def hand_over_clauses(text: Any, *, skip_asked: bool = False) -> list[tuple[str, bool | None]]:
+    """Each clause of the player's own line (folded), with `_giving` of it; [] for anyone else's words. `skip_asked`
+    drops the clauses that ask ('?', 'mi'/'mu')."""
     line = _own_line(text, answer_table()) if isinstance(text, str) and text.strip() else None
-    return [(" ".join(tokens), _giving(tokens)) for tokens, _, _ in _clauses(line)] if line else []
+    return [(" ".join(tokens), _giving(tokens)) for tokens, asked, _ in _clauses(line)
+            if not (skip_asked and (asked or {"mi", "mu"} & set(tokens)))] if line else []
 
 
 def _bare_no(text: Any, clauses: list[tuple[str, bool | None]]) -> bool:

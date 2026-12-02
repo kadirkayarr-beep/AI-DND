@@ -15,7 +15,7 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Any, Mapping, MutableMapping
+from typing import Any, Collection, Mapping, MutableMapping
 
 FLAG = "AI_DND_FRONT_PROPOSAL"
 ROUTE_LOG = "AI_DND_ROUTE_LOG"
@@ -97,9 +97,9 @@ def listing(session) -> dict[str, Any]:
             if thread.get("status") == "accepted" and world_threads.worked_on_the_spot(thread):
                 jobs.append({"id": thread["thread_id"], "person_id": person["id"],
                              "said": str(thread.get("job_line") or thread.get("owner_line") or "")[:200]})
-            if (thread.get("status") == "accepted" and thread.get("quest_id")
+            if (thread.get("status") == "accepted" and (quest_id := thread.get("quest_id"))
                     and not dialogue_jobs.holds_parcel(world, thread)):
-                parcels.append({"id": f"parcel:{thread['quest_id']}", "person_id": person["id"],
+                parcels.append({"id": f"parcel:{quest_id}", "person_id": person["id"],
                                 "thread_id": thread["thread_id"], "name": thread.get("item_noun") or "paket"})
             if thread.get("status") == "offered":
                 offers.append({"id": thread["thread_id"], "person_id": person["id"], "item": thread.get("item_noun"),
@@ -540,7 +540,10 @@ def _coin_clauses(line: str) -> list[str]:
     import world_threads
     import bold_acts
     # D-097 review: the owner leaves the question mark out ('ona 10 bakır versem mi'): such a line asks as '?' does.
-    if "?" not in str(line) and bold_acts._ASKS.search(living_world.normalize_text(line)):
+    folded = living_world.normalize_text(line)
+    # 'al şunu, ne olur' begs and orders: only 'ne olur' with no 'al' asks.
+    if "?" not in str(line) and bold_acts._ASKS.search(folded) and not (
+            re.search(r"\bne olur\W*$", folded) and {"al", "alsana", "alin"} & set(folded.split())):
         line = f"{line}?"
     # Each clause that names coin speaks for itself: 'bi altın atıyorum, ... laf isterim' pays, 'veririm' alone does not.
     pieces = re.split(r"([,.;!?])", str(line))
@@ -570,13 +573,52 @@ _COIN_SAID = re.compile(r"\b(?:para|bakir|gumus|sikke|harclik)\w*")
 _MONEY_GIFT_SAID = re.compile(r"\b(?:bahsis|hediye)\w*")
 
 
-def says_money(line: Any, *, coin_only: bool = False) -> bool:
-    """Whether the line's own words (outside quotes) speak of money given; no model is asked."""
+def says_money(line: Any, *, coin_only: bool = False, outside: Collection[str] = ()) -> bool:
+    """Whether the line's own words (outside quotes) speak of money given; no model is asked. `outside`: folded words
+    that are a thing's own name ('gümüş' of 'gümüş takım'), never money."""
     import living_world
     if not isinstance(line, str):
         return False
-    folded = living_world.normalize_text(living_world._text_outside_quotes(line))
+    folded = " ".join(word for word in living_world.normalize_text(living_world._text_outside_quotes(line)).split()
+                      if word not in outside)
     return bool(_COIN_SAID.search(folded) or (not coin_only and _MONEY_GIFT_SAID.search(folded)))
+
+
+def hands_over_plainly(line: Any, own: Collection[str] = ()) -> bool:
+    """D-284: a clause hands over plainly and speaks of no money: 'teslim ediyorum, para istemiyorum' is the hand-over.
+    A bare 'veriyorum' or 'bırakıyorum' is no parcel ('sana veriyorum, bahşişin olsun' is a tip); only teslim, getir,
+    götür or a clause that names a parcel word is. A clause that asks names nothing. `own`: the parcel name's folded
+    words, never money."""
+    import world_threads
+    table = world_threads.answer_table()
+    stems = word_stems((set(table["item_words"]) - set(table["pointing"])) | set(own))
+    return any(no is False and not (says_money(clause, outside=own) or names_coin(clause)
+                                    or world_threads.speaks_of_pay(clause))
+               and (re.search(r"(?:^|\s)(?:teslim|getir|gotur)", clause) or names_stem(clause, stems))
+               for clause, no in world_threads.hand_over_clauses(line, skip_asked=True))
+
+
+def word_stems(words: Collection[str]) -> set[str]:
+    """What a folded parcel word is met by: itself, its stem without a possessive or case vowel ('eşyası' 'eşya'), and
+    the stem as a hard consonant gives it ('kitab' 'kitap')."""
+    stems: set[str] = set()
+    for word in words:
+        base = re.sub(r"(?:s[iu]|[iu])$", "", word)
+        base = base if len(base) >= 4 else word
+        stems |= {word, base, base[:-1] + {"b": "p", "d": "t", "g": "k"}.get(base[-1], base[-1])}
+    return stems
+
+
+def names_stem(line: Any, stems: Collection[str]) -> bool:
+    """A word of the line (outside quotes) meets a stem: never through a verb ('duyuruyorum' is no 'duyurusu') and never
+    in a clause that asks ('paket servis yok mu')."""
+    import living_world
+    for clause, end in re.findall(r"([^,.;!?]+)([,.;!?]?)", living_world._text_outside_quotes(str(line))):
+        words = living_world.normalize_text(clause).split()
+        if end != "?" and not {"mi", "mu"} & set(words) and any(
+                word.startswith(stem) and "yor" not in word[len(stem):] for stem in stems for word in words):
+            return True
+    return False
 
 
 def names_coin(line: str) -> bool:
