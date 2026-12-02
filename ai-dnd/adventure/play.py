@@ -493,14 +493,15 @@ def _is_persuade(folded):
     return any(word in folded for word in ("ikna", "sessizce yaklas", "sessizce yaklaş"))
 
 
-_RESCUE_VERB = re.compile(r"\bka[cç][iı]r(?:[iı]yorum|[iı]yom|mayı|mayi|ayım|ayim|[iı]rım|[iı]rim|mak|ma)?\b")
+_RESCUE_VERB = re.compile(r"\bka[cç][iı]r(?!an|d[iıu]|[iı]l)")  # not the crime forms: kaçıran, kaçırdı/kaçırdığı, kaçırıl...
+_WITHOUT_ACT = re.compile(r"\b\w*m[ae]dan\b")  # "vurmadan": the attack is named only to be left out
 _ATTACK_ROOTS = ("saldır", "saldir", "vur", "öldür", "oldur", "kılıç", "kilic", "bıçak", "bicak", "dövü", "dovu")
 
 
 def _is_stealth_rescue(folded):
     """D-680: a rescue intent, not any line that holds the root: "kaçıran" / "kaçırdığı" name a crime, and an attack
     line is never a rescue."""
-    if any(root in folded for root in _ATTACK_ROOTS):
+    if any(root in _WITHOUT_ACT.sub("", folded) for root in _ATTACK_ROOTS):
         return False
     return "gizlice" in folded or _RESCUE_VERB.search(folded) is not None
 
