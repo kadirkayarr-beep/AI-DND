@@ -111,6 +111,11 @@ class MentionOverHttp(MentionTurnFixture):
         self.assertEqual(self.rumoured(), [])
         self.assertEqual(self.world["locations"], before)
 
+    async def undo(self, action_id):
+        undone = await self.http.post(f"/api/game/sessions/{self.session_id}/undo",
+                                      json={"action_id": str(uuid.uuid4()), "target_action_id": action_id})
+        self.assertEqual(undone.status_code, 200, undone.text)
+
     def add_second_speaker(self):
         npc = {"id": "npc_t2_mara", "name": "Mara", "role": "Oduncu", "location": self.world["location"],
                "reality_layer": "PROCEDURAL_LOCAL_FICTION"}
@@ -124,9 +129,7 @@ class MentionOverHttp(MentionTurnFixture):
         self.assertEqual(len(self.world["heard_rumours"]), 1)
         self.assertEqual(self.world["heard_rumours"][0]["speakers"], ["npc_t2_edric", "npc_t2_mara"])
         self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen: Kuyunun dibinde bir kapı var")
-        undone = await self.http.post(f"/api/game/sessions/{self.session_id}/undo",
-                                      json={"action_id": str(uuid.uuid4()), "target_action_id": action_id})
-        self.assertEqual(undone.status_code, 200, undone.text)
+        await self.undo(action_id)
         self.assertEqual(self.world["heard_rumours"][0]["speakers"], ["npc_t2_edric"])
         self.assertEqual(self.world["heard_rumours"][0]["said_by"], "npc_t2_edric")
 
@@ -136,9 +139,7 @@ class MentionOverHttp(MentionTurnFixture):
         self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen")
         _, _, action_id = await self.say({**MENTION, "about": "Kuyunun dibinde bir kapı var"}, target_id="npc_t2_mara")
         self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen: Kuyunun dibinde bir kapı var")
-        undone = await self.http.post(f"/api/game/sessions/{self.session_id}/undo",
-                                      json={"action_id": str(uuid.uuid4()), "target_action_id": action_id})
-        self.assertEqual(undone.status_code, 200, undone.text)
+        await self.undo(action_id)
         self.assertEqual(self.world["heard_rumours"][0]["text"], "Eski Mahzen")
         place = self.world["locations"][self.world["heard_rumours"][0]["place_id"]]
         self.assertNotEqual(place.get("description"), "Kuyunun dibinde bir kapı var")
@@ -328,13 +329,14 @@ class SubstringAliasDoesNotLink(unittest.TestCase):
         self.assertNotEqual(entry["place_id"], smithy["id"])
 
     def mention_full(self, name, kind="place", place_kind="archive", about="", turn=1):
-        return heard_rumours.record_mention(game, self.world, self.world["npcs"][0],
-                                            {"kind": kind, "name": name, "place_kind": place_kind, "about": about}, turn)
+        entry = heard_rumours.record_mention(game, self.world, self.world["npcs"][0],
+                                             {"kind": kind, "name": name, "place_kind": place_kind, "about": about}, turn)
+        assert entry is not None
+        return entry
 
     def test_trail_and_place_of_one_name_are_both_kept(self):
         trail = self.mention_full("Kara Yol", kind="trail")
         place = self.mention_full("Kara Yol", kind="place")
-        self.assertIsNotNone(place)
         self.assertNotEqual(trail["id"], place["id"])
         self.assertEqual(len(self.world["heard_rumours"]), 2)
         self.assertIsNotNone(place["place_id"])

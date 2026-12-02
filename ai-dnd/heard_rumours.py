@@ -105,14 +105,15 @@ def _repeat(locations: dict[str, Any], entry: dict[str, Any], npc: dict[str, Any
     if npc.get("id") not in speakers:
         speakers.append(npc.get("id"))
     entry["speakers"] = speakers
-    held = locations.get(entry.get("place_id"))
-    ours = isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour"
+    held = locations.get(str(entry.get("place_id")))
+    if not (isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour"):
+        held = None
     if about and ": " not in str(entry.get("text", "")):
         entry["text"] = f"{entry['text']}: {about}"
-        if ours:
+        if held is not None:
             held["description"] = about
     entry["turn"] = turn
-    if ours:
+    if held is not None:
         held["provenance"]["turn"] = turn
     return entry
 
