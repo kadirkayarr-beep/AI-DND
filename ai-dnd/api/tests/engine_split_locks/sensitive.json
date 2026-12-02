@@ -150,6 +150,9 @@
     "_no_list_fallback": [
       "money"
     ],
+    "_note_coin_again": [
+      "money"
+    ],
     "_npc_answers_to": [
       "money"
     ],
@@ -188,6 +191,9 @@
     ],
     "_resolve_player_death_turn": [
       "save"
+    ],
+    "_rest_answered": [
+      "money"
     ],
     "_restore_combat_death_checkpoint": [
       "save",
@@ -235,6 +241,9 @@
       "snapshot"
     ],
     "_runs_a_shop": [
+      "money"
+    ],
+    "_say_the_rest": [
       "money"
     ],
     "_scene_presence_text": [
@@ -370,6 +379,9 @@
       "snapshot"
     ],
     "plan_living_world_turn": [
+      "money"
+    ],
+    "resolve_python_world_action": [
       "money"
     ],
     "run": [
