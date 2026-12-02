@@ -10,6 +10,7 @@ import adventure.play as play
 import adventure.projection as projection
 import adventure.templates as templates
 import game
+import scheduled_events
 from api.tests.test_adventure_phase8 import adventure_transition
 from api.tests.town_seed import fixed_town
 
@@ -43,6 +44,10 @@ class CaptorTests(unittest.TestCase):
         dungeon.ensure(world, "campaign-a")["node"] = "captive"
         play._bind_room_encounter(world, "captive")
         return world, quest, threat
+
+    def _active_ids(self):
+        world = self.session.world_state
+        return [n["id"] for n in scheduled_events.visible_npcs(world) if n.get("location") == world["location"]]
 
     def _down(self, world, npc_id):
         before = copy.deepcopy(world)
@@ -78,10 +83,10 @@ class CaptorTests(unittest.TestCase):
         captor = quest["bindings"]["captor_npc_ids"][0]
         npc = next(n for n in world["npcs"] if n["id"] == captor)
         self.assertEqual(npc["location"], "tavern")
-        self.assertIn(captor, [n["id"] for n in list(getattr(self.session, "active_npcs")())])
+        self.assertIn(captor, self._active_ids())
         dungeon.hold_captors(world, quest["bindings"], "exit")
         self.assertEqual(npc["location"], f"{dungeon.HIDEOUT_ID}:captive")
-        self.assertNotIn(captor, [n["id"] for n in list(getattr(self.session, "active_npcs")())])
+        self.assertNotIn(captor, self._active_ids())
 
     def test_attacking_captor_through_a_turn_closes_threat_step(self):
         world, quest, threat = self._quest()
