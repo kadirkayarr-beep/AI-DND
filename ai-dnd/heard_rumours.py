@@ -22,8 +22,8 @@ def lane_enabled() -> bool:
 
 
 def base_name(text: str) -> str:
-    """'Eski Mahzen'de' -> 'Eski Mahzen': a lowercase Turkish suffix ending a word after an apostrophe goes; D'Arcy stays."""
-    cleaned = re.sub(r"['’][a-zçğıöşü]{1,6}(?=[\s.,!?;:]|$)", "", str(text))
+    """'Eski Mahzen'de' -> 'Eski Mahzen': a lowercase Turkish suffix ending a word after an apostrophe goes (not off a name part under 3 letters); D'Arcy, Ba'al stay."""
+    cleaned = re.sub(r"(?<=\w{3})['’][a-zçğıöşü]{1,9}(?=[\s.,!?;:]|$)", "", str(text))
     return " ".join(cleaned.split())
 
 
@@ -139,7 +139,7 @@ def record_mention(game: Any, world: dict[str, Any], npc: dict[str, Any], mentio
         elif place_kind not in local_places.PLACE_KINDS:
             return None
     for entry in rumours:
-        if entry.get("settlement_id") == settlement_id and npc_statements.fold(str(entry.get("text", "")).partition(": ")[0]) == folded:
+        if entry.get("settlement_id") == settlement_id and entry.get("kind") == kind and npc_statements.fold(str(entry.get("text", "")).partition(": ")[0]) == folded:
             # D-249 X2: every person who said it is kept (first speaker first); the first claim wins, a bare entry takes one.
             speakers = entry.get("speakers")
             if not isinstance(speakers, list):
@@ -149,6 +149,13 @@ def record_mention(game: Any, world: dict[str, Any], npc: dict[str, Any], mentio
             entry["speakers"] = speakers
             if about and ": " not in str(entry.get("text", "")):
                 entry["text"] = f"{entry['text']}: {about}"
+                held = locations.get(entry.get("place_id"))
+                if isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour":
+                    held["description"] = about
+            entry["turn"] = turn
+            held = locations.get(entry.get("place_id"))
+            if isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour":
+                held["provenance"]["turn"] = turn
             return entry
     if kind == "place" and place_id is None:
         if len(_rumoured_places(world, settlement_id)) >= MAX_RUMOURED_PER_SETTLEMENT:
@@ -167,6 +174,7 @@ def record_mention(game: Any, world: dict[str, Any], npc: dict[str, Any], mentio
         "text": f"{name}: {about}" if about else name,
         "said_by": npc.get("id"),
         "speakers": [npc.get("id")],
+        "kind": kind,
         "place_id": place_id,
         "settlement_id": settlement_id,
         "turn": turn,
