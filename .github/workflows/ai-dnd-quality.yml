@@ -42,21 +42,27 @@ jobs:
       - name: Ruff baseline may only shrink
         working-directory: ai-dnd
         run: |
-          git fetch --no-tags origin main
-          python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/ruff.json origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/ruff.json "origin/$BASE"
       - name: Vulture whitelist may only shrink
         working-directory: ai-dnd
-        run: python -m scripts.quality_gate.ratchet check-names-shrink scripts/quality_gate/vulture_whitelist.py origin/main
+        run: |
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          python -m scripts.quality_gate.ratchet check-names-shrink scripts/quality_gate/vulture_whitelist.py "origin/$BASE"
       - name: Size lock may only shrink
         working-directory: ai-dnd
         run: |
-          git fetch --no-tags origin main
-          python -m scripts.quality_gate.size_lock_shrink scripts/quality_gate/size_lock.json origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          python -m scripts.quality_gate.size_lock_shrink scripts/quality_gate/size_lock.json "origin/$BASE"
       - name: Engine size budget may only shrink (D-553)
         working-directory: ai-dnd
         run: |
-          git fetch --no-tags origin main
-          python -m scripts.quality_gate.size_lock_shrink api/tests/engine_split_locks/size_budget.json origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          python -m scripts.quality_gate.size_lock_shrink api/tests/engine_split_locks/size_budget.json "origin/$BASE"
       - name: Vulture with the whitelist
         run: vulture ai-dnd ai-dnd/scripts/quality_gate/vulture_whitelist.py --min-confidence 80
 
@@ -79,8 +85,9 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
       - name: Gitleaks baseline may only shrink
         run: |
-          git fetch --no-tags origin main
-          cd ai-dnd && python3 -m scripts.quality_gate.ratchet check-fingerprints-shrink scripts/quality_gate/gitleaks-baseline.json origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          cd ai-dnd && python3 -m scripts.quality_gate.ratchet check-fingerprints-shrink scripts/quality_gate/gitleaks-baseline.json "origin/$BASE"
       - name: Scan the full history against the baseline
         run: |
           rc=0
@@ -126,8 +133,9 @@ jobs:
           cd ai-dnd && python -m scripts.quality_gate.ratchet check knip "$RUNNER_TEMP/gate/knip.json"
       - name: Knip baseline may only shrink
         run: |
-          git fetch --no-tags origin main
-          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/knip.json origin/main
+          BASE="${GITHUB_BASE_REF:-main}"  # a stacked PR compares with its own base
+          git fetch --no-tags origin "$BASE"
+          cd ai-dnd && python -m scripts.quality_gate.ratchet check-shrink scripts/quality_gate/baselines/knip.json "origin/$BASE"
       - name: Fallow dead-code against its own baseline (report only)
         continue-on-error: true
         env:

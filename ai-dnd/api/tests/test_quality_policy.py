@@ -200,9 +200,9 @@ class QualitySecretGateTest(unittest.TestCase):
 
     def test_gitleaks_baseline_may_only_shrink_in_ci(self):
         job = _job_text("secrets-gate")
-        self.assertIn("git fetch --no-tags origin main", job)
+        self.assertIn('git fetch --no-tags origin "$BASE"', job)
         step = next((l for l in job.splitlines() if "check-fingerprints-shrink" in l), "")
-        self.assertIn("scripts/quality_gate/gitleaks-baseline.json origin/main", step)
+        self.assertIn('scripts/quality_gate/gitleaks-baseline.json "origin/$BASE"', step)
         self.assertLess(job.index("check-fingerprints-shrink"), job.index("commits scanned"))
 
     def test_gitleaks_gate_rejects_zero_commits_scanned(self):
@@ -250,8 +250,8 @@ class QualityUiGateTest(unittest.TestCase):
     def test_knip_baseline_may_only_shrink_in_ci(self):
         shrink = self._step("check-shrink")
         self.assertNotIn("continue-on-error", shrink)
-        self.assertIn("scripts/quality_gate/baselines/knip.json origin/main", shrink)
-        self.assertIn("git fetch --no-tags origin main", shrink)
+        self.assertIn('scripts/quality_gate/baselines/knip.json "origin/$BASE"', shrink)
+        self.assertIn('git fetch --no-tags origin "$BASE"', shrink)
 
     def test_report_only_steps_are_marked(self):
         fallow = self._step("fallow@")
@@ -348,3 +348,19 @@ class QualityStaticGateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QualityEveryShrinkStepUsesPrBaseTest(unittest.TestCase):
+    SHRINK = ("check-shrink", "check-names-shrink", "check-fingerprints-shrink",
+              "check-edges-shrink", "size_lock_shrink")
+
+    def test_every_shrink_step_compares_with_the_pr_base(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        steps = [s for s in _job_steps(text) if any(c in s for c in self.SHRINK)]
+        self.assertGreaterEqual(len(steps), 10, "shrink steps not found")
+        for step in steps:
+            name = step.splitlines()[0]
+            self.assertIn('BASE="${GITHUB_BASE_REF:-main}"', step, name)
+            self.assertIn('git fetch --no-tags origin "$BASE"', step, name)
+            self.assertIn('"origin/$BASE"', step, name)
+            self.assertNotRegex(step, r"origin/main|origin main", name)
