@@ -13,7 +13,6 @@
     "game_parts/narration.py::ask_dungeon_master": 282,
     "game_parts/narration.py::validate_world_updates": 155,
     "game_parts/narration_safety.py::_narration_safety_decision": 426,
-    "game_parts/new_game.py::initialize_game": 197,
     "game_parts/savefile.py::load_game": 186,
     "game_parts/terminal.py::run": 184,
     "game_parts/turn.py::_dispatch_player_turn": 184,
