@@ -489,7 +489,7 @@ class Messengers(FrontScene):
         await self.line("etrafa bi bakiyim")
         visitor = self.caller(link)
         visitor["came_from"] = "elsewhere"
-        self.world["location"], here = "other", self.world["location"]
+        self.world["location"], _here = "other", self.world["location"]
         campaign_time.advance(self.world, 3600, "rest", "test")
         await self.line("etrafa bi bakiyim")
         self.assertEqual(visitor["location"], "elsewhere")

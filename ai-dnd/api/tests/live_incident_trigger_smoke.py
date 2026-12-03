@@ -131,7 +131,6 @@ def main():
             action = {"action": first["label"], "success": True}
             text = "etrafa bakıyorum" if first["label"] == "look" else "bir saat dinleniyorum"
             moved = False
-        before_calls = calls_total
         with ollama_adapter.AuthenticatedOllamaAdapter(client).capture_model_calls() as calls:
             again = hooks.before_narration(
                 session, action_result=action, player_text=text, location_changed=moved,

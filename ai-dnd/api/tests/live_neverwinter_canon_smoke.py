@@ -610,7 +610,7 @@ def run_smoke() -> dict[str, Any]:
                     "Campaign did not start at the canonical Neverwinter location.",
                 )
 
-                turn1 = play_turn(
+                play_turn(
                     client,
                     session_id,
                     "Neverwinter condition and 1501 DR",
@@ -1037,7 +1037,7 @@ def run_smoke() -> dict[str, Any]:
                     client,
                     session_id,
                     "Shopkeeper recalls disclosed name after restart",
-                    f"Ben sana daha önce adımı söylemiştim. Adım neydi, hatırlıyor musun?",
+                    "Ben sana daha önce adımı söylemiştim. Adım neydi, hatırlıyor musun?",
                     target_id=keeper_id,
                 )
                 _require(

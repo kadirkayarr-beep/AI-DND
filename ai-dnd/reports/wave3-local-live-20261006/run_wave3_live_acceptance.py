@@ -309,7 +309,6 @@ def main() -> None:
                 "do",
                 label="do_tavern_search",
             )
-            locs_before = {n.get("id") for n in look["after"].get("npcs", [])}
             # Check location children via state endpoint raw
             raw_after = client.get(f"{BASE}/api/game/sessions/{sid}/state").json()
             locations = []

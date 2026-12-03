@@ -143,7 +143,7 @@ class AtTheTable(Table):
             await self.begin()
             self.client = ClassifiedClient()
             self.enterContext(patch.object(self.app.state.ollama_adapter, "_client", self.client))
-            state = world_threads.view(self.world)
+            world_threads.view(self.world)
             self.thread.update(status="open", type="errand", public_line="Biri mühürlü mektup için ulak arıyor.")
             self.world["location"] = self.city
             self.client.front = {"kind": "look"}

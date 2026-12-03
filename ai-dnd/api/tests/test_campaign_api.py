@@ -5056,7 +5056,6 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             reference_before = copy.deepcopy(
                 session.world_state["scene_state"]["entry_target_reference"]
             )
-            campaign_id = self.manager.get(session_id).campaign_id
             failed_entry_body = {
                 "message": "İçeri giriyorum.",
                 "action_id": str(uuid.uuid4()),
@@ -5141,10 +5140,6 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
             "npcs": {npc["id"] for npc in session.world_state["npcs"]},
             "shops": {shop["id"] for shop in session.world_state["shops"]},
         }
-        outcomes = [
-            {"skill": "Athletics", "dc": 15, "success": False, "outcome": "failure", "action": "skill_check"},
-            {"skill": "Athletics", "dc": 15, "success": True, "outcome": "success", "action": "skill_check"},
-        ]
         with patch("game.roll_d20", side_effect=[1, 20]):
             failed = await self.http.post(
                 turn_url,
@@ -6012,7 +6007,6 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
         )
         model = ControlledSceneDetailOllamaClient(city_id, tavern_id)
         campaign_id = self.manager.get(session_id).campaign_id
-        record = self.manager.get(session_id)
         before_state = copy.deepcopy(session.serialize_game_state())
         before_rng = session.rng.getstate()
         before_saved = self.store.get_campaign(campaign_id)
@@ -7674,11 +7668,8 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 before_messages = copy.deepcopy(session.messages)
                 before_rng = session.rng.getstate()
                 before_metadata = copy.deepcopy(session.world_metadata)
-                before_journal = copy.deepcopy(record.journal)
-                before_memory = copy.deepcopy(record.narrative_memory)
                 before_lore = copy.deepcopy(record.lore_authority.to_dict())
                 before_context = copy.deepcopy(session.lore_authority_context)
-                before_receipts = copy.deepcopy(record.turn_action_receipts)
                 self.assertEqual(before_campaign.payload["engine_save"], before_save)
                 self.assertEqual(before_campaign.payload["lore_authority"], before_lore)
                 self.assertEqual(before_lore["binding_status"], "BOUND")
@@ -7994,11 +7985,8 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 before_messages = copy.deepcopy(session.messages)
                 before_rng = session.rng.getstate()
                 before_metadata = copy.deepcopy(session.world_metadata)
-                before_journal = copy.deepcopy(record.journal)
-                before_memory = copy.deepcopy(record.narrative_memory)
                 before_lore = copy.deepcopy(record.lore_authority.to_dict())
                 before_context = copy.deepcopy(session.lore_authority_context)
-                before_receipts = copy.deepcopy(record.turn_action_receipts)
                 before_clock = copy.deepcopy(session.world_state["campaign_time"])
                 self.assertEqual(before_campaign.payload["engine_save"], before_save)
                 self.assertEqual(before_campaign.payload["lore_authority"], before_lore)

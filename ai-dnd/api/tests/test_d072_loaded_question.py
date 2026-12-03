@@ -36,7 +36,7 @@ class LoadClosesSittingQuestionsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "broken.json"
             path.write_text("{}", encoding="utf-8")
-            with self.assertRaises(Exception):
+            with self.assertRaises(ValueError):
                 session.load_game(path)
         self.assertEqual(session._surrender_strike_asked, asked)
         self.assertEqual((session._attack_asked, session._blow_asked, session._blow_asked_line), (True, "npc-1", "vur"))

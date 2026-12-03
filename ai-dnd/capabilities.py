@@ -149,7 +149,7 @@ def expand_manifest_tasks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         source = row.get("source") or {}
         module, test_path, test_exists = _test_owner(owner)
         previous = None
-        for behavior, leaf_id in zip(_behaviors(row), _leaf_ids(row)):
+        for behavior, leaf_id in zip(_behaviors(row), _leaf_ids(row), strict=False):
             deps = [last_leaf.get(dep, f"unresolved:{dep}") for dep in (row.get("dependencies") or [])]
             leaves.append({
                 "leaf_id": leaf_id, "source_id": row["source_id"], "entry_id": row["id"], "category": row.get("category"),

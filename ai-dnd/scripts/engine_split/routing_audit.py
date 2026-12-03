@@ -810,7 +810,7 @@ def character_names(game_py: Path) -> set[str]:
     node = next(n.value for n in tree.body if isinstance(n, ast.Assign)
                 and any(isinstance(t, ast.Name) and t.id == "_CHARACTER_GLOBALS" for t in n.targets))
     names = set()
-    for key, value in zip(node.keys, node.values):
+    for key, value in zip(node.keys, node.values, strict=False):
         if isinstance(key, ast.Constant):
             names.add(key.value)
         elif (key is None and isinstance(value, ast.DictComp) and len(value.generators) == 1

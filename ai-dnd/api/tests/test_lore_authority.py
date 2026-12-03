@@ -20,7 +20,6 @@ from api.lore_authority import (
     apply_campaign_override,
     apply_committed_world_canon,
     build_reviewed_registry,
-    default_lore_registry,
     get_player_known_lore,
     grant_npc_knowledge,
     review_item,
@@ -124,7 +123,7 @@ def verified_registry(
 
 class LoreAuthorityTests(unittest.TestCase):
     def test_production_registry_is_empty_until_authorized_data_is_loaded(self):
-        registry = default_lore_registry()
+        registry = LoreRegistry.empty()
 
         self.assertEqual(registry.source_count, 0)
         self.assertEqual(registry.entity_count, 0)
@@ -529,7 +528,7 @@ class LoreAuthorityTests(unittest.TestCase):
         self.assertNotIn("npc:002", dict(state.npc_known_fact_ids))
 
     def test_lore_context_is_partitioned_bounded_and_does_not_invent_unknowns(self):
-        registry = default_lore_registry()
+        registry = LoreRegistry.empty()
         packet = registry.retrieve_lore_context(
             current_location_id="location:dynamic-1",
             mentioned_entity_ids={"unknown:place"},

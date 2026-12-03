@@ -206,7 +206,7 @@ def main() -> int:
         session.last_narration_safety = None
         trace["world_updates_proposed"] = None
 
-        def chat(*args: Any, **kwargs: Any) -> Any:
+        def chat(*args: Any, calls: Any = calls, **kwargs: Any) -> Any:  # bound now: the loop moves on
             call: dict[str, Any] = {
                 "stage": (
                     "intent"
@@ -237,7 +237,7 @@ def main() -> int:
             calls.append(call)
             return response
 
-        def finalize(narration: Any, *args: Any, **kwargs: Any) -> str:
+        def finalize(narration: Any, *args: Any, trace: Any = trace, **kwargs: Any) -> str:
             trace["model_narration"] = narration
             result = original_finalize(narration, *args, **kwargs)
             trace["narration_replaced"] = (
@@ -250,7 +250,7 @@ def main() -> int:
             )
             return result
 
-        def ask(*args: Any, **kwargs: Any) -> Any:
+        def ask(*args: Any, trace: Any = trace, **kwargs: Any) -> Any:
             packet = original_ask(*args, **kwargs)
             if isinstance(packet, dict):
                 updates = packet.get("world_updates")

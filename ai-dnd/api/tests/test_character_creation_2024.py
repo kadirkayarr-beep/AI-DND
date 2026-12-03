@@ -542,7 +542,7 @@ class CharacterCreation2024Tests(unittest.TestCase):
             )
 
     def test_custom_mode_point_buy_validation(self):
-        session = MockSession()
+        MockSession()
         # Valid 27 point buy:
         # 15 (9 pts), 15 (9 pts), 15 (9 pts), 8 (0 pts), 8 (0 pts), 8 (0 pts) = 27 pts
         valid_pb_scores = {

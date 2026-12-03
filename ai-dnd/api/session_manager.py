@@ -416,6 +416,12 @@ class SessionManager:
         world_state.setdefault("flags", {})["starting_settlement_id"] = entity.entity_id
 
     def get(self, session_id: str, principal: Principal | None = None) -> ManagedSession:
+        """Look a session up for its owner. Not a pure read (D-152, intentional).
+
+        A hit moves the session to the most recently used end of ``_sessions``. If its campaign was deleted, the
+        session is revoked and dropped from ``_sessions`` and ``_campaign_sessions``, and ``UnknownSessionError`` is
+        raised, as for an unknown, revoked or foreign session.
+        """
         owner = self._resolve_principal(principal)
         with self._registry_lock:
             record = self._sessions.get(session_id)
@@ -459,8 +465,8 @@ class SessionManager:
                     self._campaign_sessions.pop(campaign_id, None)
         return {"campaign_id": campaign_id, "deleted": deleted}
 
-    def list_campaigns(self) -> list[dict[str, Any]]:
-        return self._require_campaign_store().list_campaigns()
+    def list_campaigns(self, principal: Principal | None = None) -> list[dict[str, Any]]:
+        return self._require_campaign_store().list_campaigns(principal=self._resolve_principal(principal))
 
     def get_campaign_detail(self, campaign_id: str) -> dict[str, Any]:
         stored = self._require_campaign_store().get_campaign(campaign_id)

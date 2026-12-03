@@ -49,9 +49,6 @@ class BarbarianFourHttpTests(unittest.IsolatedAsyncioTestCase):
                 replay=await self.http.post(self.url(a),json=command)
             self.assertEqual(replay.json(),response.json());self.assertEqual(self.snapshot(r),before)
             oracles[name]={'request':command,'receipt':receipt,'preview':p,'campaign':a,'runtime':r.game_session.serialize_game_state()}
-        import sqlite3
-        with sqlite3.connect(self.store.path) as connection:
-            fixture={'oracles':oracles,'sqlite_dump':'\n'.join(connection.iterdump()),'sqlite_user_version':connection.execute('PRAGMA user_version').fetchone()[0]}
         print('BARBARIAN4_CURRENT_API_ORACLES:'+json.dumps({name:{'request':value['request'],'request_hash':value['receipt']['request_hash']} for name,value in oracles.items()},sort_keys=True))
 
     async def earned(self,raw=4):

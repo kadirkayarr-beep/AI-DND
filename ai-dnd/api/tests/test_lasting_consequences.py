@@ -631,7 +631,7 @@ class GuardsAndMemoryInRealPlay(OneTownScene):
 
     async def test_another_persons_witness_record_does_not_verify_this_npcs_memory(self):
         await self.town()
-        person = self.add_person("Kalila", "Usta")
+        self.add_person("Kalila", "Usta")
         self.world["flags"]["deeds"] = [{
             "kind": "arson", "text": "Quenna Atölyesi içinde ateş yaktı", "location": "shop", "victim_id": None,
             "witnesses": ["someone_else"], "turn": 1, "at": 0, "heard": [], "told": [],

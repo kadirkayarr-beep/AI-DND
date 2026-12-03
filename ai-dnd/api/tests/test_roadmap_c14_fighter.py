@@ -4,6 +4,7 @@ Values only, read from the page renders (no book text): Fighter Features table P
 2/2/2/3/3, Weapon Mastery 3/3/3/4/4), core traits and level 1-2 features PDF 90, Champion PDF 95. Effects are in
 test_roadmap_c14_fighter_features. Synthetic faults are unit boundaries, not native campaign evidence.
 """
+from dnd_2024_rules import CharacterCreationError
 import copy
 import unittest
 from unittest.mock import patch
@@ -372,7 +373,7 @@ class StartingLevels(unittest.TestCase):
                 self.assertEqual(session._capture_runtime_snapshot(), before)
 
     def test_a_start_keeps_a_fighter_style_choice(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(CharacterCreationError):
             cp.create_at_level(game.create_session(seed=52), spec(None), 2, bundle(2))
         self.assertEqual(created(3, style="Archery").character["fighting_style"], "Archery")
 

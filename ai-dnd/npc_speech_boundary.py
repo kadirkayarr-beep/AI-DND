@@ -307,9 +307,9 @@ def mask_visible_entity_labels(text, world):
     for label in sorted(labels, key=len, reverse=True):
         if fold(label) in npc_names:
             continue
-        def mask_label(match):
+        def mask_label(match, source=text):
             # A known suffix must not conceal an unknown compound person name.
-            preceding = re.search(r'([^\W\d_]+)\s+$', text[:match.start()])
+            preceding = re.search(r'([^\W\d_]+)\s+$', source[:match.start()])
             if preceding and preceding.group(1)[0].isupper():
                 return match.group(0)
             return ' ' * len(match.group(0))

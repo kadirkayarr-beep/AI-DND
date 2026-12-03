@@ -361,7 +361,7 @@ class Lr00P1IntentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)
 
     async def test_hidden_name_reading_as_a_word_does_not_veto_a_named_target(self):
-        stranger = self.hidden_stranger("Basim")
+        self.hidden_stranger("Basim")
         response, receipt = await self.turn("Marek'in yanına gidip başımla selam veriyorum.")
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual((receipt or {}).get("npc_id"), self.marek["id"], receipt)

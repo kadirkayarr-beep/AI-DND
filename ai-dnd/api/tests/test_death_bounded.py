@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from api.tests import test_death_system as death_fixtures
 from api.tests import test_campaign_api as campaign_fixtures
-from api.persistence.campaign_models import CampaignStorageError
+from api.persistence.campaign_models import CampaignNotFoundError, CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
 import game
 import campaign_time
@@ -263,7 +263,7 @@ class SaveDeleteTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await method(f"/api/game/campaigns/{a['campaign_id']}{suffix}")).status_code, 404)
         self.assertEqual((await self.http.get(f"/api/game/sessions/{a['session_id']}/state")).status_code, 404)
         self.assertEqual((await self.http.post(f"/api/game/sessions/{a['session_id']}/turn", json={"action_id": str(uuid.uuid4()), "message": "Bekle."})).status_code, 404)
-        with self.assertRaises(Exception):
+        with self.assertRaises(CampaignNotFoundError):
             self.manager.autosave_turn(record, "old", "old")
         again = await self.http.delete(f"/api/game/campaigns/{a['campaign_id']}")
         self.assertFalse(again.json()["deleted"])

@@ -96,7 +96,7 @@ def positive_timeout(value):
     try:
         seconds = float(value)
     except ValueError:
-        raise argparse.ArgumentTypeError("must be a positive finite number of seconds")
+        raise argparse.ArgumentTypeError("must be a positive finite number of seconds") from None
     if not math.isfinite(seconds) or seconds <= 0:
         raise argparse.ArgumentTypeError("must be a positive finite number of seconds")
     return seconds

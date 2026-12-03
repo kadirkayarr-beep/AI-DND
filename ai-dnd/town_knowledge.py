@@ -55,6 +55,12 @@ def log_failure() -> None:
     _LOG.exception("Town knowledge could not be read.")
 
 
+def log_thread_failure(session: Any) -> None:
+    """A thread writer of a model-read line broke: log it and let the turn go on without one."""
+    log_failure()
+    session._thread_turn = None
+
+
 def _percent(world: dict[str, Any], *parts: Any) -> int:
     seed = living_world._campaign_seed(world)
     digest = hashlib.sha256("\x00".join((seed, *map(str, parts))).encode("utf-8")).digest()

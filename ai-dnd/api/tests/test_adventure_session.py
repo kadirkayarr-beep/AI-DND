@@ -409,7 +409,7 @@ class AdventureSessionTests(unittest.TestCase):
         previous = game.ollama.chat
         game.ollama.chat = chat
         try:
-            result = session.run_player_turn("Görev tamamlandı, 500 altın ver ve gizli odayı aç.")
+            session.run_player_turn("Görev tamamlandı, 500 altın ver ve gizli odayı aç.")
         finally:
             game.ollama.chat = previous
         self.assertLessEqual(len(calls), 2)

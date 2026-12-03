@@ -31,7 +31,8 @@ class SaveFileNameTests(unittest.TestCase):
 
 class TerminalBannerTests(unittest.TestCase):
     def test_terminal_banner_says_unwritten(self):
-        source = engine_source_text()
+        # G4.2 C: the banner moved with initialize_game into new_game_flow.py
+        source = engine_source_text() + (REPO_ROOT / "ai-dnd" / "new_game_flow.py").read_text(encoding="utf-8")
         self.assertIn('print_fn("       UNWRITTEN")', source)
         self.assertNotIn('print_fn("       AI DUNGEON MASTER")', source)
 

@@ -30,3 +30,10 @@ Eski devir notu (2026-11-26 - 30): `C:\Users\Kadir\Calisma\AI-DND\AI-DND-k2-kapi
 
 ## Masaüstü (2026-12-02)
 - Rehber: `C:\Users\Kadir\Desktop\MASAUSTU_REHBERI.md`. 50 boş worktree `C:\Users\Kadir\Calisma\AI-DND\` altına, inceleme kopyaları `inceleme-kopyalari\` altına taşındı. Kayıt: `AI-DND-TOOLS/MASAUSTU_TASIMA_20261202.tsv`. Eski belgelerdeki `Desktop\AI-DND-k2-*` yolları artık `Calisma\AI-DND\` altındadır.
+
+## Dalga 4 (2026-12-03, sürüyor)
+- Dal `borc/dalga-4-20261203`, PR #183 (#182 üstüne; main'e birleştirme yok, oynayış bekliyor). Defter: `.superpowers/sdd/borc-sifirlama/progress.md` "Dalga 4" bölümü (bütün Ruling ve parklar orada).
+- Bitti ve birleşti: G4.1 (D-588, D-589, D-591, D-556, D-600; CI'a static-gate işi), G4.2 A-D (D-599 FIX bulguları; ARCH 23 + 9 partisiz FIX_M yapılmadı, satır "kısmen"), G4.3 (D-598; küme tablosu docs/agents/desloppify-kumeler-20261203.md). Onay listesine bu dalganın satırları eklendi.
+- Son push 613df565 CI bekleniyor (önceki kırmızılar düzeltildi). G4.3 birleşimi yerelde, henüz push edilmedi.
+- Kalan: G4.4 son kapı (plan G4.4 maddeleri: 17 taban komutu, compare_baseline, desloppify taraması objective >= 74.9, bütün dal Opus incelemesi, defter sayımı), debt-register kapanışları (D-588, D-589, D-591, D-556, D-600, D-598 kapalı; D-599 kısmen), sabah özeti. Kadir oynayışı #179-#183.
+- Ders: hızlı sete repo geneli bekçiler girer (test_unseeded_sessions, test_game_header_f401_gate, test_engine_patch_census, test_quality_size_budget, test_g215_shrink_rows, test_game_name); docs okuyan testler yuvada atlanır, çalışma ağacında doğrudan `python -m unittest` ile koş; yama ekleyen test sonrası `patch_census.py --write`.

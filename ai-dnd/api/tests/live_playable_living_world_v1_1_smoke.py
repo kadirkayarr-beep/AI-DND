@@ -721,7 +721,7 @@ def run_smoke() -> dict[str, Any]:
                     f"{base}/api/campaigns/{campaign_id}", timeout=30
                 )
                 _require(detail_after_response.status_code == 200, "Resume snapshot failed.")
-                detail_after = detail_after_response.json()
+                detail_after_response.json()
                 resume_audit = telemetry._latest_event(audit_path, "resume")
                 equal_public_state = resumed_state == detail_before.get("state")
                 equal_sanitized_state = (
@@ -824,7 +824,7 @@ def run_smoke() -> dict[str, Any]:
                     and _player_state(evidence_rows[-1]).get("location") == tavern_id,
                     "Entering the found venue did not change the actual location.",
                 )
-                look = play(
+                play(
                     client, "İçeriye ve çevreme bakıyorum.", EXPECTED_LABELS[18]
                 )
                 state = _player_state(evidence_rows[-1])
