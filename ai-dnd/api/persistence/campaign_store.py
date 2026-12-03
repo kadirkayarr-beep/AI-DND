@@ -747,6 +747,299 @@ class CampaignStore:
         except (sqlite3.Error, OSError, TypeError, ValueError):
             raise CampaignStorageError("Campaign could not be created safely.") from None
 
+    def _fill_save_defaults(
+        self,
+        campaign_id: str,
+        journal: dict[str, Any] | None,
+        narrative_memory: dict[str, Any] | None,
+        lore_authority: CampaignLoreState | dict[str, Any] | None,
+        principal: Principal | None,
+    ) -> tuple[Any, Any, Any]:
+        if journal is None or narrative_memory is None or lore_authority is None:
+            current = self.get_campaign(campaign_id, principal=principal)
+            if journal is None:
+                journal = current.payload.get("journal", empty_campaign_journal())
+            if narrative_memory is None:
+                narrative_memory = current.payload.get("narrative_memory")
+            if lore_authority is None:
+                lore_authority = current.payload.get("lore_authority")
+        return journal, narrative_memory, lore_authority
+
+    @staticmethod
+    def _serialize_save_entries(
+        turn_entry: dict[str, str] | None, combat_history_entry: dict[str, Any] | None,
+    ) -> tuple[dict[str, str] | None, str | None, dict[str, Any] | None]:
+        narration_source = None
+        if turn_entry is not None:
+            # Not part of the strict history entry: only a listed engine value is kept, anything else is no record.
+            narration_source = turn_entry.get("narration_source")
+            if not isinstance(narration_source, str) or narration_source not in _NARRATION_SOURCES:
+                narration_source = None
+            turn_entry = serialize_history_entry(
+                turn_entry.get("player_message"),
+                turn_entry.get("narration"),
+            )
+        if combat_history_entry is not None:
+            combat_history_entry = serialize_combat_history_entry(
+                combat_history_entry
+            )
+        return turn_entry, narration_source, combat_history_entry
+
+    @staticmethod
+    def _receipt_action_json(turn_action_receipt: dict[str, Any] | None) -> str | None:
+        if turn_action_receipt is None:
+            return None
+        action_id = turn_action_receipt.get("action_id")
+        request_hash = turn_action_receipt.get("request_hash")
+        response = turn_action_receipt.get("response")
+        if (
+            not isinstance(action_id, str)
+            or not _is_uuid4(action_id)
+            or not isinstance(request_hash, str)
+            or len(request_hash) != 64
+            or any(char not in "0123456789abcdef" for char in request_hash)
+            or not isinstance(response, dict)
+            or response.get("action_id") != action_id
+        ):
+            raise CampaignValidationError("Turn action receipt is invalid.")
+        try:
+            return json.dumps(
+                response,
+                ensure_ascii=False,
+                separators=(",", ":"),
+                allow_nan=False,
+            )
+        except (TypeError, ValueError):
+            raise CampaignValidationError(
+                "Turn action receipt is invalid."
+            ) from None
+
+    @staticmethod
+    def _assert_action_uncommitted(
+        connection: sqlite3.Connection, campaign_id: str, action_id: str,
+    ) -> None:
+        prior_action = connection.execute(
+            """
+            SELECT request_hash FROM campaign_turn_actions
+            WHERE campaign_id = ? AND action_id = ?
+            """,
+            (campaign_id, action_id),
+        ).fetchone()
+        # D-077: a file without the archive table (an older file put under the open store) archived nothing.
+        if prior_action is None and _has_archive(connection):
+            prior_action = connection.execute(
+                """
+                SELECT request_hash FROM campaign_turn_actions_archive
+                WHERE campaign_id = ? AND action_id = ?
+                """,
+                (campaign_id, action_id),
+            ).fetchone()
+        if prior_action is not None:
+            raise CampaignValidationError(
+                "Turn action has already been committed."
+            )
+
+    def _update_campaign_row(
+        self,
+        connection: sqlite3.Connection,
+        campaign_id: str,
+        issuer: str,
+        subject: str,
+        details: dict[str, Any],
+        payload_json: str,
+        now: str,
+    ) -> None:
+        connection.execute(
+            """
+            UPDATE campaigns SET
+                updated_at = ?, last_played_at = ?,
+                campaign_version = ?, save_version = ?, engine_hash = ?,
+                character_name = ?, character_race = ?, character_class = ?,
+                character_level = ?, location = ?, payload_json = ?,
+                revision = revision + 1
+            WHERE campaign_id = ? AND ownership_state = 'owned'
+                AND owner_issuer = ? AND owner_subject = ?
+            """,
+            (
+                now, now, CAMPAIGN_FORMAT_VERSION, details["save_version"],
+                self._engine_hash(), details["character_name"],
+                details["character_race"], details["character_class"],
+                details["character_level"], details["location"], payload_json,
+                campaign_id, issuer, subject,
+            ),
+        )
+        if connection.execute("SELECT changes()").fetchone()[0] != 1:
+            raise CampaignNotFoundError("Campaign not found.")
+
+    def _insert_history_turn(
+        self,
+        connection: sqlite3.Connection,
+        campaign_id: str,
+        turn_entry: dict[str, str],
+        narration_source: str | None,
+        now: str,
+    ) -> None:
+        next_sequence = int(
+            connection.execute(
+                """
+                SELECT COALESCE(MAX(sequence), 0) + 1
+                FROM campaign_history WHERE campaign_id = ?
+                """,
+                (campaign_id,),
+            ).fetchone()[0]
+        )
+        connection.execute(
+            """
+            INSERT INTO campaign_history (
+                campaign_id, sequence, player_message, narration, created_at
+            ) VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                campaign_id,
+                next_sequence,
+                turn_entry["player_message"],
+                turn_entry["narration"],
+                now,
+            ),
+        )
+        # The file under an open store may predate the table (an older file put in its place): made here,
+        # inside this save's transaction, only with migration approval (D-194); without it the turn is
+        # saved and its source is not, as for a row saved before the record existed.
+        if narration_source is not None and self._table_ready(
+            connection, "campaign_history_sources", _HISTORY_SOURCES_DDL,
+        ):
+            connection.execute(
+                """
+                INSERT INTO campaign_history_sources (
+                    campaign_id, sequence, narration_source
+                ) VALUES (?, ?, ?)
+                """,
+                (campaign_id, next_sequence, narration_source),
+            )
+
+    @staticmethod
+    def _insert_combat_history(
+        connection: sqlite3.Connection,
+        campaign_id: str,
+        combat_history_entry: dict[str, Any],
+        now: str,
+    ) -> None:
+        next_sequence = int(
+            connection.execute(
+                """
+                SELECT COALESCE(MAX(sequence), 0) + 1
+                FROM campaign_combat_history WHERE campaign_id = ?
+                """,
+                (campaign_id,),
+            ).fetchone()[0]
+        )
+        result_json = json.dumps(
+            combat_history_entry["result"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        connection.execute(
+            """
+            INSERT INTO campaign_combat_history (
+                campaign_id, sequence, event_id, turn_index,
+                result_json, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                campaign_id,
+                next_sequence,
+                combat_history_entry["event_id"],
+                combat_history_entry["turn_index"],
+                result_json,
+                now,
+            ),
+        )
+
+    @staticmethod
+    def _insert_turn_action_receipt(
+        connection: sqlite3.Connection,
+        campaign_id: str,
+        turn_action_receipt: dict[str, Any],
+        action_json: str,
+        base_revision: int,
+        combat_history_entry: dict[str, Any] | None,
+        now: str,
+    ) -> None:
+        # A durably refused action id can never gain a receipt, whichever worker got this far:
+        # the same transaction that would commit the receipt checks the refusal record.
+        refusals = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_refused_actions'"
+        ).fetchone()
+        if refusals is not None and connection.execute(
+            "SELECT 1 FROM campaign_refused_actions WHERE campaign_id = ? AND action_id = ?",
+            (campaign_id, turn_action_receipt["action_id"]),
+        ).fetchone() is not None:
+            raise CampaignStaleError("This action was already refused and can no longer be applied.")
+        # The receipt and the state it describes are validated as ONE bundle before either becomes durable.
+        committed_revision = int(connection.execute(
+            "SELECT revision FROM campaigns WHERE campaign_id = ?", (campaign_id,),
+        ).fetchone()[0])
+        receipt_response = turn_action_receipt["response"]
+        receipt = action_contract.build_receipt(
+            campaign_id, turn_action_receipt["action_id"], receipt_response,
+            base_revision, committed_revision, float(turn_action_receipt.get("elapsed_s", 0.0)),
+        )
+        # Combat events are the rows written above; quest events live in the same payload row.
+        quest_event_ids = action_contract.event_ids_of({"quest_outcomes": receipt_response.get("quest_outcomes")})
+        committed_event_ids = list(quest_event_ids)
+        if combat_history_entry is not None:
+            committed_event_ids.append(combat_history_entry["event_id"])
+        # Only a turn receipt carries the public state it describes; event and species receipts keep their own
+        # shape and still record their revision step and digest below.
+        if isinstance(receipt_response.get("state"), dict):
+            try:
+                action_contract.validate_commit_bundle({
+                    "public_state": turn_action_receipt.get("public_state", receipt_response.get("state")),
+                    "response": receipt_response,
+                    "committed_event_ids": committed_event_ids,
+                }, receipt)
+            except action_contract.CommitBundleError:
+                # Contradictory candidate: refused whole, nothing is dropped or re-rolled to make it fit.
+                raise CampaignStorageError("Campaign turn bundle is inconsistent and was not saved.") from None
+        connection.execute(
+            """
+            INSERT INTO campaign_turn_actions (
+                campaign_id, action_id, request_hash, response_json, created_at,
+                base_revision, committed_revision, result_digest
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                campaign_id,
+                turn_action_receipt["action_id"],
+                turn_action_receipt["request_hash"],
+                action_json,
+                now,
+                base_revision,
+                committed_revision,
+                receipt.result_digest,
+            ),
+        )
+
+    @staticmethod
+    def _trim_combat_history(connection: sqlite3.Connection, campaign_id: str) -> None:
+        connection.execute(
+            """
+            DELETE FROM campaign_combat_history
+            WHERE campaign_id = ? AND sequence NOT IN (
+                SELECT sequence FROM campaign_combat_history
+                WHERE campaign_id = ?
+                ORDER BY sequence DESC
+                LIMIT ?
+            )
+            """,
+            (
+                campaign_id,
+                campaign_id,
+                MAX_COMBAT_HISTORY_ENTRIES,
+            ),
+        )
+
     def save_campaign(
         self,
         campaign_id: str,
@@ -762,60 +1055,19 @@ class CampaignStore:
     ) -> dict[str, Any]:
         self._validate_campaign_id(campaign_id)
         issuer, subject = self._owner_pair(principal)
-        if journal is None or narrative_memory is None or lore_authority is None:
-            current = self.get_campaign(campaign_id, principal=principal)
-            if journal is None:
-                journal = current.payload.get("journal", empty_campaign_journal())
-            if narrative_memory is None:
-                narrative_memory = current.payload.get("narrative_memory")
-            if lore_authority is None:
-                lore_authority = current.payload.get("lore_authority")
+        journal, narrative_memory, lore_authority = self._fill_save_defaults(
+            campaign_id, journal, narrative_memory, lore_authority, principal,
+        )
         payload = serialize_campaign_payload(
             session,
             journal,
             narrative_memory,
             lore_authority,
         )
-        narration_source = None
-        if turn_entry is not None:
-            # Not part of the strict history entry: only a listed engine value is kept, anything else is no record.
-            narration_source = turn_entry.get("narration_source")
-            if not isinstance(narration_source, str) or narration_source not in _NARRATION_SOURCES:
-                narration_source = None
-            turn_entry = serialize_history_entry(
-                turn_entry.get("player_message"),
-                turn_entry.get("narration"),
-            )
-        if combat_history_entry is not None:
-            combat_history_entry = serialize_combat_history_entry(
-                combat_history_entry
-            )
-        action_json = None
-        if turn_action_receipt is not None:
-            action_id = turn_action_receipt.get("action_id")
-            request_hash = turn_action_receipt.get("request_hash")
-            response = turn_action_receipt.get("response")
-            if (
-                not isinstance(action_id, str)
-                or not _is_uuid4(action_id)
-                or not isinstance(request_hash, str)
-                or len(request_hash) != 64
-                or any(char not in "0123456789abcdef" for char in request_hash)
-                or not isinstance(response, dict)
-                or response.get("action_id") != action_id
-            ):
-                raise CampaignValidationError("Turn action receipt is invalid.")
-            try:
-                action_json = json.dumps(
-                    response,
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                )
-            except (TypeError, ValueError):
-                raise CampaignValidationError(
-                    "Turn action receipt is invalid."
-                ) from None
+        turn_entry, narration_source, combat_history_entry = self._serialize_save_entries(
+            turn_entry, combat_history_entry,
+        )
+        action_json = self._receipt_action_json(turn_action_receipt)
         payload_json = json.dumps(
             payload,
             ensure_ascii=False,
@@ -837,190 +1089,20 @@ class CampaignStore:
                     "SELECT revision FROM campaigns WHERE campaign_id = ?", (campaign_id,),
                 ).fetchone()[0])
                 if turn_action_receipt is not None:
-                    prior_action = connection.execute(
-                        """
-                        SELECT request_hash FROM campaign_turn_actions
-                        WHERE campaign_id = ? AND action_id = ?
-                        """,
-                        (campaign_id, turn_action_receipt["action_id"]),
-                    ).fetchone()
-                    # D-077: a file without the archive table (an older file put under the open store) archived nothing.
-                    if prior_action is None and _has_archive(connection):
-                        prior_action = connection.execute(
-                            """
-                            SELECT request_hash FROM campaign_turn_actions_archive
-                            WHERE campaign_id = ? AND action_id = ?
-                            """,
-                            (campaign_id, turn_action_receipt["action_id"]),
-                        ).fetchone()
-                    if prior_action is not None:
-                        raise CampaignValidationError(
-                            "Turn action has already been committed."
-                        )
-                connection.execute(
-                    """
-                    UPDATE campaigns SET
-                        updated_at = ?, last_played_at = ?,
-                        campaign_version = ?, save_version = ?, engine_hash = ?,
-                        character_name = ?, character_race = ?, character_class = ?,
-                        character_level = ?, location = ?, payload_json = ?,
-                        revision = revision + 1
-                    WHERE campaign_id = ? AND ownership_state = 'owned'
-                        AND owner_issuer = ? AND owner_subject = ?
-                    """,
-                    (
-                        now, now, CAMPAIGN_FORMAT_VERSION, details["save_version"],
-                        self._engine_hash(), details["character_name"],
-                        details["character_race"], details["character_class"],
-                        details["character_level"], details["location"], payload_json,
-                        campaign_id, issuer, subject,
-                    ),
-                )
-                if connection.execute("SELECT changes()").fetchone()[0] != 1:
-                    raise CampaignNotFoundError("Campaign not found.")
+                    self._assert_action_uncommitted(connection, campaign_id, turn_action_receipt["action_id"])
+                self._update_campaign_row(connection, campaign_id, issuer, subject, details, payload_json, now)
                 if turn_entry is not None:
-                    next_sequence = int(
-                        connection.execute(
-                            """
-                            SELECT COALESCE(MAX(sequence), 0) + 1
-                            FROM campaign_history WHERE campaign_id = ?
-                            """,
-                            (campaign_id,),
-                        ).fetchone()[0]
-                    )
-                    connection.execute(
-                        """
-                        INSERT INTO campaign_history (
-                            campaign_id, sequence, player_message, narration, created_at
-                        ) VALUES (?, ?, ?, ?, ?)
-                        """,
-                        (
-                            campaign_id,
-                            next_sequence,
-                            turn_entry["player_message"],
-                            turn_entry["narration"],
-                            now,
-                        ),
-                    )
-                    # The file under an open store may predate the table (an older file put in its place): made here,
-                    # inside this save's transaction, only with migration approval (D-194); without it the turn is
-                    # saved and its source is not, as for a row saved before the record existed.
-                    if narration_source is not None and self._table_ready(
-                        connection, "campaign_history_sources", _HISTORY_SOURCES_DDL,
-                    ):
-                        connection.execute(
-                            """
-                            INSERT INTO campaign_history_sources (
-                                campaign_id, sequence, narration_source
-                            ) VALUES (?, ?, ?)
-                            """,
-                            (campaign_id, next_sequence, narration_source),
-                        )
+                    self._insert_history_turn(connection, campaign_id, turn_entry, narration_source, now)
                 if combat_history_entry is not None:
-                    next_sequence = int(
-                        connection.execute(
-                            """
-                            SELECT COALESCE(MAX(sequence), 0) + 1
-                            FROM campaign_combat_history WHERE campaign_id = ?
-                            """,
-                            (campaign_id,),
-                        ).fetchone()[0]
-                    )
-                    result_json = json.dumps(
-                        combat_history_entry["result"],
-                        ensure_ascii=False,
-                        separators=(",", ":"),
-                        allow_nan=False,
-                    )
-                    connection.execute(
-                        """
-                        INSERT INTO campaign_combat_history (
-                            campaign_id, sequence, event_id, turn_index,
-                            result_json, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            campaign_id,
-                            next_sequence,
-                            combat_history_entry["event_id"],
-                            combat_history_entry["turn_index"],
-                            result_json,
-                            now,
-                        ),
-                    )
+                    self._insert_combat_history(connection, campaign_id, combat_history_entry, now)
                 if emergence_attempt is not None:
                     self._finish_attempt(connection, campaign_id, emergence_attempt, now)
                 if turn_action_receipt is not None and action_json is not None:
-                    # A durably refused action id can never gain a receipt, whichever worker got this far:
-                    # the same transaction that would commit the receipt checks the refusal record.
-                    refusals = connection.execute(
-                        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_refused_actions'"
-                    ).fetchone()
-                    if refusals is not None and connection.execute(
-                        "SELECT 1 FROM campaign_refused_actions WHERE campaign_id = ? AND action_id = ?",
-                        (campaign_id, turn_action_receipt["action_id"]),
-                    ).fetchone() is not None:
-                        raise CampaignStaleError("This action was already refused and can no longer be applied.")
-                    # The receipt and the state it describes are validated as ONE bundle before either becomes durable.
-                    committed_revision = int(connection.execute(
-                        "SELECT revision FROM campaigns WHERE campaign_id = ?", (campaign_id,),
-                    ).fetchone()[0])
-                    receipt_response = turn_action_receipt["response"]
-                    receipt = action_contract.build_receipt(
-                        campaign_id, turn_action_receipt["action_id"], receipt_response,
-                        base_revision, committed_revision, float(turn_action_receipt.get("elapsed_s", 0.0)),
+                    self._insert_turn_action_receipt(
+                        connection, campaign_id, turn_action_receipt, action_json,
+                        base_revision, combat_history_entry, now,
                     )
-                    # Combat events are the rows written above; quest events live in the same payload row.
-                    quest_event_ids = action_contract.event_ids_of({"quest_outcomes": receipt_response.get("quest_outcomes")})
-                    committed_event_ids = list(quest_event_ids)
-                    if combat_history_entry is not None:
-                        committed_event_ids.append(combat_history_entry["event_id"])
-                    # Only a turn receipt carries the public state it describes; event and species receipts keep their own
-                    # shape and still record their revision step and digest below.
-                    if isinstance(receipt_response.get("state"), dict):
-                        try:
-                            action_contract.validate_commit_bundle({
-                                "public_state": turn_action_receipt.get("public_state", receipt_response.get("state")),
-                                "response": receipt_response,
-                                "committed_event_ids": committed_event_ids,
-                            }, receipt)
-                        except action_contract.CommitBundleError:
-                            # Contradictory candidate: refused whole, nothing is dropped or re-rolled to make it fit.
-                            raise CampaignStorageError("Campaign turn bundle is inconsistent and was not saved.") from None
-                    connection.execute(
-                        """
-                        INSERT INTO campaign_turn_actions (
-                            campaign_id, action_id, request_hash, response_json, created_at,
-                            base_revision, committed_revision, result_digest
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            campaign_id,
-                            turn_action_receipt["action_id"],
-                            turn_action_receipt["request_hash"],
-                            action_json,
-                            now,
-                            base_revision,
-                            committed_revision,
-                            receipt.result_digest,
-                        ),
-                    )
-                connection.execute(
-                    """
-                    DELETE FROM campaign_combat_history
-                    WHERE campaign_id = ? AND sequence NOT IN (
-                        SELECT sequence FROM campaign_combat_history
-                        WHERE campaign_id = ?
-                        ORDER BY sequence DESC
-                        LIMIT ?
-                    )
-                    """,
-                    (
-                        campaign_id,
-                        campaign_id,
-                        MAX_COMBAT_HISTORY_ENTRIES,
-                    ),
-                )
+                self._trim_combat_history(connection, campaign_id)
                 row = connection.execute(
                     "SELECT * FROM campaigns WHERE campaign_id = ?",
                     (campaign_id,),

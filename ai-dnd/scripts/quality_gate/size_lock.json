@@ -23,8 +23,6 @@
   "api/campaign_journal.py::update_campaign_journal": 254,
   "api/campaign_journal.py::validate_campaign_journal": 241,
   "api/main.py::create_app": 450,
-  "api/narrative_memory.py::build_narrative_context": 166,
-  "api/narrative_memory.py::update_narrative_memory": 241,
   "api/serializers.py::serialize_session_state": 235,
   "api/serializers.py::serialize_skill_check_result": 172,
   "api/tests/live_campaign_restart_smoke.py::run_smoke": 325,

@@ -233,7 +233,7 @@ from game_parts.dialogue import _npc_answers_to, _offer_talk_with, _job_fallback
 from game_parts.living_world_turn import ensure_campaign_clock, _living_world_prompt_context, _observe_anchored_structure, resolve_scene_seating  # noqa: F401 - re-export: read as game.<name> by game_parts, tests or patches
 
 
-from game_parts.living_world_turn import advance_campaign_time, plan_living_world_turn  # noqa: F401 - re-export: read as game.<name> by game_parts, tests or patches
+from game_parts.living_world_turn import advance_campaign_time, plan_living_world_turn, _lw_no_plan, _lw_procedural_ids, _lw_classify_action, _lw_local_tavern_direct, _lw_enter_direct, _lw_exit_direct, _lw_plan_result  # noqa: F401 - re-export: read as game.<name> by game_parts, tests or patches
 
 
 from game_parts.schemas import INTENT_TYPES, SKILL_INTENT_TO_SKILL, INTENT_SCHEMA, SCENE_DETAIL_KIND_ALLOWLIST, NPC_SCHEMA, LOCATION_SCHEMA, WORLD_UPDATE_SCHEMA, DM_RESPONSE_SCHEMA, NARRATOR_VOICE, system_prompt  # noqa: F401 - re-export: engine surface kept whole (D-343); no reader found for NPC_SCHEMA, LOCATION_SCHEMA (D-490)

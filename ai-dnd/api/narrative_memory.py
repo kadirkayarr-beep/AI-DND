@@ -359,41 +359,10 @@ def retain_entity_interactions(entries: list[dict[str, Any]], limit: int) -> lis
     )
 
 
-def update_narrative_memory(
-    memory: dict[str, Any] | None,
-    *,
-    player_message: str,
-    narration: str,
-    action_result: dict[str, Any] | None,
-    world_state_before: dict[str, Any],
-    world_state_after: dict[str, Any],
-    world_metadata: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """Apply one committed turn to a fresh bounded memory value."""
-    base = empty_narrative_memory() if memory is None else copy.deepcopy(memory)
-    validate_narrative_memory(base)
-    base["repetition_fingerprint"] = copy.deepcopy(
-        empty_narrative_memory()["repetition_fingerprint"]
-    )
-    base["recent_turns"] = [
-        {
-            **turn,
-            "narration": "[presentation omitted from continuity]",
-        }
-        for turn in base["recent_turns"]
-    ]
-    if not _text(player_message, 4000) or not _text(narration, 4000):
-        raise ValueError("Narrative turn text is invalid.")
-    if not isinstance(world_state_before, dict) or not isinstance(world_state_after, dict):
-        raise ValueError("Canonical world state is invalid.")
-    action = action_result if isinstance(action_result, dict) else {}
-    clarification = action.get("status") in {
-        "clarification",
-        "ambiguous",
-        "needs_clarification",
-    }
-    turn = _turn_index(world_state_after)
-    npc_id = action.get("npc_id") or action.get("target_id")
+def _record_turn(
+    base: dict[str, Any], player_message: str, turn: int, npc_id: Any, clarification: bool,
+) -> None:
+    """Append the presentation-free turn record and drop temporary location texture."""
     turn_record = {
         "player": player_message.strip()[:MAX_TEXT],
         "narration": "[presentation omitted from continuity]",
@@ -411,73 +380,86 @@ def update_narrative_memory(
             if item.get("authority") != "temporary_narrative_texture"
         ][-MAX_LOCATION_FACTS:]
 
-    npcs = _canonical_npcs(world_state_after)
+
+def _record_npc(
+    base: dict[str, Any], npcs: dict[str, dict[str, Any]], npc_id: str, player_message: str, turn: int,
+) -> None:
+    """Remember the addressed canonical NPC and, unless the line is a greeting, what the player said to it."""
+    npc = npcs[npc_id]
+    base["entity_memory"]["npcs"][npc_id] = {
+        "id": npc_id,
+        "name": _player_visible_npc_name(npc),
+        "role": _player_visible_npc_role(npc),
+        "location_id": str(npc.get("location", ""))[:MAX_TOPIC],
+        "authority": "canonical_reference",
+    }
+    if not _GENERIC_RE.match(player_message.strip()):
+        entry = {
+            "text": player_message.strip()[:MAX_TEXT],
+            "topic": player_message.strip()[:MAX_TOPIC],
+            "turn_index": turn,
+            "importance": "high" if _PROMISE_RE.search(player_message) else "medium",
+            "authority": "narrative_continuity",
+            "source": "player_utterance",
+        }
+        entries = base["npc_interactions"].setdefault(npc_id, [])
+        if not any(item["text"] == entry["text"] for item in entries):
+            entries.append(entry)
+        base["npc_interactions"][npc_id] = retain_entity_interactions(entries, MAX_INTERACTIONS_PER_ENTITY)
+
+
+def _record_location(
+    base: dict[str, Any], location_id: str, world_state_after: dict[str, Any],
+    world_metadata: dict[str, Any] | None, turn: int,
+) -> None:
+    """Remember the canonical current location, its continuity fact and the summary pointer."""
+    locations = world_state_after.get("locations", {})
+    location = locations.get(location_id, {}) if isinstance(locations, dict) else {}
+    name = location.get("name") if isinstance(location, dict) else None
+    if not isinstance(name, str) or not name.strip():
+        name = str(world_metadata.get("location_name", location_id) if isinstance(world_metadata, dict) else location_id)
+    base["entity_memory"]["locations"][location_id] = {
+        "id": location_id,
+        "name": name[:MAX_TOPIC],
+        "authority": "canonical_reference",
+    }
+    continuity = base["location_continuity"].setdefault(location_id, [])
+    canonical_text = f"Canonical location: {name}"[:MAX_TEXT]
+    if not any(item["text"] == canonical_text for item in continuity):
+        continuity.append({
+            "text": canonical_text,
+            "turn_index": turn,
+            "importance": "medium",
+            "authority": "narrative_continuity",
+            "source": "canonical_location",
+        })
+    base["location_continuity"][location_id] = continuity[-MAX_LOCATION_FACTS:]
+    base["story_summary"]["current_location"] = {
+        "location_id": location_id,
+        "authority": "canonical_reference",
+    }
+    base["location_continuity"][location_id] = continuity[:MAX_LOCATION_FACTS]
+
+
+def _record_promise_history(
+    base: dict[str, Any], player_message: str, turn: int, npc_id: Any, npcs: dict[str, dict[str, Any]],
+    clarification: bool,
+) -> None:
+    history = base["story_summary"]["player_history"]
+    reference = {}
     if not clarification and isinstance(npc_id, str) and npc_id in npcs:
-        npc = npcs[npc_id]
-        base["entity_memory"]["npcs"][npc_id] = {
-            "id": npc_id,
-            "name": _player_visible_npc_name(npc),
-            "role": _player_visible_npc_role(npc),
-            "location_id": str(npc.get("location", ""))[:MAX_TOPIC],
-            "authority": "canonical_reference",
-        }
-        if not _GENERIC_RE.match(player_message.strip()):
-            entry = {
-                "text": player_message.strip()[:MAX_TEXT],
-                "topic": player_message.strip()[:MAX_TOPIC],
-                "turn_index": turn,
-                "importance": "high" if _PROMISE_RE.search(player_message) else "medium",
-                "authority": "narrative_continuity",
-                "source": "player_utterance",
-            }
-            entries = base["npc_interactions"].setdefault(npc_id, [])
-            if not any(item["text"] == entry["text"] for item in entries):
-                entries.append(entry)
-            base["npc_interactions"][npc_id] = retain_entity_interactions(entries, MAX_INTERACTIONS_PER_ENTITY)
+        reference["npc_id"] = npc_id
+    history.append(_summary_record(
+        player_message,
+        source="player_utterance",
+        authority="narrative_continuity",
+        turn_index=turn,
+        **reference,
+    ))
+    base["story_summary"]["player_history"] = history[-MAX_THREADS:]
 
-    location_id = world_state_after.get("location")
-    if isinstance(location_id, str) and location_id and location_id != "Henüz belirlenmedi":
-        locations = world_state_after.get("locations", {})
-        location = locations.get(location_id, {}) if isinstance(locations, dict) else {}
-        name = location.get("name") if isinstance(location, dict) else None
-        if not isinstance(name, str) or not name.strip():
-            name = str(world_metadata.get("location_name", location_id) if isinstance(world_metadata, dict) else location_id)
-        base["entity_memory"]["locations"][location_id] = {
-            "id": location_id,
-            "name": name[:MAX_TOPIC],
-            "authority": "canonical_reference",
-        }
-        continuity = base["location_continuity"].setdefault(location_id, [])
-        canonical_text = f"Canonical location: {name}"[:MAX_TEXT]
-        if not any(item["text"] == canonical_text for item in continuity):
-            continuity.append({
-                "text": canonical_text,
-                "turn_index": turn,
-                "importance": "medium",
-                "authority": "narrative_continuity",
-                "source": "canonical_location",
-            })
-        base["location_continuity"][location_id] = continuity[-MAX_LOCATION_FACTS:]
-        base["story_summary"]["current_location"] = {
-            "location_id": location_id,
-            "authority": "canonical_reference",
-        }
-        base["location_continuity"][location_id] = continuity[:MAX_LOCATION_FACTS]
 
-    if _PROMISE_RE.search(player_message):
-        history = base["story_summary"]["player_history"]
-        reference = {}
-        if not clarification and isinstance(npc_id, str) and npc_id in npcs:
-            reference["npc_id"] = npc_id
-        history.append(_summary_record(
-            player_message,
-            source="player_utterance",
-            authority="narrative_continuity",
-            turn_index=turn,
-            **reference,
-        ))
-        base["story_summary"]["player_history"] = history[-MAX_THREADS:]
-
+def _copy_canonical_quests(base: dict[str, Any], action: dict[str, Any]) -> None:
     # Quests are copied only from an explicitly canonical source.
     quests = action.get("canonical_quests")
     if isinstance(quests, list):
@@ -487,6 +469,10 @@ def update_narrative_memory(
                 record["authority"] = "canonical"
                 base["quest_memory"][quest["quest_id"]] = record
 
+
+def _record_event_references(
+    base: dict[str, Any], action: dict[str, Any], npcs: dict[str, dict[str, Any]], turn: int,
+) -> None:
     # Structured references are accepted only from the action result.  The
     # narrator's prose is deliberately not a source for campaign facts.
     event_references = action.get("event_references")
@@ -527,6 +513,8 @@ def update_narrative_memory(
                 events.append(record)
             base["story_summary"]["recent_events"] = events[-MAX_THREADS:]
 
+
+def _record_canonical_discoveries(base: dict[str, Any], action: dict[str, Any], turn: int) -> None:
     canonical_events = action.get("canonical_events")
     if isinstance(canonical_events, list):
         for event in canonical_events:
@@ -546,6 +534,12 @@ def update_narrative_memory(
                 ))
                 base["story_summary"]["major_discoveries"] = discoveries[-MAX_THREADS:]
 
+
+def _update_threads(
+    base: dict[str, Any], player_message: str, action: dict[str, Any], turn: int, npc_id: Any,
+    clarification: bool,
+) -> None:
+    """Open or touch the thread a promise or follow-up names, close resolved ones, and rebuild the open-thread arc."""
     if _PROMISE_RE.search(player_message) or _FOLLOW_UP_RE.search(player_message):
         subject = re.sub(r"\s+", " ", player_message.casefold()).strip()[:MAX_TOPIC]
         thread_entity_id = "" if clarification else str(npc_id or "")
@@ -598,26 +592,67 @@ def update_narrative_memory(
         if item["status"] == "open"
     ][-MAX_THREADS:]
 
+
+def update_narrative_memory(
+    memory: dict[str, Any] | None,
+    *,
+    player_message: str,
+    narration: str,
+    action_result: dict[str, Any] | None,
+    world_state_before: dict[str, Any],
+    world_state_after: dict[str, Any],
+    world_metadata: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Apply one committed turn to a fresh bounded memory value."""
+    base = empty_narrative_memory() if memory is None else copy.deepcopy(memory)
+    validate_narrative_memory(base)
+    base["repetition_fingerprint"] = copy.deepcopy(
+        empty_narrative_memory()["repetition_fingerprint"]
+    )
+    base["recent_turns"] = [
+        {
+            **turn,
+            "narration": "[presentation omitted from continuity]",
+        }
+        for turn in base["recent_turns"]
+    ]
+    if not _text(player_message, 4000) or not _text(narration, 4000):
+        raise ValueError("Narrative turn text is invalid.")
+    if not isinstance(world_state_before, dict) or not isinstance(world_state_after, dict):
+        raise ValueError("Canonical world state is invalid.")
+    action = action_result if isinstance(action_result, dict) else {}
+    clarification = action.get("status") in {
+        "clarification",
+        "ambiguous",
+        "needs_clarification",
+    }
+    turn = _turn_index(world_state_after)
+    npc_id = action.get("npc_id") or action.get("target_id")
+    _record_turn(base, player_message, turn, npc_id, clarification)
+
+    npcs = _canonical_npcs(world_state_after)
+    if not clarification and isinstance(npc_id, str) and npc_id in npcs:
+        _record_npc(base, npcs, npc_id, player_message, turn)
+
+    location_id = world_state_after.get("location")
+    if isinstance(location_id, str) and location_id and location_id != "Henüz belirlenmedi":
+        _record_location(base, location_id, world_state_after, world_metadata, turn)
+
+    if _PROMISE_RE.search(player_message):
+        _record_promise_history(base, player_message, turn, npc_id, npcs, clarification)
+    _copy_canonical_quests(base, action)
+    _record_event_references(base, action, npcs, turn)
+    _record_canonical_discoveries(base, action, turn)
+    _update_threads(base, player_message, action, turn, npc_id, clarification)
+
     validate_narrative_memory(base)
     return base
 
 
-def build_narrative_context(
-    memory: dict[str, Any],
-    canonical_context: dict[str, Any],
-    player_message: str,
-    action_result: dict[str, Any] | None = None,
-    ledger: dict[str, Any] | None = None,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Build a bounded, ID-grounded context packet for a narrator.
-
-    This is intentionally deterministic.  Names are only a convenience for
-    selecting a unique entity; IDs are the sole identity used in the packet.
-    """
-    validate_narrative_memory(memory)
-    if not isinstance(canonical_context, dict) or not isinstance(player_message, str):
-        raise ValueError("Narrative context inputs are invalid.")
-    action = action_result if isinstance(action_result, dict) else {}
+def _select_context_entities(
+    memory: dict[str, Any], canonical_context: dict[str, Any], player_message: str, action: dict[str, Any],
+) -> tuple[set[str], list[dict[str, Any]]]:
+    """Entity ids a message selects (explicit id, unique name, action target, current location) and ambiguous names."""
     text = player_message.casefold()
     entities = memory["entity_memory"]
     npc_records = entities["npcs"]
@@ -648,6 +683,45 @@ def build_narrative_context(
     current_location = canonical_context.get("location_id") or canonical_context.get("location", {}).get("id")
     if isinstance(current_location, str) and current_location in location_records:
         explicit_ids.add(current_location)
+    return explicit_ids, ambiguities
+
+
+def _filter_recent_turns(
+    memory: dict[str, Any], canonical_context: dict[str, Any], action: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Recent turns of the NPC the scene targets, without other NPCs' turns or lines said to them."""
+    target_npc_id = None
+    if isinstance(canonical_context.get("current_npc_target"), dict):
+        target_npc_id = canonical_context["current_npc_target"].get("id")
+    if not target_npc_id and isinstance(action, dict):
+        target_npc_id = action.get("npc_id") or action.get("target_id")
+
+    filtered_recent_turns = []
+    if target_npc_id:
+        other_npc_utterances = set()
+        for other_id, interactions in memory.get("npc_interactions", {}).items():
+            if other_id != target_npc_id and isinstance(interactions, list):
+                for item in interactions:
+                    if isinstance(item, dict) and item.get("text"):
+                        other_npc_utterances.add(item["text"].strip())
+        for turn_item in memory["recent_turns"][-MAX_RECENT_TURNS:]:
+            if turn_item.get("npc_id") and turn_item.get("npc_id") != target_npc_id:
+                continue
+            if turn_item.get("player") and turn_item["player"].strip() in other_npc_utterances:
+                continue
+            filtered_recent_turns.append(turn_item)
+    else:
+        filtered_recent_turns = memory["recent_turns"][-MAX_RECENT_TURNS:]
+    return filtered_recent_turns
+
+
+def _context_packet(
+    memory: dict[str, Any], canonical_context: dict[str, Any], player_message: str, action: dict[str, Any],
+    explicit_ids: set[str], ledger: dict[str, Any] | None,
+) -> dict[str, Any]:
+    entities = memory["entity_memory"]
+    npc_records = entities["npcs"]
+    location_records = entities["locations"]
     selected_npcs = sorted(entity_id for entity_id in explicit_ids if entity_id in npc_records)
     selected_locations = sorted(entity_id for entity_id in explicit_ids if entity_id in location_records)
     referenced_threads = [
@@ -681,28 +755,7 @@ def build_narrative_context(
         for entity_id in selected_locations
         if entity_id in memory["location_continuity"]
     }
-    target_npc_id = None
-    if isinstance(canonical_context.get("current_npc_target"), dict):
-        target_npc_id = canonical_context["current_npc_target"].get("id")
-    if not target_npc_id and isinstance(action, dict):
-        target_npc_id = action.get("npc_id") or action.get("target_id")
-
-    filtered_recent_turns = []
-    if target_npc_id:
-        other_npc_utterances = set()
-        for other_id, interactions in memory.get("npc_interactions", {}).items():
-            if other_id != target_npc_id and isinstance(interactions, list):
-                for item in interactions:
-                    if isinstance(item, dict) and item.get("text"):
-                        other_npc_utterances.add(item["text"].strip())
-        for turn_item in memory["recent_turns"][-MAX_RECENT_TURNS:]:
-            if turn_item.get("npc_id") and turn_item.get("npc_id") != target_npc_id:
-                continue
-            if turn_item.get("player") and turn_item["player"].strip() in other_npc_utterances:
-                continue
-            filtered_recent_turns.append(turn_item)
-    else:
-        filtered_recent_turns = memory["recent_turns"][-MAX_RECENT_TURNS:]
+    filtered_recent_turns = _filter_recent_turns(memory, canonical_context, action)
 
     packet: dict[str, Any] = {
         "authority_boundary": {
@@ -738,6 +791,27 @@ def build_narrative_context(
     }
     if ledger:
         packet["relevant_continuity"]["ledger"] = copy.deepcopy(ledger)
+    return packet
+
+
+def build_narrative_context(
+    memory: dict[str, Any],
+    canonical_context: dict[str, Any],
+    player_message: str,
+    action_result: dict[str, Any] | None = None,
+    ledger: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build a bounded, ID-grounded context packet for a narrator.
+
+    This is intentionally deterministic.  Names are only a convenience for
+    selecting a unique entity; IDs are the sole identity used in the packet.
+    """
+    validate_narrative_memory(memory)
+    if not isinstance(canonical_context, dict) or not isinstance(player_message, str):
+        raise ValueError("Narrative context inputs are invalid.")
+    action = action_result if isinstance(action_result, dict) else {}
+    explicit_ids, ambiguities = _select_context_entities(memory, canonical_context, player_message, action)
+    packet = _context_packet(memory, canonical_context, player_message, action, explicit_ids, ledger)
     packet, final_size = _fit_context_packet(packet)
     estimated_tokens = (final_size + 1) // 2
     reserved_prompt_tokens = 8192

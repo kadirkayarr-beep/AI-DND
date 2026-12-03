@@ -2353,11 +2353,35 @@
   "session_bound": true,
   "signature": "(*, action, combat, current, interaction_mode, merchant_search, scene_attention, scene_intent, targetless_entry_reference, turn_index, world_state)"
  },
+ "_lw_classify_action": {
+  "kind": "function",
+  "module": "game_parts.living_world_turn",
+  "session_bound": true,
+  "signature": "(player_input, interaction_mode, scene_exploration_question, anchored_structure, affirmative_anchored_inspection, world_state)"
+ },
+ "_lw_enter_direct": {
+  "kind": "function",
+  "module": "game_parts.living_world_turn",
+  "session_bound": true,
+  "signature": "(current, direct, entry_text, player_input, target_id, targetless_entry_reference, world_state)"
+ },
+ "_lw_exit_direct": {
+  "kind": "function",
+  "module": "game_parts.living_world_turn",
+  "session_bound": true,
+  "signature": "(current, direct, turn_index, world_state)"
+ },
  "_lw_explicit_npc_ref": {
   "kind": "function",
   "module": "game_parts.living_world_steps",
   "session_bound": true,
   "signature": "(*, current, player_input)"
+ },
+ "_lw_local_tavern_direct": {
+  "kind": "function",
+  "module": "game_parts.living_world_turn",
+  "session_bound": true,
+  "signature": "(current, world_state, direct)"
  },
  "_lw_merchant_direct": {
   "kind": "function",
@@ -2365,11 +2389,29 @@
   "session_bound": true,
   "signature": "(*, combat, current, direct, merchant_search, turn_index, world_state)"
  },
+ "_lw_no_plan": {
+  "kind": "function",
+  "module": "game_parts.living_world_turn",
+  "session_bound": true,
+  "signature": "()"
+ },
+ "_lw_plan_result": {
+  "kind": "function",
+  "module": "game_parts.living_world_turn",
+  "session_bound": true,
+  "signature": "(action, before, deferred_referent_id, direct, procedural_before, resolved_npc, world_state)"
+ },
  "_lw_presence_look": {
   "kind": "function",
   "module": "game_parts.living_world_steps",
   "session_bound": true,
   "signature": "(*, action, action_input, combat, current, direct, player_input, resolved_npc, target_id, turn_index, world_state)"
+ },
+ "_lw_procedural_ids": {
+  "kind": "function",
+  "module": "game_parts.living_world_turn",
+  "session_bound": true,
+  "signature": "(world_state)"
  },
  "_lw_scene_answer": {
   "kind": "function",
