@@ -439,7 +439,7 @@ class PointingGoesSomewhere(ThroughTheRealTurn):
         self.assertEqual(world["location"], other["id"], text)
 
     async def test_a_name_already_heard_is_the_name_shown_on_arrival(self):
-        world = await self.heard()
+        await self.heard()
         await self.say("İş bilen var mı?", f"{self.thread['owner_name']} ile konuş, {self.place['name']} tarafında.")
         text = await self.go("Oraya gidiyorum.")
         self.assertIn(self.thread["owner_name"], text)

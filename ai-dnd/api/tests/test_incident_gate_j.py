@@ -43,7 +43,7 @@ class IsolationAndCapTests(unittest.TestCase):
         blob = json.dumps(generator.messages(packet), ensure_ascii=False)
         self.assertLess(len(blob.encode("utf-8")), 24_000)
         self.assertIn("PLAYER_TEXT_UNTRUSTED", blob)
-        record = world.setdefault("incidents", {})
+        world.setdefault("incidents", {})
         from api.tests.test_incident_models import _incident
         future = _incident(incident_schema_version=99)
         import incidents

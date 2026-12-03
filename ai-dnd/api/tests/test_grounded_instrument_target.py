@@ -41,7 +41,7 @@ class InstrumentHttpTests(unittest.IsolatedAsyncioTestCase):
  async def test_negated_attempt_does_not_roll_or_open(self):
   self.world['inventory'].append({'item_id':'item_test_tools','name':"Thieves' Tools"});before=self.protected()
   with patch.object(self.app.state.ollama_adapter,'_client',ControlledVenueOllamaClient(intent='narrative')):
-   out=await self.turn('Orryn Hanı Kapısının kilidini maymuncukla açmayı denemiyorum',interaction_mode='do')
+   await self.turn('Orryn Hanı Kapısının kilidini maymuncukla açmayı denemiyorum',interaction_mode='do')
   self.assertEqual(before,self.protected());self.assertFalse(next(d for d in self.world['doors']if d['id']==self.door_id)['open'])
 if __name__ == '__main__':
  unittest.main()

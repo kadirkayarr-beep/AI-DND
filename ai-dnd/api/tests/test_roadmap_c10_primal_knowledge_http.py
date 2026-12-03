@@ -198,7 +198,7 @@ class PrimalKnowledgeHttpTests(unittest.IsolatedAsyncioTestCase):
         body=response.json();self.assertFalse(body['state']['character']['rage']['active'])
         self.assertFalse(body['state']['character']['primal_knowledge_check']['available'])
         self.assertEqual(body['skill_check_result']['check_feature'],'primal_knowledge')
-        r=await self.reopen(a);expected=body;expected['session_id']=a['session_id']
+        await self.reopen(a);expected=body;expected['session_id']=a['session_id']
         with patch('game.perform_skill_check',side_effect=AssertionError('expired receipt rerolled')):
             self.assertEqual((await self.post(a,command)).json(),expected)
         history=await self.http.get(f"/api/game/campaigns/{a['campaign_id']}")

@@ -434,7 +434,7 @@ def _seed_reckless_attack(manager, store, run_root):
     axes = [item for item in session.world_state["inventory"] if item.get("weapon_id") == "greataxe"]
     if len(axes) != 1 or session.world_state.get("equipment", {}).get("main_hand") != axes[0]["item_id"]:
         raise ValueError("Natural starting Greataxe is not equipped by a canonical owner; fixture must not substitute or override it")
-    entered = bounded_encounter.resolve_command(session, bounded_encounter.ENTER)
+    bounded_encounter.resolve_command(session, bounded_encounter.ENTER)
     started = bounded_encounter.resolve_command(session, bounded_encounter.START)
     target_id = bounded_encounter.binding(session)["npc_id"]
     # A player-first initiative begins at authored60ft. Passing one real turn

@@ -20,7 +20,7 @@ try:
     models_response = ollama.list()
     model_names = [m.model for m in models_response.models]
     assert any('qwen3:8b' in name for name in model_names), "qwen3:8b not found"
-    print(f"✅ Ollama connected, qwen3:8b available")
+    print("✅ Ollama connected, qwen3:8b available")
 except Exception as e:
     print(f"❌ Ollama check failed: {e}")
     sys.exit(1)

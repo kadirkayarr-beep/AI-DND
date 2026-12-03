@@ -450,7 +450,7 @@ class IdentitySuggestionIsolationTests(unittest.TestCase):
             max_stored=4,
             retention_seconds=5,
         )
-        first = service.submit(request(request_id="held", draft_id="draft-a", current_text="bir"))
+        service.submit(request(request_id="held", draft_id="draft-a", current_text="bir"))
         self.assertTrue(provider.started.wait(2))
         queued = service.submit(request(request_id="queued", draft_id="draft-b", input_revision=2))
         self.assertIn(queued.status, {"queued", "running"})

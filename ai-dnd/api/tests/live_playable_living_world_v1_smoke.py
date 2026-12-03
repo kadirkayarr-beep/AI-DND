@@ -2032,7 +2032,6 @@ def run_smoke() -> dict[str, Any]:
                      0 <= row["model_calls"] <= MAX_MODEL_CALLS_PER_TURN,
                      f"{label}: model identity/call limit failed.")
             fallback_candidate = early_fallback
-            safety_tier = early_tier
             if fallback_candidate:
                 _require(isinstance(early_safety.get("reason_code"), str),
                          f"{label}: safety repair/fallback reason unavailable.")
@@ -2199,7 +2198,7 @@ def run_smoke() -> dict[str, Any]:
                          and promoted.get("promoted_npc_id"),
                          "Background referent did not reach promoted lifecycle.")
                 promoted_npc_id = promoted["promoted_npc_id"]
-                follow = play(client, session_id, "Onunla kısa bir selamlaşıyorum.",
+                play(client, session_id, "Onunla kısa bir selamlaşıyorum.",
                               "follow up promoted referent", promoted_npc_id)
                 follow_state = evidence_rows[-1]["state_diff"]["after"]
                 follow_scene = follow_state["scene"]

@@ -33,7 +33,7 @@ class RoutineTests(unittest.TestCase):
    for _ in range(5):campaign_time.public_time(w)
   self.assertEqual(w,before);import json;restored=json.loads(json.dumps(w));self.assertEqual(campaign_time.public_time(restored),campaign_time.public_time(w))
  def test_repeated_processing_does_not_clone_or_repeat_notice(self):
-  w=self.register();w['location']='work';a=campaign_time.advance(w,9*3600,'wait','e1');b=campaign_time.advance(w,0,'wait','e2');self.assertEqual(len(w['npcs']),1);self.assertFalse(b['player_known_events'])
+  w=self.register();w['location']='work';campaign_time.advance(w,9*3600,'wait','e1');b=campaign_time.advance(w,0,'wait','e2');self.assertEqual(len(w['npcs']),1);self.assertFalse(b['player_known_events'])
  def test_away_resident_is_not_replaced_on_furnishing(self):
   w,s=self.setup_world();w['locations']['work'].update(place_kind='archive');w['npcs'][0]['location']='rest'
   def forbidden(_):self.fail('Duplicate resident created')

@@ -80,7 +80,7 @@ def main() -> int:
     process, log_handle = smoke._start_api(port, database, audit_path, log_path)
     before: dict[str, Any] = {"active": False}
     try:
-        health = smoke._wait_ready(process, base, log_path)
+        smoke._wait_ready(process, base, log_path)
         with httpx.Client(timeout=30) as client:
             created = client.post(f"{base}/api/campaigns", json={
                 "name": f"S10B unified {uuid.uuid4().hex[:8]}",

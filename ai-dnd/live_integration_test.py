@@ -505,7 +505,7 @@ def run_mock_suite():
 
     # Check the mocked client; this script does not make external requests.
     try:
-        test_resp = ollama_mock.chat(
+        ollama_mock.chat(
             model="qwen3:8b",
             messages=[{"role": "user", "content": "ping"}],
             options={"temperature": 0.0, "num_predict": 5}
@@ -697,7 +697,7 @@ def run_mock_suite():
         "relationship": "neutral", "knowledge": [], "memory": [],
         "backstory": ""
     })
-    result1 = run_turn("Benim adım Ardan.")
+    run_turn("Benim adım Ardan.")
     result2 = run_turn("Daha önce sana adımı söylemiş miydim?")
     ar2 = result2["action_result"]
     passed = "Ardan" in ar2.get("direct_response", "") or "Ardan" in result2.get("narration", "")

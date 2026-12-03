@@ -126,7 +126,7 @@ class FrenzyTests(unittest.TestCase):
     def test_lethal_hit_actual_action_cleanup_keeps_completed_damage_trace(self):
         s, n = self.encounter(); n['current_hp'] = 1
         with patch('game.roll_attack', return_value=15), patch.object(s.rng, 'randint', return_value=3):
-            result = economy.execute(s, {'steps': [{'kind': 'attack', 'target_id': n['id'], 'weapon_id': 'Greataxe', 'reckless_attack': True}]})
+            economy.execute(s, {'steps': [{'kind': 'attack', 'target_id': n['id'], 'weapon_id': 'Greataxe', 'reckless_attack': True}]})
         self.assertFalse(s.world_state['combat']['active'])
         trace = s.world_state['attack_results'][-1]
         self.assertEqual(trace['damage'], 10)
