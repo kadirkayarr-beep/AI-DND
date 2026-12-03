@@ -12,7 +12,6 @@ from unittest.mock import patch
 
 import barbarian_rage
 import game
-import hit_dice
 import sorcery_points
 from api.tests.test_dragonborn_breath import dragonborn
 from api.tests.test_roadmap_c06 import created_sorcerer
