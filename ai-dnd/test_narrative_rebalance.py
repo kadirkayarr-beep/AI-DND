@@ -165,7 +165,7 @@ class TestNarrativeRebalance(unittest.TestCase):
         mock_chat.return_value = self.mock_ollama_response(
             '{"valid_response": true, "narration": "Hazine buldun.", "world_updates": {"create_quests": [{"quest_id": "q_hallucinated"}], "create_locations": [{"id": "loc_secret"}]}}'
         )
-        result = self.session.run_player_turn("Hancı, buralarda neler dönüyor?")
+        self.session.run_player_turn("Hancı, buralarda neler dönüyor?")
         self.assertNotIn("q_hallucinated", [q.get("quest_id") for q in self.session.world_state.get("quests", [])])
         self.assertNotIn("loc_secret", self.session.world_state.get("locations", {}))
         self.assertEqual(self.session.character["current_hp"], 10)
@@ -288,7 +288,7 @@ class TestNarrativeRebalance(unittest.TestCase):
         loc_count_before = len(self.session.world_state.get("locations", {}))
         kinds = []
         with patch("game.ollama.chat", side_effect=reading_only(kinds)):  # any call besides the reading fails
-            result = self.session.run_player_turn("Neverwinter ne kadar uzakta?")
+            self.session.run_player_turn("Neverwinter ne kadar uzakta?")
         self.assertEqual(kinds, ["front"] * int(front_proposal.enabled()))  # flag on: the reading only
         loc_count_after = len(self.session.world_state.get("locations", {}))
         self.assertEqual(loc_count_after, loc_count_before)
@@ -483,7 +483,7 @@ class TestNarrativeRebalance(unittest.TestCase):
         loc_count_before = len(self.session.world_state.get("locations", {}))
         kinds = []
         with patch("game.ollama.chat", side_effect=reading_only(kinds)):  # any call besides the reading fails
-            result = self.session.run_player_turn("Neverwinter ne kadar uzakta?")
+            self.session.run_player_turn("Neverwinter ne kadar uzakta?")
         self.assertEqual(kinds, ["front"] * int(front_proposal.enabled()))  # flag on: the reading only
         loc_count_after = len(self.session.world_state.get("locations", {}))
         self.assertEqual(loc_count_after, loc_count_before)

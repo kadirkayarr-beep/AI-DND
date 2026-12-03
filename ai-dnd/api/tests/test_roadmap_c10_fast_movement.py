@@ -62,7 +62,7 @@ class FastMovementTests(unittest.TestCase):
         self.assertEqual(economy.speed(s, 'player'), 40)
 
     def test_combat_movement_and_dash_budget_use_the_boosted_speed(self):
-        s = applied_five(self); n = start_combat(s)
+        s = applied_five(self); start_combat(s)
         economy.execute(s, {'steps': [{'kind': 'move', 'distance_ft': 40}]})
         self.assertEqual(economy.movement_limit(s, 'player'), 40)
         with self.assertRaises(CombatRequestError):

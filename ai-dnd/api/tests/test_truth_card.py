@@ -99,7 +99,6 @@ class TruthCard(unittest.TestCase):
         self.assertNotIn("fiyatların", card)
 from dataclasses import replace
 import json
-from unittest.mock import patch
 import game
 import npc_statements
 from api.tests.journeys.runner import JourneyCase, SCENARIO_DIR

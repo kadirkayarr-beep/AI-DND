@@ -918,7 +918,6 @@ class LoreEngineIntegrationTests(unittest.TestCase):
                 )
                 self.assertFalse(session.ensure_combat_state()["active"])
                 before_character = copy.deepcopy(session.character)
-                before_world = copy.deepcopy(session.world_state)
 
                 with (
                     patch.object(

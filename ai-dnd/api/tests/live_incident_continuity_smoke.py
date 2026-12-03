@@ -62,7 +62,6 @@ def main():
     client = ollama.Client(host=os.environ["OLLAMA_HOST"], timeout=90)
     ollama_adapter.AuthenticatedOllamaAdapter(client).install_for_engine()
 
-    talk_calls = None
     try:
         with ollama_adapter.AuthenticatedOllamaAdapter(client).capture_model_calls() as calls:
             with patch("incidents.profiles.resolve", return_value=live_profile):

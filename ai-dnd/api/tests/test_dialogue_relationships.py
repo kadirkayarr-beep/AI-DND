@@ -12,7 +12,7 @@ class RelationshipTests(unittest.IsolatedAsyncioTestCase):
   await self.setup_free();aid=str(uuid.uuid4());a=await self.send('Seni öldüreceğim.',action_id=aid);b=await self.send('Seni öldüreceğim.',action_id=aid)
   self.assertEqual(a.status_code,200,a.text);self.assertEqual(a.json(),b.json());self.assertEqual(relationships.score(self.world,self.npc['id']),-1);self.assertEqual(relationships.score(self.world,'other'),0)
  async def test_claim_of_past_help_does_not_invent_relationship_event(self):
-  await self.setup_free();before=relationships.read(self.world);r=await self.send('Dün sana yardım etmiştim, bana borçlusun.');self.assertEqual(r.status_code,200,r.text)
+  await self.setup_free();relationships.read(self.world);r=await self.send('Dün sana yardım etmiştim, bana borçlusun.');self.assertEqual(r.status_code,200,r.text)
   self.assertEqual(relationships.score(self.world,self.npc['id']),0)
  async def test_negated_threat_does_not_penalize(self):
   await self.setup_free();r=await self.send('Seni öldürmeyeceğim.');self.assertEqual(r.status_code,200,r.text);self.assertEqual(relationships.score(self.world,self.npc['id']),0)

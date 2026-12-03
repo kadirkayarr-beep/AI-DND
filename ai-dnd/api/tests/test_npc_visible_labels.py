@@ -52,7 +52,7 @@ class VisibleLabelTests(unittest.TestCase):
         self.assertNotIn("bir kişi", listed)
 
     def test_the_trait_can_be_used_to_address_the_person(self):
-        first, second = person(self.session, "Oren", "Kent sakini"), person(self.session, "Sefa", "Yolcu")
+        first, _second = person(self.session, "Oren", "Kent sakini"), person(self.session, "Sefa", "Yolcu")
         trait = living_world.npc_visible_trait(first)
         found = self.session.resolve_npc_reference(f"{trait} olanla konuşmak istiyorum")
         self.assertEqual(found["npc"]["id"], first["id"])

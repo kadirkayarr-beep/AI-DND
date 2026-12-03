@@ -94,7 +94,7 @@ class LocalExplorationTests(unittest.TestCase):
         self.assertIn("Gerili Tel", second["direct_response"])
         opened = exploration.resolve_turn(self.session, "/explore door door_oak unlock")
         self.assertTrue(opened["success"])
-        disarmed = exploration.resolve_turn(self.session, "/explore trap trap_wire disarm")
+        exploration.resolve_turn(self.session, "/explore trap trap_wire disarm")
         self.assertEqual(self.world[exploration.KEY]["trap_states"]["trap_wire"], "disarmed")
         moved = exploration.resolve_turn(self.session, "/explore exit entry_hall")
         self.assertEqual(self.world["location"], exploration.HALL)

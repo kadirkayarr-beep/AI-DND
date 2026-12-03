@@ -91,7 +91,7 @@ class DefaultFocusAcceptanceTests(unittest.IsolatedAsyncioTestCase):
                     self.assertNotIn('Kılıç', session.world_state['inventory'])
                     self.assertIn('Kılıç', session.world_state['ground_items_by_location'][city])
                     await self.post(url, client, venue + "'na gidiyorum.", interaction_mode='do')
-                    entered = await self.post(url, client, 'İçeri giriyorum.', interaction_mode='do')
+                    await self.post(url, client, 'İçeri giriyorum.', interaction_mode='do')
                     self.assertEqual(session.world_state['location'], venue_id)
                     canonical_door = next(d for d in session.world_state['doors'] if d['id'] == door_id)
                     self.assertTrue(canonical_door['open'])
