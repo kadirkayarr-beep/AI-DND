@@ -56,6 +56,7 @@
   "local_dialogue",
   "local_exploration",
   "local_places",
+  "lore_answers",
   "model_phase",
   "money_owner",
   "monk_features",
