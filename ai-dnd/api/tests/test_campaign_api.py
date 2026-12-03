@@ -7668,6 +7668,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 before_messages = copy.deepcopy(session.messages)
                 before_rng = session.rng.getstate()
                 before_metadata = copy.deepcopy(session.world_metadata)
+                before_journal = copy.deepcopy(record.journal)
                 before_lore = copy.deepcopy(record.lore_authority.to_dict())
                 before_context = copy.deepcopy(session.lore_authority_context)
                 self.assertEqual(before_campaign.payload["engine_save"], before_save)
@@ -7723,6 +7724,8 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(session.world_metadata, before_metadata)
                 self.assertEqual(record.lore_authority.to_dict(), before_lore)
                 self.assertEqual(session.lore_authority_context, before_context)
+                # Memory and the action receipt record the answered line on purpose (f1b69392); only the journal must stay unchanged.
+                self.assertEqual(record.journal, before_journal)
 
     async def test_partial_death_markers_block_saved_city_ruler_question(self):
         question = "Bu şehrin hükümdarı kim?"
@@ -7985,6 +7988,7 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 before_messages = copy.deepcopy(session.messages)
                 before_rng = session.rng.getstate()
                 before_metadata = copy.deepcopy(session.world_metadata)
+                before_journal = copy.deepcopy(record.journal)
                 before_lore = copy.deepcopy(record.lore_authority.to_dict())
                 before_context = copy.deepcopy(session.lore_authority_context)
                 before_clock = copy.deepcopy(session.world_state["campaign_time"])
@@ -8041,6 +8045,8 @@ class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(session.world_metadata, before_metadata)
                 self.assertEqual(record.lore_authority.to_dict(), before_lore)
                 self.assertEqual(session.lore_authority_context, before_context)
+                # Memory and the action receipt record the answered line on purpose (f1b69392); only the journal must stay unchanged.
+                self.assertEqual(record.journal, before_journal)
                 self.assertEqual(session.world_state["death_state"]["recovery"], recovery)
                 self.assertEqual(session.world_state["campaign_time"], before_clock)
 
