@@ -1,5 +1,7 @@
 import effect_targeting
-from death_mode import DEATH_MODES  # noqa: F401 - re-exported through game.DEATH_MODES
+import death_mode
+
+DEATH_MODES = death_mode.DEATH_MODES  # read as game.DEATH_MODES
 
 
 RACES = [

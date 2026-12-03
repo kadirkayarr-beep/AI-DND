@@ -11,8 +11,8 @@ import game
 from api.auth import AuthenticationError
 from api.persistence.campaign_models import CampaignNotFoundError, CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import PLAYER_A, PLAYER_B
+from api.tests.town_seed import seeded_manager
 
 
 def _attempt_row(campaign_id: str) -> dict:
@@ -37,13 +37,13 @@ class ManagerListCampaigns(_Base):
     def test_list_campaigns_takes_the_principal(self) -> None:
         other = str(uuid.uuid4())
         self.store.create_campaign(other, "B", game.create_session(seed=2), principal=PLAYER_B)
-        manager = SessionManager(campaign_store=self.store)
+        manager = seeded_manager(campaign_store=self.store)
         self.assertEqual([row["campaign_id"] for row in manager.list_campaigns(principal=PLAYER_A)], [self.campaign_id])
         self.assertEqual([row["campaign_id"] for row in manager.list_campaigns(principal=PLAYER_B)], [other])
 
     def test_list_campaigns_without_any_principal_fails_closed(self) -> None:
         with self.assertRaises(AuthenticationError):
-            SessionManager(campaign_store=self.store).list_campaigns()
+            seeded_manager(campaign_store=self.store).list_campaigns()
 
 
 class EmergenceStorePrincipal(_Base):
