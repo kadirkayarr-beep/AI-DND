@@ -33,6 +33,6 @@ Eski devir notu (2026-11-26 - 30): `C:\Users\Kadir\Calisma\AI-DND\AI-DND-k2-kapi
 
 ## Dalga 4 (2026-12-03, sürüyor)
 - Dal `borc/dalga-4-20261203`, PR #183 (#182 üstüne; main'e birleştirme yok, oynayış bekliyor). Defter: `.superpowers/sdd/borc-sifirlama/progress.md` "Dalga 4" bölümü (bütün Ruling ve parklar orada).
-- Bitti: G4.1 (D-588, D-589, D-591, D-556, D-600; CI'a static-gate işi), G4.2 A partisi. CI yeşil cf983caf.
-- Sürüyor: G4.2 B (Opus inceleme), C (yuva 9, AI-DND-borc-A), D (yuva 6, AI-DND-borc-C). Sonra G4.3 (D-598 mekanik kümeler), G4.4 son kapı.
-- D-599: 23 ARCH + 9 partisiz FIX_M bu dalgada yapılmaz, satır "kısmen" kalır (Ruling defterde).
+- Bitti: G4.1 (D-588, D-589, D-591, D-556, D-600; CI'a static-gate işi), G4.2 A-D partileri (D-599'un FIX bulguları; ARCH 23 + 9 partisiz FIX_M yapılmadı, satır "kısmen"). CI yeşil fce19568; d5f12d44 CI bekleniyor.
+- Sürüyor: G4.3 (D-598 mekanik kümeler; brif `.superpowers/sdd/borc-sifirlama/g43-brief.md`, kulvar AI-DND-borc-A, dal task/borc-d4-g43, yuva 9). Sonra G4.4 son kapı (plan G4.4 listesi), bütün dal Opus incelemesi, register kapanışları (D-588, D-589, D-591, D-556, D-600, D-599 kısmen, D-598).
+- Ders: her görevin hızlı setine repo geneli bekçiler girer: test_unseeded_sessions, test_game_header_f401_gate, test_engine_patch_census, test_quality_size_budget; yama ekleyen test sonrası `patch_census.py --write`.
