@@ -127,11 +127,13 @@ test('history becomes entries with the undo flags', () => {
 test('an undone turn is faded and labelled, the undo row reads as a sentence', () => {
   const html = render(transcript.Transcript, { entries: history.historyToEntries(undoHistory),
     scrollRef: { current: null }, onScroll() {}, newResponseEntryIndex: null, onJumpToNewResponse() {} });
-  assert.equal((html.match(/class="(player-entry|story-entry) transcript-undone"/g) ?? []).length, 2);
-  assert.match(html, /data-testid="transcript-undone-0">Geri alındı</);
-  assert.match(html, /data-testid="transcript-undone-1">Geri alındı</);
+  // Task 3 (book): an undone line is struck through, never deleted, with the margin note "Geri alındı."
+  assert.equal((html.match(/class="[^"]*kitap-soz-silik[^"]*"/g) ?? []).length, 2);
+  assert.match(html, /data-testid="transcript-undone-0">Geri alındı\.</);
+  assert.match(html, /data-testid="transcript-undone-1">Geri alındı\.</);
   assert.doesNotMatch(html, /transcript-undone-2/);
-  assert.match(html, /Geri aldın/); assert.match(html, /Son turu geri aldın\./);
+  // The undo row is a margin note (the "Geri aldın" label row is gone by decision: no label rows).
+  assert.match(html, /data-testid="transcript-player-2"[^>]*><p class="kitap-kenar-metin kitap-kenar">[\s\S]*?Son turu geri aldın\./);
   assert.doesNotMatch(html, /↶/);
 });
 test('an unverifiable undo says so and a typed marker stays the player\'s words', () => {
@@ -350,10 +352,16 @@ test('accepted current server recovery clears an old combat start banner without
   }
 });
 
-test('the play shell never caps the story below a readable height', async () => {
-  const css = await readFile('src/index.css', 'utf8') + await readFile('src/components/unwritten-play.css', 'utf8');
-  assert.doesNotMatch(css, /\.play-shell \.transcript-scroll \{[^}]*max-height:\s*(18|30)dvh/);
-  assert.match(css, /\.play-shell \.transcript-scroll \{[^}]*min-height:\s*max\(220px,\s*38dvh\)/);
+test('the book never caps the story below a readable height', async () => {
+  // Task 3: the old .play-shell rule matched nothing after the book; the story box fills its page flow instead.
+  const css = await readFile('src/pages/game/kitap-oyun.css', 'utf8');
+  assert.doesNotMatch(css, /\.transcript-scroll \{[^}]*max-height:\s*(18|30)dvh/);
+  assert.match(css, /\.kitap-oyun \.transcript-scroll \{ flex: 1 1 0; min-height: 0; max-height: none;/);
+  assert.match(css, /\.kitap-oyun-akis \{ flex: 1 1 0; min-height: 120px;/);
+  // The book itself keeps a readable height: never under 560px (600px on a phone), so the flow is never squeezed away.
+  const kit = await readFile('src/components/kitap/kitap.css', 'utf8');
+  assert.match(kit, /\.kitap-cilt \{[^}]*height: clamp\(560px, calc\(100dvh - 94px\), 1120px\);/);
+  assert.match(kit, /@media \(max-width: 767px\) \{[\s\S]*?\.kitap-cilt \{ height: calc\(100dvh - var\(--masa-ust-bosluk\) - 5px\); min-height: 600px;/);
 });
 test('long combat rows fold without hiding primary actions or changing availability', async () => {
   const economy = await vite.ssrLoadModule('/src/components/action-economy-panel.tsx');

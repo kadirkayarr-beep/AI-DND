@@ -95,8 +95,11 @@ test('transcript keeps player then narration order, the recorded roll, and a foc
   assert.ok(playerAt >= 0 && narrationAt > playerAt);
   assert.match(html, /Kapıya bakıyorum\./);
   assert.match(html, /Kapı kilitli\./);
-  assert.match(html, /D20 8/);
-  assert.match(html, /Başarısız/);
+  // Task 3: the roll is a margin note with the engine's die; the full check sits behind its button.
+  assert.match(html, /Gizlilik zarı 11, zorluk 15\. Başaramadın\./);
+  assert.match(html, /aria-label="d20 zarı: 8"/);
+  assert.match(html, /<dt>Kullanılan D20<\/dt><dd>8<\/dd>/);
+  assert.match(html, /<dt>Sonuç<\/dt><dd>Başarısız<\/dd>/);
   assert.match(html, /<dt>Zorluk<\/dt><dd>Orta, DC 15<\/dd>/);
   assert.doesNotMatch(html.replace(/<div><dt>Zorluk<\/dt><dd>[^<]*<\/dd><\/div>/, ''), /DC\s*\d/i);
   assert.match(html, /aria-live="polite"/);
@@ -104,30 +107,36 @@ test('transcript keeps player then narration order, the recorded roll, and a foc
   assert.doesNotMatch(html, /autofocus|tabIndex=\{0\}|focus\(\)/);
 });
 
-test('play shell locks desktop viewports and allows scroll for narrow, short, and zoomed viewports', async () => {
-  const css = await readFile('src/index.css', 'utf8');
-  const play = css.slice(css.indexOf('.play-shell {'));
-  assert.ok(play.startsWith('.play-shell {'));
-  assert.match(play, /\.play-shell \.story-text \{ font-size: clamp\(1\.25rem, 1\.05rem \+ 0\.8vw, 1\.5rem\); \}/);
-  assert.match(play, /\.play-shell \.player-entry \{ font-size: 1\.1875rem; \}/);
-  assert.match(play, /\.play-shell \.command-input \{ font-size: 1\.3125rem; max-height: 8rem; min-width: 0; width: auto; flex: 1 1 auto; overflow-y: auto; \}/);
-  assert.match(play, /\.play-shell \.command-form \{[^}]*flex-wrap: wrap/);
-  assert.match(play, /\.play-shell \.command-form \.command-target-label \{ flex: 0 1 12rem; min-width: 0; max-width: 100%; \}/);
-  assert.match(play, /@media \(max-width: 560px\) \{\s*\.play-shell \.command-form \{ display: block; \}/);
-  // Task8 replaces the former visual cap, preserving scrolling and keyboard safeguards below.
-  assert.match(play, /\.play-shell \.transcript-scroll \{ flex: 1 1 auto; min-height: max\(220px, 38dvh\); max-height: none; overflow-y: auto; \}/);
-  assert.doesNotMatch(play, /\.play-shell \.transcript-scroll \{[^}]*max-height:\s*(18|30)dvh/);
-  assert.match(play, /height: calc\(100dvh - var\(--keyboard-inset, 0px\)\)/);
-  assert.doesNotMatch(play, /padding-bottom: var\(--keyboard-inset/);
-  assert.match(play, /@media \(max-width: 1120px\), \(max-height: 699px\)/);
-  assert.doesNotMatch(play, /\.play-shell \.transcript-scroll \{ overflow: visible/);
-  assert.match(play, /\.play-shell \.drawer-trigger \{ display: inline-flex/);
-  assert.match(play, /font-size: 0\.875rem/);
-  assert.match(play, /min-height: 44px/);
+// Task 3: the old .play-shell rules matched no element after the book (Task 2); the same claims now hold on the book.
+test('the book locks its pages to the screen, scrolls the story inside them, and lets the book scroll above the keyboard', async () => {
+  const book = await readFile('src/pages/game/kitap-oyun.css', 'utf8');
+  const kit = await readFile('src/components/kitap/kitap.css', 'utf8');
+  const root = book.match(/\.kitap-oyun \{([^}]*)\}/)[1];
+  // Narrow, short and zoomed screens: the book itself scrolls; it shrinks by the on-screen keyboard, never pads under it.
+  assert.match(root, /height: calc\(100dvh - var\(--keyboard-inset, 0px\)\);/);
+  assert.match(root, /overflow-y: auto;/);
+  assert.match(root, /overflow-x: clip;/);
+  assert.doesNotMatch(book, /padding-bottom: var\(--keyboard-inset/);
+  // The story text, the player's lines and the writing field keep their reading sizes from the book tokens.
+  assert.match(book, /\.kitap-oyun \.story-text \{ font-size: var\(--govde\); line-height: 1\.55;/);
+  assert.match(kit, /\.kitap-soz \{[^}]*font-size: var\(--el\);/);
+  const field = kit.match(/\.kitap-yaz-girdi \{([^}]*)\}/)[1];
+  for (const rule of [/font-size: calc\(var\(--el\) \* 1\.09\);/, /max-height: 40dvh;/, /min-width: 0;/, /flex: 1 1 auto;/, /overflow-y: auto;/]) assert.match(field, rule);
+  // The pickers above the field wrap and shrink instead of pushing the page wider.
+  assert.match(book, /\.kitap-yazma-ust \{[^}]*flex-wrap: wrap;/);
+  assert.match(book, /\.kitap-yazma-ust > \[data-testid\^="select-"\] \{ flex: 0 1 14rem; min-width: 0; \}/);
+  // The story box owns its scroll: no height cap, never overflow visible.
+  assert.match(book, /\.kitap-oyun \.transcript-scroll \{ flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto;/);
+  assert.doesNotMatch(book, /\.transcript-scroll \{[^}]*max-height:\s*(18|30)dvh/);
+  assert.doesNotMatch(book, /\.transcript-scroll \{[^}]*overflow: visible/);
+  assert.match(book, /\.kitap-oyun-akis \{[^}]*min-height: 120px;/);
+  // Tap targets: the book's controls are 44px.
+  assert.match(await readFile('src/index.css', 'utf8'), /--dokunma: 44px;/);
+  assert.match(book, /\.kitap-zar-notu-dugme \{[^}]*min-height: var\(--dokunma\);/);
   const viewport = await readFile('index.html', 'utf8');
   assert.match(viewport, /interactive-widget=resizes-content/);
   assert.doesNotMatch(viewport, /maximum-scale|user-scalable\s*=\s*no/);
-  assert.doesNotMatch(play, /cc-point-buy|cc-method-tab|opening-screen|reveal-screen/);
+  assert.doesNotMatch(book, /cc-point-buy|cc-method-tab|opening-screen|reveal-screen/);
   const creation = await readFile('src/components/character-creation-screen.css', 'utf8');
   assert.match(creation, /\.cc-point-buy-bar,\s*\.cc-roll-bar \{[^}]*background: color-mix\(in srgb, var\(--unw-accent-light\) 14%, var\(--unw-surface\)\)/s);
 });
@@ -144,42 +153,53 @@ test('the play screen fixture renders GameBrowser and does not touch auth', asyn
 
 test('this package keeps the mode buttons and the existing turn submission path', async () => {
   const page = readGameBrowserSource();
-  assert.match(page, /data-testid="interaction-mode-picker"/);
-  assert.match(page, /data-testid="select-interaction-mode"/);
-  assert.match(page, /<option value="do">Yap<\/option>/);
-  assert.match(page, /<option value="say">Söyle<\/option>/);
-  assert.match(page, /<option value="ask_dm">Anlatıcıya Sor<\/option>/);
+  // Task 3: the three modes are the writing field's own row (kit YazmaAlani), mapped both ways to the turn modes.
+  assert.match(page, /<YazmaAlani kip=\{KIP_ESLEME\[interactionMode\]\} kipDegisince=\{\(kip\) => setInteractionMode\(HAMLE_TURU\[kip\]\)\}/);
+  const kit = await readFile('src/components/kitap/yazma-alani.tsx', 'utf8');
+  assert.match(kit, /\{ deger: 'yap', etiket: 'yap' \}/);
+  assert.match(kit, /\{ deger: 'soyle', etiket: 'söyle' \}/);
+  assert.match(kit, /\{ deger: 'sor', etiket: 'anlatıcıya sor' \}/);
+  const hikaye = await readFile('src/lib/kitap-hikaye.ts', 'utf8');
+  assert.match(hikaye, /KIP_ESLEME: Record<InteractionMode, YazmaKipi> = \{ do: 'yap', say: 'soyle', ask_dm: 'sor' \}/);
   assert.match(page, /getTurnInteractionMetadata\(/);
   assert.match(page, /action_id: actionId/);
   assert.match(page, /submitTurn\(message, undefined, interactionMode\)/);
   assert.match(page, /onDraft=\{\(text, mode = 'do', targetId\) =>/);
   assert.match(page, /setInteractionMode\(mode\)/);
-  assert.match(page, /setMessage\(text\); setComposerOpen\(true\); hikayeyeDon\(\);/);
+  assert.match(page, /setMessage\(text\); hikayeyeDon\(\);/);
   assert.match(page, /getElementById\('player-message'\)/);
   assert.doesNotMatch(page, /interaction_mode:\s*undefined/);
 });
 
 
-test('the final composer rule cannot cover the bounded story and scene regions', async () => {
-  const css = await readFile('src/index.css', 'utf8');
-  const rules = [...css.matchAll(/\.play-shell \.command-box\s*\{([^}]*)\}/g)];
-  assert.ok(rules.length > 0);
-  const positions = [...rules.at(-1)[1].matchAll(/(?:^|;)\s*position\s*:\s*([^;]+)/g)];
-  assert.equal(positions.at(-1)?.[1].trim(), 'static');
-  assert.match(css, /\.play-shell \.story-scene-context\s*\{[^}]*overflow-y:\s*auto/s);
+test('the writing field cannot cover the story: it sits in the page column, and the scene area scrolls with the story', async () => {
+  const book = await readFile('src/pages/game/kitap-oyun.css', 'utf8');
+  const kit = await readFile('src/components/kitap/kitap.css', 'utf8');
+  // The writing field's slot is a plain item at the page foot: it takes its own height, it is never laid over the flow.
+  assert.match(book, /\.kitap-hikaye-yuva\[data-yuva="yazma"\] \{ flex: 0 0 auto; \}/);
+  for (const selector of ['.kitap-hikaye-yuva', '.kitap-hikaye-parcalari', '.kitap-yazma', '.kitap-yazma-ust']) {
+    for (const [, body] of book.matchAll(new RegExp(`${selector.replace(/[.[\]"^=]/g, '\\$&')}[^{]*\\{([^}]*)\\}`, 'g'))) {
+      assert.doesNotMatch(body, /position:\s*(fixed|absolute|sticky)/, selector);
+    }
+  }
+  assert.doesNotMatch(kit.match(/\.kitap-yaz \{([^}]*)\}/)[1], /position:\s*(fixed|absolute|sticky)/);
+  // The scene area (action area) is inside the story's own scroll box, which scrolls; the page slot clips the rest.
+  assert.match(book, /\.kitap-oyun \.transcript-scroll \{[^}]*overflow-y: auto/);
+  assert.match(book, /\.kitap-oyun-sayfa \{[^}]*overflow: hidden/);
   const page = readGameBrowserSource();
   assert.match(page, /className="story-scene-context"[^>]*aria-label="Sahne bilgileri"/);
+  assert.match(page, /akis\('sag', yuva\('islem', islemParcasi\)\)/);
 });
 
-test('overflow stays inside the main region and the mobile composer can wrap', async () => {
-  const css = await readFile('src/index.css', 'utf8');
-  const main = [...css.matchAll(/\.play-shell \.app-main\.workspace-grid\s*\{([^}]*)\}/g)].at(-1)[1];
-  assert.match(main, /overflow:\s*auto/);
-  const form = [...css.matchAll(/\.play-shell \.command-form\s*\{([^}]*)\}/g)].at(-1)[1];
-  assert.match(form, /display:\s*flex/);
-  assert.match(form, /flex-wrap:\s*wrap/);
-  assert.match(css, /\.play-shell \.app-header\s*\{[^}]*max-height:\s*20dvh[^}]*overflow-y:\s*auto/s);
-  assert.match(css, /\.play-shell \.session-footnote\s*\{[^}]*max-height:\s*3\.5rem[^}]*overflow:\s*auto/s);
+test('overflow stays inside the page and the writing field can wrap on a phone', async () => {
+  const book = await readFile('src/pages/game/kitap-oyun.css', 'utf8');
+  const kit = await readFile('src/components/kitap/kitap.css', 'utf8');
+  assert.match(book, /\.kitap-oyun-sayfa \{[^}]*min-height: 0;[^}]*overflow: hidden/);
+  assert.match(book, /\.kitap-oyun \{[^}]*overflow-x: clip;/);
+  assert.match(kit, /\.kitap-yaz \{[^}]*display: flex; flex-direction: column;/);
+  assert.match(book, /\.kitap-yazma-ust \{[^}]*flex-wrap: wrap;/);
+  // On the phone Gönder becomes a 44px key so the field keeps its line (kit, max-width 767px).
+  assert.match(kit, /@media \(max-width: 767px\) \{[\s\S]*?\.kitap-yaz \.kitap-dugme-ana \{ width: var\(--dokunma\); padding: 0; \}/);
 });
 
 

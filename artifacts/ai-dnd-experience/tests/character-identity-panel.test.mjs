@@ -104,8 +104,12 @@ test('identity scroll stays inside the panel and the command box keeps its place
   const panel = await readFile('src/components/character-panel.tsx', 'utf8');
   assert.match(css, /\.identity-notes \{[^}]*max-height: 9rem;[^}]*overflow: auto/);
   assert.match(css, /\.identity-note-text \{[^}]*white-space: pre-wrap/);
-  assert.match(css, /\.play-shell \.command-box \{ position: static; flex: 0 0 auto;/);
-  assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*?\.workspace-left, \.world-column \{ display: none; \}/);
+  // Task 3: the old .play-shell rule matched nothing after the book. The writing field keeps its place at the page foot
+  // (its own height, never laid over the story); the character column is a bookmark page shown on every width.
+  const book = await readFile('src/pages/game/kitap-oyun.css', 'utf8');
+  assert.match(book, /\.kitap-hikaye-yuva\[data-yuva="yazma"\] \{ flex: 0 0 auto; \}/);
+  assert.doesNotMatch(book, /\.kitap-(hikaye-yuva|yazma)[^{]*\{[^}]*position:\s*(fixed|absolute|sticky)/);
+  assert.match(book, /\.kitap-oyun \.workspace-left, \.kitap-oyun \.world-column \{ display: block; position: static; \}/);
   assert.match(panel, /<CharacterIdentityNotes character=\{character\} \/>/);
   assert.match(page, /import \{ CharacterPanel \} from '@\/components\/character-panel';/);
   assert.match(page, /<CharacterPanel character=\{state\.character\} catalog=\{catalog\} inventory=\{state\.inventory\} walletTotalCp=\{state\.wallet\?\.total_cp \?\? null\} \/>/);
