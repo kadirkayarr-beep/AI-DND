@@ -4,6 +4,7 @@
 // not keep the left page's old scroll. Real mount (react-dom/client) on helpers/mini-belge.mjs, with the real
 // Transcript and the real useStoryScroll.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { bul, hepsi, kurBelge } from './helpers/mini-belge.mjs';
@@ -23,7 +24,7 @@ belge.olcu = {
     : 0),
 };
 
-let vite, React, createRoot, KitapOyun, Transcript, useStoryScroll;
+let vite, React, createRoot, KitapOyun, Transcript, useStoryScroll, ZarNotlari;
 before(async () => {
   const { createServer } = await import('vite');
   vite = await createServer({ configFile: path.join(process.cwd(), 'vite.config.ts'),
@@ -31,8 +32,10 @@ before(async () => {
   ({ KitapOyun } = await vite.ssrLoadModule('/src/pages/game/kitap-oyun.tsx'));
   ({ Transcript } = await vite.ssrLoadModule('/src/components/campaign-transcript.tsx'));
   ({ useStoryScroll } = await vite.ssrLoadModule('/src/pages/game/use-story-scroll.ts'));
+  // StoryColumn wraps its pages in ZarNotlari (the open notes of this campaign's play screen); this harness does the same.
   React = await import('react');
   ({ createRoot } = await import('react-dom/client'));
+  ZarNotlari = (await vite.ssrLoadModule('/src/components/kitap/zar-notu.tsx')).ZarNotlari ?? React.Fragment;
 });
 after(async () => { await vite?.close(); });
 
@@ -61,12 +64,12 @@ const kayitlar = [
 
 function Hikaye({ sayfala, kayitlar }) {
   const s = useStoryScroll({ entries: kayitlar, phase: 'adventure', sessionId: 's1', setResultCue() {}, setNewResponseEntryIndex() {} });
-  return sayfala({
+  return React.createElement(ZarNotlari, null, sayfala({
     islem: React.createElement('span', null, 'islem'),
     akis: (bolum, sonra) => React.createElement(Transcript, { entries: kayitlar, scrollRef: s.attachStory, onScroll: s.handleStoryScroll,
       newResponseEntryIndex: null, onJumpToNewResponse() {}, bolum, sonra }),
     yazma: React.createElement('span', null, 'yazma'),
-  });
+  }));
 }
 
 test('desktop: Hikâye, Karakter, Hikâye keeps the left entries and an opened dice note; the follow box lands on the end', async () => {
@@ -180,4 +183,79 @@ test('desktop: a dice note opened on the right page stays open in the left flow 
     await React.act(async () => kok.unmount());
     belge.body.removeChild(kap);
   }
+});
+
+// Fix round 3 (re-review): after every turn, an Undo or a cache read the screen rebuilds every entry object (and every
+// check) from the server's history. An open note is the player's, keyed by its place in the story and its own check,
+// so it stays open through the rebuild; a different turn that later takes the same place starts with its note closed.
+test('desktop: open notes stay open when the entries are rebuilt; a different turn at the same place starts closed', async () => {
+  const kontrolA = { ...zar, skill: 'Insight', ability: 'wisdom', d20: 11, total: 14, outcome: 'failure' };
+  const kontrolB = { ...zar, skill: 'Athletics', ability: 'strength', d20: 3, total: 6, dc: 12, outcome: 'failure' };
+  const ilk = JSON.parse(JSON.stringify(kayitlar)); // no object shared with the tests above
+  ilk[6] = { ...ilk[6], skillCheckResult: { ...zar, skill: 'Perception', ability: 'wisdom', d20: 9, total: 12 } };
+  // Entry 4 is on the right page now; when the next turn arrives the split moves and it goes to the left page.
+  ilk[4] = { ...ilk[4], skillCheckResult: { ...zar, skill: 'Persuasion', ability: 'charisma', d20: 16, total: 19 } };
+  const tur = (soz, anlati, kontrol) => [{ kind: 'player', text: soz, mode: 'do' }, { kind: 'narration', text: anlati, skillCheckResult: kontrol }];
+  // The server's history, read again: every object new (JSON), and one turn more.
+  const yeniden = (liste, ...ek) => [...JSON.parse(JSON.stringify(liste)), ...ek];
+  const kap = belge.body.appendChild(belge.createElement('div'));
+  const kok = createRoot(kap);
+  const tid = (ad) => bul(kap, (n) => n.getAttribute('data-testid') === ad);
+  const ayracSec = async (etiket) => {
+    const tetik = hepsi(kap, (n) => n.getAttribute('role') === 'tab').find((n) => n.textContent === etiket);
+    const ozellik = tetik[Object.keys(tetik).find((k) => k.startsWith('__reactProps$'))];
+    await React.act(async () => { ozellik.onMouseDown({ button: 0, ctrlKey: false, defaultPrevented: false, preventDefault() {} }); });
+  };
+  const dugme = (i) => bul(tid(`transcript-narration-${i}`), (n) => n.getAttribute('aria-controls'));
+  const durum_ = (i) => dugme(i).getAttribute('aria-expanded');
+  const ciz = (liste) => React.act(async () => {
+    kok.render(React.createElement(KitapOyun, {
+      state: durum, hikaye: (sayfala) => React.createElement(Hikaye, { sayfala, kayitlar: liste }),
+      karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
+      kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
+    }));
+  });
+  try {
+    await ciz(ilk);
+    assert.ok(tid('kitap-sol-sayfa').contains(tid('transcript-narration-0')) && tid('kitap-sag-sayfa').contains(tid('transcript-narration-6')));
+    await React.act(async () => { dugme(0).click(); });
+    await React.act(async () => { dugme(4).click(); });
+    await React.act(async () => { dugme(6).click(); });
+    assert.equal(durum_(0), 'true'); assert.equal(durum_(4), 'true'); assert.equal(durum_(6), 'true');
+    assert.ok(tid('kitap-sag-sayfa').contains(tid('transcript-narration-4')), 'entry 4 starts on the right page');
+    // The bookmark round trip still keeps both.
+    await ayracSec('Karakter'); await ayracSec('Hikâye');
+    assert.equal(durum_(0), 'true', 'left note after the bookmarks'); assert.equal(durum_(6), 'true', 'right note after the bookmarks');
+
+    // The next turn arrives: the whole history is rebuilt from the server.
+    const ikinci = yeniden(ilk, ...tur('Masaya oturuyorum.', 'Hancı bakar.', kontrolA));
+    await ciz(ikinci);
+    assert.equal(durum_(0), 'true', 'left note open after the rebuild');
+    assert.equal(durum_(6), 'true', 'right note open after the rebuild');
+    assert.ok(tid('kitap-sol-sayfa').contains(tid('transcript-narration-4')), 'the new turn moved entry 4 to the left page');
+    assert.equal(durum_(4), 'true', 'a note that changed page with the new turn is still open');
+    // A bookmark round trip on the rebuilt objects keeps them too.
+    await ayracSec('Karakter'); await ayracSec('Hikâye');
+    assert.equal(durum_(0), 'true'); assert.equal(durum_(4), 'true'); assert.equal(durum_(6), 'true');
+    assert.equal(durum_(8), 'false', 'the new turn starts closed');
+    await React.act(async () => { dugme(8).click(); });
+    assert.equal(durum_(8), 'true');
+
+    // Undo of that turn, then a different turn at the same place: its note starts closed; the older notes stay open.
+    await ciz(yeniden(ilk));
+    assert.equal(tid('transcript-narration-8'), null, 'the undone entry is gone');
+    await ciz(yeniden(ilk, ...tur('Kapıya dönüyorum.', 'Kapı ağır.', kontrolB)));
+    assert.equal(durum_(8), 'false', 'a different turn at index 8 starts with its note closed');
+    assert.equal(durum_(0), 'true'); assert.equal(durum_(6), 'true');
+  } finally {
+    await React.act(async () => kok.unmount());
+    belge.body.removeChild(kap);
+  }
+});
+
+test('StoryColumn holds the open notes for this campaign only: one ZarNotlari above both pages, keyed by the campaign', () => {
+  const kolon = readFileSync(new URL('../src/pages/game/story-column.tsx', import.meta.url), 'utf8');
+  assert.match(kolon, /if \(sayfala\) return <ZarNotlari key=\{campaignId\}>\{sayfala\(\{ islem, akis, yazma \}\)\}<\/ZarNotlari>;/);
+  const not = readFileSync(new URL('../src/components/kitap/zar-notu.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(not, /WeakMap/, 'no module-wide memory: nothing outlives the play screen or leaks between campaigns');
 });

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import type { SkillCheckResult } from '@workspace/api-client-react';
 import { KenarNotu } from '@/components/kitap/gostergeler';
-import { ZarNotu } from '@/components/kitap/zar-notu';
+import { ZarNotu, zarNotuAnahtari } from '@/components/kitap/zar-notu';
 import { explorationInputLabel } from '@/lib/exploration-input';
 import { hikayeBol } from '@/lib/kitap-hikaye';
 import { useAppearance } from '@/components/appearance-provider';
@@ -72,7 +72,7 @@ function NarrationEntry({ entry, index, ilk, fresh, quill, still, level }: { ent
       {entry.undone || entry.skillCheckResult ? (
         <div className="kitap-kenar-yigin">
           {entry.undone ? geriAlindi(index) : null}
-          {entry.skillCheckResult ? <ZarNotu result={entry.skillCheckResult} /> : null}
+          {entry.skillCheckResult ? <ZarNotu result={entry.skillCheckResult} anahtar={zarNotuAnahtari(index, entry.skillCheckResult)} /> : null}
         </div>
       ) : null}
     </div>

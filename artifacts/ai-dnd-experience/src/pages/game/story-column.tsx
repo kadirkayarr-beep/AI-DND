@@ -21,6 +21,7 @@ import type { CombatActionInput } from '@workspace/api-client-react';
 import { getTurnInteractionMetadata, type InteractionMode } from '@/lib/action-suggestions';
 import { HAMLE_TURU, KIP_ESLEME, uzunlukUyarisi } from '@/lib/kitap-hikaye';
 import { useDikte } from '@/lib/use-dikte';
+import { ZarNotlari } from '@/components/kitap/zar-notu';
 import type { HikayeParcalari } from '@/pages/game/kitap-oyun';
 import { SceneIdeas } from '@/pages/game/world-panels';
 
@@ -234,7 +235,8 @@ export function StoryColumn({
       </div>}
     </div>
   );
-  if (sayfala) return sayfala({ islem, akis, yazma });
+  // The open dice notes belong to this campaign's play screen, above both pages (zar-notu.tsx).
+  if (sayfala) return <ZarNotlari key={campaignId}>{sayfala({ islem, akis, yazma })}</ZarNotlari>;
   return (
     <section className="story-column workspace-story" data-testid="panel-story">
       {islem}
