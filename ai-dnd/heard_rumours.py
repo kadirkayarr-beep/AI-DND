@@ -22,8 +22,8 @@ def lane_enabled() -> bool:
 
 
 def base_name(text: str) -> str:
-    """'Eski Mahzen'de' -> 'Eski Mahzen': a lowercase Turkish suffix ending a word after an apostrophe goes; D'Arcy stays."""
-    cleaned = re.sub(r"['’][a-zçğıöşü]{1,6}(?=[\s.,!?;:]|$)", "", str(text))
+    """'Eski Mahzen'de' -> 'Eski Mahzen': a lowercase Turkish suffix ending a word after an apostrophe goes (Su'ya -> Su); D'Arcy, Ba'al stay."""
+    cleaned = re.sub(r"['’](?!al(?:[\s.,!?;:]|$))[a-zçğıöşü]{1,9}(?=[\s.,!?;:]|$)", "", str(text))
     return " ".join(cleaned.split())
 
 
@@ -97,6 +97,30 @@ def _exact_place(world: dict[str, Any], settlement_id: str, folded: str) -> str 
     return None
 
 
+def _rumour_place(locations: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any] | None:
+    held = locations.get(str(entry.get("place_id")))
+    if isinstance(held, dict) and (held.get("provenance") or {}).get("source") == "npc_rumour":
+        return held
+    return None
+
+
+def _repeat(locations: dict[str, Any], entry: dict[str, Any], npc: dict[str, Any], about: str, turn: int) -> dict[str, Any]:
+    """Said again: every speaker is kept (first first), the first claim wins (a bare entry and its place take one), the turn is renewed."""
+    speakers = entry.get("speakers")
+    if not isinstance(speakers, list):
+        speakers = [entry["said_by"]] if entry.get("said_by") else []
+    entry["speakers"] = speakers if npc.get("id") in speakers else [*speakers, npc.get("id")]
+    held = _rumour_place(locations, entry)
+    if about and ": " not in str(entry.get("text", "")):
+        entry["text"] = f"{entry['text']}: {about}"
+        if held is not None:
+            held["description"] = about
+    entry["turn"] = turn
+    if held is not None:
+        held["provenance"]["turn"] = turn
+    return entry
+
+
 def record_mention(game: Any, world: dict[str, Any], npc: dict[str, Any], mention: Any, turn: int) -> dict[str, Any] | None:
     """Store what an NPC said about a place or trail; None when rejected or the lane is off. Never raises on bad input."""
     if not lane_enabled() or not isinstance(mention, dict) or not isinstance(npc, dict):
@@ -139,17 +163,8 @@ def record_mention(game: Any, world: dict[str, Any], npc: dict[str, Any], mentio
         elif place_kind not in local_places.PLACE_KINDS:
             return None
     for entry in rumours:
-        if entry.get("settlement_id") == settlement_id and npc_statements.fold(str(entry.get("text", "")).partition(": ")[0]) == folded:
-            # D-249 X2: every person who said it is kept (first speaker first); the first claim wins, a bare entry takes one.
-            speakers = entry.get("speakers")
-            if not isinstance(speakers, list):
-                speakers = [entry["said_by"]] if entry.get("said_by") else []
-            if npc.get("id") not in speakers:
-                speakers.append(npc.get("id"))
-            entry["speakers"] = speakers
-            if about and ": " not in str(entry.get("text", "")):
-                entry["text"] = f"{entry['text']}: {about}"
-            return entry
+        if entry.get("settlement_id") == settlement_id and entry.get("kind") == kind and npc_statements.fold(str(entry.get("text", "")).partition(": ")[0]) == folded:
+            return _repeat(locations, entry, npc, about, turn)
     if kind == "place" and place_id is None:
         if len(_rumoured_places(world, settlement_id)) >= MAX_RUMOURED_PER_SETTLEMENT:
             _evict_oldest_unvisited(world, rumours, settlement_id)
@@ -167,6 +182,7 @@ def record_mention(game: Any, world: dict[str, Any], npc: dict[str, Any], mentio
         "text": f"{name}: {about}" if about else name,
         "said_by": npc.get("id"),
         "speakers": [npc.get("id")],
+        "kind": kind,
         "place_id": place_id,
         "settlement_id": settlement_id,
         "turn": turn,

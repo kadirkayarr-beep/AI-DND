@@ -6,15 +6,14 @@ still open is OPEN and can never be COMPLETE. `expand_manifest_tasks` gives ever
 spell or feat is closed by a bulk "done" label; `release_blockers` lists what still stops a full release.
 
 Interfaces follow the plan; `RuleContext`/`RuleDelta`/`CapabilityRow` do not exist as types in this codebase, so plain dicts are the
-equivalent (a delta always carries `status` and `changes`). Resolvers stay with their existing owners: `resolve_capability` only dispatches to a resolver a family has registered for an
-entry that is COMPLETE, and otherwise refuses without changing anything.
+equivalent (a delta always carries `status` and `changes`).
 """
 from __future__ import annotations
 
 import json
 import re
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 _ROOT = Path(__file__).resolve().parents[1]
 TESTS_ROOT = _ROOT / "ai-dnd" / "api" / "tests"
@@ -22,7 +21,6 @@ EVIDENCE_ROOT = _ROOT / "docs" / "acceptance" / "evidence"  # tests may point th
 AXES = ("visible", "create", "select", "use", "advance", "save_load")
 AXIS_STATES = frozenset({"SUPPORTED", "UNSUPPORTED", "NOT_ASSESSED"})
 _MANIFEST = Path(__file__).resolve().parents[1] / "content" / "manifest" / "phb2024.json"
-_RESOLVERS: dict[str, Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]] = {}
 _cache: dict[str, Any] = {}
 
 
@@ -109,15 +107,6 @@ def capability_status(entry_id: str, character: dict[str, Any]) -> dict[str, Any
     if row is None:
         return {"entry_id": entry_id, "status": "UNKNOWN_ENTRY", "axes": {}, "missing_axes": list(AXES)}
     return status_of_row(row, character)
-
-
-def resolve_capability(entry_id: str, context: dict[str, Any], choice: dict[str, Any]) -> dict[str, Any]:
-    status = capability_status(entry_id, context)
-    resolver = _RESOLVERS.get(entry_id)
-    if status["status"] != "COMPLETE" or resolver is None:
-        return {"entry_id": entry_id, "status": "unsupported", "changes": [],
-                "reason": f"capability is {status['status']}; no change applied"}
-    return resolver(context, choice)
 
 
 def _behaviors(row: dict[str, Any]) -> list[str]:

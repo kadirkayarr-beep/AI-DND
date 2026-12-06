@@ -52,6 +52,16 @@ class BindTests(unittest.TestCase):
         self.assertEqual(kwargs["campaign_id"], "camp")
 
 
+    def test_a_downed_person_is_skipped_for_the_next_one(self):
+        # D-290: the offer is not dropped when the second person is down; the next one is chosen.
+        world = _world("npc.a", "npc.b", "npc.c")
+        world["npcs"][1]["combat_status"] = "dead"
+        with mock.patch.object(bridge.director, "refresh", return_value="ROW") as refresh:
+            self.assertEqual(bridge.bind(world, _record(), _lore(fact_id_for("inc.one"))), "ROW")
+        bindings = refresh.call_args.kwargs["bindings"]
+        self.assertEqual((bindings["source_npc_id"], bindings["target_npc_id"]), ("npc.a", "npc.c"))
+
+
 class AftermathSeedTests(unittest.TestCase):
     def test_closed_structured_adventure_seeds_an_aftermath(self):
         self.assertEqual(

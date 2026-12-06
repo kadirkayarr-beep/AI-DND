@@ -119,7 +119,7 @@ def _validate_links(rows: Any) -> None:
             raise ValueError("World thread record is invalid.")
 
 
-def _make_room(state: Mapping[str, Any]) -> bool:
+def _make_room(state: ThreadState) -> bool:
     """The oldest link already played out goes; a town full of live ones takes no more."""
     rows = links(state)
     if len(rows) < MAX_LINKS:

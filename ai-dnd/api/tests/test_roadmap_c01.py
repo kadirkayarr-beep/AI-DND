@@ -211,15 +211,6 @@ class CapabilityTests(unittest.TestCase):
         self.assertEqual(capabilities.capability_status(ROWS[0]["id"], {})["source_id"],
                          capabilities.capability_status(ROWS[0]["source_id"], {})["source_id"])
 
-    def test_a_registered_resolver_runs_only_for_a_complete_entry(self):
-        calls = []
-        capabilities._RESOLVERS["registered|x"] = lambda context, choice: calls.append(choice) or {"status": "ok", "changes": ["x"]}
-        try:
-            self.assertEqual(capabilities.resolve_capability("registered|x", {}, {"a": 1})["status"], "unsupported")
-            self.assertEqual(calls, [], "an unknown/incomplete entry never reaches its resolver")
-        finally:
-            capabilities._RESOLVERS.pop("registered|x", None)
-
     def test_spell_progression_is_not_generalized_between_cantrip_and_slot(self):
         spell = next(r for r in ROWS if r["category"] == "spell")
         behaviors = {leaf["behavior"] for leaf in capabilities.expand_manifest_tasks([spell])}
@@ -237,13 +228,10 @@ class CapabilityTests(unittest.TestCase):
         forced["status"] = "OPEN_ENUMERATION"
         self.assertEqual(capabilities.status_of_row(forced, {})["status"], "OPEN")
 
-    def test_unknown_entry_is_reported_not_invented_and_unsupported_use_is_refused(self):
+    def test_unknown_entry_is_reported_not_invented(self):
         self.assertEqual(capabilities.capability_status("nope|x|2024", {})["status"], "UNKNOWN_ENTRY")
         known = ROWS[0]["id"]
         self.assertNotEqual(capabilities.capability_status(known, {})["status"], "COMPLETE")
-        delta = capabilities.resolve_capability(known, {}, {})
-        self.assertEqual(delta["status"], "unsupported")
-        self.assertEqual(delta["changes"], [], "an unsupported capability changes nothing")
 
     def test_every_manifest_row_is_in_the_source_index_and_the_reverse(self):
         self.assertEqual({r["source_id"] for r in ROWS}, {e["source_id"] for e in INDEX["entries"]})

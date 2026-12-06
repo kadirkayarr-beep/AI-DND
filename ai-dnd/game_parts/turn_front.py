@@ -840,44 +840,63 @@ def _tell_the_coin(result):
         session._coin_answer_for = None
         session._coin_answer_npc = None
 
-def _the_rest_of_the_line(result, messages, action_id, session_id, place_before):
-    """"Bira ver, soylu arayan var mı": the owner did the first part, so the person gets the second, as a paid word does.
-
-    "Hana gidiyorum, odayı soruyorum": a walk that got there takes the rest along, read as a line of its own at the
-    place walked to; a walk that stopped short (a locked door) drops it."""
-    session = game._session()
-    rest = getattr(session, "_front_rest", "")
-    action_result = result.get("action_result") if isinstance(result, dict) else None
-    from api import ollama_adapter
-    read = getattr(session, "_front_read", None) or {}
-    walk = isinstance(action_result, dict) and game._a_walk(read, action_result)
-    walked = walk and game._walked_there(read, action_result, place_before)
-    if (not rest or not isinstance(action_result, dict) or session.world_state.get("combat", {}).get("active")
+def _rest_unreachable(session, rest, action_result, walk, walked, place_before):
+    """True when nobody is left for the rest of the line: no rest, combat, a stopped walk, a place left behind."""
+    return bool(not rest or not isinstance(action_result, dict) or session.world_state.get("combat", {}).get("active")
             or (walk and not walked)  # stopped short: nobody the rest was for is here
-            or (session.world_state.get("location") != place_before and not walked)  # the one asked is left behind
-            or (walked and (getattr(session, "_front_coin", 0) or getattr(session, "_coin_paid", None)))  # coin read once
+            or (session.world_state.get("location") != place_before and not walked))  # the one asked is left behind
+
+def _rest_answered(session, walked, action_result):
+    """True when the first part already answered for the rest, or the turn has no call left for it."""
+    from api import ollama_adapter
+    return bool((walked and (getattr(session, "_front_coin", 0) or getattr(session, "_coin_paid", None)))  # coin read once
             or action_result.get("action") in {"dialogue", "query", "lodging", "shop_inquiry"}  # a room taken has answered its own price
             or action_result.get("status") in {"experimental_attributed_speech", "clarification"}
             # D-419 (S20 a): the rest may take the third call
-            or not ollama_adapter.model_calls_left(third=True)):
-        return result
+            or not ollama_adapter.model_calls_left(third=True))
+
+def _hand_on_evidence(result, said, action_result, turn):
+    # Both parts are one turn: what each proved is handed on together, under that one turn's index.
+    first, last = result.get("_engine_event_evidence"), said.get("_engine_event_evidence")
+    if last and not first and action_result.get("quest_outcomes"):
+        # a first part with no evidence of its own (a delivery) still proved its outcomes in the action result
+        first = {"quest_outcomes": copy.deepcopy(action_result["quest_outcomes"]), "procedural_entity_ids": []}
+    if first and last:
+        last["quest_outcomes"] = [*first["quest_outcomes"], *last["quest_outcomes"]]
+        last["procedural_entity_ids"] = sorted({*first["procedural_entity_ids"], *last["procedural_entity_ids"]})
+    if last:
+        result["_engine_event_evidence"] = last
+    kept = result.get("_engine_event_evidence")
+    if kept:
+        kept.update(turn_index=turn, action_id=f"turn:{turn}")
+
+def _rest_named_hearer(rest):
+    """"yemeği yiyorum, Marek'e şehri soruyorum": the second part names someone here, so it is said to them."""
+    named = game._addressed_in(rest, or_the_talk=False)
+    if isinstance(named, dict) and named.get("id") in {npc.get("id") for npc in game._conversation_npcs()}:
+        return named
+    return None
+
+def _rest_default_hearer(read):
+    here = game._conversation_npcs()
+    return next((npc for npc in here if npc.get("id") == read.get("id")), None) or game._active_interlocutor() or (
+        here[0] if len(here) == 1 else None)
+
+def _rest_hearer(rest, read, walked):
+    """Who the rest of the line is for: (True, None) as the player's own act, (False, npc) said to a person, None for nobody."""
     own_act = walked or read.get("kind") in game._OWN_ACTS
-    hearer = None
+    hearer = game._rest_named_hearer(rest) if own_act else None
+    if hearer is not None:
+        return False, hearer  # (the say path keeps the turn's second call for their answer), not read again
     if own_act:
-        named = game._addressed_in(rest, or_the_talk=False)
-        if isinstance(named, dict) and named.get("id") in {npc.get("id") for npc in game._conversation_npcs()}:
-            # "yemeği yiyorum, Marek'e şehri soruyorum": the second part names someone here, so it is said to them
-            # (the say path keeps the turn's second call for their answer), not read again.
-            own_act, hearer = False, named
-    if not own_act and hearer is None:
-        here = game._conversation_npcs()
-        hearer = next((npc for npc in here if npc.get("id") == read.get("id")), None) or game._active_interlocutor() or (
-            here[0] if len(here) == 1 else None)
-        if not isinstance(hearer, dict):
-            return result
-    session._front_rest = ""
-    flags = session.world_state.setdefault("flags", {})
-    turn = flags.get("turn_index", 0)
+        return True, None
+    hearer = game._rest_default_hearer(read)
+    return (False, hearer) if isinstance(hearer, dict) else None
+
+def _say_the_rest(session, rest, own_act, hearer, turn_ids):
+    """Say the rest as a line of its own (the player's own act) or to the person it was for; returns the reply."""
+    from api import ollama_adapter
+    messages, action_id, session_id = turn_ids
     if own_act:
         # "Yemeği yiyorum ve şarabı içiyorum": the first part was the player's own doing, so the second is no word to
         # whoever stands there; it is read as a line of its own (the turn's second call) and done by its own owner.
@@ -900,32 +919,50 @@ def _the_rest_of_the_line(result, messages, action_id, session_id, place_before)
                 said = game._dispatch_player_turn(rest, messages, hearer["id"], None, action_id, session_id, None, "say")
         finally:
             session._thread_gate_done = False
+    return said
+
+def _note_coin_again(session, rest, walked, place_before):
     import front_proposal
     if walked and front_proposal.names_coin(rest):
         # D-208 (Kadir, option D): the person's answer on arrival carries no word on the coin, so a refusal for want
         # of consent stands and says the coin can be held out again now that the player is there.
         inside = session.world_state.get("location") != place_before
         session._coin_rest_hint = f"{'İçerideyken parayı' if inside else 'Parayı'} yeniden uzatabilirsin."
-    if flags.get("turn_index", 0) > turn:
-        flags["turn_index"] = turn  # one line is one turn: the second part stands under the first part's index
+
+def _join_rest_line(result, said, session, hearer, rest):
     line = said.get("narration") or ""
     if hearer is not None and game._is_stock(line):
         line = game._person_fallback(session.world_state, hearer, rest)
     first_line = (result.get("narration") or "").strip()
     result["narration"] = first_line if line.strip() == first_line else f"{first_line} {line}".strip()
-    # Both parts are one turn: what each proved is handed on together, under that one turn's index.
-    first, last = result.get("_engine_event_evidence"), said.get("_engine_event_evidence")
-    if last and not first and action_result.get("quest_outcomes"):
-        # a first part with no evidence of its own (a delivery) still proved its outcomes in the action result
-        first = {"quest_outcomes": copy.deepcopy(action_result["quest_outcomes"]), "procedural_entity_ids": []}
-    if first and last:
-        last["quest_outcomes"] = [*first["quest_outcomes"], *last["quest_outcomes"]]
-        last["procedural_entity_ids"] = sorted({*first["procedural_entity_ids"], *last["procedural_entity_ids"]})
-    if last:
-        result["_engine_event_evidence"] = last
-    kept = result.get("_engine_event_evidence")
-    if kept:
-        kept.update(turn_index=turn, action_id=f"turn:{turn}")
+
+def _the_rest_of_the_line(result, messages, action_id, session_id, place_before):
+    """"Bira ver, soylu arayan var mı": the owner did the first part, so the person gets the second, as a paid word does.
+
+    "Hana gidiyorum, odayı soruyorum": a walk that got there takes the rest along, read as a line of its own at the
+    place walked to; a walk that stopped short (a locked door) drops it."""
+    session = game._session()
+    rest = getattr(session, "_front_rest", "")
+    action_result = result.get("action_result") if isinstance(result, dict) else None
+    read = getattr(session, "_front_read", None) or {}
+    walk = isinstance(action_result, dict) and game._a_walk(read, action_result)
+    walked = walk and game._walked_there(read, action_result, place_before)
+    if (game._rest_unreachable(session, rest, action_result, walk, walked, place_before)
+            or game._rest_answered(session, walked, action_result)):
+        return result
+    who = game._rest_hearer(rest, read, walked)
+    if who is None:
+        return result
+    own_act, hearer = who
+    session._front_rest = ""
+    flags = session.world_state.setdefault("flags", {})
+    turn = flags.get("turn_index", 0)
+    said = game._say_the_rest(session, rest, own_act, hearer, (messages, action_id, session_id))
+    game._note_coin_again(session, rest, walked, place_before)
+    if flags.get("turn_index", 0) > turn:
+        flags["turn_index"] = turn  # one line is one turn: the second part stands under the first part's index
+    game._join_rest_line(result, said, session, hearer, rest)
+    game._hand_on_evidence(result, said, action_result, turn)
     return result
 
 def _person_answers_stock(result, player_input, messages, target_id, interaction_mode, action_id, session_id, snapshot):
@@ -1431,7 +1468,7 @@ def _front_economic_offer(route, player_input):
                 opened = (session.world_state.get("flags") or {}).get("counter_offer_v1") or {}
                 prepared = shop_trade.prepare_keep_change(session, person["id"], str(opened.get("key")), amount)
                 result = bold_acts._reply(session, prepared.public_message, "narrative", prepared.status, None, [],
-                                          reason_code=prepared.reason_code)
+                                          advance=False, reason_code=prepared.reason_code)
                 result["action_result"]["success"] = prepared.status == "prepared"
                 return result
             return offered
@@ -1444,7 +1481,7 @@ def _front_economic_offer(route, player_input):
         return None  # the existing law owner alone prepares/pauses/escalates a bribe
     if amount is not None and purpose in {"gift", "tip"} and bold_acts.offer_still_open(session.world_state, person):
         session._coin_paid = (amount, person, session.world_state.get("location"))
-        standing = bold_acts.standing_offer(session, person)
+        standing = bold_acts.standing_offer(session, person, amount)
         session._coin_paid = None
         if standing is not None:
             return standing
@@ -1861,17 +1898,26 @@ def _front_wield(route, player_input):
 def _coin_not_parcel(session, world, person, item_id, player_input):
     """D-239: the line holds out coin, says money ('bahşiş', 'hediye', 'para'), or the reading gave it a money deal, and
     it names no parcel this person could take: no word of it meets the parcel's head noun ('duyurusu' of 'yol kapanışı
-    duyurusu', never 'yol') or a parcel word ('mektup', 'paket', 'emanet'; 'bunu' only points)."""
+    duyurusu', never 'yol') or a parcel word ('mektup', 'paket', 'emanet'; 'bunu' only points). D-284: a clause that
+    hands over plainly and speaks of no money ('teslim ediyorum, para istemiyorum') is the hand-over; the parcel goes."""
     import front_proposal
+    import world_threads
+    jobs = [world_threads.parcel_thread(world, item_id)] if item_id is not None else world_threads.deliveries_to(world, person)
+    own = {word for job in jobs if job for word in living_world.normalize_text(job.get("item_noun")).split()}
     if (money_owner.current(session) is None and not front_proposal.names_coin(player_input)
-            and not front_proposal.says_money(player_input)):
+            and not front_proposal.says_money(player_input, outside=own)):
         return False
     if item_id is not None and not item_id.startswith("parcel:"):
         return False  # a plain thing from the bag goes only if the line means it (_line_gives)
+    if front_proposal.hands_over_plainly(player_input, own):
+        return False
     return game._names_no_parcel(world, person, item_id, player_input)
 
 def _names_no_parcel(world, person, item_id, player_input):
-    """No word of the line meets a parcel this person could take (see `_coin_not_parcel`)."""
+    """No word of the line meets a parcel this person could take (see `_coin_not_parcel`). A word meets a parcel word
+    by its stem ('eşyayı' of 'eşyası', 'kitap' of 'kitabı'), never by a verb ('duyuruyorum' of 'duyurusu'); a
+    parcel word in a clause that asks ('paket servis yok mu') names nothing."""
+    import front_proposal
     import world_threads
     from adventure import dialogue_jobs
     threads = ([world_threads.parcel_thread(world, item_id)] if item_id is not None
@@ -1879,11 +1925,10 @@ def _names_no_parcel(world, person, item_id, player_input):
                                      *world_threads.late_parcels(world, person)]
                      if dialogue_jobs.holds_parcel(world, job)])
     table = world_threads.answer_table()
-    roots = {game._word_root(word) for word in set(table["item_words"]) - set(table["pointing"])}
-    roots |= {game._word_root(noun[-1]) for job in threads if job is not None
-              for noun in [living_world.normalize_text(job.get("item_noun")).split()] if noun}
-    words = living_world.normalize_text(living_world._text_outside_quotes(player_input)).split()
-    return not any(word.startswith(root) for root in roots for word in words)
+    stems = front_proposal.word_stems((set(table["item_words"]) - set(table["pointing"])) | {
+        noun[-1] for job in threads if job is not None
+        for noun in [living_world.normalize_text(job.get("item_noun")).split()] if noun})
+    return not front_proposal.names_stem(player_input, stems)
 
 def _front_hand_over(route, player_input):
     """The model read a hand-over and named a listed thing. Python moves it; failing that the person hears the line."""

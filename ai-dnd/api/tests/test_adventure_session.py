@@ -793,7 +793,7 @@ class HideoutTurnTests(unittest.TestCase):
         session.accept_quest(courier["quest_id"])
         self.assertEqual(courier["status"], "ACTIVE")
         self._reach_captive(session)
-        self.assertEqual(self._state(session)["active_encounter"]["entities"], ["npc.missing"])
+        self.assertEqual(self._state(session)["active_encounter"]["entities"], ["npc.missing", "captor.adv.session-missing"])
         result = session.run_player_turn("Onu gizlice kaçırıyorum.")
         self.assertEqual(result["action_result"]["action"], "dungeon_rescue")
         self.assertTrue(result["action_result"]["success"])
@@ -822,7 +822,7 @@ class HideoutTurnTests(unittest.TestCase):
         session.accept_quest(delve["quest_id"])
         self.assertEqual(delve["status"], "ACTIVE")
         self._reach_captive(session)
-        self.assertEqual(self._state(session)["active_encounter"]["entities"], ["npc.missing"])
+        self.assertEqual(self._state(session)["active_encounter"]["entities"], ["npc.missing", "captor.adv.session-missing"])
         result = session.run_player_turn("Onu gizlice kaçırıyorum.")
         self.assertEqual(result["action_result"]["action"], "dungeon_rescue")
         self.assertTrue(result["action_result"]["success"])
@@ -888,9 +888,10 @@ class HideoutTurnTests(unittest.TestCase):
         self.assertEqual(encounter["threat_band"], "moderate")
         self.assertEqual(encounter["allowed_resolution_kinds"], ["combat", "stealth"])
         self.assertEqual(encounter["location"], "bandit_hideout_v1:captive")
-        self.assertEqual(encounter["entities"], ["npc.missing"])
+        self.assertEqual(encounter["entities"], ["npc.missing", "captor.adv.session-missing"])
         self.assertIn("dungeon_room", quest["bindings"]["encounter_recipe_ids"])
-        self.assertEqual({npc["id"] for npc in session.world_state["npcs"]}, before)
+        # YENİDEN YAZIM (D-279, gevşetme olabilir): the room now holds the abductors as their own enemy, nobody else.
+        self.assertEqual({npc["id"] for npc in session.world_state["npcs"]} - before, {"captor.adv.session-missing"})
 
     def _reach_captive(self, session):
         session.run_player_turn("Koridorda ilerliyorum.")

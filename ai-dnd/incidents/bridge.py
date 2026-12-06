@@ -19,16 +19,18 @@ def bind(world, record, lore_state, *, campaign_id=""):
     location_id = record.get("location_id")
     if not isinstance(location_id, str):
         return None
+    from adventure.evidence import _downed_npcs
+    down = _downed_npcs(world)  # D-290: a person who is down is skipped, the next one is chosen
     present = [
         npc["id"] for npc in world.get("npcs", [])
         if isinstance(npc, dict) and npc.get("location") == location_id
-        and isinstance(npc.get("id"), str)
+        and isinstance(npc.get("id"), str) and npc["id"] not in down
     ]
     promoted = [
         person.get("npc_id")
         for person in record.get("details", {}).get("people", {}).values()
         if isinstance(person, dict) and person.get("state") == "promoted"
-        and isinstance(person.get("npc_id"), str)
+        and isinstance(person.get("npc_id"), str) and person["npc_id"] not in down
     ]
     ordered = list(dict.fromkeys(promoted + present))
     if len(ordered) < 2:

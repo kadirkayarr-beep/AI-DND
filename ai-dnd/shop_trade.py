@@ -146,6 +146,11 @@ def goods(world: dict[str, Any], npc: Any) -> list[dict[str, Any]]:
             for key, label, price in menu(world, npc)]
 
 
+def purse_held(wallet: int | None) -> str:
+    """D-412: what the purse holds, said in its own coin."""
+    return f"Kesende {wallet // 100} altın {wallet % 100} bakır var" if wallet else "Kesende hiç para yok"
+
+
 def purse_cp(world: dict[str, Any]) -> int:
     """The purse in copper, with gold still written in the pack counted as the first spend will settle it."""
     held = (world.get("currency") or {}).get("player", 0)

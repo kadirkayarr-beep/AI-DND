@@ -6,6 +6,7 @@ GameSession calls this module. It does not own XP, gold, time, lore, or combat.
 from __future__ import annotations
 
 import copy
+import re
 
 import adventure.deadlines as deadlines
 import adventure.director as director
@@ -274,6 +275,7 @@ def _commit_dungeon(session, choice, check):
     kind = choice["kind"]
     if kind == "enter":
         state = dungeon.ensure(world, campaign_id)
+        dungeon.hold_captors(world, _active_bindings(world), dungeon.HIDEOUT["entry"])
         state["node"] = dungeon.HIDEOUT["entry"]  # back in after "Dışarı": the walk starts at the entrance again
         return {"action": "dungeon_enter", "success": True, "changes": ["dungeon"], "narration": "Saklı girişin içindesin. İleride bir koridor var."}
     if kind == "refuse":
@@ -333,6 +335,7 @@ def _commit_dungeon(session, choice, check):
     if hazard is not None and not check(*hazard):
         return {"action": "dungeon_traverse", "success": False, "changes": [], "narration": "Geçit hâlâ tehlikeli; olduğun yerde kaldın."}
     dungeon.move(world, campaign_id, edge["destination"])
+    dungeon.hold_captors(world, _active_bindings(world), edge["destination"])
     _bind_room_encounter(world, edge["destination"])
     return {
         "action": "dungeon_traverse",
@@ -490,8 +493,17 @@ def _is_persuade(folded):
     return any(word in folded for word in ("ikna", "sessizce yaklas", "sessizce yaklaş"))
 
 
+_RESCUE_VERB = re.compile(r"\bka[cç][iı]r(?!an|d[iıu]|[iı]l)")  # not the crime forms: kaçıran, kaçırdı/kaçırdığı, kaçırıl...
+_WITHOUT_ACT = re.compile(r"\b\w*m[ae]d[ae]n\b")  # "vurmadan": the attack is named only to be left out
+_ATTACK_ROOTS = ("saldır", "saldir", "vur", "öldür", "oldur", "kılıç", "kilic", "bıçak", "bicak", "dövü", "dovu")
+
+
 def _is_stealth_rescue(folded):
-    return any(word in folded for word in ("gizlice", "kacir", "kaçır"))
+    """D-680: a rescue intent, not any line that holds the root: "kaçıran" / "kaçırdığı" name a crime, and an attack
+    line is never a rescue."""
+    if any(root in _WITHOUT_ACT.sub("", folded) for root in _ATTACK_ROOTS):
+        return False
+    return "gizlice" in folded or _RESCUE_VERB.search(folded) is not None
 
 
 def _bind_room_encounter(world, node_id):
@@ -499,9 +511,13 @@ def _bind_room_encounter(world, node_id):
     if not isinstance(recipe_id, str):
         return
     bindings = _active_bindings(world)
+    if node_id == "captive":
+        dungeon.place_captors(world, bindings)
     target = bindings.get("target_npc_id") if isinstance(bindings, dict) else None
     known = {npc.get("id") for npc in world.get("npcs", []) if isinstance(npc, dict)}
     entities = [target] if isinstance(target, str) and target in known else []
+    if node_id == "captive":
+        entities += [item for item in bindings.get("captor_npc_ids") or [] if item in known]
     bound = encounters.bind(
         recipe_id,
         entities=entities,

@@ -1345,15 +1345,10 @@ def _job_fallback(world):
 def _coin_persuasion(action_result):
     """D-166: the Persuasion roll asking a person for coin takes, at their DC (`influence.dc`).
 
-    A Persuasion this turn already rolled is reused against that DC, never rerolled; any other roll this turn asked
-    for something else, so it gives no coin (None). Otherwise one fresh roll, its card returned for the turn to show.
+    D-265: the ask always rolls its own Persuasion, one fresh roll with its card returned for the turn to show; a roll
+    this turn already made (`action_result`) is never reused, so the person's DC and advantage always apply.
     """
     def persuade(dc, advantage):
-        if action_result.get("action") == "skill_check":
-            total = action_result.get("total")
-            if action_result.get("skill") != "Persuasion" or type(total) is not int:
-                return None
-            return {"success": total >= dc}
         character = game._session().character
         check = game.perform_skill_check("Persuasion", dc, character["modifiers"], character["proficient_skills"],
                                     character["proficiency_bonus"], advantage=advantage,
@@ -1368,6 +1363,8 @@ def _coin_persuasion(action_result):
             "resolution": check["resolution"], "total": check["total"], "dc": check["dc"], "outcome": outcome,
             "success": outcome == "success", "status": "resolved",
         }
+        if action_result.get("action") == "skill_check":
+            card["roll_in_note"] = True  # the turn's one card slot is its own check; the coin roll is told in a line
         return {"success": outcome == "success", "card": card}
     return persuade
 
@@ -1398,6 +1395,7 @@ def _settle_spoken_commitment(world, npc, player_input, raw, spoken, *, threat=N
         )
         import pocket
         settled["spoken"], settled["unbacked"] = pocket.settle_claim(session, raw, settled["spoken"], npc)
+        town_knowledge.tell_hidden_roll(settled)
         return settled
     except Exception:
         town_knowledge.log_failure()

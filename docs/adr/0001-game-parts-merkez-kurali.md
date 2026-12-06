@@ -28,7 +28,7 @@ Motor tek dosyaydı (`ai-dnd/game.py`, 25 050 satır, 521 üst düzey işlev; sp
 ## Sonuçlar
 
 - Testler ve yamalar `game` üzerinden değişmeden çalışır; bedeli her `game.X` erişiminin `_GameModule` üzerinden geçmesidir (hız kilometre taşlarında TM0 tabanına karşı ölçülür, sınır 1.10).
-- `game.py`'ye yeni işlev eklenmez; yeni kod ilgili `game_parts` modülüne ya da kendi modülüne girer (CLAUDE.md, karar 8; `implementer-preamble.md` maddesi (i)).
+- `game.py`'ye yeni işlev eklenmez; yeni kod ilgili `game_parts` modülüne ya da kendi modülüne girer (CLAUDE.md, karar 8; `implementer-preamble.md` maddesi (i)); kuralı `test_engine_surface.test_a_new_top_level_function_in_game_is_refused` zorlar (spec §11 `game.py` ad izin listesi).
 - Dev işlevleri parçalamak bu kararın dışındadır; sonraki dilimdir (tur bölme dilimi, spec §12).
 
 ## Sonraki dilimler için kurallar

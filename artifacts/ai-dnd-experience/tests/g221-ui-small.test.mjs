@@ -81,6 +81,14 @@ test('an empty hand reads as empty and the inventory panel still hides the hand 
   assert.doesNotMatch(inv, /ikinci el|\[item_/);
 });
 
+// D-640: a two-handed main weapon holds the off hand too; the panel says so instead of "boş".
+test('a two-handed main weapon shows in the off hand line, not as empty', () => {
+  const html = render(panel.CharacterPanel, { character: fighter, inventory: ['Büyük Kılıç (Greatsword) [item_1] (kuşanılmış) (iki elli) (ana el)'] });
+  assert.match(html, /Ana el<\/div><span>Büyük Kılıç/);
+  assert.match(html, /data-testid="text-character-off-hand"[^>]*>.*?İkinci el<\/div><span>İki elli silahla dolu</);
+  assert.doesNotMatch(html, /iki elli\)|boş</);
+});
+
 // D-563: a preview with no class name draws no Sorcerer controls any more.
 const sorcererPreview = { session_id: 's', campaign_id: 'c', revision: 7, status: 'ready', reason: null, target_level: 4,
   choices_required: { cantrips: 1, prepared_spells: 1, asi: 1 }, cantrip_ids: ['Light'], prepared_spell_ids: ['Web'], supported_asi_choices: [] };

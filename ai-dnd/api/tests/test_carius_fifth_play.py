@@ -18,6 +18,7 @@ from api.tests import test_front_voice as voice
 from api.tests.test_house_door import a_house
 from api.tests.test_story_links import resident
 from api.tests.test_world_keeps_its_word import FrontScene
+from api.tests.town_seed import fixed_town
 
 
 class OnlyALineAboutLeavingLeavesTown(FrontScene):
@@ -307,7 +308,8 @@ class Fists(FrontScene):
     assert_attacked = voice.AnyBlowIsAnAttack.assert_attacked
 
     async def begin(self, **kwargs):
-        await FrontScene.begin(self, **kwargs)
+        with fixed_town(self, 2951):  # D-629: the town comes from the campaign id; pinned, the scene never varies
+            await FrontScene.begin(self, **kwargs)
         self.npc.update(armor_class=10, max_hp=12, current_hp=12)
 
 

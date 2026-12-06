@@ -44,6 +44,7 @@ def _dynamic(**overrides):
             "location_ids": ["square"],
             "faction_ids": [],
             "encounter_recipe_ids": [],
+            "captor_npc_ids": [],
         },
         giver_npc_id="npc.source",
     )
