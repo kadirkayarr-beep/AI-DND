@@ -185,10 +185,12 @@ test('an earlier /explore or /travel button turn reads as the words it stands fo
     { kind: 'player', text: '/explore door door-a open' },
     { kind: 'player', text: 'Kapıyı açıyorum.' },
   ]);
-  assert.match(html, /Önceki sözün/);
-  assert.match(html, /Yolculuğa devam ediyorum\./);
-  assert.match(html, /Karşılaşmada nasıl ilerleyeceğime karar veriyorum\./);
-  assert.match(html, /Seçtiğim kapıyı açıyorum\./);
-  assert.match(html, /Kapıyı açıyorum\./);
+  // Task 3: each line is the player's hand (no "Önceki sözün" label row any more).
+  assert.equal((html.match(/<p class="kitap-soz">/g) ?? []).length, 4);
+  assert.doesNotMatch(html, /Önceki sözün/);
+  assert.match(html, /<p class="kitap-soz">Yolculuğa devam ediyorum\.<\/p>/);
+  assert.match(html, /<p class="kitap-soz">Karşılaşmada nasıl ilerleyeceğime karar veriyorum\.<\/p>/);
+  assert.match(html, /<p class="kitap-soz">Seçtiğim kapıyı açıyorum\.<\/p>/);
+  assert.match(html, /<p class="kitap-soz">Kapıyı açıyorum\.<\/p>/);
   assert.doesNotMatch(html, /\/travel|\/explore/);
 });

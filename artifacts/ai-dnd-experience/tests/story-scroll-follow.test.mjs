@@ -96,6 +96,23 @@ test('bookmarkRebuildTargetsNewBox: after the story box is rebuilt the observer 
   assert.equal(h.context.wasAtBottom.current, false, 'the reader scrolling the new box is seen');
 });
 
+// Task 3 (book pages): with Karakter open the story runs as one flow on the left page, so the follow box is rebuilt
+// there. A reader who was reading back still gets the reply marked as new, and the jump focuses that entry.
+test('newResponseWhileKarakterOpen: the rebuilt one-flow box still marks a new response and the jump focuses it', async () => {
+  const h = await storyFollowHarness({ following: false });
+  h.remount();
+  h.resize(220, 375, 600);
+  assert.equal(h.context.wasAtBottom.current, false, 'opening a bookmark is layout: the reader is still reading back');
+  assert.equal(h.context.transcriptFollowsBottom(h.context.wasAtBottom.current), false, 'so the reply is marked as a new response');
+  h.context.newResponseEntryIndex = 5;
+  h.context.jump(true);
+  const hedef = h.entry('transcript-narration-5');
+  assert.equal(hedef.tabIndex, -1);
+  assert.equal(hedef.focused.preventScroll, true, 'the entry takes focus without a second scroll');
+  assert.equal(hedef.scrolled.block, 'end');
+  assert.deepEqual(h.context.cleared, [['index', null], ['cue', '']]);
+});
+
 // D-180: the server's 409 unresolved_action has one message, on every route.
 const refusal = { status: 409, data: { detail: { code: 'unresolved_action', unresolved_action_id: 'open-1' } } };
 const other409 = { status: 409, data: { detail: { code: 'something_else' } } };

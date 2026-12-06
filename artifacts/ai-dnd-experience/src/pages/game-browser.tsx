@@ -12,7 +12,7 @@ import { useTurnSend } from '@/pages/game/use-turn-send';
 import { reconcileState, useActionLifetime, RETRY_MESSAGE, ReconciliationError } from '@/lib/action-reconciliation';
 import { closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved } from '@/lib/pending-action';
 import { findUnresolvedOnServer, RecoveryTimeoutError, settlePending, handleAmbientActionError, type RecoveryApi } from '@/lib/action-recovery';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStoryScroll } from '@/pages/game/use-story-scroll';
 import { useQueryClient } from '@tanstack/react-query';
 import { type CombatLogEntry } from '@/components/combat-panel';
@@ -112,7 +112,6 @@ export default function GameBrowser() {
   // The draft as it is when an async result lands (a retry must not clear text typed in the meantime).
   const messageRef = useRef(message);
   messageRef.current = message;
-  const [composerOpen, setComposerOpen] = useState(true);
   const [interactionMode, setInteractionMode] = useState<InteractionMode>('do');
   const [notice, setNotice] = useState<Notice | null>(null);
   // Bumped when a recovery settles: the counter panel remounts and reads the server again instead of keeping a stale gate.
@@ -640,10 +639,6 @@ export default function GameBrowser() {
 
 
   const submitCurrentTurn = () => submitTurn(message, undefined, interactionMode);
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    submitCurrentTurn();
-  };
   if (phase === 'library') return <CampaignLibrary campaigns={campaignsQuery.data} locationCatalog={campaignStartOptionsQuery.data} loading={campaignsQuery.isLoading} error={campaignsQuery.error} resuming={resumeCampaign.isPending} resumingCampaignId={resumingCampaignId} notice={notice} onBack={() => { setPhase('opening'); setNotice(null); }} onNew={handleCreate} onResume={handleResume} onRetry={() => void campaignsQuery.refetch()} onDeleted={deletedId => { if (deletedId === campaignId) { setSessionId(''); setCampaignId(''); setEntries([]); setCombatEntries([]); } }} />;
   if (phase === 'creation') return (
     <CharacterCreationScreen
@@ -701,8 +696,6 @@ export default function GameBrowser() {
                 decisionScope={decisionScope}
                 state={state}
                 entries={entries}
-                composerOpen={composerOpen}
-                setComposerOpen={(open) => { if (!open) { primalKnowledgeIntent.choose(false); tacticalMindIntent.choose(false); redrawPrimalKnowledge(value => value + 1); } setComposerOpen(open); }}
                 message={message}
                 setMessage={setMessage}
                 tacticalMindOptIn={tacticalMindIntent.selected}
@@ -718,7 +711,6 @@ export default function GameBrowser() {
                 onDeathMove={(text) => submitTurn(text, undefined, 'do')}
                 sessionId={sessionId}
                 campaignId={campaignId}
-                onSubmit={handleSubmit}
                 onKeyboardSubmit={submitCurrentTurn}
                 onEconomyCommand={(text, command) => submitTurn(text, command, 'do')}
                 sending={turnSending}
@@ -742,7 +734,7 @@ export default function GameBrowser() {
           )}
           karakter={<LeftColumn state={state} catalog={characterCatalogQuery.data} decisionScope={decisionScope} conversionBlocked={turnSending || undoBusy || Boolean(blockingMutation())} onCommand={(text, command) => submitTurn(text, command, 'do')} />}
           canta={<InventoryPanel items={state.inventory} />}
-          dunya={(hikayeyeDon) => <WorldTabs state={state} activeTab={activeTab} setActiveTab={setActiveTab} combatEntries={combatEntries} sessionId={sessionId} campaignId={campaignId} sending={turnSending} onExplorationCommand={(text) => submitTurn(text, undefined, 'do')} onSetCombatTarget={setCombatTargetId} onDraft={(text, mode = 'do', targetId) => { setInteractionMode(mode); setConversationTargetId(mode === 'say' ? targetId ?? '' : ''); if (state.combat.active && targetId) setCombatTargetId(targetId); setMessage(text); setComposerOpen(true); hikayeyeDon(); }} />}
+          dunya={(hikayeyeDon) => <WorldTabs state={state} activeTab={activeTab} setActiveTab={setActiveTab} combatEntries={combatEntries} sessionId={sessionId} campaignId={campaignId} sending={turnSending} onExplorationCommand={(text) => submitTurn(text, undefined, 'do')} onSetCombatTarget={setCombatTargetId} onDraft={(text, mode = 'do', targetId) => { setInteractionMode(mode); setConversationTargetId(mode === 'say' ? targetId ?? '' : ''); if (state.combat.active && targetId) setCombatTargetId(targetId); setMessage(text); hikayeyeDon(); }} />}
           gunluk={<JournalPanel state={state} sessionId={sessionId} campaignId={campaignId} />}
           sonHamle={<LastTurnBar
                 summary={summarizeTurnOutcome(visibleLastTurn?.outcome)}

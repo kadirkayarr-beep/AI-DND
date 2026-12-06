@@ -201,5 +201,6 @@ test('suggestions live beside the composer in a closed control, not in the drawe
   assert.ok(!/\bopen\b/.test(ideas), 'closed by default');
   const drawer = page.slice(page.indexOf('function ExperimentalWorldControls'), page.indexOf('function WorldTabs'));
   assert.ok(!drawer.includes('getContextualActionSuggestions'));
-  assert.ok(page.indexOf('<SceneIdeas') < page.indexOf('data-testid="button-open-composer"'));
+  // Task 3: the ideas stay in the action area, above the writing field (no opener button any more).
+  assert.ok(page.indexOf('<SceneIdeas') >= 0 && page.indexOf('<SceneIdeas') < page.indexOf('<YazmaAlani'));
 });

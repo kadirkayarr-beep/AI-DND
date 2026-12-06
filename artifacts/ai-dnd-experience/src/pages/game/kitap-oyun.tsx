@@ -1,10 +1,11 @@
-// A2.6, A2.8: the play screen as the open book (target images 01, 03, 08, 11). The bookmarks house the existing
+// A2.6, A2.7, A2.8: the play screen as the open book (target images 01, 03, 08, 11). The bookmarks house the existing
 // panels; the story's parts (action area, transcript, writing field) come from StoryColumn through `hikaye`, which
 // hands them back to `sayfala` so they land on the pages of this book.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Clock, House, Moon, RefreshCw, Save, Sun } from 'lucide-react';
 import type { GameState } from '@workspace/api-client-react';
+import type { AkisBolumu } from '@/components/campaign-transcript';
 import { TabsContent } from '@/components/ui/tabs';
 import { Ayraclar, KitapKabugu } from '@/components/kitap/kitap-kabugu';
 import { AyarCarki, type ArayuzDegeri } from '@/components/kitap/arayuz-ayarlari';
@@ -23,8 +24,11 @@ const AYRACLAR = [
   { deger: 'dunya', etiket: 'Dünya' }, { deger: 'gunluk', etiket: 'Günlük' },
 ];
 
-/** What StoryColumn hands to the book: the action area (cards, notices), the transcript and the writing field. */
-export interface HikayeParcalari { islem: ReactNode; akis: ReactNode; yazma: ReactNode }
+/**
+ * What StoryColumn hands to the book: the action area (cards, notices), the transcript for a page (`sonra` follows its
+ * last entry inside the page flow) and the writing field.
+ */
+export interface HikayeParcalari { islem: ReactNode; akis: (bolum: AkisBolumu, sonra?: ReactNode) => ReactNode; yazma: ReactNode }
 
 export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHamle, kaydet, kaydediliyor, kayit, kayitKapat, anaEkran }: {
   state: GameState;
@@ -34,7 +38,7 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
   /** hikayeyeDon: back to the story with the writing field focused (a drafted move from the Dünya page). */
   dunya: (hikayeyeDon: () => void) => ReactNode;
   gunluk: ReactNode;
-  /** The last turn's receipt and undo row, at the end of the action area. */
+  /** The last turn's receipt and undo row, a quiet row under the writing field. */
   sonHamle?: ReactNode;
   kaydet: () => void;
   kaydediliyor: boolean;
@@ -59,15 +63,16 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
     document.getElementById('player-message')?.focus({ preventScroll: true });
   }, [ayrac]);
   const hikayeyeDon = () => { yazmayaOdak.current = true; setAyrac('hikaye'); };
-  // The action area and the writing field keep one tree position on every bookmark and layout: they render through a
-  // portal into one box, and the box moves to the page the layout needs. Moving the box moves the DOM only, so the
-  // cards keep their picks (level up, shop, spell preparation) and the composer keeps its draft. On the server there is
-  // no box: the parts render in place.
-  const [kutu] = useState(() => (typeof document === 'undefined' ? null : document.createElement('div')));
-  if (kutu) kutu.className = 'kitap-hikaye-parcalari';
-  const yuva = (yer: 'sol' | 'sag', yerinde: ReactNode) => (
-    <div className="kitap-hikaye-yuva" data-yer={yer} ref={(el) => { if (el && kutu && kutu.parentNode !== el) el.appendChild(kutu); }}>
-      {kutu ? null : yerinde}
+  // The action area and the writing field keep one tree position each on every bookmark and layout: they render through
+  // a portal into a box of their own, and each box moves to the slot the layout needs (the action area after the last
+  // entry in the page flow, the writing field at the page foot). Moving a box moves the DOM only, so the cards keep
+  // their picks (level up, shop, spell preparation) and the writing field keeps its draft. On the server there are no
+  // boxes: the parts render in place.
+  const [kutular] = useState(() => (typeof document === 'undefined' ? null : { islem: document.createElement('div'), yazma: document.createElement('div') }));
+  if (kutular) { kutular.islem.className = 'kitap-hikaye-parcalari'; kutular.yazma.className = 'kitap-hikaye-parcalari'; }
+  const yuva = (ad: 'islem' | 'yazma', yerinde: ReactNode) => (
+    <div className="kitap-hikaye-yuva" data-yuva={ad} ref={(el) => { const kutu = kutular?.[ad]; if (el && kutu && kutu.parentNode !== el) el.appendChild(kutu); }}>
+      {kutular ? null : yerinde}
     </div>
   );
 
@@ -127,20 +132,22 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
   const paneller: ReadonlyArray<[string, ReactNode]> = [['karakter', karakter], ['canta', canta], ['dunya', dunya(hikayeyeDon)], ['gunluk', gunluk]];
 
   const sayfala = ({ islem, akis, yazma }: HikayeParcalari) => {
-    const parcalar = <><div className="kitap-islem-alani" data-testid="kitap-islem-alani">{islem}{sonHamle}</div>{yazma}</>;
-    // The transcript keeps its place on the left page in both layouts, so a bookmark change never rebuilds it (T5).
+    const islemParcasi = <div className="kitap-islem-alani" data-testid="kitap-islem-alani">{islem}</div>;
+    const yazmaParcasi = <div className="kitap-yazma-alani" data-testid="kitap-yazma-alani">{yazma}{sonHamle}</div>;
+    // The left page keeps its transcript in both layouts (one flow: all of it; two pages: the lines before the right page),
+    // so a bookmark change never rebuilds it (T5).
     const sol = (
       <div className="kitap-oyun-sayfa" data-testid="kitap-sol-sayfa">
         {solBaslik}
-        <div className="kitap-oyun-akis">{akis}</div>
-        {tekAkis ? yuva('sol', parcalar) : null}
+        <div className="kitap-oyun-akis">{akis(tekAkis ? 'hepsi' : 'sol', tekAkis ? yuva('islem', islemParcasi) : null)}</div>
+        {tekAkis ? yuva('yazma', yazmaParcasi) : null}
         {noSolda ? sayfaNo : null}
       </div>
     );
     const sag = (
       <div className="kitap-oyun-sayfa" data-testid="kitap-sag-sayfa">
         <TabsContent value="hikaye" className="kitap-ayrac-icerik" data-testid="kitap-ayrac-hikaye">
-          {tekAkis ? null : <>{sagBaslik}{yuva('sag', parcalar)}</>}
+          {tekAkis ? null : <>{sagBaslik}<div className="kitap-oyun-akis">{akis('sag', yuva('islem', islemParcasi))}</div>{yuva('yazma', yazmaParcasi)}</>}
         </TabsContent>
         {paneller.map(([deger, icerik]) => (
           <TabsContent key={deger} value={deger} className="kitap-ayrac-icerik" data-testid={`kitap-ayrac-${deger}`}>
@@ -156,7 +163,7 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
         <KitapKabugu tema={tema} el={ayar.el} boy={ayar.boy} efektKapali={ayar.efektKapali} sol={sol} sag={sag}
           darEkranSayfasi={ayrac === 'hikaye' ? 'sol' : 'sag'} lambaKaranlikta={ayar.lambaKaranlikta} />
       </Ayraclar>
-      {kutu ? createPortal(parcalar, kutu) : null}
+      {kutular ? <>{createPortal(islemParcasi, kutular.islem)}{createPortal(yazmaParcasi, kutular.yazma)}</> : null}
       </>
     );
   };

@@ -45,5 +45,6 @@ test('help is absent without the current observable living encounter', () => {
 test('courtyard draft callback is connected to the experimental world control, with browser outcome covered separately', async () => {
   const source = readGameBrowserSource();
   assert.match(source, /<CourtyardHelp state=\{state\} disabled=\{sending\} onDraft=\{\(text\) => onDraft\(text, 'do'\)\} \/>/);
-  assert.match(source, /setComposerOpen\(true\)/);
+  // Task 3: the writing field is always open; the draft lands in it and the book turns back to the story page.
+  assert.match(source, /onDraft=\{\(text, mode = 'do', targetId\) => \{[^}]*setMessage\(text\); hikayeyeDon\(\); \}\}/);
 });

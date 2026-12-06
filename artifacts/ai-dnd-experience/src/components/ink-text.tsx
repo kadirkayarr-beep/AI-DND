@@ -10,7 +10,7 @@ type InkVars = CSSProperties & Record<`--${string}`, string | number>;
  * words in one after another with CSS. Atmosphere never touches this text. `quill` adds the waiting
  * pen tip after the last word: an empty decorative span, so the text content stays exactly the story.
  */
-export function InkText({ text, speed, animate, quill, still, level = 'full' }: {
+export function InkText({ text, speed, animate, quill, still, level = 'full', className }: {
   text: string;
   speed: InkRevealSpeed;
   animate: boolean;
@@ -19,6 +19,8 @@ export function InkText({ text, speed, animate, quill, still, level = 'full' }: 
   still: boolean;
   /** 'low' (Az) plays the shorter reveal; 'full' is the speed setting as is. */
   level?: Exclude<EffectsLevel, 'off'>;
+  /** Book classes on the paragraph (kitap-p, the drop cap, a struck undone line). */
+  className?: string;
 }) {
   const pieces = splitInkPieces(text);
   const wordCount = pieces.filter((piece) => piece.word).length;
@@ -27,7 +29,7 @@ export function InkText({ text, speed, animate, quill, still, level = 'full' }: 
   let index = 0;
   const tipStyle: InkVars | undefined = reveal ? { '--ink-delay': `${Math.round(step * wordCount + 300)}ms` } : undefined;
   return (
-    <p className={reveal ? 'story-text ink-fresh' : 'story-text'} style={reveal ? ({ '--ink-step': `${step}ms` } as InkVars) : undefined}>
+    <p className={`${reveal ? 'story-text ink-fresh' : 'story-text'}${className ? ` ${className}` : ''}`} style={reveal ? ({ '--ink-step': `${step}ms` } as InkVars) : undefined}>
       {reveal
         ? pieces.map((piece, key) => (piece.word
           ? <span key={key} className="ink-word" style={{ '--ink-i': index++ } as InkVars}>{piece.text}</span>

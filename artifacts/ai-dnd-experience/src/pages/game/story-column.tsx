@@ -1,7 +1,7 @@
 import { CombatStatusStrip, CombatTransitionBanner } from '@/components/combat-status-strip';
 import { PrimalKnowledgeControl } from '@/components/primal-knowledge-controls';
 import { TacticalMindControl } from '@/components/fighter-controls';
-import { useEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { DeathEndNotice, DeathRecoveryControls } from '@/components/death-recovery-controls';
 import { RestControls } from '@/components/rest-controls';
 import {
@@ -9,34 +9,30 @@ import {
   findPersistedAmbientEventResult,
   type AmbientEventActionRequest,
 } from '@/components/ambient-event-actions';
-import {
-  ChevronLeft,
-  ChevronRight,
-  MessageCircle,
-  RefreshCw,
-  Send,
-} from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { NoticeBanner, type Notice } from '@/components/notice-banner';
 import type { AmbientEventActionInputAction, AmbientEventResult, GameState } from '@workspace/api-client-react';
-import { Transcript, type TranscriptEntry } from '@/components/campaign-transcript';
+import { Transcript, type AkisBolumu, type TranscriptEntry } from '@/components/campaign-transcript';
+import { AcilirListe } from '@/components/kitap/kontroller';
+import { YazmaAlani } from '@/components/kitap/yazma-alani';
 import { ActionEconomyPanel } from '@/components/action-economy-panel';
 import { OuroborosMark } from '@/components/ouroboros-mark';
 import type { CombatActionInput } from '@workspace/api-client-react';
 import { getTurnInteractionMetadata, type InteractionMode } from '@/lib/action-suggestions';
+import { HAMLE_TURU, KIP_ESLEME } from '@/lib/kitap-hikaye';
+import { useDikte } from '@/lib/use-dikte';
 import type { HikayeParcalari } from '@/pages/game/kitap-oyun';
 import { SceneIdeas } from '@/pages/game/world-panels';
 
-const PREVIOUS_INTERACTION_MODE: Record<InteractionMode, InteractionMode> = { do: 'ask_dm', say: 'do', ask_dm: 'say' };
-
-const NEXT_INTERACTION_MODE: Record<InteractionMode, InteractionMode> = { do: 'say', say: 'ask_dm', ask_dm: 'do' };
+// The kit list cannot hold an empty value: "decide in my words" is this marker on screen and '' in the turn.
+const BELIRTMEDEN = 'belirtmeden';
+const MESAJ_SINIRI = 4000;
 
 export function StoryColumn({
   topControls,
   sayfala,
   state,
   entries,
-  composerOpen,
-  setComposerOpen,
   message,
   setMessage,
   interactionMode,
@@ -52,7 +48,6 @@ export function StoryColumn({
   onPrimalKnowledgeChange,
   tacticalMindOptIn,
   onTacticalMindChange,
-  onSubmit,
   onKeyboardSubmit,
   onEconomyCommand,
   decisionScope,
@@ -80,8 +75,6 @@ export function StoryColumn({
   state: GameState;
   decisionScope: string;
   entries: TranscriptEntry[];
-  composerOpen: boolean;
-  setComposerOpen: (open: boolean) => void;
   message: string;
   setMessage: (value: string) => void;
   interactionMode: InteractionMode;
@@ -97,7 +90,6 @@ export function StoryColumn({
   onPrimalKnowledgeChange: (checked: boolean) => void;
   tacticalMindOptIn: boolean;
   onTacticalMindChange: (checked: boolean) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onKeyboardSubmit: () => void;
   onEconomyCommand: (message: string, command: CombatActionInput) => void;
   sending: boolean;
@@ -135,27 +127,15 @@ export function StoryColumn({
   const currentActor = state.combat.participant_records.find(
     (participant) => participant.id === state.combat.current_actor_id,
   );
-  const modePrompt = interactionMode === 'say'
-    ? 'Ne söylüyorsun?'
-    : interactionMode === 'ask_dm'
-      ? 'Anlatıcıya ne sormak istiyorsun?'
-      : 'Ne yapmak istiyorsun?';
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
-  const composerTriggerRef = useRef<HTMLButtonElement>(null);
   // Plan part L: once the character is dead the writing box closes; only the final call into the dark may still be written.
   const lastCall = state.death_state?.status === 'dead' && Boolean(state.death_state.last_call_open);
   const writingClosed = state.death_state?.status === 'dead' && !lastCall;
-  const wasComposerOpen = useRef(composerOpen);
   const desktopEnterSupported = typeof window !== 'undefined'
     && typeof navigator !== 'undefined'
     && !(window.matchMedia?.('(pointer: coarse)').matches
       || window.matchMedia?.('(max-width: 760px)').matches
       || navigator.maxTouchPoints > 0);
-  useEffect(() => {
-    if (composerOpen && !wasComposerOpen.current) messageInputRef.current?.focus();
-    else if (wasComposerOpen.current) composerTriggerRef.current?.focus({ preventScroll: true });
-    wasComposerOpen.current = composerOpen;
-  }, [composerOpen]);
   const wasSending = useRef(sending);
   useEffect(() => {
     // The input is disabled while a move is sent, which drops focus; give it back on a keyboard device.
@@ -164,14 +144,15 @@ export function StoryColumn({
     }
     wasSending.current = sending;
   }, [sending, desktopEnterSupported]);
-  const handleMessageKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== 'Enter' || event.shiftKey) return;
-    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-    if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 760px)').matches || navigator.maxTouchPoints > 0) return;
-    event.preventDefault();
-    if (event.repeat || sending || !message.trim()) return;
-    onKeyboardSubmit();
-  };
+  // Dictation adds the player's final words to the draft, after what is already written.
+  const draft = useRef(message);
+  draft.current = message;
+  const dikte = useDikte((words) => {
+    const before = draft.current.replace(/\s+$/, '');
+    const next = before ? `${before} ${words}` : words;
+    draft.current = next;
+    setMessage(next);
+  });
   // Three parts the book places on its pages (kitap-oyun.tsx): the action area, the transcript, the writing field.
   const islem = (
       <div className="story-scene-context" role="region" aria-label="Sahne bilgileri" tabIndex={0}>
@@ -211,80 +192,54 @@ export function StoryColumn({
         setConversationTargetId(mode === 'say' ? targetId ?? '' : '');
         if (state.combat.active && targetId) setCombatTargetId(targetId);
         setMessage(text);
-        setComposerOpen(true);
         messageInputRef.current?.focus();
       }} />
       </div>
   );
-  const akis = <Transcript entries={entries} scrollRef={scrollRef} onScroll={onScroll} resultCue={resultCue} newResponseEntryIndex={newResponseEntryIndex} onJumpToNewResponse={onJumpToNewResponse} />;
-  const yazma = (
-    <>
-      {!composerOpen && !writingClosed && <button ref={composerTriggerRef} className="dnd-button turn-open-button" type="button" disabled={sending} data-testid="button-open-composer" onClick={() => setComposerOpen(true)}><Send size={15} aria-hidden="true" /> {lastCall ? 'Karanlığa seslen' : 'Hamle yap'}</button>}
-      {composerOpen && !writingClosed && <div className="command-box" data-testid="command-box">
-        <div className="composer-heading">
-          <span>Hamleni anlat</span>
-          <button className="composer-close" type="button" disabled={sending} data-testid="button-close-composer" onClick={() => setComposerOpen(false)}>Kapat</button>
-        </div>
-        <form className="command-form" onSubmit={onSubmit}>
-          <div className="command-toolbar">
-            <div className="interaction-mode-picker" data-testid="interaction-mode-picker">
-              <button type="button" aria-label="Önceki hamle türü" disabled={sending || state.combat.active} onClick={() => setInteractionMode(PREVIOUS_INTERACTION_MODE[interactionMode])}><ChevronLeft size={15} /></button>
-              <label className="sr-only" htmlFor="interaction-mode">Hamle türü</label>
-              <select id="interaction-mode" value={interactionMode} disabled={sending || state.combat.active} aria-label="Hamle türü" data-testid="select-interaction-mode" onChange={(event) => setInteractionMode(event.target.value as InteractionMode)}>
-                <option value="do">Yap</option><option value="say">Söyle</option><option value="ask_dm">Anlatıcıya Sor</option>
-              </select>
-              <button type="button" aria-label="Sonraki hamle türü" disabled={sending || state.combat.active} onClick={() => setInteractionMode(NEXT_INTERACTION_MODE[interactionMode])}><ChevronRight size={15} /></button>
-            </div>
-          {state.combat.active && combatTargets.length > 0 && (
-            <label className="command-target-label" htmlFor="combat-target-select">
-              <span>Hedef seç <small>· isteğe bağlı</small></span>
-              <select
-                id="combat-target-select"
-                className="command-target-select"
-                value={combatTargetId}
-                onChange={(event) => setCombatTargetId(event.target.value)}
-                disabled={sending}
-                data-testid="select-combat-target"
-              >
-                <option value="">Hamlemde belirteceğim</option>
-                {combatTargets.map((participant) => (
-                  <option value={participant.id} key={participant.id}>{participant.name}</option>
-                ))}
-              </select>
-            </label>
-          )}
-            {interactionMode === 'say' && conversationTargets.length > 1 && (
-              <label className="command-target-label compact-target" htmlFor="conversation-target-select">
-                <span>Konuşma hedefi</span>
-                <select id="conversation-target-select" className="command-target-select" value={conversationTargetId} onChange={(event) => setConversationTargetId(event.target.value)} disabled={sending} data-testid="select-conversation-target">
-                  <option value="">Sözlerimde belirteceğim</option>
-                  {conversationTargets.map((npc) => <option value={npc.id} key={npc.id}>{npc.name}</option>)}
-                </select>
-              </label>
-            )}
-            <PrimalKnowledgeControl state={state} mode={interactionMode} targetId={getTurnInteractionMetadata(state, interactionMode, conversationTargetId, combatTargetId).target_id} checked={primalKnowledgeOptIn} blocked={sending} onChange={onPrimalKnowledgeChange} />
-            <TacticalMindControl state={state} mode={interactionMode} targetId={getTurnInteractionMetadata(state, interactionMode, conversationTargetId, combatTargetId).target_id} checked={tacticalMindOptIn} blocked={sending} onChange={onTacticalMindChange} />
+  const akis = (bolum: AkisBolumu, sonra?: ReactNode) => <Transcript entries={entries} scrollRef={scrollRef} onScroll={onScroll} resultCue={resultCue} newResponseEntryIndex={newResponseEntryIndex} onJumpToNewResponse={onJumpToNewResponse} bolum={bolum} sonra={sonra} />;
+  const targetId = getTurnInteractionMetadata(state, interactionMode, conversationTargetId, combatTargetId).target_id;
+  // Only near or over the cap is there anything to say about the length.
+  const lengthWarning = message.length > MESAJ_SINIRI
+    ? `Metin ${MESAJ_SINIRI} karakteri geçiyor (${message.length}); göndermek için kısalt.`
+    : message.length >= MESAJ_SINIRI - 200 ? `Sınıra yaklaştın: ${message.length} / ${MESAJ_SINIRI} karakter.` : null;
+  // The writing field (kit YazmaAlani) with the target lists and the one-shot choices above it.
+  const yazma = writingClosed ? null : (
+    <div className="kitap-yazma" data-testid="command-box">
+      <div className="kitap-yazma-ust">
+        {state.combat.active && combatTargets.length > 0 && (
+          <div data-testid="select-combat-target">
+            <AcilirListe etiket="Hedef" deger={combatTargetId || BELIRTMEDEN} disabled={sending}
+              degisince={(value) => setCombatTargetId(value === BELIRTMEDEN ? '' : value)}
+              secenekler={[{ deger: BELIRTMEDEN, etiket: 'Hamlemde belirteceğim' }, ...combatTargets.map((participant) => ({ deger: participant.id, etiket: participant.name }))]} />
           </div>
-          <label className="sr-only" htmlFor="player-message">Hamleni anlat</label>
-          <textarea ref={messageInputRef} id="player-message" className="command-input" value={message} maxLength={4000} onChange={(event) => setMessage(event.target.value)} onKeyDown={handleMessageKeyDown} placeholder={modePrompt} data-testid="input-player-message" aria-describedby="player-message-help" disabled={sending} />
-          <button className="dnd-button" type="submit" disabled={sending || !message.trim()} data-testid="button-send-turn">
-            {sending ? <RefreshCw size={14} className="animate-spin" /> : <Send size={14} />}
-            {sending ? 'İşleniyor' : 'Gönder'}
-          </button>
-        </form>
-        {sending && <div className="pending-turn-status" data-testid="pending-turn-status" role="status" aria-live="polite" aria-atomic="true">
-          <span className="pending-turn-mark"><OuroborosMark /></span>
-          <span>Hamlen işleniyor</span>
-        </div>}
-        <div className="command-help" id="player-message-help"><span>Sözlerinle anlat · 1–4000 karakter</span>{desktopEnterSupported && <span className="desktop-enter-hint" data-testid="desktop-enter-hint"><kbd>Enter</kbd> gönder · <kbd>Shift+Enter</kbd> yeni satır</span>}<span data-testid="text-message-count">{message.length} / 4000</span></div>
+        )}
+        {interactionMode === 'say' && conversationTargets.length > 1 && (
+          <div data-testid="select-conversation-target">
+            <AcilirListe etiket="Konuşma hedefi" deger={conversationTargetId || BELIRTMEDEN} disabled={sending}
+              degisince={(value) => setConversationTargetId(value === BELIRTMEDEN ? '' : value)}
+              secenekler={[{ deger: BELIRTMEDEN, etiket: 'Sözlerimde belirteceğim' }, ...conversationTargets.map((npc) => ({ deger: npc.id, etiket: npc.name }))]} />
+          </div>
+        )}
+        <PrimalKnowledgeControl state={state} mode={interactionMode} targetId={targetId} checked={primalKnowledgeOptIn} blocked={sending} onChange={onPrimalKnowledgeChange} />
+        <TacticalMindControl state={state} mode={interactionMode} targetId={targetId} checked={tacticalMindOptIn} blocked={sending} onChange={onTacticalMindChange} />
+      </div>
+      <YazmaAlani kip={KIP_ESLEME[interactionMode]} kipDegisince={(kip) => setInteractionMode(HAMLE_TURU[kip])} kipKapali={sending || state.combat.active}
+        metin={message} metinDegisince={setMessage} gonder={onKeyboardSubmit} disabled={sending}
+        mikrofonDestegi={dikte.destek} dinliyor={dikte.dinliyor} dinlemeDegisince={dikte.degistir}
+        yerTutucu={lastCall ? 'Karanlığa seslen' : undefined} alanRef={messageInputRef} girdi={{ id: 'player-message', 'data-testid': 'input-player-message', maxLength: MESAJ_SINIRI }} gonderKimligi="button-send-turn" />
+      {dikte.hata && <p className="kitap-kenar-metin" role="status" data-testid="text-dictation-error">{dikte.hata}</p>}
+      {lengthWarning && <p className="kitap-kenar-metin" role="status" data-testid="text-message-count">{lengthWarning}</p>}
+      {sending && <div className="pending-turn-status" data-testid="pending-turn-status" role="status" aria-live="polite" aria-atomic="true">
+        <span className="pending-turn-mark"><OuroborosMark /></span>
+        <span>Hamlen işleniyor</span>
       </div>}
-    </>
+    </div>
   );
   if (sayfala) return sayfala({ islem, akis, yazma });
   return (
     <section className="story-column workspace-story" data-testid="panel-story">
       {islem}
-      <div className="story-reading-column">{akis}{yazma}</div>
+      <div className="story-reading-column">{akis('hepsi')}{yazma}</div>
     </section>
   );
 }

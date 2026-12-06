@@ -26,7 +26,7 @@ test('a dead character gets no writing box, except the final call into the dark'
   const column = await readFile('src/pages/game/story-column.tsx', 'utf8');
   assert.match(column, /const lastCall = state\.death_state\?\.status === 'dead' && Boolean\(state\.death_state\.last_call_open\)/);
   assert.match(column, /const writingClosed = state\.death_state\?\.status === 'dead' && !lastCall/);
-  assert.match(column, /\{!composerOpen && !writingClosed && <button/);
-  assert.match(column, /\{composerOpen && !writingClosed && <div className="command-box"/);
-  assert.match(column, /lastCall \? 'Karanlığa seslen' : 'Hamle yap'/);
+  // Task 3: the writing field is always open (no opener button); only death closes it, and the last call names itself.
+  assert.match(column, /const yazma = writingClosed \? null : \(\n\s*<div className="kitap-yazma" data-testid="command-box">/);
+  assert.match(column, /yerTutucu=\{lastCall \? 'Karanlığa seslen' : undefined\}/);
 });

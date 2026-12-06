@@ -153,10 +153,13 @@ function storyAttribute(name) {
   const visit=n=>{if((ts.isJsxOpeningElement(n)||ts.isJsxSelfClosingElement(n))&&n.tagName.getText(ast)==='StoryColumn')value=n.attributes.properties.find(p=>ts.isJsxAttribute(p)&&p.name.text===name)?.initializer?.expression?.getText(ast);ts.forEachChild(n,visit);};visit(component);
   assert.ok(value,'real parent '+name);return value;
 }
-test('actual composer checkbox and Close callbacks cancel local consent without changing draft, target or pending original', () => {
-  const h=harness(); h.env.setComposerOpen=value=>{h.env.composerOpen=value};
-  vm.runInNewContext('globalThis.change='+storyAttribute('onPrimalKnowledgeChange')+'; globalThis.close='+storyAttribute('setComposerOpen')+';',h.env);
-  h.env.change(true); assert.equal(h.intent.selected,true); h.env.close(false); assert.equal(h.intent.selected,false);
+// Task 3: the composer's Kapat button is gone by decision (the writing field is always open), so only the checkbox
+// itself cancels the consent; it still leaves the draft, the target and the pending original alone.
+test('actual composer checkbox cancels local consent without changing draft, target or pending original', () => {
+  const h=harness();
+  assert.throws(()=>storyAttribute('setComposerOpen'),/real parent setComposerOpen/);
+  vm.runInNewContext('globalThis.change='+storyAttribute('onPrimalKnowledgeChange')+';',h.env);
+  h.env.change(true); assert.equal(h.intent.selected,true); h.env.change(false); assert.equal(h.intent.selected,false);
   assert.equal(h.env.messageRef.current,'Takla atıyorum'); assert.equal(h.env.combatTargetId,''); assert.equal(readPending('owner','campaign'),null); assert.equal(h.requests.length,0);h.close();
 });
 

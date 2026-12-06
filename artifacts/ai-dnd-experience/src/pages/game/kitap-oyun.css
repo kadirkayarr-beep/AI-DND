@@ -11,23 +11,42 @@
   font-family: var(--kitap-yazi);
 }
 
-/* A page slot fills its page as a column; only its flows scroll. */
-.kitap-oyun-sayfa { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--bosluk-3); }
+/* A page slot fills its page as a column and clips: only its story flow scrolls, so a long text stays inside the page. */
+.kitap-oyun-sayfa { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--bosluk-3); overflow: hidden; }
 .kitap-oyun-akis { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; }
-/* One scroll container for the story (useStoryScroll): the transcript box fills the flow. */
+/* One scroll container per page (the right page or the one flow is useStoryScroll's box): the transcript fills the flow. */
 .kitap-oyun .transcript-region { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.kitap-oyun .transcript-scroll { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; }
-/* Yazı boyu: the book's body size (19 px, 21 px large) for the story text. */
-.kitap-oyun .story-text { font-size: var(--govde); line-height: 1.55; }
-.kitap-oyun .player-entry { font-size: var(--govde); }
-/* Cards, notices and the undo row with the writing field under them: one box (kitap-oyun.tsx moves it between pages).
-   Under the story in one flow, filling the right page in two. */
+.kitap-oyun .transcript-scroll { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; padding-right: 0; }
+.kitap-oyun-satirlar { display: flex; flex-direction: column; gap: 11px; }
+/* Yazı boyu: the book's body size (19 px, 21 px large) for the story text, in ink. */
+.kitap-oyun .story-text { font-size: var(--govde); line-height: 1.55; color: var(--murekkep); }
+/* A margin row that holds only a note (the undo row) keeps the note in the margin column. */
+.kitap-satir-kenarda > .kitap-kenar-metin { grid-column: 2; }
+.kitap-kenar-yigin { display: flex; flex-direction: column; gap: var(--bosluk-2); min-width: 0; }
+.kitap-zar-notu { display: flex; flex-direction: column; gap: 4px; }
+.kitap-zar-notu-sira { display: flex; align-items: center; gap: var(--bosluk-2); padding-left: 23px; }
+.kitap-zar-notu-dugme {
+  min-height: var(--dokunma); padding: 0 var(--bosluk-2); border: none; background: none; cursor: pointer;
+  font-family: var(--kitap-yazi); font-size: var(--etiket-boy); color: var(--hakem); text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.kitap-zar-notu-dugme:focus-visible { outline: 2px solid var(--hakem); outline-offset: 2px; }
+/* The action area follows the last entry inside the page flow; the writing field and the undo row sit at the page foot. */
 .kitap-hikaye-yuva, .kitap-hikaye-parcalari { display: flex; flex-direction: column; min-height: 0; gap: var(--bosluk-3); }
-.kitap-hikaye-parcalari { flex: 1 1 auto; }
-.kitap-hikaye-yuva[data-yer="sol"] { flex: 0 1 auto; max-height: 60%; }
-.kitap-hikaye-yuva[data-yer="sag"] { flex: 1 1 0; }
-.kitap-islem-alani { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
-.kitap-hikaye-yuva[data-yer="sag"] .kitap-islem-alani { flex: 1 1 0; }
+.kitap-hikaye-yuva[data-yuva="yazma"] { flex: 0 0 auto; }
+.kitap-yazma { display: flex; flex-direction: column; gap: var(--bosluk-2); }
+.kitap-yazma-ust { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--bosluk-3); }
+.kitap-yazma-ust:empty { display: none; }
+.kitap-yazma-ust > [data-testid^="select-"] { flex: 0 1 14rem; min-width: 0; }
+/* Gönder and the microphone keep their width; the field gives way (it has min-width 0 in the kit). */
+.kitap-oyun .kitap-yaz-sira > .kitap-dugme, .kitap-oyun .kitap-yaz-sira > .kitap-mikrofon { flex: 0 0 auto; }
+/* Okuma (S3): the dyslexia face reaches the story text, the player's lines and the writing field; it wins over the hand. */
+:root[data-unw-font="dyslexia"] .kitap-oyun .story-text,
+:root[data-unw-font="dyslexia"] .kitap-oyun .kitap-soz,
+:root[data-unw-font="dyslexia"] .kitap-oyun .kitap-yaz-girdi {
+  font-family: var(--unw-font-read);
+  letter-spacing: var(--unw-read-letter-spacing);
+  word-spacing: var(--unw-read-word-spacing);
+}
 .kitap-oyun-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-top: var(--bosluk-3); }
 /* The old play grid hid these columns on narrow screens and kept the character one sticky (index.css); in a bookmark
    they are the page itself, on every width. */
@@ -43,6 +62,12 @@
 @media (max-width: 1179px) {
   .kitap-oyun .kitap-masa-ust .kitap-dugme-masa { width: var(--dokunma); padding: 0; }
   .kitap-oyun .kitap-masa-ust .kitap-dugme-masa .kitap-dar-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Phones up to 390px: the player account badge sits fixed in the bottom lane (index.css), so the book ends above it
+   and the writing field at the page foot is never under the badge. */
+@media (max-width: 390px) {
+  .kitap-oyun { height: calc(100dvh - var(--player-account-lane) - var(--keyboard-inset, 0px)); }
 }
 
 /* Phone (A0-5): the settings come up as a sheet from the bottom edge. */

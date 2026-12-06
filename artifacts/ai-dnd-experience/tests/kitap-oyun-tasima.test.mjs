@@ -2,6 +2,8 @@
 // ShopControls and SpellPreparationControls keep the player's picks in local state, and the composer keeps focus and
 // typing, so both slots must keep one tree position on every bookmark. React is mounted for real (react-dom/client)
 // on a small in-memory document: no browser, no extra package.
+// Task 3: the two parts now sit in two places of a page (the action area after the last entry inside the story flow,
+// the writing field at the page foot, outside the flow); each keeps its own single tree position.
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
@@ -145,7 +147,7 @@ async function kur(gen) {
       state: durum,
       hikaye: (sayfala) => sayfala({
         islem: React.createElement(Prob, { ad: 'islem' }),
-        akis: React.createElement('p', null, 'akis'),
+        akis: (bolum, sonra) => React.createElement('div', { 'data-akis': bolum }, React.createElement('p', null, 'akis'), sonra),
         yazma: React.createElement(Prob, { ad: 'yazma' }),
       }),
       karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
@@ -161,8 +163,10 @@ async function kur(gen) {
   };
   const sayfa = (ad) => bul(kap, (n) => n.getAttribute('data-testid') === ad);
   const probDugumu = (ad) => bul(kap, (n) => n.getAttribute('data-prob') === ad);
+  // The story flow a node sits in (the page's transcript), or null when it is outside every flow.
+  const akisi = (d) => { for (let n = d; n; n = n.parentNode) if (n.getAttribute?.('data-akis')) return n; return null; };
   const kaldir = async () => { await React.act(async () => kok.unmount()); belge.body.removeChild(kap); };
-  return { kurulum, ayarla, ayracSec, sayfa, probDugumu, kaldir };
+  return { kurulum, ayarla, ayracSec, sayfa, probDugumu, akisi, kaldir };
 }
 
 for (const [ad, gen] of [['desktop, two pages', 1280], ['phone, one page', 390]]) {
@@ -170,14 +174,22 @@ for (const [ad, gen] of [['desktop, two pages', 1280], ['phone, one page', 390]]
     const k = await kur(gen);
     try {
       await React.act(async () => { k.ayarla.islem('secim-yarim'); k.ayarla.yazma('taslak'); });
-      await k.ayracSec('Karakter');
+      // Where each part sits: the action area inside the page's story flow, the writing field outside it (page foot).
+      const yerinde = (sayfaAdi, bolum) => {
+        const sayfa = k.sayfa(sayfaAdi);
+        const islemAkisi = k.akisi(k.probDugumu('islem'));
+        assert.ok(sayfa.contains(k.probDugumu('islem')), `action area on ${sayfaAdi}`);
+        assert.equal(islemAkisi?.getAttribute('data-akis'), bolum, `action area inside the ${bolum} story flow`);
+        assert.ok(sayfa.contains(islemAkisi), 'that flow is on the same page');
+        assert.ok(sayfa.contains(k.probDugumu('yazma')), `writing field on ${sayfaAdi}`);
+        assert.equal(k.akisi(k.probDugumu('yazma')), null, 'the writing field is outside the scrolling flow');
+      };
+      if (gen >= 768) yerinde('kitap-sag-sayfa', 'sag'); else yerinde('kitap-sol-sayfa', 'hepsi');
       // The story's parts stay on screen with the left page (one flow) while the bookmark shows its panel.
-      assert.ok(k.sayfa('kitap-sol-sayfa').contains(k.probDugumu('islem')), 'action area on the left page');
-      assert.ok(k.sayfa('kitap-sol-sayfa').contains(k.probDugumu('yazma')), 'writing field on the left page');
+      await k.ayracSec('Karakter');
+      yerinde('kitap-sol-sayfa', 'hepsi');
       await k.ayracSec('Hikâye');
-      const yer = gen < 768 ? 'kitap-sol-sayfa' : 'kitap-sag-sayfa';
-      assert.ok(k.sayfa(yer).contains(k.probDugumu('islem')), `action area back on ${yer}`);
-      assert.ok(k.sayfa(yer).contains(k.probDugumu('yazma')), `writing field back on ${yer}`);
+      if (gen < 768) yerinde('kitap-sol-sayfa', 'hepsi'); else yerinde('kitap-sag-sayfa', 'sag');
       assert.deepEqual(k.kurulum, { islem: 1, yazma: 1 }, 'each slot mounted once');
       assert.equal(k.probDugumu('islem').textContent, 'secim-yarim');
       assert.equal(k.probDugumu('yazma').textContent, 'taslak');

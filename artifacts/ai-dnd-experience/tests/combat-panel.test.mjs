@@ -379,8 +379,10 @@ test('skill result cards render canonical values and the DC only in the difficul
     assert.ok(html.includes('<dt>Toplam</dt>'));
     assert.ok(html.includes('>13<'));
     assert.ok(html.includes('Orta'));
-    assert.ok(html.includes('<details'));
-    assert.ok(html.includes('<summary'));
+    // Task 3: the card is the panel a margin dice note opens (zar-notu.test.mjs: a button with aria-expanded), not a <details>.
+    assert.ok(!html.includes('<details'));
+    assert.ok(!html.includes('<summary'));
+    assert.match(html, /role="group" aria-label="[^"]+ zar kontrolü"/);
     assert.ok(html.includes('<dt>Zorluk</dt><dd>Orta, DC 15</dd>'));
     assert.ok(!withoutDifficultyRow(html).includes('DC'));
     assert.ok(!html.includes('<dt>PROF</dt>'));

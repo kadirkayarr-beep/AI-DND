@@ -14,7 +14,6 @@ const REMAINING = {
   'components/paladin-level-up.tsx': 4, 'components/paladin-starting-creation.tsx': 5, 'components/prepared-caster-starting-creation.tsx': 1,
   'components/rogue-controls.tsx': 1, 'components/shop-panel.tsx': 2, 'components/simple-class-starting-creation.tsx': 2,
   'components/sorcerer-starting-creation.tsx': 1, 'components/species-trait-controls.tsx': 5, 'components/spell-slot-conversion-choice.tsx': 1,
-  'pages/game/story-column.tsx': 3,
 };
 const src = path.join(process.cwd(), 'src');
 const walk = (dir) => readdirSync(dir).flatMap((n) => { const f = path.join(dir, n); return statSync(f).isDirectory() ? walk(f) : [f]; });

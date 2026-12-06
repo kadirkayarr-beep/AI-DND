@@ -40,7 +40,8 @@ const ciz = (state = durum()) => render(React.createElement(KitapOyun, {
   state,
   hikaye: (sayfala) => sayfala({
     islem: React.createElement('p', null, 'islem-parcasi'),
-    akis: React.createElement('p', null, 'akis-parcasi'),
+    // Task 3: the transcript comes per page; `sonra` (the action area's slot) follows its last entry.
+    akis: (bolum, sonra) => React.createElement(React.Fragment, null, React.createElement('p', null, `akis-${bolum}`), sonra),
     yazma: React.createElement('p', null, 'yazma-parcasi'),
   }),
   karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
@@ -79,16 +80,18 @@ test('left page head: the place name with the campaign date beside it', () => {
   const tarih = sunum.campaignDateLabel(state.campaign_time);
   assert.ok(tarih, 'the fixture date has a label');
   assert.ok(sol.includes(tarih), 'the date label sits in the left page head');
-  assert.match(sol, /akis-parcasi/);
+  assert.match(sol, /akis-sol/, 'two pages: the left page shows the lines before the right page');
 });
 
-test('right page head on Hikâye: "<name>, <level>. seviye" with the status strip; the action area and the writing field follow', () => {
+test('right page head on Hikâye: "<name>, <level>. seviye" with the status strip; the story flow, the action area in it, then the writing field and the undo row', () => {
   const sag = sayfa(ciz(), 'kitap-sag-sayfa');
   assert.match(sag, />Riven, 1\. seviye</);
   assert.match(sag, /data-testid="header-character-hp"/);
   assert.match(sag, /aria-label="Durum: can 12 \/ 12"/);
-  assert.match(sag, /data-testid="kitap-islem-alani"[\s\S]*islem-parcasi[\s\S]*son-hamle/);
-  assert.match(sag, /yazma-parcasi/);
+  assert.match(sag, /class="kitap-oyun-akis"><p>akis-sag<\/p><div class="kitap-hikaye-yuva" data-yuva="islem"><div class="kitap-islem-alani" data-testid="kitap-islem-alani"><p>islem-parcasi<\/p><\/div><\/div><\/div>/,
+    'the action area follows the last entry inside the right page flow');
+  assert.match(sag, /<\/div><div class="kitap-hikaye-yuva" data-yuva="yazma"><div class="kitap-yazma-alani" data-testid="kitap-yazma-alani"><p>yazma-parcasi<\/p><p>son-hamle<\/p><\/div><\/div>/,
+    'the writing field at the page foot, the undo row under it');
 });
 
 test('the turn count is the page number, once', () => {
