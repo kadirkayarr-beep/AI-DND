@@ -30,8 +30,7 @@ from api.local_play import (
 import api.main as main_module
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8300
 
@@ -384,7 +383,7 @@ class HttpBoundary(unittest.IsolatedAsyncioTestCase):
         path = (Path(self.directory.name) / "campaigns.sqlite3").resolve()
         self.assertNotEqual(path, _LIVE)
         self.store = CampaignStore(path)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         self.app = create_app(
             session_manager=self.manager,
             ollama_adapter=None,

@@ -11,11 +11,10 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as campaign_fixtures
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_spell_preparation_4c2 import prepper
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 KEY = "spell_concentration_v1"
 
@@ -76,7 +75,7 @@ class SpellResolversHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((replay.status_code, replay.json()), (200, cast.json()))
         self.assertEqual(s.world_state["spellcasting_v1"]["slots"], {"1": 1})
 
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, resumed, *_ = manager.resume_campaign(campaign["campaign_id"])
         self.assertEqual(resumed.game_session.world_state[KEY], held)
 

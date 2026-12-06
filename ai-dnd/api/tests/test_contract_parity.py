@@ -77,7 +77,6 @@ from api.serializers import (
     serialize_session_state,
 )
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.world_metadata import (
     DEFAULT_TIME_OF_DAY,
@@ -87,6 +86,7 @@ from api.world_metadata import (
     WEATHER_TYPES,
     world_metadata_for_state,
 )
+from api.tests.town_seed import seeded_manager
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
@@ -110,7 +110,7 @@ def setUpModule():
     directory = tempfile.TemporaryDirectory()
     unittest.addModuleCleanup(directory.cleanup)
     app = create_app(
-        session_manager=SessionManager(
+        session_manager=seeded_manager(
             campaign_store=CampaignStore(Path(directory.name) / "parity.sqlite3"),
         ),
         ollama_adapter=None,
@@ -1938,7 +1938,7 @@ class ContractParityTests(unittest.TestCase):
         if store.path.resolve() == live.resolve():
             raise RuntimeError("Refusing to use the live campaign database.")
         authenticated = create_app(
-            session_manager=SessionManager(campaign_store=store),
+            session_manager=seeded_manager(campaign_store=store),
             ollama_adapter=None,
             authenticator=FixedAuthenticator(TEST_PLAYER),
         )

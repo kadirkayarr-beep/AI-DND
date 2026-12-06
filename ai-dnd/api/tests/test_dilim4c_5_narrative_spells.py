@@ -19,11 +19,10 @@ import spell_effects
 import spell_preparation
 import spell_scope
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as campaign_fixtures
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_spell_preparation_4c2 import now, prepper, rested
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 KEY = spell_effects.KEY
 
@@ -277,7 +276,7 @@ class NarrativeSpellHttp(unittest.IsolatedAsyncioTestCase):
             replay = await self.post(campaign, turn)
         self.assertEqual((replay.status_code, replay.json()), (200, body))
 
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, resumed, *_ = manager.resume_campaign(campaign["campaign_id"])
         self.assertEqual(resumed.game_session.world_state[KEY], [fact])
 

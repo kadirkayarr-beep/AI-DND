@@ -31,10 +31,10 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_models import CampaignStaleError, CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8640
 
@@ -69,7 +69,7 @@ class Step0CommitFailureTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.store = CampaignStore(Path(self.temporary_directory.name) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(session_manager=self.manager, ollama_adapter=adapter,
@@ -140,6 +140,7 @@ class Step0CommitFailureTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(durable_after_presave_failure, durable_before)
         self.assertTrue(self.record.usable, "a verified pre-commit restore keeps the session open")
 
+    @expects_error_logs({"Quest save committed but was not acknowledged": 2})
     async def test_quest_save_ack_loss_does_not_revert_committed_state(self):
         original_transaction = CampaignStore._transaction
 
@@ -193,6 +194,9 @@ class Step0CommitFailureTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(resumed.status_code, 200, resumed.text)
                     self.assertEqual([q["status"] for q in resumed.json()["state"]["quests"]], ["accepted"])
 
+    @expects_error_logs({
+        "Quest save failed and could not be reconciled; session closed": 3,
+    })
     async def test_quest_uncertain_commit_closes_session(self):
         """The save committed and its answer was lost, and reading storage back cannot settle what landed."""
         original_transaction = CampaignStore._transaction

@@ -9,6 +9,7 @@ from api.tests import test_campaign_api as api
 from api.tests.test_experimental_npc_dialogue import ScriptedNpcSpeechClient
 from api.tests.test_intent_response_consistency import kinds, read_first
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 
 class IdentityBoundaryTests(unittest.TestCase):
     def setUp(self):
@@ -246,7 +247,7 @@ class NamesakeApiTests(trace.CompoundCollisionTrace):
         self.assertEqual(pairs[npc['id']][-1],{'player':body['message'],'npc':client.narration[:400]})
         self.assertNotIn(self.world['npcs'][1]['id'],pairs)
         self.assertEqual((await self.http.post(f'/api/game/campaigns/{self.campaign_id}/save')).status_code,200)
-        manager=api.SessionManager(campaign_store=self.store)
+        manager=seeded_manager(campaign_store=self.store)
         app=api.create_app(session_manager=manager,ollama_adapter=api.AuthenticatedOllamaAdapter(client),authenticator=api.FixedAuthenticator(TEST_PLAYER))
         async with api.httpx.AsyncClient(transport=api.httpx.ASGITransport(app=app),base_url='http://test') as http:
             resumed=await http.post(f'/api/game/campaigns/{self.campaign_id}/resume')

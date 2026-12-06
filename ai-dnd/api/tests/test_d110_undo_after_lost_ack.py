@@ -18,6 +18,7 @@ from api.persistence.campaign_models import CampaignStorageError
 from api.tests.test_economic_action_http import TIP, EconomicHttpFixture
 from api.tests import test_roadmap_r04_commit_boundary as r04  # module import: its tests are not re-collected here
 from api.tests.town_seed import fixed_town
+from api.tests.expected_logs import expects_error_logs
 
 
 class EconomicConfirmUndoAfterLostAck(EconomicHttpFixture):
@@ -28,6 +29,7 @@ class EconomicConfirmUndoAfterLostAck(EconomicHttpFixture):
     def status(self, action_id):
         return self.http.get(f'/api/game/sessions/{self.campaign["session_id"]}/actions/{action_id}')
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_committed_unconfirmed_payment_can_still_be_undone(self):
         card = await self.card(**TIP)
         real_save = self.manager.autosave_turn
@@ -57,6 +59,10 @@ class EconomicConfirmUndoAfterLostAck(EconomicHttpFixture):
         after = await self.status(body["action_id"])
         self.assertEqual(after.json().get("undo_available"), False, "an undone payment is no longer an undo target")
 
+    @expects_error_logs({
+        "Undo point after an unacknowledged commit could not be built": 1,
+        "Campaign autosave committed but was not acknowledged": 1,
+    })
     async def test_unbuildable_undo_point_keeps_the_commit_answer_and_drops_the_older_point(self):
         earlier, _ = await self.confirm(await self.card(**TIP))
         self.assertEqual((self.record.undo_checkpoint or {}).get("action_id"), earlier["action_id"])
@@ -96,6 +102,7 @@ class TurnUndoAfterLostAck(unittest.IsolatedAsyncioTestCase):
         return self.http.post(f"/api/game/sessions/{self.created['session_id']}/undo",
                               json={"action_id": str(uuid.uuid4()), "target_action_id": target})
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_committed_unconfirmed_turn_can_still_be_undone(self):
         before = self.live_facts()
         action_id = str(uuid.uuid4())

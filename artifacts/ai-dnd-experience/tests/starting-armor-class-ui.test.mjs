@@ -7,6 +7,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { readCreationSource } from './helpers/read-creation-source.mjs';
 let vite,ui,React,render;
 before(async()=>{process.env.PORT||='4184';process.env.BASE_PATH||='/';const {createServer}=await import('vite');vite=await createServer({configFile:path.join(process.cwd(),'vite.config.ts'),server:{middlewareMode:true},appType:'custom',logLevel:'silent'});ui=await vite.ssrLoadModule('/src/components/sorcerer-starting-creation.tsx');React=await import('react');render=(await import('react-dom/server')).renderToStaticMarkup;});
 after(async()=>await vite?.close());
@@ -30,7 +31,7 @@ test('StartingArmorClass defers exactly where a level step can change the saved 
 });
 
 test('every Armor Class the creation screen shows goes through StartingArmorClass',async()=>{
-  const source=await readFile('src/components/character-creation-screen.tsx','utf8');
+  const source=readCreationSource();
   const ast=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
   const reads=[];
   function visit(n){if(ts.isPropertyAccessExpression(n)&&n.getText(ast)==='derivedStats.ac')reads.push(n);ts.forEachChild(n,visit);}

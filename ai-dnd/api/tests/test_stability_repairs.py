@@ -28,6 +28,7 @@ from api.tests.live_playable_living_world_v1_1_smoke import (
 )
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER, TestPlayerSessionManager
+from api.tests.town_seed import seeded_manager
 
 
 def _intent_json(intent="unknown"):
@@ -742,7 +743,7 @@ class CrossSessionTests(unittest.TestCase):
 
 class ApiRecoveryTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.manager = TestPlayerSessionManager()
+        self.manager = seeded_manager(cls=TestPlayerSessionManager)
         self.app = create_app(
             session_manager=self.manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),

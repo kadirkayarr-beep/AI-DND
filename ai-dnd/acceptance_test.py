@@ -98,17 +98,6 @@ results = []
 contradictions = 0
 state_issues = 0
 
-def check_contradiction(ar, narration, _expected_failure=None):
-    """Check if narration contradicts mechanical result"""
-    outcome = ar.get('outcome')
-    if outcome in ('failure', 'critical_failure'):
-        if any(w in narration.lower() for w in ['başarılı', 'kazanır', 'açılır', 'bulur']):
-            return True, "Narrator says success but mechanical failure"
-    if outcome in ('success', 'critical_success'):
-        if any(w in narration.lower() for w in ['başarısız', 'başaramaz', 'kalır', 'kapat']):
-            return True, "Narrator says failure but mechanical success"
-    return False, None
-
 def run_test(name, test_fn):
     global contradictions, state_issues
     print(f"\n{'='*80}")

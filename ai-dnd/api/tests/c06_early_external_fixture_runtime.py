@@ -14,7 +14,7 @@ import re
 import stat
 from uuid import UUID
 from types import SimpleNamespace
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8010
 
@@ -488,11 +488,10 @@ def create_manual_fixture(run_root: Path, static_root: Path, *, authority: str,
     from api.auth import FixedAuthenticator, Principal
     from api.main import create_app
     from api.persistence.campaign_store import CampaignStore
-    from api.session_manager import SessionManager
 
     test_player = Principal("test-issuer", "test-player")
     store = CampaignStore(run_root / "db" / "campaigns.sqlite3", bound_principal=test_player)
-    manager = SessionManager(campaign_store=store)
+    manager = seeded_manager(campaign_store=store)
     seed = _seed_early_advancement(manager, store, run_root)
     application = create_app(session_manager=manager, ollama_adapter=None,
                              authenticator=FixedAuthenticator(test_player))

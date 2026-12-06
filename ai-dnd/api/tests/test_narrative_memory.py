@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8320
 AI_DND_DIR = Path(__file__).resolve().parents[2]
@@ -21,7 +21,6 @@ if str(AI_DND_DIR) not in sys.path:
 import tempfile
 from game import build_world_context
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.narrative_memory import (  # noqa: E402
     MAX_RECENT_TURNS,
     MAX_SERIALIZED_BYTES,
@@ -482,7 +481,7 @@ class NpcMemoryIsolationAndSpeakerBindingTests(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.db_path = Path(self.temp_dir.name) / "campaigns.sqlite3"
         self.store = CampaignStore(self.db_path, bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         # No live model: a local Ollama on the developer machine would write the NPC lines (D-223). The game's
         # own fallback lines answer, as they do where no model runs.
         model_patch = patch("game.ollama.chat", side_effect=ConnectionError("no model in this test"))
@@ -601,7 +600,7 @@ class NpcMemoryIsolationAndSpeakerBindingTests(unittest.TestCase):
         self.manager.save_campaign(campaign_id)
 
         # Resume campaign in fresh manager
-        fresh_manager = SessionManager(campaign_store=CampaignStore(self.db_path, bound_principal=TEST_PLAYER))
+        fresh_manager = seeded_manager(campaign_store=CampaignStore(self.db_path, bound_principal=TEST_PLAYER))
         _, resumed_record, _, _, _ = fresh_manager.resume_campaign(campaign_id)
         resumed_session = resumed_record.game_session
 

@@ -19,6 +19,7 @@ from uuid import uuid4
 
 import httpx
 from api.tests.guard_bound import LISTENER, guard_bound
+from api.tests.town_seed import seeded_manager
 
 
 def _serve(port: int, database: Path, instance: str) -> None:
@@ -28,7 +29,6 @@ def _serve(port: int, database: Path, instance: str) -> None:
     from api.main import create_app
     from api.auth import FixedAuthenticator
     from api.tests.auth_fixture import TEST_PLAYER
-    from api.session_manager import SessionManager
     from api.persistence.campaign_store import CampaignStore
     import uvicorn
 
@@ -41,7 +41,7 @@ def _serve(port: int, database: Path, instance: str) -> None:
     game.ollama.chat = forbidden_model
     game.ask_dungeon_master = forbidden_model
     app = create_app(
-        session_manager=SessionManager(
+        session_manager=seeded_manager(
             campaign_store=CampaignStore(database, bound_principal=TEST_PLAYER)),
         ollama_adapter=None,
         authenticator=FixedAuthenticator(TEST_PLAYER),

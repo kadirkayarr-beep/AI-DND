@@ -25,12 +25,11 @@ from api.identity_suggestion import IdentitySuggestionService
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_carius_fifth_play as carius
 from api.tests import test_front_proposal as front_tests
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.journeys.runner import call_kind
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 from api.tests.town_seed import default_town
 
 TOWN_SEED = 8310
@@ -129,7 +128,7 @@ class PlayFixture(unittest.IsolatedAsyncioTestCase):
             Path(self.temporary_directory.name) / "campaigns.sqlite3", bound_principal=TEST_PLAYER,
         )
         self.model = ScriptedModel()
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(self.model)
         self.enterContext(adapter.engine_binding())
         self.http = httpx.AsyncClient(
@@ -558,7 +557,7 @@ class IdentitySuggestionFailure(unittest.IsolatedAsyncioTestCase):
 
         http = httpx.AsyncClient(
             transport=httpx.ASGITransport(app=create_app(
-                session_manager=SessionManager(campaign_store=store), ollama_adapter=adapter,
+                session_manager=seeded_manager(campaign_store=store), ollama_adapter=adapter,
                 authenticator=FixedAuthenticator(TEST_PLAYER),
                 identity_suggestions=IdentitySuggestionService(provider, timeout_seconds=2),
             )),

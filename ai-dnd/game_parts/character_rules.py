@@ -400,10 +400,6 @@ def initialize_species_trait_state(giant_ancestry=None):
     )
     return copy.deepcopy(character["species_trait_state"])
 
-def calculate_attack_bonus():
-    """Calculate player's melee attack bonus."""
-    return game._session().character["strength_mod"] + game._session().character["proficiency_bonus"]
-
 def roll_attack():
     """Roll d20 for attack."""
     return game.roll_d20()

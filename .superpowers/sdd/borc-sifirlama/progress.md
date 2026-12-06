@@ -100,3 +100,48 @@ Task DK2.C: complete (head ce135b07aab2492229c5d1953e35e451f06de6ee, merge f4e67
 
 Task DK2.D: complete (head c7a50985, merge 9fc2887d)
 - Task DK2.E: complete (patch census report regenerated after CI red run 46081023223; lock unchanged). Ruling: no separate review — generated file from the repo tool, one test checks it — cost if wrong: CI red again.
+- CI green on PR #180 head df5ba21a (quality gate + bounded verification 46082629114). Earlier reds: 46079890615 (certifi constraint, DK2.D), 46081023223 (patch census report, DK2.E); evidence in AI-DND-TOOLS/gate-20261127-dalga2/ci-red-*. Main merge waits for Kadir's play (oynayış bekliyor: O1-O7).
+
+## Kısmen sweep (Kadir 2026-11-29: "Kısmen kalan satırların temizlik turu bunu bitir")
+Correction: 37 partial rows, not 46 (46 counted every "kısmen (" occurrence).
+- Ruling: agents start after the weekly reset (2026-11-29 20:00 local): usage is 92%, over Kadir's 90% line, and the sweep (~15 points) would hit the hard limit half-way — cost if wrong: ~2.5 hours later.
+- Branch: borc/kismen-20261129 from borc/dalga-2b-20261127 (df5ba21a). Follow-up rows that carry a partial row's remainder close with it.
+- Lane A (slot 9): K1 D-177 D-226 D-243(D-651) D-403 D-297 D-299(D-610) D-333(D-611) speech/reading, Opus; K2 D-502 D-581(D-646) turn end, Opus; K3 D-024(D-603) D-057(D-630,D-631,D-632) D-221 combat/spells, Opus; K4 D-530 D-592 long turn functions, Opus; K5 D-165 D-245 D-508 logging, Sonnet.
+- Lane B (slot 2): K6 D-292 D-380 D-391 D-393 D-410 D-428 D-463 D-477 D-091 test hygiene, Sonnet; K7 D-560 D-566 D-574 UI, Opus (shop/undo/save flows); K8 D-507 D-514 D-515(D-658) D-517 D-523 D-594(D-653) D-601 dead code, Sonnet; K9 D-467 CI log evidence, controller.
+- K0 first: independent review of DK2.C, DK2.D and DK2.E (merged without one; DK2.D changed CI dependency files).
+- Not closable without Kadir (owner list, never closed silently): candidates D-333, D-221, D-428, D-592, D-601 whitelist.
+- Kadir 2026-11-29: "şimdi başla" — lifts the 90% stop line for THIS sweep only. The start-after-reset ruling above and its ~15 point estimate are withdrawn (measured 0.36-0.67 point per task; 3-6 for tasks, 7-11 with gate). If the quota runs out, resume the same workflow after 20:00.
+Task K0: complete (branch task/borc-k0-20261129, head ef58f009, merge d7ae5c92)
+Task K1: complete (branch task/borc-k1-20261129, head a3ad377a, merge 6d0e1624)
+Task K2: complete (branch task/borc-k2-20261129, head 5a557c0c, merge f49079bf)
+Task K6: complete (branch task/borc-k6-20261129, head a49b9a74, merge b905a840)
+Task K3: complete (branch task/borc-k3-20261129, head 85bd22c9, merge 4e8e09d7)
+Task K7: complete (branch task/borc-k7-20261129, head e30ed079, merge 08bd6553)
+- Kadir 2026-11-29: D-333 "hatırlamıyorum, kapat" — close it (no wrong routing could be produced in do mode; mode of play unknown). Apply to the register after the sweep workflow ends (its merge agents are the register's writer now).
+- Ruling (no-approval-questions rule; the reports' recommendations): D-226, D-403 flag-off, D-630, D-631, D-632 close as wontfix with the report-K1/K3 reasons, D-057 closes with its three follow-ups; on the approval list as controller rulings — cost if wrong: reopen the row.
+- Ruling: to do after K5/K8: D-610+D-299 (ask "Hangisine gidiyorsun?", journey 35 rewritten equally strict), D-393+D-292(D-155) one seeded helper + tripwire, D-410 option b (Undo/save-failure tests first), D-297 independent second check, then re-check the D-428 closure.
+- Kadir 2026-11-29 21:20: "hızlandır testleri 1 e indir ram açtım baya, 3. kulvarı da aç ne gerekiyorsa yap." Ruling: one green run per task (flag on), flag-off/long/engine-lock/money sets move to the sweep gate, not dropped; reviewer reruns only for money/save/Undo tasks; written in the plan as "Tek koşu kuralı" — cost if wrong: a flag-off break shows at the gate instead of in the task.
+- Ruling: lane C = worktree AI-DND-borc-C, slot 1 (unused since 2026-11-17, Python tests only; its web copy is stale). Slots 3/4/5 stay banned (the order does not name them). K4 fix and K8 keep the old regime because stopping them loses work; K5 reads the new rule from the plan. Lane C workflow implements and reviews only; merges happen after wf_8333ef9d-952 ends — cost if wrong: later merge conflicts.
+- Task K9: D-467 evidence: run 46082629114 job 140784871572 (bounded-gate) lists all 9 tests (PilotRollD20 both import orders, 4 test_character_identity_persistence, 4 test_f03_fault_chains), each ok; "Ran 9 tests in 13.438s", "OK", no skipped. Register closure with the pending closures.
+Task K4: complete (branch task/borc-k4-20261129, head a302e1b4, merge 4fd8a97b)
+Task K8: complete (branch task/borc-k8-20261129, head c53d8108, merge 6ab19ca5)
+Task K5: complete (branch task/borc-k5-20261129, head 64ae3f16, merge 2c50d8bd)
+- Ruling: after wf_8333ef9d-952, workflow borc-kismen-d runs lane A K12 (D-410 b) then K16 (D-530 a, follows S17 a) and lane B K14 (D-165 B, D-667, D-659, D-660, D-661, D-666) then K15 (D-662..D-665); follow-ups opened by the sweep close in the sweep (no new debt). Lane C branches merge after it ends — cost if wrong: one more merge round.
+- Register closure 2026-11-29: closed D-333, D-467, D-057, D-601; wontfix (proofs checked in code and K1/K3/K5/K7/K8 reports): D-226, D-403, D-630, D-631, D-632, D-508, D-507, D-514, D-515, D-658, D-517, D-523, D-566; all on the approval list. Ruling: wontfix by controller under the no-approval rule, Kadir may reopen any row — cost if wrong: one reopened row.
+Task K14: complete (branch task/borc-k14-20261129, head a2944d55, merge 694fd83b)
+Task K15: complete (branch task/borc-k15-20261129, head 028e38c1, merge 804d92a9)
+Tasks K10, K11, K13: complete (integration task/borc-lanec-20261130, head e2cc5e3c fast-forwarded; lanec-green-fon 372 OK); D-610, D-299, D-393, D-292, D-297 closed
+Task K12: complete (branch task/borc-k12-20261129, head bc03f498, merge aad7bbb0)
+Task K18: complete (branch task/borc-k18-20261130, head 873ea6af, merge d7ef128b). Ruling: K17 not approved after its rounds; K19 carries it (merge onto the tip, findings, R8/R9, D-670, D-671) so the sweep leaves no new debt - cost if wrong: one more task.
+Task K16: complete (branch task/borc-k16-20261129, head dbc1d8c4, merge 164d83a1)
+Ruling: D-530 closed with the K16 sizes as shrink-only ceilings - every remaining cut needs a behaviour choice on the money/Undo path - cost if wrong: one reopened row. K20 carries D-674, D-675 (slot 9).
+Task K20: complete (branch task/borc-k20-20261130, head 26f32821).
+Task K19: complete (branch task/borc-k19-20261130, head 6034fe53; carries K17).
+Task K21: complete (branch task/borc-k21-20261130, head 6756aa4b, merge 46c5ebaf)
+Task K22: complete (branch task/borc-k22-20261130, head bd786e2e, merge 30eb454e)
+Task K23: complete (branch task/borc-k23-20261130, head ded39592, merge c7e76fce)
+Task K24: complete (branch task/borc-k24-20261130, head 71fc34a8, merge 1d7b01f8)
+Task K25: complete (branch task/borc-k25-20261130, head 2e69e333, merge 1df3b491)
+Task K26: complete (branch task/borc-k26-20261130, head 8974cc13, merge 2a085ecc)
+Task K27: complete (branch task/borc-k27-20261130, head 52deab5b; controller read the diff; D-665 closes when the CI fallow step prints no NEW line)
+Sweep gate: green. CI 46395884771 and 46395884520 success at 7bad4aac; D-665 closed; D-098/D-099/D-170 cells no longer say waiting (owner played them 2026-11-15). Partial left: D-091, D-221. PR #181 waits for owner play (oynayış bekliyor).

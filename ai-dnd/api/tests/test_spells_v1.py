@@ -11,11 +11,11 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_validation import serialize_combat_history_entry
 from api.serializers import serialize_combat_result, serialize_session_state
-from api.session_manager import SessionManager
 
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 class FakeOllamaClient:
     def list(self):
         return {"models": [{"model": "qwen3:8b"}]}
@@ -26,7 +26,7 @@ class FakeOllamaClient:
 
 class SpellApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.manager = SessionManager()
+        self.manager = seeded_manager()
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())  # gives the engine its model callbacks back after the test
         self.app = create_app(

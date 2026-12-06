@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { emptyStartingDraft } from '../src/lib/sorcerer-starting-creation.ts';
 import { isCasterStartClass, casterOptions } from '../src/lib/prepared-caster-starting-creation.ts';
+import { readCreationSource } from './helpers/read-creation-source.mjs';
 
 // Monk 1-5 UI. Behavioural tests only: real functions, real components called as functions or rendered, real screen code extracted by AST and run in vm.
 const ABILITIES = ['strength', 'constitution', 'intelligence', 'wisdom', 'charisma'];
@@ -54,7 +55,7 @@ function control(monk, extra = {}) {
 
 async function screen() {
   const ts = await import('typescript'), vm = await import('node:vm');
-  const source = await readFile('src/components/character-creation-screen.tsx', 'utf8');
+  const source = readCreationSource();
   const ast = ts.createSourceFile('screen.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const evaluate = (code, env) => { vm.runInNewContext(ts.transpileModule(`globalThis.__r=(${code});`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, env); return env.__r; };
   const declaration = name => { let d; (function visit(n) { if (ts.isVariableDeclaration(n) && n.name.getText(ast) === name) d = n; ts.forEachChild(n, visit); })(ast); assert.ok(d, name); return d.initializer.getText(ast); };

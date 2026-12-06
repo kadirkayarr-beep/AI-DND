@@ -24,6 +24,7 @@ from api.tests.test_arrival_wiring import _ArrivalApi
 CITY = "fr:city:neverwinter"
 FAILED_WALK = "yolu bulamıyorsun"
 ASK = "Hangisine gidiyorsun?"
+INVENTED_WALK = "kap\u0131s\u0131na kadar gidiyor"  # the stock door-walk line (D-659)
 
 
 class TravelBeyondTheList(_ArrivalApi):
@@ -119,33 +120,37 @@ class TravelBeyondTheList(_ArrivalApi):
         self.assertNotIn(FAILED_WALK, text)
         self.assertEqual(self.route(), "front:follow")
 
-    async def test_following_a_passing_figure_can_end_at_a_real_place(self):
+    async def test_a_follow_by_word_invents_no_walk_to_a_door(self) -> None:
+        """D-659: a word is not a person; the town's doors do not show a door was used."""
         world = self.session().world_state
-        names = {rec["name"] for rec in self.town_places().values()}
-        outcomes = [everyday_actions.follow_route(world, {"kind": "follow", "word": "haberci"}, turn=t)
-                    for t in range(10)]
-        self.assertTrue(any(o["place_id"] in self.town_places() for o in outcomes))
-        for outcome in outcomes:
-            self.assertNotIn(FAILED_WALK, outcome["text"])
-            if outcome["place_id"]:
-                self.assertTrue(any(name in outcome["text"] for name in names))
-        reply = await self.turn("Habercinin peşinden gidiyorum.",
-                                front={"kind": "go_to", "place_id": "none", "person_word": "haberci"})
-        self.assertNotIn(FAILED_WALK, self.narration(reply))
+        self.assertTrue(self.town_places(), "the town has doors a stock line could name")
+        word = {"kind": "follow", "word": "haberci"}
+        for turn in range(12):
+            self.assertIsNone(everyday_actions.follow_route(world, word, turn=turn), turn)
+        reply = await self.turn(
+            "Habercinin peşinden gidiyorum.",
+            front={"kind": "go_to", "place_id": "none", "person_word": "haberci"})
+        text = self.narration(reply)
+        self.assertNotIn(FAILED_WALK, text)
+        self.assertNotIn(INVENTED_WALK, text)
         self.assertEqual(self.route(), "front:follow")
 
-    async def test_after_following_oraya_goes_to_that_place(self):
+    async def test_a_follow_that_finds_no_one_leaves_the_words_to_the_narrator(self) -> None:
+        """D-651/D-243/D-659: no listed person present: no stock line, the narrator answers."""
         world = self.session().world_state
-        turn = next(t for t in range(1, 20)
-                    if everyday_actions.follow_route(world, {"kind": "follow", "word": "haberci"}, turn=t)["place_id"])
-        place = everyday_actions.follow_route(world, {"kind": "follow", "word": "haberci"}, turn=turn)["place_id"]
-        world.setdefault("flags", {})["turn_index"] = turn - 1
-        await self.turn("Habercinin peşinden gidiyorum.",
-                        front={"kind": "go_to", "place_id": "none", "person_word": "haberci"})
-        self.assertEqual(world["location"], CITY)
-        reply = await self.turn("Oraya giriyorum.", front={"kind": "go_to", "place_id": place, "inside": True})
-        self.assertEqual(reply.status_code, 200, reply.text)
-        self.assertEqual(world["location"], place)
+        nobody = {"kind": "follow", "id": "npc_nobody"}
+        self.assertIsNone(everyday_actions.follow_route(world, nobody, turn=1))
+        word = {"kind": "follow", "word": "haberci"}
+        self.assertIsNone(everyday_actions.follow_route(world, word, turn=1))
+        reply = await self.turn(
+            "Habercinin peşinden gidiyorum.",
+            front={"kind": "go_to", "place_id": "none", "person_word": "haberci"})
+        self.assertNotIn("izini kaybediyorsun", self.narration(reply))
+        self.assertNotIn(INVENTED_WALK, self.narration(reply))
+        reply = await self.turn(
+            "Onun peşinden gidiyorum.",
+            front={"kind": "go_to", "place_id": "none", "person_id": "npc_nobody"})
+        self.assertNotIn("izini kaybediyorsun", self.narration(reply))
 
     async def test_a_walk_to_nowhere_names_the_places_known(self):
         reply = await self.turn("Şuraya gidiyorum.", front={"kind": "go_to", "place_id": "none"})

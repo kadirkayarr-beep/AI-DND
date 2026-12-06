@@ -123,6 +123,7 @@ before(async () => {
     logLevel: 'silent',
   });
   const component = await vite.ssrLoadModule('/src/components/character-creation-screen.tsx');
+  const headingModule = await vite.ssrLoadModule('/src/components/creation-steps/spell-selection-heading.tsx');
   const catalogDefaults = await vite.ssrLoadModule('/src/lib/character-catalog-defaults.ts');
   catalogNormalizer = await vite.ssrLoadModule('/src/lib/character-catalog-normalizer.ts');
   characterPreview = await vite.ssrLoadModule('/src/lib/character-preview-stats.ts');
@@ -130,7 +131,7 @@ before(async () => {
   React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
 
-  renderSpellSelectionHeading = (props) => renderToStaticMarkup(React.createElement(component.SpellSelectionHeading, props));
+  renderSpellSelectionHeading = (props) => renderToStaticMarkup(React.createElement(headingModule.SpellSelectionHeading, props));
 
   renderCreationScreen = (props = {}) => renderToStaticMarkup(
     React.createElement(component.CharacterCreationScreen, {

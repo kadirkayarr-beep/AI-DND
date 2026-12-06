@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readCreationSource } from './helpers/read-creation-source.mjs';
 import { pickRandomKey } from '../src/lib/pick-random.ts';
 
 // Plan part C: a die on each of Tür, Sınıf, Geçmiş.
-const screen = await readFile('src/components/character-creation-screen.tsx', 'utf8');
+const screen = readCreationSource();
 const dice = await readFile('src/components/step-dice.tsx', 'utf8');
 const css = await readFile('src/components/character-creation-screen.css', 'utf8');
 

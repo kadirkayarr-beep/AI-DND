@@ -9,6 +9,8 @@ import game
 from api.tests.journeys.runner import call_kind
 from api.tests.test_economic_action_http import EconomicHttpFixture, ROOM
 from api.tests import test_campaign_api
+from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 LINE = "Bu oda için bütçeme biraz yaklaşır mısın?"
 
@@ -150,6 +152,7 @@ class NaturalPriceSpeech(EconomicHttpFixture):
         self.assertEqual(self.purse(), 100)
         self.assertIn("Teklifini", response.json()["narration"])
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_speech_discount_save_failure_rolls_back_and_same_action_retries(self):
         from api.persistence.campaign_models import CampaignStorageError
         await self.ready()
@@ -165,13 +168,12 @@ class NaturalPriceSpeech(EconomicHttpFixture):
         self.assertEqual(self.purse(), 100)
 
     async def test_speech_discount_reloads_and_undo_restores_daily_right(self):
-        from api.session_manager import SessionManager
         from api.persistence.campaign_store import CampaignStore
         from api.tests.auth_fixture import TEST_PLAYER
         await self.ready()
         response, _, _, body = await self.say()
         self.assertEqual(response.status_code, 200, response.text)
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, record, *_ = manager.resume_campaign(self.record.campaign_id, principal=TEST_PLAYER)
         npc = next(n for n in record.game_session.world_state["npcs"] if n["id"] == "barman")
         self.assertEqual(npc["price_cut_cp_v1"], {"room": 5})
@@ -181,7 +183,7 @@ class NaturalPriceSpeech(EconomicHttpFixture):
         self.assertNotIn("price_cut_day_v1", npc)
         self.assertNotIn("price_cut_cp_v1", npc)
         self.assertEqual(self.purse(), 100)
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, record, *_ = manager.resume_campaign(self.record.campaign_id, principal=TEST_PLAYER)
         self.assertEqual(record.game_session.world_state, self.world)
     async def test_statement_negotiation_uses_one_engine_roll_and_one_rng_draw(self):

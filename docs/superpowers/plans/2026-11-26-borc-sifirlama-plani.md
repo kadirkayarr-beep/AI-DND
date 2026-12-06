@@ -63,6 +63,14 @@ Kaynak: defter durum sütunu büyük/küçük harf duyarsız `açık`/`kısmen` 
 - **Push/PR/birleştirme:** CLAUDE.md "Sahibin kuralları" ve Kadir'in geçerli yazılı iznine göre. Oyun davranışını değiştiren dalga, Kadir en az 10 dakika oynamadan main'e birleşmez; birleşmemiş dalganın üstüne sonraki dalga yığılır (stacked).
 - **Defter (ledger):** `.superpowers/sdd/borc-sifirlama/progress.md` (denetleyici), `progress-A.md` ve `progress-B.md` (kulvarlar). Rulings, RESULT satırları, bozma kanıtları, parklar, önsöz cevapları ve görev başına süre/düzeltme turu burada.
 
+### Tek koşu kuralı (Kadir 2026-11-29: "hızlandır, testleri 1'e indir"; üstteki maddelerden ve görev isteminden üstündür)
+
+- **Görev içinde:** kırmızı koşu yalnız yeni testlerle; düzeltmeden sonra TEK yeşil koşu, yalnız bayrak açık (yerel oyunun normal modu): yeni testler + dokunulan dosyaların doğrudan testleri + komşu set + `test_town_seed`. Para/kayıt/Geri Al görevinde para listesinden dokunulan dosyayı sınayan modüller de bu koşuya girer.
+- **Kapıya taşınan (kaldırılmadı):** bayrak kapalı koşu, uzun set, motor kilitleri, `test_contract_parity`, para listesinin tamamı süpürme sonu kapısında bir kez iki bayrakta koşar; tam paket CI'da koşar. Kapı bunlar yeşil olmadan geçmez.
+- **İnceleyici:** para/kayıt/Geri Al görevi dışında test koşmaz, implementer'ın RESULT satırlarını okur. Bağımsız incelemenin kendisi ve bozma kanıtı aynen kalır. A9 yerel kapısı aynen kalır.
+- **Yeniden koşu:** yalnız kod değiştiyse ve yalnız değişen parçanın testleri.
+- Maliyeti: bayrak kapalı bir kırık görevde değil kapıda çıkar ve kökeni orada izlenir.
+
 ### Rulings (plan yazılırken verilen kararlar)
 
 - Ruling: kulvar başına bir worktree, görev başına yeni dal — `git worktree remove` yasak; 53 worktree birikirdi — yanlışsa maliyeti: kulvar içinde görevler sıralı, izolasyon kaybı yok.

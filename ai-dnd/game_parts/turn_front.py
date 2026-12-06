@@ -638,27 +638,34 @@ def _everyday_action_turn(player_input):
         "action_result": action_result,
     }
 
+
+def which_place_reply(session, player_input, same_kind) -> dict[str, Any]:
+    """D-299, D-610: the generic word fits several places (heard or real): the question that asks which."""
+    import local_places
+    narration = local_places.which_place_question(same_kind)
+    session.messages.extend([{"role": "user", "content": player_input},
+                             {"role": "assistant", "content": narration}])  # as grounded_action._bookkeeping
+    return {
+        "messages": session.messages, "narration": narration, "model_calls": 0,
+        "action_result": {"action": "travel", "status": "clarification", "success": False,
+                          "candidates": [place["id"] for place in same_kind], "state_changes": [],
+                          "direct_response": narration},
+    }
+
+
 def _the_place_meant(session, world, settlement, kind, person_place, player_input):
     """The place record the line means and no question, or no record and the question that asks which place (D-299)."""
     import local_places
-    record = person_place or local_places.named_in(world, settlement, player_input)
-    if record is not None:
-        return record, None
-    same_kind = local_places.places_of_kind(world, settlement, kind)
-    if len(same_kind) > 1 and any(place.get("rumoured") for place in same_kind):
-        # D-299: a heard place carries the generic word as an alias too, so the word names one place only when
-        # the town holds one; with a heard place beside it, the player is asked.
-        names = [str(place.get("name") or place["id"]) for place in same_kind]
-        narration = (f"Burada birden çok yer var: {', '.join(names[:-1])} ve {names[-1]}. "
-                     "Hangisine gidiyorsun?")
-        session.messages.extend([{"role": "user", "content": player_input},
-                                 {"role": "assistant", "content": narration}])  # as grounded_action._bookkeeping
-        return None, {
-            "messages": session.messages, "narration": narration, "model_calls": 0,
-            "action_result": {"action": "travel", "status": "clarification", "success": False,
-                              "candidates": [place["id"] for place in same_kind], "state_changes": [],
-                              "direct_response": narration},
-        }
+    named = [person_place] if person_place else local_places.named_with_heard(
+        world, settlement, player_input)
+    if len(named) == 1:
+        return named[0], None
+    same_kind = local_places.candidates_for_question(world, settlement, kind, named)
+    inside = next((place for place in same_kind if place["id"] == world.get("location")), None)
+    if len(same_kind) > 1 and inside and local_places.goes_further_in(world, inside["id"], player_input):
+        return inside, None  # inside one of them, "içeri" is its inner room: no question
+    if len(same_kind) > 1:
+        return None, game.which_place_reply(session, player_input, same_kind)
     return (same_kind[0] if same_kind else None), None
 
 
@@ -2081,22 +2088,9 @@ def _front_route_turn(front, gate, player_input, interaction_mode, action_id, se
                 "action_result": {"action": "travel", "status": "failed", "success": False,
                                   "state_changes": [], "direct_response": text}}
     if front is not None and front["kind"] == "follow" and gate is None and interaction_mode not in {"say", "ask_dm"}:
-        import everyday_actions
-        import front_proposal
-        import grounded_action
-        front_proposal.note(game._session(), "front:follow", reached=True)
-        world = game._session().world_state
-        flags = world.setdefault("flags", {})
-        outcome = everyday_actions.follow_route(world, front, turn=int(flags.get("turn_index", 0)) + 1)
-        if outcome["place_id"]:
-            grounded_action.note_last(world, outcome["place_id"])  # "oraya" now means the door the figure went in by
-        turn_close.advance(world)
-        turn_close.record_exchange(game._session().messages, player_input, outcome["text"])
-        return {"messages": game._session().messages, "narration": outcome["text"], "model_calls": 1,
-                "action_result": {"action": "everyday_action", "kind": "follow", "status": "resolved",
-                                  "success": True, "state_changes": [], "direct_response": outcome["text"],
-                                  **({"npc_id": outcome["npc_id"]} if outcome["npc_id"] else {}),
-                                  **({"place_id": outcome["place_id"]} if outcome["place_id"] else {})}}
+        import follow_front
+        session: Any = game._session()  # typed Optional: set late
+        return follow_front.turn(session, front, player_input)
     if front is not None and front["kind"] == "go_to" and gate is None and interaction_mode not in {"say", "ask_dm"}:
         import front_proposal
         import grounded_action

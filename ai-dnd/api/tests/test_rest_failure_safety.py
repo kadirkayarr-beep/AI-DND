@@ -11,9 +11,8 @@ import httpx
 from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.tests.auth_fixture import PLAYER_B
-from api.session_manager import SessionManager
 from api.persistence.campaign_models import CampaignStorageError
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8360
 
@@ -108,7 +107,7 @@ class RestFailureTests(unittest.IsolatedAsyncioTestCase):
             replay = await self.http.post(url, json=command)
         self.assertEqual(replay.json(), retry.json())
         self.assertEqual(self.snapshot(record), committed)
-        fresh = SessionManager(campaign_store=self.store)
+        fresh = seeded_manager(campaign_store=self.store)
         _, resumed, *_ = fresh.resume_campaign(created['campaign_id'])
         self.assertEqual(resumed.game_session._species_trait_state()['temporary_hit_points'], 0)
         self.assertEqual(resumed.game_session.world_state['last_long_rest_completed_at'], session.world_state['last_long_rest_completed_at'])
@@ -131,7 +130,7 @@ class RestFailureTests(unittest.IsolatedAsyncioTestCase):
                 blocked = await self.http.post(url, json=command)
                 self.assertEqual(blocked.status_code, 409, blocked.text)
 
-                fresh = SessionManager(campaign_store=self.store)
+                fresh = seeded_manager(campaign_store=self.store)
                 _, recovered, *_ = fresh.resume_campaign(created['campaign_id'])
                 self.assertTrue(recovered.usable)
                 self.assertEqual(self.snapshot(recovered)[:7], before[:7])

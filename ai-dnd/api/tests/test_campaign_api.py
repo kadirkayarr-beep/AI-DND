@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import asyncio
-from api.tests.fixed_street import use_fixed_street
+from api.tests.campaign_api_fixture import CampaignApiFixture, FakeOllamaClient
+from api.tests.expected_logs import expects_error_logs
 import copy
 from contextlib import closing
 from functools import wraps
-import gc
 import json
 import os
 from pathlib import Path
 import sqlite3
 import sys
-import tempfile
 import threading
 import unittest
 import uuid
@@ -23,8 +22,8 @@ import httpx
 
 import adventure.templates as adventure_templates
 import adventure.transitions as adventure_transitions
-from api.tests.town_seed import default_town
-from api.tests.front_reading import UnscriptedReadingError, call_kind, with_reading as read_first
+from api.tests.town_seed import default_town, seeded_manager
+from api.tests.front_reading import call_kind, with_reading as read_first
 
 TOWN_SEED = 8050
 
@@ -138,17 +137,6 @@ class PublicDetailSpeechClient:
         self.kinds.append(call_kind(kwargs.get("format")))
         return {"message": {"content": json.dumps(
             {"spoken_text": self.line, "stage_direction": ""}, ensure_ascii=False)}}
-
-
-class FakeOllamaClient:
-    def list(self):
-        return {"models": [{"model": "qwen3:8b"}]}
-
-    def chat(self, *args, **kwargs):
-        if call_kind(kwargs.get("format")) == "front":
-            # D-410: the engine swallows a failed reading; this one says by name that none was scripted
-            raise UnscriptedReadingError(type(self).__name__)
-        raise AssertionError("Campaign API tests must not call a real model.")
 
 
 class ControlledVenueOllamaClient(FakeOllamaClient):
@@ -513,43 +501,11 @@ UNKNOWN_MARKERS = ("bilmiyorum", "emin değilim", "bilmem", "Bilmem", "bilemeyec
                    "uğraşmıyorum", "anlatmadı", "aklıma", "başkasına sor", "bilsem")
 
 
-class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
+class CampaignApiTests(CampaignApiFixture, unittest.IsolatedAsyncioTestCase):
     def _without_intent_guard(self):
         """Race tests below exercise the lower optimistic-revision layer with several sessions on one campaign.
         The play-turn intent guard (test_roadmap_r02_intents) would refuse their concurrent distinct ids first."""
         self.enterContext(patch.object(SessionManager, "claim_action_intent", return_value={"outcome": "claimed"}))
-
-    async def asyncSetUp(self):
-        use_fixed_street(self)
-        self.temporary_directory = tempfile.TemporaryDirectory()
-        self.store = CampaignStore(
-            Path(self.temporary_directory.name) / "campaigns.sqlite3",
-            bound_principal=TEST_PLAYER,
-        )
-        self.manager = SessionManager(campaign_store=self.store)
-        adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
-        self.enterContext(adapter.engine_binding())
-        app_options = {"authenticator": FixedAuthenticator(TEST_PLAYER)}
-        self.app = create_app(
-            session_manager=self.manager,
-            ollama_adapter=adapter,
-            **app_options,
-        )
-        self.http = httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=self.app),
-            base_url="http://testserver",
-        )
-
-    async def asyncTearDown(self):
-        await self.http.aclose()
-        # D-191: an unclosed sqlite connection (``with sqlite3.connect`` only commits) lives in a reference cycle
-        # and keeps the file open until collected; Windows cannot delete an open file (WinError 32).
-        # Collected only when the cleanup met such a file: a full collection in every HTTP test costs time.
-        try:
-            self.temporary_directory.cleanup()
-        except PermissionError:
-            gc.collect()
-            self.temporary_directory.cleanup()
 
     async def create_campaign(self):
         # These tests cover a stored old-mode campaign; the new default has its own test.
@@ -614,6 +570,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         ):
             return await self.http.post(url, json=body)
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_unpunctuated_locked_followup_reaches_same_npc_door_context(self):
         # Flag off, the Python owner answers the locked tavern and writes its locked-door focus. Flag on, a plain-talk
         # reading makes that answer only the fallback and the person answers by speech (BM Task 3), so flag on the
@@ -724,7 +681,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             })
             return result
 
-        async def say(message, action_id=None):
+        async def say(message, action_id=None) -> httpx.Response:
             return await self.post_scene_turn(
                 turn_url,
                 client,
@@ -843,7 +800,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.kinds[kinds_before_replay:], [])  # receipt replay spends no reading
 
         old_http = self.http
-        resumed_manager = SessionManager(campaign_store=self.store)
+        resumed_manager = seeded_manager(campaign_store=self.store)
         resumed_adapter = AuthenticatedOllamaAdapter(client)
         self.app = create_app(
             session_manager=resumed_manager,
@@ -1111,7 +1068,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIsInstance(stored_focus, dict)
         campaign_id = self.manager.get(session_id).campaign_id
-        resumed_manager = SessionManager(campaign_store=self.store)
+        resumed_manager = seeded_manager(campaign_store=self.store)
         self.app = create_app(
             session_manager=resumed_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(client),
@@ -1319,7 +1276,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             "conversation_focus", None
         )
         self.manager.save_campaign(campaign_id)
-        resumed_manager = SessionManager(campaign_store=self.store)
+        resumed_manager = seeded_manager(campaign_store=self.store)
         self.app = create_app(
             session_manager=resumed_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(client),
@@ -2816,6 +2773,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(after_first, before)
                     self.assertEqual(after_replay, before)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_npc_conversation_save_failure_rolls_back_and_receipt_replay_skips_model(self):
         city_id, session_id, session, turn_url, _, _ = await create_city_with_locked_tavern(self)
         marek = {
@@ -2928,7 +2886,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 created = response.json()
                 self.assertEqual(created["state"]["death_state"]["mode"], mode)
 
-                resumed_manager = SessionManager(
+                resumed_manager = seeded_manager(
                     campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
                 )
                 resumed_id, _, _, _, _ = resumed_manager.resume_campaign(
@@ -3002,14 +2960,10 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         self.manager.save_campaign(created["campaign_id"])
         stored = self.store.get_campaign(created["campaign_id"])
-        encoded = json.dumps(
-            stored.payload,
-            ensure_ascii=False,
-            allow_nan=False,
-        )
+        encoded = json.dumps(stored.payload, ensure_ascii=False, allow_nan=False)
         self.assertTrue(encoded)
 
-        resumed_manager = SessionManager(
+        resumed_manager = seeded_manager(
             campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         )
         resumed_id, resumed_record, _, _, _ = resumed_manager.resume_campaign(
@@ -3106,7 +3060,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(same_session_retry.json(), first.json())
         self.assertEqual(len(calls), 1)
 
-        reloaded_manager = SessionManager(
+        reloaded_manager = seeded_manager(
             campaign_store=CampaignStore(
                 self.store.path,
                 bound_principal=TEST_PLAYER,
@@ -3154,11 +3108,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             world["location"] = "tavern"
         location_id = world["location"]
         turn_index = world.get("flags", {}).get("turn_index", 0)
-        scene = living_world.ensure_scene_record(
-            world,
-            location_id,
-            turn_index,
-        )
+        scene = living_world.ensure_scene_record(world, location_id, turn_index)
         scene["materialized"] = False
         scene["referents"] = []
         scene.pop("ambient_event", None)
@@ -3350,7 +3300,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         # Reopen before discovery as well as after it: no original in-memory
         # scene or manager may be needed to continue this sequence.
-        reloaded_manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        reloaded_manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         reloaded_app = create_app(
             session_manager=reloaded_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -3418,7 +3368,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(world["scene_state"]["scenes"][city_id], scene)
         saved_state = copy.deepcopy(loaded.serialize_game_state())
 
-        restarted_manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        restarted_manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         restarted_app = create_app(
             session_manager=restarted_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -3455,6 +3405,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 len(requests),
             )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_tavern_discovery_is_rolled_back_and_retry_commits_once(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -3610,7 +3561,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         # A new manager must retain the observation without any unsaved venue,
         # scene changes, journal entries, history, or failed discovery receipt.
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -3711,6 +3662,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record.journal, committed_journal)
         self.assertEqual(self.store.get_campaign(campaign_id), committed_campaign)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_tavern_discovery_retries_once_from_a_fresh_resume(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -3794,7 +3746,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         )
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -4007,7 +3959,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 return {"message": {"content": json.dumps(packet, ensure_ascii=False)}}
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(DeclinedTavernOllamaClient()),
@@ -4079,7 +4031,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         # Reload the new non-search turn, without issuing any receipt replay.
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         final_app = create_app(
             session_manager=final_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -4156,7 +4108,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         }
         self.assertNotEqual(question_body["action_id"], discovery_body["action_id"])
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             # This question is deterministic; unexpected model calls fail offline.
@@ -4229,7 +4181,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         # Reload the accepted question without reissuing its action ID.
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         final_app = create_app(
             session_manager=final_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -4308,10 +4260,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             patch.object(session, "run_player_turn", new=capture_turn),
             patch("timed_gameplay.travel_dice", return_value=(None, {})),
         ):
-            response = await self.http.post(
-                turn_url,
-                json=travel_body,
-            )
+            response = await self.http.post(turn_url, json=travel_body)
             repeated = await self.http.post(turn_url, json=travel_body)
             named = await self.http.post(
                 turn_url,
@@ -4473,7 +4422,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             self.manager.get_turn_action(managed, body["action_id"])["response"],
             response.json(),
         )
-        reopened = SessionManager(
+        reopened = seeded_manager(
             campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         )
         resumed_id, resumed_record, *_ = reopened.resume_campaign(
@@ -4577,7 +4526,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 campaign_id = self.manager.get(
                     session_id
                 ).campaign_id
-                reopened = SessionManager(
+                reopened = seeded_manager(
                     campaign_store=CampaignStore(
                         self.store.path, bound_principal=TEST_PLAYER
                     )
@@ -4819,7 +4768,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 venue_id,
             )
             campaign_id = self.manager.get(session_id).campaign_id
-            reopened = SessionManager(
+            reopened = seeded_manager(
                 campaign_store=CampaignStore(
                     self.store.path, bound_principal=TEST_PLAYER
                 )
@@ -5078,6 +5027,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIsNone(entry_plans[-1].get("direct_result"))
                     roll.assert_called_once()
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_entry_reference_rolls_back_when_blocked_entry_save_fails(self):
         with patch(
             "socket.socket.connect",
@@ -5434,10 +5384,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             ),
             patch.object(self.app.state.ollama_adapter, "_client", model),
         ):
-            response = await self.http.post(
-                turn_url,
-                json=request_body,
-            )
+            response = await self.http.post(turn_url, json=request_body)
 
         self.assertEqual(response.status_code, 200, response.text)
         self.assertGreater(model.calls, 0, "The synthetic proposal must pass through the model adapter.")
@@ -5469,7 +5416,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         )
 
         campaign_id = self.manager.get(session_id).campaign_id
-        resumed_manager = SessionManager(
+        resumed_manager = seeded_manager(
             campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         )
         resumed_id, _, _, _, _ = resumed_manager.resume_campaign(campaign_id)
@@ -5586,11 +5533,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         venue_a.update(name="Gümüş Han", aliases=["Gümüş Han"])
         venue_b_id = f"{venue_a_id}:bakir-han"
         venue_b = copy.deepcopy(venue_a)
-        venue_b.update(
-            id=venue_b_id,
-            name="Bakır Han",
-            aliases=["Bakır Han"],
-        )
+        venue_b.update(id=venue_b_id, name="Bakır Han", aliases=["Bakır Han"])
         session.world_state["locations"][venue_b_id] = venue_b
         door_b = copy.deepcopy(door_a)
         door_b.update(
@@ -6062,6 +6005,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 ))
                 self.assertLessEqual(model.calls - before_calls, 2)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_parent_detail_save_failure_rolls_back_state_rng_and_receipt(self):
         city_id, session_id, session, turn_url, tavern_id, _ = (
             await create_city_with_locked_tavern(self)
@@ -6780,16 +6724,10 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(replay.status_code, 200, replay.text)
                     self.assertEqual(replay.json(), response.json())
                     self.assertEqual(len(results), first_result_count)
-                    self.assertEqual(
-                        session.world_state,
-                        http_after_world,
-                    )
-                    self.assertEqual(
-                        session.rng.getstate(),
-                        http_after_rng,
-                    )
+                    self.assertEqual(session.world_state, http_after_world)
+                    self.assertEqual(session.rng.getstate(), http_after_rng)
                     campaign_id = self.manager.get(session_id).campaign_id
-                    resumed_manager = SessionManager(
+                    resumed_manager = seeded_manager(
                         campaign_store=CampaignStore(
                             self.store.path,
                             bound_principal=TEST_PLAYER,
@@ -6807,6 +6745,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                         http_after_rng,
                     )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_discovered_tavern_visit_city_return_and_revisit_survive_resume(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -6895,7 +6834,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         # A new manager/store must restore the venue and its visit, not
         # reconstruct a second local tavern when the player exits.
         reloaded_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reloaded_manager = SessionManager(campaign_store=reloaded_store)
+        reloaded_manager = seeded_manager(campaign_store=reloaded_store)
         reloaded_app = create_app(
             session_manager=reloaded_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -7063,7 +7002,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             # Independently reopening after the failure must see the city exit,
             # with no uncommitted second visit, history entry, or action receipt.
             failed_resume_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-            failed_resume_manager = SessionManager(campaign_store=failed_resume_store)
+            failed_resume_manager = seeded_manager(campaign_store=failed_resume_store)
             failed_resume_app = create_app(
                 session_manager=failed_resume_manager,
                 ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -7151,7 +7090,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         # Another fresh manager must restore the second visit from disk.
         revisited_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        revisited_manager = SessionManager(campaign_store=revisited_store)
+        revisited_manager = seeded_manager(campaign_store=revisited_store)
         revisited_app = create_app(
             session_manager=revisited_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -7230,7 +7169,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 ).fetchall()
 
         stale_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        stale_manager = SessionManager(campaign_store=stale_store)
+        stale_manager = seeded_manager(campaign_store=stale_store)
         stale_app = create_app(
             session_manager=stale_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -7388,7 +7327,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         old_receipt = self.store.get_turn_action(campaign_id, old_body["action_id"])
 
         stale_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        stale_manager = SessionManager(campaign_store=stale_store)
+        stale_manager = seeded_manager(campaign_store=stale_store)
         stale_app = create_app(
             session_manager=stale_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -7577,7 +7516,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         narrations = []
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             # The real engine answers this deterministically. Any model call
@@ -7669,7 +7608,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         # Reopen again without sending either action: both accepted questions,
         # their narration and the unchanged local identities must be durable.
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         _, final_record, _, final_history, _ = final_manager.resume_campaign(campaign_id)
         self.assertIsNot(final_record.game_session, session)
         self.assertEqual(
@@ -8185,7 +8124,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         receipts = {}
         narrations = []
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         # Unexpected model calls fail offline rather than inventing lore; only the front reading is answered.
         from api.tests.front_reading import reading_only
         kinds = []
@@ -8302,7 +8241,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         # A second fresh HTTP resume must restore both accepted answers and
         # their lore binding without issuing either action again.
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         final_app = create_app(
             session_manager=final_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -8511,7 +8450,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         ):
             self.assertEqual(character[ability], engine_character[ability])
 
-        restarted_manager = SessionManager(campaign_store=self.store)
+        restarted_manager = seeded_manager(campaign_store=self.store)
         restarted_app = create_app(
             session_manager=restarted_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -9197,10 +9136,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             detail.json()["history"][0]["player_message"],
             "Mira'ya adım Arven diyorum.",
         )
-        self.assertEqual(
-            detail.json()["state"]["npcs"][0]["name"],
-            "Mira",
-        )
+        self.assertEqual(detail.json()["state"]["npcs"][0]["name"], "Mira")
         journal = turn.json()["state"]["journal"]
         self.assertEqual(
             [item["location_id"] for item in journal["discovered_locations"]],
@@ -9215,6 +9151,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         stored = self.store.get_campaign(created["campaign_id"])
         self.assertEqual(stored.payload["journal"], journal)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_autosave_rolls_back_turn_and_keeps_last_good_save(self):
         created = await self.create_campaign()
         session = self.manager.get(created["session_id"]).game_session
@@ -9279,10 +9216,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("database unavailable", response.text)
         self.assertEqual(session.serialize_game_state(), before)
-        self.assertEqual(
-            record.journal,
-            journal_before,
-        )
+        self.assertEqual(record.journal, journal_before)
         self.assertEqual(record.narrative_memory, memory_before)
         self.assertEqual(
             self.store.get_campaign(created["campaign_id"]).payload,
@@ -9357,7 +9291,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(saved.status_code, 200, saved.text)
 
-        restarted_manager = SessionManager(campaign_store=self.store)
+        restarted_manager = seeded_manager(campaign_store=self.store)
         _, _, _, _, resumed_state = restarted_manager.resume_campaign(
             created["campaign_id"]
         )
@@ -9409,7 +9343,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         finally:
             connection.close()
 
-        restarted_manager = SessionManager(campaign_store=self.store)
+        restarted_manager = seeded_manager(campaign_store=self.store)
         _, record, _, _, _ = restarted_manager.resume_campaign(
             created["campaign_id"]
         )
@@ -9438,7 +9372,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         finally:
             connection.close()
 
-        restarted_manager = SessionManager(campaign_store=self.store)
+        restarted_manager = seeded_manager(campaign_store=self.store)
         _, record, _, _, state = restarted_manager.resume_campaign(
             created["campaign_id"]
         )
@@ -9467,10 +9401,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(state.status_code, 200, state.text)
         self.assertEqual(state.json()["journal"]["quests"], [])
-        self.assertEqual(
-            state.json()["journal"]["discovered_locations"],
-            [],
-        )
+        self.assertEqual(state.json()["journal"]["discovered_locations"], [])
 
     async def test_narration_cannot_create_or_complete_quests(self):
         created = await self.create_campaign()
@@ -9557,7 +9488,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.serialize_game_state(), state_after_apply)
         self.assertEqual(record.journal, journal_after_apply)
 
-        reloaded_manager = SessionManager(campaign_store=self.store)
+        reloaded_manager = seeded_manager(campaign_store=self.store)
         reloaded_app = create_app(
             session_manager=reloaded_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -9721,6 +9652,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(unchanged.status_code, 422, unchanged.text)
         self.assertEqual(session.serialize_game_state(), before_world)
 
+    @expects_error_logs({"Ambient-event result could not be persisted": 1})
     async def test_ambient_event_persistence_failure_rolls_back(self):
         created = await self.create_campaign()
         session_id = created["session_id"]
@@ -9769,6 +9701,9 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             for item in record.journal["notable_events"]
         ))
 
+    @expects_error_logs({
+        "Undo point after an unacknowledged commit could not be built": 1,
+    })
     async def test_ambient_event_post_commit_failure_never_rolls_back_committed_world(self):
         # D-103 / KRİT-01: a failure AFTER the save committed (the undo fingerprint) must not put the old world back
         # while the stored campaign, its history row and its receipt hold the new one.
@@ -9817,6 +9752,9 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(replay.status_code, 200, replay.text)
         self.assertEqual(replay.json()["result"]["status"], "ALREADY_APPLIED")
 
+    @expects_error_logs({
+        "Undo point after an unacknowledged commit could not be built": 1,
+    })
     async def test_ambient_event_unbuildable_undo_point_answers_applied_and_drops_older_point(self):
         # D-103 review: the click committed, so a checkpoint that cannot be built makes it only not undoable; the player
         # gets the applied answer (never a raw 500), and the older point no longer describes the live state.
@@ -9854,6 +9792,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(record.undo_checkpoint)
         self.assert_live_matches_stored(record, action_id)
 
+    @expects_error_logs({"Ambient-event save committed but was not acknowledged": 1})
     async def test_ambient_event_unacknowledged_commit_keeps_committed_world(self):
         # D-103: the save committed but raised (lost acknowledgement). The live game must stay on the committed state,
         # like the quest and turn routes, never roll back under a stored receipt.
@@ -9886,6 +9825,9 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assert_live_matches_stored(record, action_id)
         self.assertEqual(record.undo_checkpoint["action_id"], action_id)
 
+    @expects_error_logs({
+        "Ambient-event save failed and could not be reconciled; session closed": 1,
+    })
     async def test_ambient_event_unreconcilable_save_failure_closes_session(self):
         # D-103: when it cannot be told whether the save landed, neither rollback nor success is claimed (R05/R06).
         from api.tests.town_seed import fixed_town
@@ -10127,6 +10069,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             [],
         )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_tavern_exit_after_resume_rolls_back_and_retries_once(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -10167,7 +10110,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         # Resume the real, persisted venue before injecting an exit save failure.
         store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         app = create_app(
             session_manager=manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -10259,7 +10202,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
             # A separate manager must still restore the tavern, not the failed exit.
             fresh_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-            fresh_manager = SessionManager(campaign_store=fresh_store)
+            fresh_manager = seeded_manager(campaign_store=fresh_store)
             fresh_app = create_app(
                 session_manager=fresh_manager,
                 ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -10365,8 +10308,8 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         active_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         stale_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        active_manager = SessionManager(campaign_store=active_store)
-        stale_manager = SessionManager(campaign_store=stale_store)
+        active_manager = seeded_manager(campaign_store=active_store)
+        stale_manager = seeded_manager(campaign_store=stale_store)
         active_app = create_app(
             session_manager=active_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -10548,8 +10491,8 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         active_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         stale_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        active_manager = SessionManager(campaign_store=active_store)
-        stale_manager = SessionManager(campaign_store=stale_store)
+        active_manager = seeded_manager(campaign_store=active_store)
+        stale_manager = seeded_manager(campaign_store=stale_store)
         active_app = create_app(
             session_manager=active_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -10723,6 +10666,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(stale_store.get_campaign(campaign_id), retried)
             self.assertEqual(receipt_rows(), committed_receipts)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_stale_city_cannot_overwrite_merchant_discovery_but_can_replay(self):
         self._without_intent_guard()
         city_id = "fr:city:neverwinter"
@@ -10745,8 +10689,8 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         )
         active_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         stale_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        active_manager = SessionManager(campaign_store=active_store)
-        stale_manager = SessionManager(campaign_store=stale_store)
+        active_manager = seeded_manager(campaign_store=active_store)
+        stale_manager = seeded_manager(campaign_store=stale_store)
         active_app = create_app(
             session_manager=active_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -11135,22 +11079,27 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     receipts_after,
                 )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_first_merchant_search_same_id_race_rolls_back_and_replays_winner(self):
         await self._assert_first_merchant_search_save_race(shared_action=True)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_first_merchant_search_same_id_changed_payload_race_rejects_loser(self):
         await self._assert_first_merchant_search_save_race(
             shared_action=True, changed_payload=True,
         )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_first_merchant_search_distinct_id_race_rolls_back_and_retries_once(self):
         await self._assert_first_merchant_search_save_race(shared_action=False)
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_first_merchant_search_race_retry_save_failure_restores_winner_and_retries_once(self):
         await self._assert_first_merchant_search_save_race(
             shared_action=False, fail_resumed_retry=True,
         )
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_first_merchant_save_race_post_rollback_receipt_storage_error_is_safe(self):
         for changed_payload in (False, True):
             with self.subTest(changed_payload=changed_payload):
@@ -11159,6 +11108,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     post_save_receipt_error=CampaignStorageError,
                 )
 
+    @expects_error_logs({"Campaign autosave failed": 2})
     async def test_first_merchant_save_race_post_rollback_receipt_corrupt_error_is_safe(self):
         for changed_payload in (False, True):
             with self.subTest(changed_payload=changed_payload):
@@ -11167,16 +11117,19 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     post_save_receipt_error=CampaignCorruptError,
                 )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_first_merchant_distinct_id_save_race_post_rollback_receipt_storage_error_is_safe(self):
         await self._assert_first_merchant_search_save_race(
             shared_action=False, post_save_receipt_error=CampaignStorageError,
         )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_first_merchant_distinct_id_save_race_post_rollback_receipt_corrupt_error_is_safe(self):
         await self._assert_first_merchant_search_save_race(
             shared_action=False, post_save_receipt_error=CampaignCorruptError,
         )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_first_merchant_save_race_timeout_drains_worker_before_teardown(self):
         self._without_intent_guard()
         worker_entered = threading.Event()
@@ -11303,8 +11256,8 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         resume_url = f"/api/game/campaigns/{campaign_id}/resume"
         winner_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         loser_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        winner_manager = SessionManager(campaign_store=winner_store)
-        loser_manager = SessionManager(campaign_store=loser_store)
+        winner_manager = seeded_manager(campaign_store=winner_store)
+        loser_manager = seeded_manager(campaign_store=loser_store)
         winner_app = create_app(
             session_manager=winner_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -12032,17 +11985,21 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     replay_receipts, (campaign_id, committed.metadata["revision"]),
                 )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_recovered_merchant_search_save_race_rolls_back_and_retries_once(self):
         await self._assert_recovered_merchant_search_save_race(shared_action=False)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_recovered_merchant_search_same_id_race_rolls_back_and_replays_winner(self):
         await self._assert_recovered_merchant_search_save_race(shared_action=True)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_recovered_merchant_search_same_id_changed_payload_race_rejects_loser(self):
         await self._assert_recovered_merchant_search_save_race(
             shared_action=True, changed_payload=True,
         )
 
+    @expects_error_logs({"Campaign autosave failed": 3})
     async def test_recovered_merchant_search_paused_winner_receipt_storage_error_is_safe(self):
         for shared_action, changed_payload in ((False, False), (True, False), (True, True)):
             with self.subTest(shared_action=shared_action, changed_payload=changed_payload):
@@ -12051,6 +12008,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     paused_receipt_error=CampaignStorageError,
                 )
 
+    @expects_error_logs({"Campaign autosave failed": 3})
     async def test_recovered_merchant_search_paused_winner_receipt_corrupt_error_is_safe(self):
         for shared_action, changed_payload in ((False, False), (True, False), (True, True)):
             with self.subTest(shared_action=shared_action, changed_payload=changed_payload):
@@ -12059,9 +12017,11 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                     paused_receipt_error=CampaignCorruptError,
                 )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_recovered_merchant_save_race_winner_timeout_drains_workers_before_teardown(self):
         await self._assert_recovered_merchant_timeout_cleanup(timeout_winner=True)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_recovered_merchant_save_race_loser_timeout_drains_workers_before_teardown(self):
         await self._assert_recovered_merchant_timeout_cleanup(timeout_winner=False)
 
@@ -12187,8 +12147,8 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         resume_url = f"/api/game/campaigns/{campaign_id}/resume"
         active_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         recovered_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        active_manager = SessionManager(campaign_store=active_store)
-        recovered_manager = SessionManager(campaign_store=recovered_store)
+        active_manager = seeded_manager(campaign_store=active_store)
+        recovered_manager = seeded_manager(campaign_store=recovered_store)
         active_app = create_app(
             session_manager=active_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -12943,7 +12903,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             self.http, self.manager, self.store, created["session_id"], requests[0]
         )
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -12969,7 +12929,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         # A second reopen verifies the paraphrases are durable independent turns.
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         final_id, _, _, _, _ = final_manager.resume_campaign(campaign_id)
         final_record = final_manager.get(final_id)
         self.assertEqual(
@@ -13091,7 +13051,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 return {"message": {"content": json.dumps(packet, ensure_ascii=False)}}
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(DeclinedSearchOllamaClient()),
@@ -13195,7 +13155,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         # Another fresh load checks the non-search history and result persisted;
         # no replay or additional action is sent here.
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         final_id, final_record, _, _, _ = final_manager.resume_campaign(campaign_id)
         self.assertEqual(
             final_record.game_session.serialize_game_state(), persisted.payload["engine_save"]
@@ -13211,6 +13171,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             declined_receipt,
         )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_merchant_discovery_is_rolled_back_and_retry_commits_once(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -13353,7 +13314,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.store.get_turn_action(campaign_id, body["action_id"]))
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -13455,7 +13416,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         # A second fresh manager proves the recovered discovery and receipt
         # actually persisted, and replay after reopening cannot create duplicates.
         restarted_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        restarted_manager = SessionManager(campaign_store=restarted_store)
+        restarted_manager = seeded_manager(campaign_store=restarted_store)
         restarted_app = create_app(
             session_manager=restarted_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -13563,6 +13524,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 searched.json(),
             )
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_merchant_discovery_retries_once_from_a_fresh_resume(self):
         city_id = "fr:city:neverwinter"
         with default_town(self, TOWN_SEED):
@@ -13671,7 +13633,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         )
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -13847,8 +13809,8 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
 
         active_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         stale_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        active_manager = SessionManager(campaign_store=active_store)
-        stale_manager = SessionManager(campaign_store=stale_store)
+        active_manager = seeded_manager(campaign_store=active_store)
+        stale_manager = seeded_manager(campaign_store=stale_store)
         active_app = create_app(
             session_manager=active_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -14019,7 +13981,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         ))
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -14043,11 +14005,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
                 "target_id": npc_a["id"],
                 "action_id": str(uuid.uuid4()),
             }
-            ask_b = {
-                **ask_a,
-                "target_id": npc_b["id"],
-                "action_id": str(uuid.uuid4()),
-            }
+            ask_b = {**ask_a, "target_id": npc_b["id"], "action_id": str(uuid.uuid4())}
             packet_a, _ = build_narrative_context(
                 record.narrative_memory,
                 game.build_world_context(
@@ -14150,7 +14108,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(original_receipt["response"], original_answer.json())
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -14295,7 +14253,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         receipts = {}
         narrations = []
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         # Every model call still fails offline; its kind is kept so each line's calls are counted exactly.
         offline, offline_kinds = FakeOllamaClient(), []
         offline_chat = offline.chat
@@ -14433,7 +14391,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         # A second fresh reload must retain all accepted answers and identities,
         # without using the previous SessionManager's objects or receipt cache.
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         final_app = create_app(
             session_manager=final_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -14521,7 +14479,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         )
 
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -14599,7 +14557,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         # Fresh persistence and session objects must retain the selected
         # conversation, both saved profiles, the answer, and the action receipt.
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         final_app = create_app(
             session_manager=final_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -14662,7 +14620,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
         body = {"message": "Mesleğin nedir?", "action_id": str(uuid.uuid4())}
         self.assertEqual(local_dialogue.personal_question_kind(body["message"]), "occupation")
         reopened_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        reopened_manager = SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = create_app(
             session_manager=reopened_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -14729,7 +14687,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(receipt["response"], turn)
 
         final_store = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
-        final_manager = SessionManager(campaign_store=final_store)
+        final_manager = seeded_manager(campaign_store=final_store)
         final_app = create_app(
             session_manager=final_manager,
             ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
@@ -15037,10 +14995,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             ),
             None,
         )
-        self.assertIsNotNone(
-            feature,
-            f"Scene detail missing: {outcomes!r}",
-        )
+        self.assertIsNotNone(feature, f"Scene detail missing: {outcomes!r}")
         self.assertEqual(feature.get("parent_id"), city_id)
         self.assertLessEqual(model.calls, 2)
 
@@ -15125,7 +15080,7 @@ class CampaignApiTests(unittest.IsolatedAsyncioTestCase):
             self.store.path, bound_principal=TEST_PLAYER
         )
         self.store = reloaded_store
-        resumed_manager = SessionManager(campaign_store=reloaded_store)
+        resumed_manager = seeded_manager(campaign_store=reloaded_store)
         self.manager = resumed_manager
         self.app = create_app(
             session_manager=resumed_manager,

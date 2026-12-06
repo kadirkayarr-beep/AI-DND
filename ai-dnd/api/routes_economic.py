@@ -11,6 +11,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+import front_proposal
 import game
 import turn_close
 from api import failure_policy
@@ -158,4 +159,6 @@ def economic_step(record: Any, session: Any, session_id: str, request: TurnReque
         raise HTTPException(status_code=decision.status_code, detail=decision.detail()) from None
     if consumed:
         record.undo_checkpoint = undo_point()
+    # The row comes last: a row that fails must never cost the undo point.
+    front_proposal.log_system_action(session, "economic")
     return response_payload

@@ -17,7 +17,7 @@ from api.tests.live_neverwinter_canon_smoke import (
 )
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8290
 
@@ -87,7 +87,6 @@ class NeverwinterShopHttpTests(unittest.IsolatedAsyncioTestCase):
         from api.main import create_app
         from api.ollama_adapter import AuthenticatedOllamaAdapter
         from api.persistence.campaign_store import CampaignStore
-        from api.session_manager import SessionManager
         from api.tests.live_neverwinter_canon_smoke import START_SELECTION
         from api.tests.journeys.runner import call_kind
 
@@ -105,7 +104,7 @@ class NeverwinterShopHttpTests(unittest.IsolatedAsyncioTestCase):
         model.chat.side_effect = read_only
         adapter = AuthenticatedOllamaAdapter(model)
         with tempfile.TemporaryDirectory(prefix="ai-dnd-shop-http-") as temp:
-            manager = SessionManager(campaign_store=CampaignStore(Path(temp) / "campaigns.sqlite3", bound_principal=TEST_PLAYER))
+            manager = seeded_manager(campaign_store=CampaignStore(Path(temp) / "campaigns.sqlite3", bound_principal=TEST_PLAYER))
             app = create_app(session_manager=manager, ollama_adapter=adapter, authenticator=FixedAuthenticator(TEST_PLAYER))
             with adapter.engine_binding():
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as http:

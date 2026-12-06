@@ -22,7 +22,6 @@ from api.tests.auth_fixture import TEST_PLAYER
 from api.persistence.campaign_store import CampaignStore
 from api.schemas import CampaignCreateRequest, TurnRequest
 from api.serializers import serialize_session_state
-from api.session_manager import SessionManager
 from api.world_metadata import (
     WorldMetadataError,
     infer_environment,
@@ -31,7 +30,7 @@ from api.world_metadata import (
     world_metadata_for_state,
 )
 from pydantic import ValidationError
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8670
 
@@ -61,7 +60,7 @@ class CapturingOllamaClient:
 
 class WorldMetadataTests(unittest.IsolatedAsyncioTestCase):
     def test_new_session_exposes_supported_defaults(self):
-        manager = SessionManager()
+        manager = seeded_manager()
         token = bind_principal(TEST_PLAYER)
         try:
             _, record = manager.create()
@@ -153,7 +152,7 @@ class WorldMetadataTests(unittest.IsolatedAsyncioTestCase):
             )
 
     async def test_api_state_exposes_canonical_world_and_rejects_forged_fields(self):
-        manager = SessionManager()
+        manager = seeded_manager()
         app = create_app(session_manager=manager, ollama_adapter=None, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app),
@@ -235,7 +234,7 @@ class WorldMetadataTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / "campaigns.sqlite3"
             store = CampaignStore(database_path, bound_principal=TEST_PLAYER)
-            manager = SessionManager(campaign_store=store)
+            manager = seeded_manager(campaign_store=store)
             with default_town(self, TOWN_SEED):
                 campaign_id, _, record, _ = manager.create_campaign("Metadata test")
             record.game_session.world_state["location"] = "forest"
@@ -246,7 +245,7 @@ class WorldMetadataTests(unittest.IsolatedAsyncioTestCase):
             }
             manager.save_campaign(campaign_id)
 
-            restarted = SessionManager(campaign_store=CampaignStore(database_path, bound_principal=TEST_PLAYER))
+            restarted = seeded_manager(campaign_store=CampaignStore(database_path, bound_principal=TEST_PLAYER))
             _, resumed, _, _, state = restarted.resume_campaign(campaign_id)
 
             expected = {
@@ -261,7 +260,7 @@ class WorldMetadataTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / "campaigns.sqlite3"
             store = CampaignStore(database_path, bound_principal=TEST_PLAYER)
-            manager = SessionManager(campaign_store=store)
+            manager = seeded_manager(campaign_store=store)
             with default_town(self, TOWN_SEED):
                 first_id, _, first, _ = manager.create_campaign("First")
             with default_town(self, TOWN_SEED):
@@ -281,7 +280,7 @@ class WorldMetadataTests(unittest.IsolatedAsyncioTestCase):
             manager.save_campaign(first_id)
             manager.save_campaign(second_id)
 
-            restarted = SessionManager(campaign_store=CampaignStore(database_path, bound_principal=TEST_PLAYER))
+            restarted = seeded_manager(campaign_store=CampaignStore(database_path, bound_principal=TEST_PLAYER))
             _, resumed_first, _, _, _ = restarted.resume_campaign(first_id)
             _, resumed_second, _, _, _ = restarted.resume_campaign(second_id)
 
@@ -294,7 +293,7 @@ class WorldMetadataTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / "campaigns.sqlite3"
             store = CampaignStore(database_path, bound_principal=TEST_PLAYER)
-            manager = SessionManager(campaign_store=store)
+            manager = seeded_manager(campaign_store=store)
             with default_town(self, TOWN_SEED):
                 campaign_id, _, record, _ = manager.create_campaign("Legacy")
             record.game_session.world_state["location"] = "tavern"
@@ -317,7 +316,7 @@ class WorldMetadataTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 connection.close()
 
-            restarted = SessionManager(campaign_store=CampaignStore(database_path, bound_principal=TEST_PLAYER))
+            restarted = seeded_manager(campaign_store=CampaignStore(database_path, bound_principal=TEST_PLAYER))
             _, resumed, _, _, state = restarted.resume_campaign(campaign_id)
 
             self.assertEqual(

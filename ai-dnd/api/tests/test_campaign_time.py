@@ -30,6 +30,7 @@ from api.session_manager import SessionManager
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8090
 def scene():
@@ -283,6 +284,7 @@ class ClockApiTests(unittest.IsolatedAsyncioTestCase):
         await self.http.aclose()
         self.folder.cleanup()
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_wait_atomic_replay_conflict_and_restart(self):
         action = str(uuid4())
         session = self.manager.get(self.sid).game_session

@@ -25,6 +25,7 @@ import world_threads
 import xp
 from adventure import dialogue_jobs
 from api.tests import test_thread_hiring as hiring
+from api.tests.expected_logs import expects_error_logs
 from api.tests.journeys.runner import apply_setup
 from api.tests.test_trails import TrailCase
 
@@ -270,6 +271,7 @@ class JobXp(_JobCase):
         await self.say("etrafa bakıyorum")
         self.assert_paid_once(purse)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_a_failed_save_puts_back_the_wage_the_close_and_the_xp(self):
         purse = self.purse()
         await self.ready_to_deliver()

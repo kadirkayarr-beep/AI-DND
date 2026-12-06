@@ -10,9 +10,8 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 import local_adventure_catalog as catalog
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8680
 
@@ -26,7 +25,7 @@ def seed_for_walkthrough():
 
 
 def prepare(store=None, *, complete=False):
-    manager = SessionManager(campaign_store=store or CampaignStore())
+    manager = seeded_manager(campaign_store=store or CampaignStore())
     with TestClient(create_app(session_manager=manager, ollama_adapter=None)) as client:
         setting = client.get("/api/campaign-start-options").json()["settings"][0]
         region = setting["regions"][0]

@@ -15,6 +15,7 @@ from api.session_manager import SessionManager
 
 
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.expected_logs import expects_error_logs
 def actors(configs=None, player=None):
     s = scene()
     s.world_state["npcs"] = []
@@ -703,6 +704,7 @@ class InitiativeApiTests(unittest.IsolatedAsyncioTestCase):
         command["combat_action"] = {"steps": [{"kind": "initiative", "value": 100}]}
         await self.assert_rejected_unchanged(s, command, 422)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_save_failure_rolls_back_round_rng_and_receipt(self):
         s, npc = self.setup_combat()
         command = self.request(s, npc, target_id=None)

@@ -20,10 +20,9 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.tests.auth_fixture import TEST_PLAYER, TestPlayerSessionManager
 from api.tests.test_api import FakeOllamaClient
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 from api.lore_authority.campaign_state import EngineActionEvidence, apply_faction_standing
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as campaign_fixtures
 from api.tests.test_phase7_package import bound_state
 
@@ -66,7 +65,7 @@ def _stage_radiant_bounty(session, target_hp):
 
 class SpeciesActionQuestEvidenceTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.manager = TestPlayerSessionManager()
+        self.manager = seeded_manager(cls=TestPlayerSessionManager)
         self.adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(self.adapter.engine_binding())
         self.app = create_app(session_manager=self.manager, ollama_adapter=self.adapter,
@@ -206,7 +205,7 @@ class SpeciesActionFactionLoreTests(unittest.IsolatedAsyncioTestCase):
             return await self.http.post(f"/api/game/sessions/{campaign['session_id']}/species-actions", json=body)
 
     def resumed_lore(self, campaign):
-        resumed = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        resumed = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _session_id, record, *_rest = resumed.resume_campaign(campaign["campaign_id"])
         return record.lore_authority
 

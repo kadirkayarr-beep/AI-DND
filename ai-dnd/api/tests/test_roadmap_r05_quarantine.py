@@ -21,10 +21,9 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8590
 
@@ -76,7 +75,7 @@ class DoubleFaultQuarantineTests(unittest.IsolatedAsyncioTestCase):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.db_path = Path(self.temporary_directory.name) / "campaigns.sqlite3"
         self.store = CampaignStore(self.db_path, bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(session_manager=self.manager, ollama_adapter=adapter,
@@ -160,7 +159,7 @@ class DoubleFaultQuarantineTests(unittest.IsolatedAsyncioTestCase):
         before = self.persisted()
         with patch.object(self.session, "_restore_runtime_snapshot", side_effect=RuntimeError("synthetic failed runtime restoration")):
             await self.turn()
-        restarted = SessionManager(campaign_store=CampaignStore(self.db_path, bound_principal=TEST_PLAYER))
+        restarted = seeded_manager(campaign_store=CampaignStore(self.db_path, bound_principal=TEST_PLAYER))
         _sid, record, *_ = restarted.resume_campaign(self.cid)
         self.assertTrue(record.usable)
         self.assertEqual(record.game_session.character["current_hp"], self.hp_before)

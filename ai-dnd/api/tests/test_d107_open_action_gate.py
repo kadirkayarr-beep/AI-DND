@@ -20,10 +20,9 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 OK_TURN = {"narration": "Kapıdan hafif bir ses geliyor.",
            "action_result": {"action": "world_interaction", "status": "resolved", "success": True, "state_changes": []}}
@@ -38,7 +37,7 @@ class OpenActionGateTests(unittest.IsolatedAsyncioTestCase):
         self.manager, self.http, self.session_id = await self.boot(self.store, create=True)
 
     async def boot(self, store, create=False):
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         app = create_app(session_manager=manager, ollama_adapter=adapter, authenticator=FixedAuthenticator(TEST_PLAYER))

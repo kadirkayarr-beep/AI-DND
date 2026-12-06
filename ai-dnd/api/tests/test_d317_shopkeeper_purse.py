@@ -67,6 +67,15 @@ class TestCoinWithNoFigureAsksTheAmount(unittest.TestCase):
         self.assertEqual(on["money_after"], on["money_before"])
         self.assertEqual(on["cards"], [])
 
+    def test_with_the_flag_off_coin_with_no_figure_moves_nothing_and_opens_no_card(self):
+        # D-403: the flag-off chain does not ask (the front step is where the ask lives, and local play runs with the
+        # flag on); what holds in both modes is that no coin moves and no card opens on a figureless line.
+        off = _played(self, 20261706, "", UNNAMED_COIN)
+        # D-660: "does not ask" is pinned too (D-403, wontfix for the flag off)
+        self.assertNotIn(ASKS_THE_AMOUNT, off["narration"])
+        self.assertEqual(off["money_after"], off["money_before"])
+        self.assertEqual(off["cards"], [])
+
     def test_a_named_figure_does_not_ask_the_amount(self):
         on = _played(self, 20261703, "1", NAMED_COIN)
         self.assertNotIn(ASKS_THE_AMOUNT, on["narration"])

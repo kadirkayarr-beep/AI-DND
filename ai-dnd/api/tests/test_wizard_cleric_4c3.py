@@ -26,7 +26,7 @@ from api.persistence.campaign_validation import restore_campaign_session, serial
 from api.tests import test_campaign_api as campaign_fixtures
 from api.tests.test_economic_action_http import EconomicHttpFixture
 from api.tests.test_roadmap_c06 import SPEC
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 ROOT = Path(__file__).resolve().parents[3]
 BOOK = ["Magic Missile", "Shield", "Mage Armor", "Detect Magic", "Sleep", "Burning Hands"]
@@ -427,7 +427,6 @@ class LevelUpApi(unittest.IsolatedAsyncioTestCase):
         return p, request, response.json()
 
     async def test_wizard_and_cleric_preview_apply_replay_reload(self):
-        from api.session_manager import SessionManager
         from api.persistence.campaign_store import CampaignStore
         from api.tests.auth_fixture import TEST_PLAYER
         for cls, seed, choices in (("Wizard", 4401, {"spellbook_spells": ["Thunderwave", "Feather Fall"]}), ("Cleric", 4411, {})):
@@ -443,7 +442,7 @@ class LevelUpApi(unittest.IsolatedAsyncioTestCase):
                 again = await self.http.post(url, json=request)
                 self.assertEqual((again.status_code, again.json()), (200, applied))
                 self.assertEqual(session.serialize_game_state(), saved)
-                manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+                manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
                 _, record, *_ = manager.resume_campaign(body["campaign_id"])
                 self.assertEqual(record.game_session.world_state["spellcasting_v1"], saved["world_state"]["spellcasting_v1"])
                 self.assertEqual(record.game_session.character["progression_level"], 2)
@@ -635,7 +634,6 @@ class LevelUpApiHigherLevels(LevelUpApi):
         return p
 
     async def test_levels_three_to_five_over_http(self):
-        from api.session_manager import SessionManager
         from api.persistence.campaign_store import CampaignStore
         from api.tests.auth_fixture import TEST_PLAYER
         for cls, seed in (("Wizard", 4431), ("Cleric", 4441)):
@@ -660,7 +658,7 @@ class LevelUpApiHigherLevels(LevelUpApi):
                 self.assertEqual((view.json()["open"], view.json()["limit"]), (True, 9))
                 self.assertIn(view.json()["reason"], ("creation", "level_up"))
                 saved = copy.deepcopy(session.serialize_game_state())
-                manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+                manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
                 _, record, *_ = manager.resume_campaign(body["campaign_id"])
                 self.assertEqual(record.game_session.world_state["spellcasting_v1"], saved["world_state"]["spellcasting_v1"])
                 self.assertEqual((record.game_session.character["progression_level"], record.game_session.character["subclass_id"]),

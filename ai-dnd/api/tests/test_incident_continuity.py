@@ -14,12 +14,11 @@ import relationships
 from api import ollama_adapter
 from api.lore_authority.campaign_state import EngineActionEvidence
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.test_incident_gate_a import _decisions, _proposal
 from incidents import bridge, commit, envelope, gate, generator, hooks, horizon, possibilities, profiles, projection, rewards, rng, triggers
 
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8250
 START = {
@@ -65,7 +64,7 @@ class ContinuityTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name) / "campaigns.sqlite3"
-        self.manager = SessionManager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
+        self.manager = seeded_manager(campaign_store=CampaignStore(self.path, bound_principal=TEST_PLAYER))
         with default_town(self, TOWN_SEED):
             self.campaign_id, _, self.record, _ = self.manager.create_campaign(
                 "Continuity", campaign_start=START,

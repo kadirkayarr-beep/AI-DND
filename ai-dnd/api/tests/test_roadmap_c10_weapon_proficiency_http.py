@@ -6,6 +6,7 @@ from uuid import uuid4
 from api.tests import test_roadmap_c10_rage_http as rage_fixtures
 from api.tests.test_roadmap_c06_barbarian_creation_http import request
 from api.tests.town_seed import default_town
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8500
 
@@ -89,6 +90,7 @@ class WeaponProficiencyHttpTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(attack['proficient']);self.assertEqual(attack['attack_bonus'],2)
         self.assertNotIn('weapon_proficiencies',r.game_session.character)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_real_sqlite_attack_rollback_retry_and_fresh_replay_preserve_training(self):
         from contextlib import contextmanager
         import sqlite3

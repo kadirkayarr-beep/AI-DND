@@ -105,29 +105,6 @@ def run_turn(player_input):
     messages = [{"role": "system", "content": game.system_prompt}]
     return game.run_player_turn(player_input, messages)
 
-def print_result(test_name, result, intent=None):
-    """Print formatted test result."""
-    ar = result.get("action_result", {})
-    print(f"\n{'='*60}")
-    print(f"TEST: {test_name}")
-    print(f"{'='*60}")
-    if intent:
-        print(f"  Raw Intent:        {json.dumps(intent, ensure_ascii=False)}")
-    print(f"  Action:            {ar.get('action')}")
-    print(f"  Status:            {ar.get('status')}")
-    print(f"  Success:           {ar.get('success')}")
-    if 'query_type' in ar:
-        print(f"  Query Type:        {ar.get('query_type')}")
-    if 'outcome' in ar:
-        print(f"  Outcome:           {ar.get('outcome')}")
-    state_changes = ar.get('state_changes', [])
-    if state_changes:
-        print(f"  State Changes:     {state_changes}")
-    narration = result.get("narration", "")[:200]
-    print(f"  Narration:         {narration}...")
-    print(f"{'-'*60}")
-
-
 LIVE_INTENT_CASES = (
     {
         "label": "self_name_question",

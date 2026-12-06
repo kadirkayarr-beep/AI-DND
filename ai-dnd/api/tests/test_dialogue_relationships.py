@@ -1,6 +1,8 @@
 import copy,json,unittest,uuid
 import relationships
 from api.tests import test_dialogue_runtime as base
+from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 class RelationshipTests(unittest.IsolatedAsyncioTestCase):
  asyncSetUp=base.DialogueRuntimeTests.asyncSetUp
  asyncTearDown=base.DialogueRuntimeTests.asyncTearDown
@@ -20,18 +22,18 @@ class RelationshipTests(unittest.IsolatedAsyncioTestCase):
  async def test_relationship_survives_cold_resume(self):
   await self.setup_free();await self.send('Seni öldüreceğim.');saved=await self.http.post(f'/api/game/campaigns/{self.campaign_id}/save');self.assertEqual(saved.status_code,200,saved.text)
   import httpx
-  from api.session_manager import SessionManager
   from api.main import create_app
   from api.auth import FixedAuthenticator
   from api.tests.auth_fixture import TEST_PLAYER
   from api.ollama_adapter import AuthenticatedOllamaAdapter
-  fresh_manager=SessionManager(campaign_store=self.store)
+  fresh_manager=seeded_manager(campaign_store=self.store)
   fresh_app=create_app(session_manager=fresh_manager,ollama_adapter=AuthenticatedOllamaAdapter(self.reply),authenticator=FixedAuthenticator(TEST_PLAYER))
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=fresh_app),base_url='http://test') as http:
    resumed=await http.post(f'/api/game/campaigns/{self.campaign_id}/resume')
   self.assertEqual(resumed.status_code,200,resumed.text)
   restored=fresh_manager.get(resumed.json()['session_id']).game_session
   self.assertIsNot(restored,self.session);self.assertEqual(relationships.score(restored.world_state,self.npc['id']),-1)
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_failed_autosave_rolls_back_relationship(self):
   await self.setup_free();before=copy.deepcopy(self.session.serialize_game_state())
   from unittest.mock import patch

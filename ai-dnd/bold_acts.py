@@ -82,10 +82,10 @@ _NOT_A_TRY = re.compile(
     r"\b(?:zil|kapi|flut|ud|davul|gong|tokmak|sarki|keman|lavta|melodi|kopuz|saz|islik|gitar|ney|arp|turku|muzik|ezgi|"
     r"kaval|boru|alarm|kalp|dikkat)\w*\s+cal(?:mak|maya)"
 )
-# "Zili çalıyorum", "kapıyı çalıyorum", "flüt çalıyorum" are not theft.
+# "Zili çalıyorum", "flüt çalıyorum" are not theft; nor (D-177) a line ending on "hırsızı yakalıyorum" or "çalıyorum diyorum".
 _NOT_STOLEN = re.compile(
     r"\b(?:(?:zil|kapi|flut|ud|davul|gong|tokmak|sarki|keman|lavta|melodi|kopuz|saz)\w*|can[ia]?)\b"
-    r".*\bcal(?:iyorum|ip)"
+    r".*\bcal(?:iyorum|ip)|\bhirsiz\w*\s+(?:yakal|tut|durdur|enselen|kovala|bagla)\w*\W*$|\bcal\w*\W+(?:diyorum|diyerek)\W*$"
 )
 _ASKS = re.compile(r"\b(?:mi|mu|ne olur)\W*$")  # the owner leaves the question mark out
 _DISTRACTED = re.compile(r"\w+(?:ken|[iu]nc[ae])\b")  # 'bakarken', 'dönünce': the eye is elsewhere
@@ -551,13 +551,6 @@ def answer_to_killing(session, result: Any) -> None:
 
 
 LOST_SIGHT_TURNS = 4
-
-
-def remembers(world: dict[str, Any], npc: Any) -> bool:
-    """This person saw or was told something the player did, so a question about it is not a false claim."""
-    npc_id = npc.get("id") if isinstance(npc, dict) else None
-    return any(isinstance(deed, dict) and identifies(deed, npc_id)
-               for deed in world.get("flags", {}).get("deeds", []))
 
 
 def answer_to_known_doer(session, result: Any) -> None:

@@ -24,11 +24,11 @@ import living_world
 import local_places
 import shop_trade
 import world_threads
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.coin_seam import planted
 from api.tests.test_experimental_npc_dialogue import ScriptedNpcSpeechClient
 from api.tests.test_three_plays import FIGHTER, PlayClient, ThreePlaysTests
+from api.tests.town_seed import seeded_manager
 
 HOUR = 3600
 DAY = 86400
@@ -131,7 +131,7 @@ class CoinLedgerPlay(ThreePlaysTests):
 
     def reloaded(self):
         """A new SessionManager on the same database: what a restart would give the player back."""
-        fresh = SessionManager(campaign_store=self.store)
+        fresh = seeded_manager(campaign_store=self.store)
         _sid, record, *_ = fresh.resume_campaign(self.campaign_id, principal=TEST_PLAYER)
         return record.game_session.world_state
 

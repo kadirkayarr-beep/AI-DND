@@ -14,12 +14,12 @@ import game
 import world_happenings
 import world_threads
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.journeys.runner import (SCENARIO_DIR, _NOT_STATE, JourneyCase, ScriptedModel, _front_setting, _Reader,
                                        apply_setup, read_observed)
 from api.tests.journeys.schema import Step, load_scenario
 from api.tests.test_wield_front import PACKAGE_C
+from api.tests.town_seed import seeded_manager
 
 
 def _setup(name, **extra):
@@ -75,7 +75,7 @@ class SaveRepair(JourneyCase):
             fixed = real(target)
             named.append(list(fixed))
             return fixed
-        self.fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        self.fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         with patch.object(game, "_repair_dilim2_fields", new=spy):
             self.fresh_id, *_ = self.fresh.resume_campaign(self.campaign_id)
         self.assertEqual(len(named), 1, named)
@@ -236,7 +236,7 @@ class UndoAndReload(JourneyCase):
         return {key: value for key, value in found.items() if key not in _NOT_STATE}
 
     def reloaded_observed(self):
-        fresh = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        fresh = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         reloaded_id, *_ = fresh.resume_campaign(self.campaign_id)
         found = read_observed(_Reader(fresh), reloaded_id)
         return {key: value for key, value in found.items() if key not in _NOT_STATE}

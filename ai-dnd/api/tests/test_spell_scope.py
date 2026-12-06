@@ -8,7 +8,6 @@ from api.tests import test_death_system as fixtures
 from api.tests import test_campaign_api as campaign_fixtures
 from api.main import create_app
 import httpx
-from api.session_manager import SessionManager
 from api.persistence.campaign_store import CampaignStore
 from api.character_creation import configure_character
 from api.dnd_2024_rules import CLASS_DEFINITIONS, SPELLS_CATALOG
@@ -20,6 +19,7 @@ import spell_scope
 
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
 def caster(session=None, cls="Sorcerer"):
     s = session or fixtures.make_session()
     s.character.update({"class": cls, "level": 1, "proficiency_bonus": 2,
@@ -373,7 +373,7 @@ class SpellApiTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual((d20.call_count, damage.call_count), calls)
                     self.assertEqual((s.serialize_game_state(), s.rng.getstate(), self.store.get_campaign(a["campaign_id"])), before)
                 self.assertEqual((other.serialize_game_state(), other.rng.getstate()), isolated)
-                manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+                manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
                 sid, record, *_ = manager.resume_campaign(a["campaign_id"])
                 restored = record.game_session
                 self.assertEqual(restored.world_state["spellcasting_v1"], s.world_state["spellcasting_v1"])

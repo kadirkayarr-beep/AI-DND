@@ -6,7 +6,7 @@
   "action_economy.py": 1171,
   "api/main.py": 1030,
   "api/tests/live_playable_living_world_v1_smoke.py": 2706,
-  "api/tests/test_campaign_api.py": 15508,
+  "api/tests/test_campaign_api.py": 15456,
   "api/tests/test_campaign_time_edges.py": 4220,
   "api/tests/test_contract_parity.py": 6191,
   "api/tests/test_death_system.py": 3769,
@@ -55,6 +55,6 @@
   "test_combat.py::run_tests": 221
  },
  "ts_files": {
-  "artifacts/ai-dnd-experience/src/components/character-creation-screen.tsx": 2110
+  "artifacts/ai-dnd-experience/src/components/character-creation-screen.tsx": 1121
  }
 }

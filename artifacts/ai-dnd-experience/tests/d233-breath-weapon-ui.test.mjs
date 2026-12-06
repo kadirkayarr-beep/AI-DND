@@ -4,12 +4,13 @@ import path from 'node:path';
 
 // D-233: a Dragonborn chooses the dragon once out of combat, and in a fight the panel sends breath_weapon with a shape
 // and a target; the server owns the save, the damage and the uses (the panel only shows the uses it is told).
-let species, vite, render;
+let species, stateLib, vite, render;
 before(async () => {
   process.env.PORT ||= '4191'; process.env.BASE_PATH ||= '/';
   const { createServer } = await import('vite');
   vite = await createServer({ configFile: path.join(process.cwd(), 'vite.config.ts'), server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   species = await vite.ssrLoadModule('/src/components/species-trait-controls.tsx');
+  stateLib = await vite.ssrLoadModule('/src/lib/species-trait-state.ts');
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
@@ -36,8 +37,8 @@ function state({ ancestry = 'red', uses = 2, active = true, actor = 'player', at
 }
 
 test('breath targets are the fight\'s other active creatures', () => {
-  assert.deepEqual(species.breathTargets(state()), [{ id: 'npc-a', name: 'Haydut' }]);
-  assert.deepEqual(species.breathTargets(state({ active: false })), []);
+  assert.deepEqual(stateLib.breathTargets(state()), [{ id: 'npc-a', name: 'Haydut' }]);
+  assert.deepEqual(stateLib.breathTargets(state({ active: false })), []);
 });
 
 test('in a fight the chosen dragon, the uses and the breath controls show', () => {
@@ -59,10 +60,10 @@ test('no attack of the Attack action left this turn: the breath button is off', 
   assert.match(render(state({ attackLegal: false, remaining: 0 })), /data-testid="species-action-breath-weapon"[^>]*disabled/);
   // The second attack of Extra Attack is still open although the Action itself is taken.
   assert.doesNotMatch(render(state({ attackLegal: false, remaining: 1 })), /data-testid="species-action-breath-weapon"[^>]*disabled/);
-  assert.equal(species.breathAttackLeft(state({ attackLegal: false, remaining: 1 })), true);
-  assert.equal(species.breathAttackLeft(state({ attackLegal: false })), false);
+  assert.equal(stateLib.breathAttackLeft(state({ attackLegal: false, remaining: 1 })), true);
+  assert.equal(stateLib.breathAttackLeft(state({ attackLegal: false })), false);
   // No action economy in the state is no evidence of an attack left.
-  assert.equal(species.breathAttackLeft({ combat: { active: true, action_economy: null } }), false);
+  assert.equal(stateLib.breathAttackLeft({ combat: { active: true, action_economy: null } }), false);
 });
 
 test('before the choice the dragon is chosen out of combat only', () => {

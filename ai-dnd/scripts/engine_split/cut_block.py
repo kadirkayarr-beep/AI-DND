@@ -3,9 +3,14 @@
 The block's source lines are cut byte for byte (dedented to the helper's body indent; lines inside multi-line strings
 are never touched); the only change inside the block is `game.` before each free engine name (move_block's rule).
 Class A (no return): `o1, o2 = game._NAME(i1=i1)`; class B (return, no outputs):
-`_exit = game._NAME(...)`, `if _exit is not game._TURN_FALL_THROUGH: return _exit`. Class C, more than 5 outputs,
-a hazard (the block rebinds a name a nested helper it calls reads), a conditionally bound input, or a helper of
-151 lines or more is refused: `REFUSED <reason>` on stderr, exit 2, nothing written.
+`_exit = game._NAME(...)`, `if _exit is not game._TURN_FALL_THROUGH: return _exit`;
+class C (return and outputs): `_exit = game._NAME(...)`,
+`if not isinstance(_exit, game._TurnOutputs): return _exit`, `(o1, o2) = _exit`; the helper
+falls through with `return game._TurnOutputs((o1, o2))`, so a value the block itself
+returns is never taken for outputs.
+More than 5 outputs, a hazard (the block rebinds a name a nested helper it calls reads),
+a conditionally bound input, or a helper of 151 lines or more is refused:
+`REFUSED <reason>` on stderr, exit 2, nothing written.
 Run: python scripts/engine_split/cut_block.py --file F --function NAME[.NESTED] --anchor TEXT [--occurrence N]
      [--sub-anchor TEXT [--sub-occurrence N]] --helper _NAME --part game_parts/X.py --census api/tests/engine_split_locks/patch_census.json
      [--report out.json]
@@ -19,6 +24,7 @@ import builtins
 import json
 import symtable
 import sys
+import typing
 from pathlib import Path
 
 # A script run as a file has only its own folder on sys.path: add ai-dnd and ai-dnd/scripts (same as the tests).
@@ -33,6 +39,12 @@ SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
 MAX_OUTPUTS = 5
 LONG_FUNCTION_MIN = 151
 SENTINEL = "_TURN_FALL_THROUGH"
+OUTPUTS_CLASS = "_TurnOutputs"
+OUTPUTS_CLASS_TEXT = (
+    f"class {OUTPUTS_CLASS}(tuple):\n"
+    '    """The fall-through answer of a cut block that also returns."""\n\n'
+    "    __slots__ = ()\n"
+)
 SENTINEL_PART = "turn_cuts_common"
 DYNAMIC = {"locals", "globals", "vars", "eval", "exec"}
 LOOPS = (ast.For, ast.AsyncFor, ast.While)
@@ -208,54 +220,98 @@ def exposure(stmts, assigned: set[str]):
     return exposed, a
 
 
+def _exposure_if(st: ast.If, a: set[str]) -> tuple[set[str], set[str] | None]:
+    e = _reads(st.test) - a
+    e1, a1 = exposure(st.body, a)
+    e2, a2 = exposure(st.orelse, a)
+    live = [x for x in (a1, a2) if x is not None]
+    after = None if not live else set.intersection(*live)
+    return e | e1 | e2, after
+
+
+def _exposure_loop(
+    st: ast.For | ast.AsyncFor | ast.While, a: set[str],
+) -> tuple[set[str], set[str]]:
+    if isinstance(st, ast.While):
+        e, inner = _reads(st.test) - a, a
+    else:
+        e, inner = _reads(st.iter) - a, a | stores_of(st.target)
+    e1, _ = exposure(st.body, inner)
+    e2, _ = exposure(st.orelse, a)
+    return e | e1 | e2, a
+
+
+def _exposure_with(
+    st: ast.With | ast.AsyncWith, a: set[str],
+) -> tuple[set[str], set[str] | None]:
+    e: set[str] = set()
+    cur = set(a)
+    for item in st.items:
+        e |= _reads(item.context_expr) - cur
+        if item.optional_vars is not None:
+            cur |= stores_of(item.optional_vars)
+    e1, after = exposure(st.body, cur)
+    return e | e1, after
+
+
+def _exposure_plain(st: ast.stmt, a: set[str]) -> tuple[set[str], set[str]]:
+    reads = _reads(st)
+    if isinstance(st, ast.AugAssign) and isinstance(st.target, ast.Name):
+        reads = reads | {st.target.id}
+    return reads - a, a | _definite_stores(st)
+
+
 def _exposure_stmt(st, a: set[str]):
     if isinstance(st, (ast.Return, ast.Raise)):
         return _reads(st) - a, None
     if isinstance(st, (ast.Break, ast.Continue)):
         return set(), None
     if isinstance(st, ast.If):
-        e = _reads(st.test) - a
-        e1, a1 = exposure(st.body, a)
-        e2, a2 = exposure(st.orelse, a)
-        live = [x for x in (a1, a2) if x is not None]
-        after = None if not live else set.intersection(*live)
-        return e | e1 | e2, after
-    if isinstance(st, (ast.For, ast.AsyncFor)):
-        e = _reads(st.iter) - a
-        e1, _ = exposure(st.body, a | stores_of(st.target))
-        e2, _ = exposure(st.orelse, a)
-        return e | e1 | e2, a
-    if isinstance(st, ast.While):
-        e = _reads(st.test) - a
-        e1, _ = exposure(st.body, a)
-        e2, _ = exposure(st.orelse, a)
-        return e | e1 | e2, a
+        return _exposure_if(st, a)
+    if isinstance(st, (ast.For, ast.AsyncFor, ast.While)):
+        return _exposure_loop(st, a)
     if isinstance(st, (ast.With, ast.AsyncWith)):
-        e: set[str] = set()
-        cur = set(a)
-        for item in st.items:
-            e |= _reads(item.context_expr) - cur
-            if item.optional_vars is not None:
-                cur |= stores_of(item.optional_vars)
-        e1, after = exposure(st.body, cur)
-        return e | e1, after
+        return _exposure_with(st, a)
     if isinstance(st, ast.Try) or type(st).__name__ == "TryStar":
-        e1, ab = exposure(st.body, a)
-        e: set[str] = set(e1)
-        for h in st.handlers:
-            if h.type is not None:
-                e |= _reads(h.type) - a
-            eh, _ = exposure(h.body, a | ({h.name} if h.name else set()))
-            e |= eh
-        e2, _ = exposure(st.orelse, ab if ab is not None else a)
-        ef, _ = exposure(st.finalbody, a)
-        return e | e2 | ef, a
+        return _exposure_try(st, a)
     if type(st).__name__ == "Match":
         return _reads(st) - a, a
-    reads = _reads(st)
-    if isinstance(st, ast.AugAssign) and isinstance(st.target, ast.Name):
-        reads = reads | {st.target.id}
-    return reads - a, a | _definite_stores(st)
+    return _exposure_plain(st, a)
+
+
+def _exposure_try(st: ast.Try, a: set[str]) -> tuple[set[str], set[str] | None]:
+    """`_exposure_stmt` for a try statement."""
+    e1, ab = exposure(st.body, a)
+    e: set[str] = set(e1)
+    handler_ends: list[set[str] | None] = []
+    for h in st.handlers:
+        if h.type is not None:
+            e |= _reads(h.type) - a
+        own = {h.name} if h.name else set()
+        eh, ah = exposure(h.body, a | own)
+        e |= eh
+        handler_ends.append(None if ah is None else ah - own)
+    e2, ao = exposure(st.orelse, ab if ab is not None else a)
+    ef, _ = exposure(st.finalbody, a)
+    return e | e2 | ef, _after_try(st, a, ab, ao, handler_ends)
+
+
+def _after_try(st: ast.Try, a: set[str], ab: set[str] | None, ao: set[str] | None,
+               handler_ends: list[set[str] | None]) -> set[str] | None:
+    """Return the names definitely bound after a try.
+
+    What the body and else bind on the normal path, cut down to what every handler that falls
+    through also binds (all of it when every handler raises or returns); plus the finally's.
+    """
+    if ab is None:  # the body always leaves: only the handlers decide; keep it simple
+        base = set(a)
+    else:
+        paths = [x for x in [ao, *handler_ends] if x is not None]
+        if not paths:
+            return None
+        base = set.intersection(*paths)
+    _, after = exposure(st.finalbody, base)
+    return after
 
 
 def _children(st):
@@ -274,6 +330,39 @@ def _children(st):
     if type(st).__name__ == "Match":
         return [(set(), c.body) for c in st.cases]
     return []
+
+
+def _continuation(stmts: list[ast.stmt], target: ast.stmt) -> list | None:
+    """Return [(statements after the block in its list, the statement holding that list or None)], innermost first."""
+    for i, st in enumerate(stmts):
+        if st is target:
+            return [(stmts[i + 1:], None)]
+        if any(n is target for n in scope_walk([st])):
+            for _extra, lst in _children(st):
+                found = _continuation(lst, target)
+                if found is not None:
+                    return [*found, (stmts[i + 1:], st)]
+            return None
+    return None
+
+
+def live_after(body: list[ast.stmt], target: ast.stmt) -> set[str]:
+    """Return the names code that can run after `target` may read before binding them.
+
+    The upward-exposed reads of the statements that follow it (those after it, then those after
+    each enclosing statement), plus every read inside an enclosing loop or try (a loop comes
+    back, a handler may run). A `break` leaves its loop for the statements after that loop, so
+    those are also counted on their own, whatever the statements before them do.
+    """
+    levels = _continuation(body, target) or []
+    follow = [s for after, _anc in levels for s in after]
+    live, _ = exposure(follow, set())
+    for i, (_after, anc) in enumerate(levels):
+        if isinstance(anc, LOOPS):
+            live |= exposure([s for after, _a in levels[i:] for s in after], set())[0]
+        if isinstance(anc, (*LOOPS, ast.Try)) or type(anc).__name__ == "TryStar":
+            live |= _reads(anc)
+    return live
 
 
 def assigned_before(stmts, target, a: set[str]):
@@ -312,13 +401,14 @@ def locate_block(text: str, function: str, anchor: str, occurrence: int | None =
     chain = find_function(ast.parse(text), function)
     body = chain[-1].body
     if sub_anchor:
-        subs = [n for n in scope_walk(body) if isinstance(n, ast.stmt) and not isinstance(n, SCOPES)
+        subs: list[typing.Any] = [n for n in scope_walk(body) if isinstance(n, ast.stmt) and not isinstance(n, SCOPES)
                 and hasattr(n, "body") and lines[n.lineno - 1].strip().startswith(sub_anchor.strip())]
         if sub_occurrence is not None and 1 <= sub_occurrence <= len(subs):
             subs = [subs[sub_occurrence - 1]]
         if len(subs) != 1:
             raise MoveRefused(f"sub-anchor {sub_anchor!r} matches {len(subs)} statements; expected exactly one")
-        body = subs[0].body
+        # the else branch too; an `elif` is an If statement in orelse but starts at the `elif` keyword: never a cut block
+        body = [*subs[0].body, *(s for s in subs[0].orelse if not lines[s.lineno - 1].lstrip().startswith("elif"))]
     matches = [st for st in body if lines[st.lineno - 1].strip().startswith(anchor.strip())]
     if not matches:
         raise MoveRefused(f"anchor {anchor!r} not found")
@@ -338,29 +428,62 @@ def locate_block(text: str, function: str, anchor: str, occurrence: int | None =
     return chain, st, start, st.end_lineno
 
 
-def _foreign_exit(fn) -> bool:
-    """True if `_exit` is a parameter or is used outside this tool's own `_exit = game._X(...)` call pattern."""
-    if "_exit" in params_of(fn):
-        return True
+def _call_site_kind(a: ast.stmt, b: ast.stmt) -> str | None:
+    """Return "B" or "C" when `a` and `b` open a call site this tool wrote, else None."""
+    if not (isinstance(a, ast.Assign) and isinstance(b, ast.If)
+            and ast.unparse(a).startswith("_exit = game.")
+            and [ast.unparse(s) for s in b.body] == ["return _exit"]):
+        return None
+    kinds = {f"_exit is not game.{SENTINEL}": "B",
+             f"not isinstance(_exit, game.{OUTPUTS_CLASS})": "C"}
+    return kinds.get(ast.unparse(b.test))
+
+
+def _tool_exit_ids(a: ast.stmt, b: ast.stmt, after: ast.stmt | None) -> set[int]:
+    """Return the ids of the `_exit` names in one call site this tool wrote."""
+    kind = _call_site_kind(a, b)
+    if kind is None or not isinstance(a, ast.Assign):  # a call site opens with one
+        return set()
+    found = (n for n in ast.walk(b) if isinstance(n, ast.Name) and n.id == "_exit")
+    names = [*a.targets, *found]
+    if kind == "C" and isinstance(after, ast.Assign) and ast.unparse(after.value) == "_exit":
+        names.append(after.value)
+    return {id(n) for n in names}
+
+
+def _own_exit_ids(fn: ast.AST) -> set[int]:
+    """Return the ids of the `_exit` names in the call sites this tool wrote in `fn`."""
     ours: set[int] = set()
     for n in ast.walk(fn):
         for body in (getattr(n, f, None) for f in ("body", "orelse", "finalbody")):
             if not isinstance(body, list):
                 continue
-            for a, b in zip(body, body[1:]):
-                if (isinstance(a, ast.Assign) and len(a.targets) == 1 and isinstance(a.targets[0], ast.Name)
-                        and a.targets[0].id == "_exit" and isinstance(b, ast.If)
-                        and isinstance(b.test, ast.Compare) and isinstance(b.test.left, ast.Name)
-                        and b.test.left.id == "_exit" and len(b.body) == 1 and isinstance(b.body[0], ast.Return)
-                        and isinstance(b.body[0].value, ast.Name) and b.body[0].value.id == "_exit"):
-                    ours |= {id(a.targets[0]), id(b.test.left), id(b.body[0].value)}
+            for i, (a, b) in enumerate(zip(body, body[1:])):
+                ours |= _tool_exit_ids(a, b, body[i + 2] if i + 2 < len(body) else None)
+    return ours
+
+
+def _foreign_exit(fn) -> bool:
+    """True if `_exit` is a parameter or is used outside this tool's own `_exit = game._X(...)` call pattern."""
+    if "_exit" in params_of(fn):
+        return True
+    ours = _own_exit_ids(fn)
     return any(isinstance(n, ast.Name) and n.id == "_exit" and id(n) not in ours for n in ast.walk(fn))
+
+
+def output_names(outputs: list[str]) -> str:
+    """Return the outputs as the text of a tuple's items (a one-item tuple keeps its comma)."""
+    return ", ".join(outputs) + ("," if len(outputs) == 1 else "")
 
 
 def call_lines(indent: str, cls: str, helper: str, params: list[str], outputs: list[str]) -> list[str]:
     call = f"game.{helper}({', '.join(f'{p}={p}' for p in params)})"
     if cls == "B":
         return [f"{indent}_exit = {call}", f"{indent}if _exit is not game.{SENTINEL}:", f"{indent}    return _exit"]
+    if cls == "C":
+        return [f"{indent}_exit = {call}",
+                f"{indent}if not isinstance(_exit, game.{OUTPUTS_CLASS}):",
+                f"{indent}    return _exit", f"{indent}({output_names(outputs)}) = _exit"]
     if outputs:
         return [f"{indent}{', '.join(outputs)} = {call}"]
     return [f"{indent}{call}"]
@@ -398,6 +521,64 @@ def _has_return(node) -> bool:
     return any(_has_return(c) for c in ast.iter_child_nodes(node))
 
 
+def _called_closures(nested: dict[str, set[str]], loads: set[str]) -> set[str]:
+    """Return the nested defs the loads call, and those they call in turn."""
+    reached, todo = set(), [k for k in loads if k in nested]
+    while todo:
+        k = todo.pop()
+        if k not in reached:
+            reached.add(k)
+            todo.extend(f for f in nested[k] if f in nested)
+    return reached
+
+
+def _enclosing_scopes(
+    chain: list[ast.FunctionDef | ast.AsyncFunctionDef], local: set[str],
+) -> tuple[set[str], dict[str, set[str]], dict[str, set[str]]]:
+    """Return (outer-bound names, their nested defs, the names those write)."""
+    outer: set[str] = set()
+    outer_nested: dict[str, set[str]] = {}
+    outer_writes: dict[str, set[str]] = {}
+    for f in chain[:-1]:
+        sc = Scan()
+        for s in f.body:
+            sc.visit(s)
+        outer |= sc.stores | params_of(f)
+        outer_nested.update(sc.nested)
+        outer_writes.update(sc.nested_writes)
+    outer -= local
+    return outer, outer_nested, outer_writes
+
+
+def _read_after(
+    fn: ast.FunctionDef | ast.AsyncFunctionDef, st: ast.stmt,
+    nested: dict[str, set[str]],
+) -> set[str]:
+    """Return the names read after the block, with those the nested defs read."""
+    later = live_after(fn.body, st)
+    todo = list(later & set(nested))
+    while todo:
+        for f in nested[todo.pop()]:
+            if f not in later:
+                later.add(f)
+                if f in nested:
+                    todo.append(f)
+    return later
+
+
+def _cell_written_inputs(
+    block_scan: Scan, all_nested: dict[str, set[str]], all_writes: dict[str, set[str]],
+) -> list[str]:
+    """Return the inputs a nested def called by the block writes through `nonlocal`."""
+    pending, writers = [k for k in block_scan.loads if k in all_nested], set()
+    while pending:
+        k = pending.pop()
+        if k not in writers:
+            writers.add(k)
+            pending.extend(f for f in all_nested.get(k, ()) if f in all_nested)
+    return sorted(set().union(*[all_writes.get(k, set()) for k in writers] or [set()]) & block_scan.loads)
+
+
 def analyse(text: str, chain, st) -> dict:
     """Class, parameters and outputs of the block `st` inside chain[-1]; raises MoveRefused."""
     fn = chain[-1]
@@ -411,63 +592,40 @@ def analyse(text: str, chain, st) -> dict:
         scan.visit(s)
     nested = scan.nested
     local = scan.stores | params_of(fn)
-    outer: set[str] = set()
-    outer_nested: dict[str, set[str]] = {}  # defs of the enclosing functions, for the nonlocal check below
-    outer_writes: dict[str, set[str]] = {}
-    for f in chain[:-1]:
-        sc = Scan()
-        for s in f.body:
-            sc.visit(s)
-        outer |= sc.stores | params_of(f)
-        outer_nested.update(sc.nested)
-        outer_writes.update(sc.nested_writes)
-    outer -= local
+    # defs of the enclosing functions, for the nonlocal check below
+    outer, outer_nested, outer_writes = _enclosing_scopes(chain, local)
     has_return = _has_return(st)
     block_scan = Scan()
     block_scan.visit(st)
     # outputs: names that may be bound when the block falls off its end and that code after it (or a nested helper
     # called after it, or anything in an enclosing loop) reads
-    later: set[str] = set()
-    loop_ancestors = [n for n in scope_walk(fn.body) if isinstance(n, LOOPS) and any(m is st for m in scope_walk([n]))]
-    for n in scope_walk(fn.body):
-        if isinstance(n, ast.stmt) and n.lineno > st.end_lineno:
-            later |= _reads(n)
-    for lp in loop_ancestors:
-        later |= _reads(lp)
-    todo = list(later & set(nested))
-    while todo:
-        for f in nested[todo.pop()]:
-            if f not in later:
-                later.add(f)
-                if f in nested:
-                    todo.append(f)
+    later = _read_after(fn, st, nested)
     flow, _ = flow_stores([st])
     outputs = sorted(flow & later & (local | outer))
+    # when every `_exit` of the function is this tool's own call-site name, it is never an
+    # input or an output: a block that holds earlier cuts rebinds it before each read
+    tool_exit = not any(_foreign_exit(f) for f in chain)
+    if tool_exit:
+        outputs = [o for o in outputs if o != "_exit"]
     closures = sorted(set(outputs) & set(block_scan.nested))
     if closures:
         raise MoveRefused(f"closure output {' '.join(closures)}: a def/lambda made in the block and used after it")
-    if has_return and outputs:
-        raise MoveRefused(f"class C: the block has a return and {len(outputs)} outputs")
     if len(outputs) > MAX_OUTPUTS:
         raise MoveRefused(f"{len(outputs)} outputs (more than {MAX_OUTPUTS})")
-    called = [k for k in block_scan.loads if k in nested]
+    called = _called_closures(nested, block_scan.loads)
     hazard = sorted(block_scan.stores & set().union(*[nested[k] for k in called] or [set()]))
     if hazard:
         raise MoveRefused(f"hazard {' '.join(hazard)}")
     # a called nested def that writes a name through `nonlocal` writes the enclosing cell; the helper would read a copy
     all_nested = {**outer_nested, **nested}
     all_writes = {**outer_writes, **scan.nested_writes}
-    pending, writers = [k for k in block_scan.loads if k in all_nested], set()
-    while pending:
-        k = pending.pop()
-        if k not in writers:
-            writers.add(k)
-            pending.extend(f for f in all_nested.get(k, ()) if f in all_nested)
-    through_cell = sorted(set().union(*[all_writes.get(k, set()) for k in writers] or [set()]) & block_scan.loads)
+    through_cell = _cell_written_inputs(block_scan, all_nested, all_writes)
     if through_cell:
         raise MoveRefused(f"nonlocal-written input {' '.join(through_cell)}")
     exposed, after = exposure([st], set())
     needed = set(exposed)
+    if tool_exit:
+        needed.discard("_exit")
     if after is not None:
         needed |= set(outputs) - after  # a conditionally rebound output also needs its old value
     before = assigned_before(fn.body, st, params_of(fn))
@@ -480,7 +638,8 @@ def analyse(text: str, chain, st) -> dict:
         elif name in outer:
             inputs.append(name)
     params = sorted(set(inputs))
-    return {"class": "B" if has_return else "A", "params": params, "outputs": outputs, "local": local | outer}
+    cls = ("C" if outputs else "B") if has_return else "A"
+    return {"class": cls, "params": params, "outputs": outputs, "local": local | outer}
 
 
 def _dedent(lines: list[str], shift: int, protected: set[int], first_line: int) -> list[str]:
@@ -515,10 +674,6 @@ def _all_symbols(table, kind) -> set[str]:
     for c in table.get_children():
         out |= _all_symbols(c, kind)
     return out
-
-
-def _split(data: bytes) -> list[str]:
-    return data.decode("utf-8").split("\n")
 
 
 def _read(files: dict[Path, str], path: Path) -> str:
@@ -583,7 +738,7 @@ def cut(file: Path, function: str, anchor: str, helper: str, part: Path, census:
     lines = text.split("\n")
     indent_n = len(lines[st.lineno - 1]) - len(lines[st.lineno - 1].lstrip())
     indent = lines[st.lineno - 1][:indent_n]
-    if cls == "B" and any(_foreign_exit(f) for f in chain):
+    if cls in ("B", "C") and any(_foreign_exit(f) for f in chain):
         raise MoveRefused("the function already uses the name _exit")
     if not helper.startswith("_") or not helper.isidentifier():
         raise MoveRefused(f"bad helper name {helper!r}")
@@ -598,6 +753,8 @@ def cut(file: Path, function: str, anchor: str, helper: str, part: Path, census:
     head = f"def {helper}({'*, ' + ', '.join(params) if params else ''}):{eol}"
     if cls == "B":
         tail = [f"    return game.{SENTINEL}{eol}"]
+    elif cls == "C":
+        tail = [f"    return game.{OUTPUTS_CLASS}(({output_names(outputs)})){eol}"]
     elif outputs:
         tail = [f"    return {', '.join(outputs)}{eol}"]
     else:
@@ -635,22 +792,18 @@ def cut(file: Path, function: str, anchor: str, helper: str, part: Path, census:
     cl = [c + eol for c in call_lines(indent, cls, helper, params, outputs)]
     src_new = "\n".join(lines[:start - 1] + cl + lines[end:])
     cur = src_new if part == file else part_text
-    if not cur.strip():
-        cur = f"import game{eol}\n"
-    elif "game" not in part_bound:
-        cur = f"import game{eol}\n" + cur
-    for c in copy_lines:
-        if c not in cur:
-            cur = c.replace("\n", eol + "\n") + eol + "\n" + cur
-    files[part] = cur.rstrip("\n") + "\n\n\n" + helper_text + "\n"
+    files[part] = _part_with_helper(cur, part_bound, copy_lines, eol, helper_text)
     if part != file:
         files[file] = src_new
     g = game_text
     modules_needed = [(part.stem, helper)]
-    if cls == "B" and SENTINEL not in {e["name"] for e in game_index} | reexports:
+    needed = _common_name(cls)
+    if needed and needed not in {e["name"] for e in game_index} | reexports:
         common = part.parent / f"{SENTINEL_PART}.py"
-        files[common] = f"{SENTINEL} = object(){eol}\n"
-        modules_needed.append((SENTINEL_PART, SENTINEL))
+        old = _read(files, common)
+        text = _COMMON_TEXT[needed].replace("\n", eol + "\n")
+        files[common] = old + ("\n\n" if old else "") + text
+        modules_needed.append((SENTINEL_PART, needed))
     for module, names in modules_needed:
         g = _reexport_insert(g, module, names)
         if module != SENTINEL_PART:  # a part with no function is not listed (routing_audit R2)
@@ -663,6 +816,27 @@ def cut(file: Path, function: str, anchor: str, helper: str, part: Path, census:
             "sub_anchor": sub_anchor, "helper": helper, "part": part.relative_to(root).as_posix(), "class": cls,
             "params": params, "outputs": outputs,
             "block": "\n".join(l.rstrip("\r") for l in lines[start - 1:end]), "indent": indent}
+
+
+def _part_with_helper(cur: str, part_bound: set[str], copy_lines: list[str], eol: str,
+                      helper_text: str) -> str:
+    """Return the part file's text with `import game`, the copied imports and the helper."""
+    if not cur.strip():
+        cur = f"import game{eol}\n"
+    elif "game" not in part_bound:
+        cur = f"import game{eol}\n" + cur
+    for c in copy_lines:
+        if c not in cur:
+            cur = c.replace("\n", eol + "\n") + eol + "\n" + cur
+    return cur.rstrip("\n") + "\n\n\n" + helper_text + "\n"
+
+
+_COMMON_TEXT = {SENTINEL: f"{SENTINEL} = object()\n", OUTPUTS_CLASS: OUTPUTS_CLASS_TEXT}
+
+
+def _common_name(cls: str) -> str | None:
+    """Return the name a cut of this class needs from the common part, if any."""
+    return {"B": SENTINEL, "C": OUTPUTS_CLASS}.get(cls)
 
 
 def _string_lines(lines: list[str], st) -> set[int]:

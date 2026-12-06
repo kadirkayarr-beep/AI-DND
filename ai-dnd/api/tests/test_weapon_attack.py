@@ -19,10 +19,11 @@ from api.tests.test_combat_lifecycle import ready, CombatLifecycleApiTests
 from api.tests.test_action_economy import step
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 
 
 from api.tests.auth_fixture import TEST_PLAYER
+from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 def armed(weapon="Longsword", *, mastery=False, distance=5):
     s, n = ready()
     s.character.update(current_hp=100, max_hp=100, strength=16, dexterity=14,
@@ -2107,9 +2108,7 @@ class WeaponTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, "weapon_not_held")
         self.assertEqual((s.world_state, s.character, s.rng.getstate()), before)
 
-        prepared = attack.prepare(
-            s, "player", npc["id"], "greatsword", {"draw": True},
-        )
+        prepared = attack.prepare(s, "player", npc["id"], "greatsword", {"draw": True})
         self.assertEqual(prepared["weapon"]["weapon_id"], "greatsword")
         self.assertEqual(prepared["weapon"]["instance_id"], greatsword["item_id"])
         self.assertEqual(
@@ -2296,7 +2295,7 @@ class WeaponPushPersistenceTests(unittest.TestCase):
 
                 # New store, manager, and session: no retained live geometry.
                 reopened_store = CampaignStore(store.path, bound_principal=TEST_PLAYER)
-                manager = SessionManager(campaign_store=reopened_store)
+                manager = seeded_manager(campaign_store=reopened_store)
                 _, record, _, _, _ = manager.resume_campaign(campaign_id)
                 restored = record.game_session
                 self.assertIsNot(restored, s)
@@ -2360,7 +2359,7 @@ class WeaponPushPersistenceTests(unittest.TestCase):
 
             # Use entirely new persistence/session owners, not the live fixture.
             reopened_store = CampaignStore(store.path, bound_principal=TEST_PLAYER)
-            manager = SessionManager(campaign_store=reopened_store)
+            manager = seeded_manager(campaign_store=reopened_store)
             _, record, _, _, _ = manager.resume_campaign(campaign_id)
             restored = record.game_session
             self.assertIsNot(restored, s)
@@ -2520,13 +2519,14 @@ class WeaponApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(first.json(), duplicate.json())
         self.assertEqual((s.world_state, s.character, s.rng.getstate()), before)
         self.assertEqual(s.world_state["ammunition"]["arrow"], 4)
-        restarted = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        restarted = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         _, restored, _, _, _ = restarted.resume_campaign(self.created["campaign_id"])
         self.assertEqual(restored.game_session.world_state["attack_results"], s.world_state["attack_results"])
         receipt = restarted.get_turn_action(restored, command["action_id"])
         self.assertEqual(receipt["response"], first.json())
         self.assertEqual(len(self.app.state.ollama_adapter._client.calls), 0)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_autosave_failure_restores_every_attack_mutation(self):
         s, n, command = self.bow_command()
         before = copy.deepcopy((s.world_state, s.character, s.rng.getstate()))

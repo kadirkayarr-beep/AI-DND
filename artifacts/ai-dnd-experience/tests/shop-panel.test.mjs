@@ -8,11 +8,12 @@ process.env.PORT ||= '4187';
 process.env.BASE_PATH ||= '/';
 delete process.env.REPL_ID;
 
-let vite, ui, ctl, React, render;
+let vite, ui, card, ctl, React, render;
 before(async () => {
   const { createServer } = await import('vite');
   vite = await createServer({ configFile: path.join(process.cwd(), 'vite.config.ts'), server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   ui = await vite.ssrLoadModule('/src/components/shop-panel.tsx');
+  card = await vite.ssrLoadModule('/src/components/shop-counter-card.tsx');
   ctl = await vite.ssrLoadModule('/src/lib/shop-controllers.ts');
   React = await import('react');
   render = (await import('react-dom/server')).renderToStaticMarkup;
@@ -33,14 +34,14 @@ function nodes(e) { return Array.isArray(e) ? e.flatMap(nodes) : e && typeof e =
 function harness(view = counter, extra = {}) {
   let counts = {}, sent = [], closed = 0;
   const props = () => ({ counter: view, counts, onCounts: next => { counts = next; }, onConfirm: text => sent.push(text), onClose: () => closed++, disabled: false, ...extra });
-  const tree = () => nodes(ui.ShopCounterCard(props()));
+  const tree = () => nodes(card.ShopCounterCard(props()));
   const byId = id => tree().find(n => n.props?.['data-testid'] === id);
   return { props, tree, byId, get counts() { return counts; }, sent, get closed() { return closed; } };
 }
 
 test('the card shows the server price, stock and purse, and confirm sends the one typed trade line with the fresh total', () => {
   const h = harness();
-  const html = render(React.createElement(ui.ShopCounterCard, h.props()));
+  const html = render(React.createElement(card.ShopCounterCard, h.props()));
   assert.match(html, /Bira/);
   assert.match(html, /4 bakır/);
   assert.match(html, /12 altın 3 gümüş 4 bakır/);
@@ -48,7 +49,7 @@ test('the card shows the server price, stock and purse, and confirm sends the on
   h.byId('shop-more-bira').props.onClick();
   h.byId('shop-more-bira').props.onClick();
   assert.deepEqual(h.counts, { bira: 2 });
-  assert.match(render(React.createElement(ui.ShopCounterCard, h.props())), /Onayla \(8 bakır\)/);
+  assert.match(render(React.createElement(card.ShopCounterCard, h.props())), /Onayla \(8 bakır\)/);
   assert.equal(h.byId('button-confirm-shop').props.disabled, false);
   h.byId('button-confirm-shop').props.onClick();
   assert.deepEqual(h.sent, ['/item shop_buy barman bira 2 7 8']);
@@ -71,16 +72,16 @@ test('a total above the purse cannot be confirmed and says so', () => {
   h.byId('shop-more-bira').props.onClick();
   h.byId('shop-more-bira').props.onClick();
   assert.equal(h.byId('button-confirm-shop').props.disabled, true);
-  assert.match(render(React.createElement(ui.ShopCounterCard, h.props())), /Kesende bu kadar para yok/);
+  assert.match(render(React.createElement(card.ShopCounterCard, h.props())), /Kesende bu kadar para yok/);
 });
 
 test('an unavailable counter shows why, offers only close, and a notice asks again', () => {
   const h = harness({ ...counter, status: 'unavailable', reason: 'no_vendor', vendor: null, lines: [] });
   assert.equal(h.byId('button-confirm-shop'), undefined);
-  assert.match(render(React.createElement(ui.ShopCounterCard, h.props())), /Burada sana bir şey satacak kimse yok/);
+  assert.match(render(React.createElement(card.ShopCounterCard, h.props())), /Burada sana bir şey satacak kimse yok/);
   h.byId('button-close-shop').props.onClick();
   assert.equal(h.closed, 1);
-  const asked = render(React.createElement(ui.ShopCounterCard, harness(counter, { notice: ctl.shopReasonText('price_changed') }).props()));
+  const asked = render(React.createElement(card.ShopCounterCard, harness(counter, { notice: ctl.shopReasonText('price_changed') }).props()));
   assert.match(asked, /Fiyat değişti, yeniden onayla/);
 });
 
@@ -164,7 +165,7 @@ const tippedCounter = () => ({ ...counter, seq: 0,
 test('shows the tip and confirms the total with it', () => {
   const h = harness(tippedCounter());
   h.byId('shop-more-bira').props.onClick();
-  const html = render(React.createElement(ui.ShopCounterCard, h.props()));
+  const html = render(React.createElement(card.ShopCounterCard, h.props()));
   assert.ok(html.includes('Toplam: 4 + bahşiş 1 = 5 bakır.'));
   assert.ok(html.includes('Onayla (5 bakır)'));
   assert.equal(h.byId('button-confirm-shop').props.disabled, false);
@@ -181,7 +182,7 @@ test('held tip applies only to its single selected good from the same vendor', (
     if (change === 'count') h.byId('shop-more-bira').props.onClick();
     if (change === 'good') h.byId('shop-more-yemek').props.onClick();
     const expected = change === 'count' ? 8 : change === 'good' ? 30 : 4;
-    const html = render(React.createElement(ui.ShopCounterCard, h.props()));
+    const html = render(React.createElement(card.ShopCounterCard, h.props()));
     assert.ok(html.includes(`Onayla (${expected} bakır)`));
     assert.equal(html.includes('+ bahşiş'), false);
     h.byId('button-confirm-shop').props.onClick();

@@ -24,10 +24,9 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
 from api.serializers import CombatResultSerializationError, SkillCheckResultSerializationError
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_campaign_api import FakeOllamaClient
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8560
 ENGINE_TEXT = refusals.text_for("engine_error")
@@ -39,6 +38,8 @@ TURN_FILES = (
     "api/routes_economic.py", "api/main.py",
     "authored_dungeon.py", "pocket.py", "bound_text.py", "town_knowledge.py",
     "world_threads.py", "bold_acts.py", "grounded_action.py",
+    "action_economy.py", "equipment_economy.py", "adventure/play.py",
+    "adventure/dialogue_jobs.py", "dialogue_runtime.py",
 )
 
 
@@ -60,7 +61,7 @@ class TurnRollbackSites(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.store = CampaignStore(Path(self.temporary_directory.name) / "campaigns.sqlite3", bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(session_manager=self.manager, ollama_adapter=adapter,

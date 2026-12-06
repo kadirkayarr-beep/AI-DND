@@ -12,6 +12,8 @@ from api.tests.journeys.runner import call_kind
 from api.tests.front_reading import RouteWatch, front_reply
 from api.tests.test_intent_response_consistency import read_first
 import uuid
+from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 def city_session():
     s=_city_session()
@@ -201,15 +203,16 @@ class SearchTransactionTests(shop_tests.ShopTransactionTests):
         replay=await self.http.post(self.url,json=body)
         self.assertEqual(replay.json(),response.json());self.assertEqual(kinds(self.model.chat),read_first())  # the replay reads nothing
         self.assertEqual(self.store.get_campaign(self.created['campaign_id']).payload,persisted.payload)
-        from api.session_manager import SessionManager
-        reopened=SessionManager(campaign_store=self.store)
+        reopened=seeded_manager(campaign_store=self.store)
         sid,record,*_=reopened.resume_campaign(self.created['campaign_id'])
         self.assertEqual(stable(record.game_session),before)
         self.assertEqual(reopened.get_turn_action(record,body['action_id'])['response'],response.json())
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_search_save_failure_restores_rng_event_history_and_no_receipt(self):
         await self.search_save_failure_contract()
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_search_save_failure_restores_rng_event_history_and_no_receipt_with_a_usable_reading(self):
         # D-410: the same contract, flag on, when the front reading comes back usable (it names nobody): the path
         # local play takes with a working model, not the failed-reading path.

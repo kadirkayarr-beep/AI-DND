@@ -18,11 +18,10 @@ from api.tests import test_death_system as encounter
 from api.tests.test_roadmap_c06 import SPEC
 from api.tests.test_roadmap_c06_level3 import TWO, choices, IDS
 from api.main import create_app
-from api.session_manager import SessionManager
 from api.persistence.campaign_store import CampaignStore
 from api.dnd_2024_rules import CharacterCreationError
 from api.serializers import serialize_session_state
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8420
 
@@ -76,7 +75,7 @@ class CreationHttpTests(unittest.IsolatedAsyncioTestCase):
                 engine = saved.payload['engine_save']
                 self.assertEqual(engine['player']['subclass_id'], identity)
                 self.assertEqual(engine['world_state']['spellcasting_v1'], record.game_session.world_state['spellcasting_v1'])
-                manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+                manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
                 app = create_app(session_manager=manager, authenticator=FixedAuthenticator(TEST_PLAYER))
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                     resumed = await client.post(f"/api/game/campaigns/{body['campaign_id']}/resume")
@@ -266,7 +265,7 @@ class CreationHttpTests(unittest.IsolatedAsyncioTestCase):
         snapshot = session._capture_runtime_snapshot()
         with patch.object(session, 'run_player_turn', side_effect=AssertionError('replay reran engine')): replay = await self.http.post(url, json=command)
         self.assertEqual(replay.json(), first.json()); self.assertEqual(session._capture_runtime_snapshot(), snapshot)
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         app = create_app(session_manager=manager, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
             resumed = await client.post(f"/api/game/campaigns/{body['campaign_id']}/resume")

@@ -13,6 +13,7 @@ from unittest.mock import patch
 import equipment_economy
 from api.tests import test_intent_response_consistency as base
 from api.tests import test_scene_truth_contract as phase1
+from api.tests.expected_logs import expects_error_logs
 
 
 class SceneSurfacePersistenceTests(unittest.IsolatedAsyncioTestCase):
@@ -106,6 +107,7 @@ class SceneSurfacePersistenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(result["action_result"]["success"])
         self.assertEqual(self.world, before)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_failed_surface_save_restores_inventory(self):
         table, item = self.table(), self.own()
         before = copy.deepcopy(self.world["inventory"])

@@ -14,13 +14,12 @@ import xp
 from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests import test_campaign_api as campaigns
 from api.tests.test_roadmap_c06 import SPEC
 from api.tests.test_roadmap_c06_level3 import TWO, choices
 from api.tests.test_roadmap_c06_creation_http import character_request
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8460
 
@@ -119,7 +118,7 @@ class StartingXpHttpTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status_code, 200, response.text)
                 body = response.json()
                 saved = self.store.get_campaign(body['campaign_id'])
-                manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+                manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
                 app = create_app(session_manager=manager, authenticator=FixedAuthenticator(TEST_PLAYER))
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                     resumed = await client.post(f"/api/game/campaigns/{body['campaign_id']}/resume")

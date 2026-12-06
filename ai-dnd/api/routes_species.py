@@ -6,6 +6,7 @@ import hashlib
 import json
 from typing import Any
 from fastapi import FastAPI, HTTPException
+import front_proposal
 from api.persistence.campaign_models import (
     CampaignError,
     CampaignStaleError,
@@ -163,6 +164,7 @@ def register_species_routes(
                     },
                     narration_source="deterministic_system",  # the engine's own result message
                 )
+                front_proposal.log_system_action(session, "species_action")
                 return response_payload
             except ValueError as error:
                 restore_command()

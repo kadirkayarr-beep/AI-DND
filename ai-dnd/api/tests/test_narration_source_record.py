@@ -14,6 +14,7 @@ import unittest
 import uuid
 from functools import wraps
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import httpx
@@ -26,7 +27,7 @@ from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence import campaign_store
 from api.persistence.campaign_models import CampaignStaleError, CampaignStorageError, CampaignValidationError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
+from api.routes_turn import _narration_source as narration_source
 from api.tests import test_ambient_actions as ambient
 from api.tests.engine_sources import engine_source_text
 from api.tests import test_campaign_api
@@ -36,7 +37,7 @@ from api.tests.test_campaign_api import FakeOllamaClient, create_city_with_locke
 from api.tests.test_economic_action_http import TIP, EconomicHttpFixture
 from api.tests.test_owner_play1 import OwnerPlayBase
 from api.tests.test_spell_preparation_4c2 import prepper
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 ENGINE_SOURCES = {"qwen", "python_memory_response", "deterministic_fallback", "deterministic_system"}
 SIDECAR = "campaign_history_sources"
@@ -78,6 +79,8 @@ def user_version(path):
 
 
 class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
+    store: Any  # set by the borrowed asyncSetUp, which the checker cannot see
+
     async def asyncSetUp(self):
         await test_campaign_api.CampaignApiTests.asyncSetUp(self)
         with _campaign_seeded({"campaign_seed": 1}):
@@ -93,7 +96,11 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
     async def turn(self, message="Etrafıma bakıyorum.", *, forced=None, http=None, url=None, session=None):
         """Play one typed turn; return (action id, response, the source the engine reported for it).
 
-        `forced` replaces the engine's reported source ("absent" removes the engine evidence whole).
+        `forced` replaces the engine's reported source ("absent" removes the engine evidence whole,
+        "no_call" has the engine report no source and no model call, "no_telemetry"
+        has it report nothing at all and no model call, "bare" is the early-return
+        shape: no engine evidence at all and no model call). A forced turn otherwise
+        counts one call.
         """
         session = session or self.manager.get(self.session_id).game_session
         real_turn = session.run_player_turn
@@ -102,7 +109,14 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         @wraps(real_turn)
         def observed(*args, **kwargs):
             result = real_turn(*args, **kwargs)
-            if forced == "absent":
+            if forced is not None:
+                quiet = forced in ("no_call", "no_telemetry", "bare")
+                result["model_calls"] = 0 if quiet else 1
+            if forced == "no_call":
+                result["_engine_event_evidence"]["telemetry"].pop("narration_source", None)
+            elif forced == "no_telemetry":
+                result["_engine_event_evidence"]["telemetry"].clear()
+            elif forced in ("absent", "bare"):
                 result.pop("_engine_event_evidence", None)
             elif forced is not None:
                 result["_engine_event_evidence"]["telemetry"]["narration_source"] = forced[0]
@@ -136,14 +150,33 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(detail.status_code, 200, detail.text)
         self.assertEqual(detail.json()["history"][-1]["narration_source"], reported)
 
-    async def test_a_turn_the_engine_reports_no_source_for_saves_none(self):
-        # Some engine routes (this walk among them) hand back no telemetry; nothing is guessed for them.
-        _, played, reported = await self.turn("Tapınağa gidiyorum.")
+    async def test_a_ready_line_with_no_call_or_source_is_system(self) -> None:
+        """D-165 option B: a ready line, no telemetry, no call: the engine's own."""
+        _, played, reported = await self.turn(forced="no_telemetry")
         self.assertIsNone(reported)
         row = self.history()[-1]
         self.assertEqual(row["narration"], played["narration"])
-        self.assertNotIn("narration_source", row)
-        self.assertIsNone(saved_rows(self.store.path, self.campaign_id)[-1][2])
+        self.assertEqual(row["narration_source"], "deterministic_system")
+        saved = saved_rows(self.store.path, self.campaign_id)[-1][2]
+        self.assertEqual(saved, "deterministic_system")
+
+    async def test_a_turn_with_telemetry_and_no_source_saves_none(self) -> None:
+        """K21: log_turn's condition: telemetry with no source is unknown."""
+        _, played, reported = await self.turn(forced="no_call")
+        row = self.history()[-1]
+        saved = saved_rows(self.store.path, self.campaign_id)[-1][2]
+        same = row["narration"] == played["narration"]
+        shown = (reported, same, "narration_source" in row, saved)
+        if shown != (None, True, False, None):
+            self.fail(shown)
+
+    async def test_a_turn_with_no_engine_evidence_and_no_call_is_system(self) -> None:
+        """D-165, early-return shape (the walk): no engine evidence, no model call."""
+        _, played, reported = await self.turn(forced="bare")
+        self.assertIsNone(reported)
+        self.assertEqual(self.history()[-1]["narration"], played["narration"])
+        self.assertEqual(self.history()[-1]["narration_source"], "deterministic_system")
+        self.assertEqual(saved_rows(self.store.path, self.campaign_id)[-1][2], "deterministic_system")
 
     async def test_a_replayed_action_answers_alike_and_another_body_is_refused_with_rows_unchanged(self):
         action_id, played, reported = await self.turn()
@@ -208,7 +241,7 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         # A reload from disk reads the same story with the same sources.
         reopened = CampaignStore(self.store.path, bound_principal=TEST_PLAYER)
         self.assertEqual(self.history(reopened), self.history())
-        manager = SessionManager(campaign_store=reopened)
+        manager = seeded_manager(campaign_store=reopened)
         app = create_app(session_manager=manager, ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
                          authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as http:
@@ -248,7 +281,7 @@ class TypedTurnSource(unittest.IsolatedAsyncioTestCase):
         for row in loaded:
             self.assertNotIn("narration_source", row)
 
-        manager = SessionManager(campaign_store=store)
+        manager = seeded_manager(campaign_store=store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         app = create_app(session_manager=manager, ollama_adapter=adapter,
@@ -680,6 +713,45 @@ ENGINE_PART_REPORTERS = ("game_parts/turn.py",  # _run_player_turn_internal move
 # with the route-log-only label "python_direct", into its own line. It stores nothing in the campaign history, so it is
 # no reporter for the store list; it is named here so a third module cannot join unnoticed.
 ROUTE_LOG_WRITERS = ("front_proposal.py",)
+
+
+class TestTheSourceTheRouteReads(unittest.TestCase):
+    """K21: `_narration_source` holds log_turn's condition for the engine's own line."""
+
+    LINE = "The door opens."
+
+    def source(self, telemetry: object, narration: object = LINE,
+               calls: int = 0) -> object:
+        """Return the source the route would keep for this engine answer."""
+        return narration_source({"model_calls": calls, "narration": narration},
+                                telemetry)
+
+    def test_a_ready_line_with_no_telemetry_and_no_call_is_system(self) -> None:
+        """No source, nothing in the telemetry, no call and a line: the engine's own."""
+        for telemetry in (None, {}):
+            shown = self.source(telemetry)
+            if shown != "deterministic_system":
+                self.fail((telemetry, shown))
+
+    def test_telemetry_without_a_source_stays_unknown(self) -> None:
+        """Telemetry is there but names no source: unknown, nothing is guessed."""
+        shown = self.source({"total_model_calls": 0})
+        if shown is not None:
+            self.fail(shown)
+
+    def test_no_line_is_never_the_engines_own(self) -> None:
+        """A blank, missing or non-text line is not a ready line."""
+        for narration in ("", "  ", None):
+            shown = self.source(None, narration)
+            if shown is not None:
+                self.fail((narration, shown))
+
+    def test_a_reported_source_or_a_model_call_is_left_alone(self) -> None:
+        """A reported source is kept; a model call is never the engine's own."""
+        if self.source({"narration_source": "qwen"}) != "qwen":
+            self.fail("the reported source was not kept")
+        if self.source(None, calls=1) is not None:
+            self.fail("a model call was taken for the engine's own line")
 
 
 class TheListIsTheEngines(unittest.TestCase):

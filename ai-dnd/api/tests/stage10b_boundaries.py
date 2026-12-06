@@ -26,7 +26,7 @@ import game
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.serializers import serialize_session_state
-from api.session_manager import SessionManager
+from api.tests.town_seed import seeded_manager
 
 EVIDENCE = Path(os.environ["AI_DND_STAGE10B_EVIDENCE_DIR"]) if os.environ.get("AI_DND_STAGE10B_EVIDENCE_DIR") else Path(__file__).resolve().parents[3] / ".local" / "evidence" / "stage10b-acceptance-v1-20261009"
 SHOP = "Bu kampanya için burada küçük bir yerel dükkân ve onu işleten tek bir dükkâncı oluştur."
@@ -63,7 +63,7 @@ async def _observe_model_failures() -> dict:
         fake = FakeOllamaClient(chat_error=chat_error, content=content)
         adapter = AuthenticatedOllamaAdapter(fake)
         with adapter.engine_binding():
-            app = create_app(session_manager=SessionManager(), ollama_adapter=adapter, authenticator=FixedAuthenticator(TEST_PLAYER))
+            app = create_app(session_manager=seeded_manager(), ollama_adapter=adapter, authenticator=FixedAuthenticator(TEST_PLAYER))
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as http:
                 session_id, before_state = await _campaign(http)
                 session = app.state.session_manager.get(session_id).game_session

@@ -12,12 +12,12 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.persistence.campaign_models import CampaignStorageError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests import test_campaign_api as campaigns
 from api.tests.test_roadmap_c06_creation_http import character_request
 from api.tests.test_roadmap_c06_level4_con import PICK
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TOWN_SEED = 8440
 
@@ -51,7 +51,7 @@ class LevelFourHttpTests(unittest.IsolatedAsyncioTestCase):
                 'expected_revision': preview['revision'], 'target_level': 4, 'choices': copy.deepcopy(PICK)}
 
     async def reopen(self, body):
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         app = create_app(session_manager=manager, authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
             response = await client.post(f"/api/game/campaigns/{body['campaign_id']}/resume")
@@ -153,6 +153,7 @@ class LevelFourHttpTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(denied.status_code, 409, denied.text)
         self.assertEqual(record.game_session._capture_runtime_snapshot(), before)
 
+    @expects_error_logs({"Campaign autosave committed but was not acknowledged": 1})
     async def test_synthetic_committed_ack_loss_retains_state_clears_undo_and_recovers(self):
         body, record = await self.earned(); request = self.request(body, await self.ready(body))
         record.undo_checkpoint = {'synthetic_old_turn': True}

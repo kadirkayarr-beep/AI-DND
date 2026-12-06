@@ -14,6 +14,7 @@ import npc_speech_boundary
 import npc_statements
 import scheduled_events
 import talk_mode
+import turn_close
 
 KEY = 'dialogue_runtime_v1'
 MODE = 'free_v1'
@@ -202,7 +203,7 @@ def prepare_turn(session, npc_id: str, player_text: str, raw_reply: dict, action
                 if local_dialogue.normalize_text(reference.get('name'))==local_dialogue.normalize_text(place['display_name']):
                     npc_statements.resolve_reference(world,reference['id'],place['location_id'])
     flags=world.setdefault('flags', {})
-    flags['turn_index']=flags.get('turn_index',0)+1
+    turn_close.advance(world)
     talk_mode.open(world,npc_id,turn=flags['turn_index'])
     if not local_dialogue.name_withheld_reason(world,npc) and npc_speech_boundary.claims_own_name(reply['spoken_text'],npc.get('name')):
         npc['name_known_to_player']=True

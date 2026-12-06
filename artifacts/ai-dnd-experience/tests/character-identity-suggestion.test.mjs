@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
+import { readCreationSource } from './helpers/read-creation-source.mjs';
 
 const pnpm = path.resolve(process.cwd(), '../../node_modules/.pnpm');
 const esbuildDir = (await readdir(pnpm)).find((name) => name.startsWith('esbuild@'));
@@ -201,7 +202,7 @@ test('suggestion controls keep a 44px target and stack at 390px', async () => {
   assert.equal(pending.includes('identity-suggestion-accept'), false);
   assert.match(pending, /Durumu sor/);
   const css = await readFile(new URL('../src/components/character-creation-screen.css', import.meta.url), 'utf8');
-  const screen = await readFile(new URL('../src/components/character-creation-screen.tsx', import.meta.url), 'utf8');
+  const screen = readCreationSource();
   assert.match(css, /\.identity-suggestion-action \{[^}]*min-height: 44px;/);
   assert.match(css, /@media \(max-width: 390px\) \{[\s\S]*\.identity-suggestion-compare \{ grid-template-columns: 1fr; \}/);
   assert.match(screen, /<CharacterIdentitySuggestion/);

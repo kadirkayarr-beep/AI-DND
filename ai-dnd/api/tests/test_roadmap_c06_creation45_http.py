@@ -7,10 +7,9 @@ from api.tests.test_roadmap_c06_creation45 import steps
 from api.auth import FixedAuthenticator
 from api.tests.auth_fixture import TEST_PLAYER
 from api.main import create_app
-from api.session_manager import SessionManager
 from api.persistence.campaign_store import CampaignStore
 from api.dnd_2024_rules import get_character_creation_catalog
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8410
 
@@ -33,7 +32,7 @@ class CreationFourFiveHttpTests(unittest.IsolatedAsyncioTestCase):
             body=response.json(); saved=self.store.get_campaign(body['campaign_id']).payload['engine_save']
             self.assertEqual((saved['version'],saved['player']['xp'],saved['player']['current_hp'],saved['player']['max_hp']),(version,xp,hp,hp))
             self.assertEqual(saved['world_state'].get('xp_awarded_event_ids',[]),[])
-            manager=SessionManager(campaign_store=CampaignStore(self.store.path,bound_principal=TEST_PLAYER))
+            manager=seeded_manager(campaign_store=CampaignStore(self.store.path,bound_principal=TEST_PLAYER))
             app=create_app(session_manager=manager,authenticator=FixedAuthenticator(TEST_PLAYER))
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as client:
                 resumed=await client.post(f"/api/game/campaigns/{body['campaign_id']}/resume")

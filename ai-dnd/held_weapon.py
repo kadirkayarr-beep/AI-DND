@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import equipment_economy
 from spells import fold_text as _fold
 
 
@@ -81,6 +82,23 @@ def release_hand(world: dict[str, Any], item: Any) -> None:
     equipment = world.get("equipment") if isinstance(world, dict) else None
     if isinstance(equipment, dict) and equipment.get("main_hand") == _identity(item):
         equipment["main_hand"] = None
+
+
+def drop_held(world: dict[str, Any]) -> None:
+    """Unconscious creatures drop what they hold (PHB 2024 p.377, D-603).
+
+    Both hands empty; every item stays in the bag. A strapped shield stays on.
+    """
+    equipment = world.get("equipment") if isinstance(world, dict) else None
+    if not isinstance(equipment, dict) or set(equipment) != {"main_hand", "off_hand"}:
+        return
+    bag = world.get("inventory", [])
+    owned = {item.get("item_id"): item for item in bag if isinstance(item, dict)}
+    for hand, held in equipment.items():
+        if held is not None and not equipment_economy.is_armor_or_shield(
+            owned.get(held, held),
+        ):
+            equipment[hand] = None
 
 
 def validate_saved(world: dict[str, Any]) -> None:

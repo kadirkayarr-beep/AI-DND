@@ -20,11 +20,11 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.journeys.runner import _campaign_seeded
 from api.tests.test_campaign_api import FakeOllamaClient, create_city_with_locked_tavern
+from api.tests.town_seed import seeded_manager
 
 
 class UndoLastTurnTests(unittest.IsolatedAsyncioTestCase):
@@ -115,7 +115,7 @@ class UndoLastTurnTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_no_undo_after_restart(self):
         turn_id, _ = await self.turn("Tapınağa gidiyorum.")
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         app = create_app(session_manager=manager,
                          ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
                          authenticator=FixedAuthenticator(TEST_PLAYER))

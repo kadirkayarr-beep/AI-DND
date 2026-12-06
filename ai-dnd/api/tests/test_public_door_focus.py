@@ -9,6 +9,7 @@ import sys
 from api.tests import test_experimental_npc_dialogue as speech
 from api.tests.front_reading import RouteWatch, forbid_unscripted
 from api.tests.test_intent_response_consistency import kinds, read_first
+from api.tests.expected_logs import expects_error_logs
 
 class PublicDoorFocusTests(unittest.IsolatedAsyncioTestCase):
  npc:Any  # set by RouteFocusRegressionTests.prepare, called on this case
@@ -59,8 +60,10 @@ class PublicDoorFocusTests(unittest.IsolatedAsyncioTestCase):
     elif case=='unknown_destination':w['locations'].pop(lid)
     before=copy.deepcopy(w);self.assertIsNone(self.context(w,n).get('conversation_focus'));self.assertEqual(w,before)
   with patch.object(exploration,'known_locations',return_value={base['location']}):self.assertIsNone(self.context(base).get('conversation_focus'))
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_http_followup_topic_end_rollback_cold_replay(self):
   await self.followup_rollback_cold_replay()
+ @expects_error_logs({"Campaign autosave failed": 1})
  async def test_http_followup_topic_end_rollback_cold_replay_with_a_usable_reading(self):
   # D-410: the same contract, flag on, when the front reading comes back usable (plain talk to the person chosen): the
   # path local play takes with a working model, not the failed-reading path.

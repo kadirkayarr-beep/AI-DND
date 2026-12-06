@@ -1,5 +1,6 @@
 import { combatStartInjection } from './support/combat-start-env.mjs';
 import { readGameBrowserSource } from './helpers/read-game-browser-source.mjs';
+import { turnSendDeclaration } from './helpers/turn-send-source.mjs';
 import { primalKnowledgeInjection } from './support/primal-knowledge-env.mjs';
 // Actual GameBrowser closures extracted by TypeScript AST; scripted transport is not real HTTP evidence.
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ import {currentAuthEpoch,rotateAuthEpoch} from '@workspace/api-client-react/cust
 const source=readGameBrowserSource();
 const ast=ts.createSourceFile('game-browser.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
 const component=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='GameBrowser');
-const pick=name=>{const n=component.body.statements.find(n=>ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>d.name.getText(ast)===name));assert.ok(n,`real ${name}`);return n.getText(ast);};
+const pick=name=>{if(name==='serverRecovery'||name==='submitTurn')return turnSendDeclaration(name);const n=component.body.statements.find(n=>ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>d.name.getText(ast)===name));assert.ok(n,`real ${name}`);return n.getText(ast);};
 const code=ts.transpileModule(['retryPendingTurn','recoveryHandlers','pendingTurnNotice','blockingMutation','submitLevelUp','serverRecovery','submitTurn'].map(pick).join('\n')+'\nsubmitLevelUpRef.current=submitLevelUp; serverRecoveryRef.current=serverRecovery; Object.assign(globalThis,{submitLevelUp,retryPendingTurn,blockingMutation,serverRecovery,submitTurn});',{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 function storage(){const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};}
 beforeEach(()=>{globalThis.window={sessionStorage:storage(),crypto:globalThis.crypto};pending.clearPendingFallback();});

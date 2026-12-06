@@ -26,13 +26,12 @@ from api.identity_suggestion import IdentitySuggestionRequest, IdentitySuggestio
 from api.main import create_app
 from api import schemas
 from api.schemas import CampaignCreateRequest, CharacterCreateInput, TurnRequest
-from api.session_manager import SessionManager
 from api.tests import test_campaign_api as campaigns
 from api.tests.auth_fixture import PLAYER_A, PLAYER_B, TEST_PLAYER
 from api.tests.journeys.runner import _campaign_seeded
 from api.tests.test_dilim0_start_purse import SPECS, create, random_created
 from api.tests.test_roadmap_c18_rogue import spec as rogue_spec
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 GOLDEN = json.loads(Path(__file__).with_name("g210_creation_golden.json").read_text(encoding="utf-8"))
 TOWN_SEED = 8420
@@ -208,7 +207,7 @@ class TestHostedSurface(unittest.IsolatedAsyncioTestCase):
                                spend_warning=lambda: "3.10 USD today", install_for_engine=lambda: None, cloud_chain=None)
 
     async def get(self, authenticator, path):
-        app = create_app(session_manager=SessionManager(campaign_store=None), ollama_adapter=self.adapter(),
+        app = create_app(session_manager=seeded_manager(campaign_store=None), ollama_adapter=self.adapter(),
                          authenticator=authenticator)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
             return await client.get(path)

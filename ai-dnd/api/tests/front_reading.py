@@ -57,10 +57,17 @@ def call_kinds(schemas: list[Any]) -> list[str]:
     return [call_kind(schema) or "other" for schema in schemas]
 
 
+usable_twin = False  # True inside a usable-reading twin (D-410)
+
+
 def with_reading(*kinds: str) -> list[str]:
-    """The calls a line makes: with the flag on the front reading comes first (owner rule G1, 2026-11-19: a line
-    Python owns spends exactly this one call), then the line's own."""
-    return (["front"] if front_proposal.enabled() else []) + list(kinds)
+    """The calls a line makes: the front reading first when the flag is on, then the line's own.
+
+    Owner rule G1 (2026-11-19): a line Python owns spends exactly the reading call. In a
+    usable-reading twin the reading also answers the classifier: no ``intent`` call.
+    """
+    own = [kind for kind in kinds if not (usable_twin and kind == "intent")]
+    return (["front"] if front_proposal.enabled() else []) + own
 
 
 def intent_packet(**overrides: Any) -> dict[str, Any]:

@@ -13,11 +13,11 @@ from api.history_view import UNDO_HISTORY_MARKER, mark_undone, undo_links, undo_
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.receipt_archive_fixture import archive_receipts
 from api.tests.test_campaign_api import FakeOllamaClient
 from api.tests.test_economic_action_http import TIP, EconomicHttpFixture
+from api.tests.town_seed import seeded_manager
 
 T1, T2, T3 = "2026-11-04T10:00:01+00:00", "2026-11-04T10:00:02+00:00", "2026-11-04T10:00:03+00:00"
 UNDO_TEXT = undo_narration("")
@@ -139,7 +139,7 @@ class UndoOverHttp(EconomicHttpFixture):
         self.assertIs(history[-1]["undo_note"], True)
         self.assertNotIn("undone", history[-1])
         # resume (a fresh manager, as test_lr00_p7_undo.test_no_undo_after_restart) carries the same flags
-        manager = SessionManager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
+        manager = seeded_manager(campaign_store=CampaignStore(self.store.path, bound_principal=TEST_PLAYER))
         app = create_app(session_manager=manager, ollama_adapter=AuthenticatedOllamaAdapter(FakeOllamaClient()),
                          authenticator=FixedAuthenticator(TEST_PLAYER))
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as http:

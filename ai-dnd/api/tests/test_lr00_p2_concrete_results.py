@@ -19,6 +19,7 @@ import game
 from api.tests import test_campaign_api
 from api.tests import test_experimental_npc_dialogue as harness
 from api.tests.test_lr00_p1_intent import ProbeShapedClient
+from api.tests.town_seed import seeded_manager
 
 GENERIC = ("iz göremiyorsun", "kontrol başarılı", "kontrol başarısız",
            "küçük ayrıntıları seçmeni sağlıyor", "girişimin başarı")
@@ -188,7 +189,7 @@ class ConcreteResultTests(unittest.IsolatedAsyncioTestCase):
         reopened_store = test_campaign_api.CampaignStore(
             self.store.path, bound_principal=test_campaign_api.TEST_PLAYER
         )
-        reopened_manager = test_campaign_api.SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = test_campaign_api.create_app(
             session_manager=reopened_manager,
             ollama_adapter=test_campaign_api.AuthenticatedOllamaAdapter(
@@ -235,7 +236,7 @@ class ConcreteResultTests(unittest.IsolatedAsyncioTestCase):
         reopened_store = test_campaign_api.CampaignStore(
             self.store.path, bound_principal=test_campaign_api.TEST_PLAYER
         )
-        reopened_manager = test_campaign_api.SessionManager(campaign_store=reopened_store)
+        reopened_manager = seeded_manager(campaign_store=reopened_store)
         reopened_app = test_campaign_api.create_app(
             session_manager=reopened_manager,
             ollama_adapter=test_campaign_api.AuthenticatedOllamaAdapter(

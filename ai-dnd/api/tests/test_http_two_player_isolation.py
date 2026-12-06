@@ -20,9 +20,8 @@ import httpx
 from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import PLAYER_A, PLAYER_B, SAME_SUBJECT
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8240
 
@@ -46,7 +45,7 @@ class TwoPlayerIsolationTests(unittest.IsolatedAsyncioTestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.store = CampaignStore(_path(self.directory.name))
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         with default_town(self, TOWN_SEED):
             self.a_campaign, self.a_session, a_record, _ = self.manager.create_campaign(
                 name="Aya ait", principal=PLAYER_A,
@@ -211,7 +210,7 @@ class TwoPlayerIsolationTests(unittest.IsolatedAsyncioTestCase):
         """409 "no active session" is the owner's answer only. After a restart (new
         manager, same database) nothing is active: the owner is told to resume, a
         stranger gets exactly what an unknown id gets."""
-        restarted = SessionManager(campaign_store=self.store)
+        restarted = seeded_manager(campaign_store=self.store)
         apps = {
             who: create_app(
                 session_manager=restarted, ollama_adapter=None,

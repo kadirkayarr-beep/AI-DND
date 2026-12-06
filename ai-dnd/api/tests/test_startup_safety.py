@@ -24,10 +24,9 @@ from api.persistence.campaign_store import (
     _EMERGENCE_ATTEMPTS_TABLE,
     _read_user_version,
 )
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.guard_bound import CHILD_PROCESS, guard_bound
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8730
 
@@ -256,7 +255,7 @@ class StartupSafetyTests(unittest.TestCase):
             principal=TEST_PLAYER,
         )
         app = create_app(
-            session_manager=SessionManager(campaign_store=store),
+            session_manager=seeded_manager(campaign_store=store),
             ollama_adapter=None,
         )
         self.assertIsInstance(app.state.authenticator, FailClosedAuthenticator)
@@ -284,7 +283,7 @@ class StartupSafetyTests(unittest.TestCase):
         path = _temporary(self.directory.name)
         store = CampaignStore(path, bound_principal=TEST_PLAYER)
         app = create_app(
-            session_manager=SessionManager(campaign_store=store),
+            session_manager=seeded_manager(campaign_store=store),
             ollama_adapter=None,
         )
         self.assertIsInstance(app.state.authenticator, FailClosedAuthenticator)
@@ -320,7 +319,7 @@ class StartupHttpIsolationTests(unittest.IsolatedAsyncioTestCase):
         path = _temporary(directory.name)
         store = CampaignStore(path)
         app = create_app(
-            session_manager=SessionManager(campaign_store=store),
+            session_manager=seeded_manager(campaign_store=store),
             ollama_adapter=None,
             authenticator=FixedAuthenticator(TEST_PLAYER),
         )
@@ -332,7 +331,7 @@ class StartupHttpIsolationTests(unittest.IsolatedAsyncioTestCase):
                 created = await client.post("/api/campaigns", json={"name": "Owned"})
             self.assertEqual(created.status_code, 200, created.text)
             anonymous = create_app(
-                session_manager=SessionManager(campaign_store=store),
+                session_manager=seeded_manager(campaign_store=store),
                 ollama_adapter=None,
             )
             async with httpx.AsyncClient(

@@ -6,10 +6,9 @@ import { sacredWeaponFields } from '@/lib/paladin-projection';
 import { CunningStrikeControl, RogueControl, cunningStrikeFields, readRogueProjection } from './rogue-controls';
 import { MonkControl } from './monk-controls';
 import type { OpenHandChoice } from '@/lib/monk-projection';
-export { RageControl, RageStatus, readRageProjection } from './rage-controls';
 import { useRef, useState } from 'react';
 import { createRecklessIntent } from '../lib/reckless-intent';
-export { createRecklessIntent } from '../lib/reckless-intent';
+import { createQuickenedIntent } from '../lib/quickened-intent';
 import type { CombatActionInput, EconomyStepInput, GameState } from '@workspace/api-client-react';
 
 interface ActorResources {
@@ -39,19 +38,6 @@ export function RecklessAttackControl({ available, active, selected, disabled, o
     </label>}
     <p>Sonraki kendi turun başlayana kadar Kuvvet saldırı zarların Avantaj kazanır; sana karşı saldırı zarları da Avantaj kazanır. Çeviklik saldırısı bu seçimi yapabilir ancak saldırı Avantajı kazanmaz.</p>
   </div>;
-}
-
-/** Ephemeral consent only; pending-action owns the immutable submitted command. */
-export function createQuickenedIntent() {
-  let key = ''; let available = false; let blocked = true; let selected = false;
-  return {
-    get selected() { return selected; },
-    sync(next: { key: string; available: boolean; blocked: boolean }) {
-      if (key !== next.key || !next.available || next.blocked) selected = false;
-      key = next.key; available = next.available; blocked = next.blocked;
-    },
-    choose(value: boolean) { selected = value === true && available && !blocked; },
-  };
 }
 
 function quickenedProjection(state: GameState) {

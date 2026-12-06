@@ -11,11 +11,10 @@ from pathlib import Path
 from api.lore_authority import BindingStatus, CampaignLoreState
 from api.persistence.campaign_models import CampaignCorruptError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 
 
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8060
 def bound_lore_state() -> CampaignLoreState:
@@ -43,7 +42,7 @@ class CampaignLorePersistenceTests(unittest.TestCase):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.database_path = Path(self.temporary_directory.name) / "campaigns.sqlite3"
         self.store = CampaignStore(self.database_path, bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
 
     def tearDown(self):
         self.manager = None
@@ -73,7 +72,7 @@ class CampaignLorePersistenceTests(unittest.TestCase):
         record.lore_authority = bound_lore_state()
         self.manager.save_campaign(campaign_id)
 
-        restarted_manager = SessionManager(
+        restarted_manager = seeded_manager(
             campaign_store=CampaignStore(self.database_path, bound_principal=TEST_PLAYER)
         )
         _, resumed_record, _, _, _ = restarted_manager.resume_campaign(campaign_id)
@@ -120,7 +119,7 @@ class CampaignLorePersistenceTests(unittest.TestCase):
         finally:
             connection.close()
 
-        restarted_manager = SessionManager(
+        restarted_manager = seeded_manager(
             campaign_store=CampaignStore(self.database_path, bound_principal=TEST_PLAYER)
         )
         _, resumed_record, _, _, _ = restarted_manager.resume_campaign(campaign_id)

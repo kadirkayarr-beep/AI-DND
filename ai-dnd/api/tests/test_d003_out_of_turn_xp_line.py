@@ -19,11 +19,10 @@ from api.auth import FixedAuthenticator
 from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.test_model_failure_never_locks import ScriptedModel
 from api.tests.test_species_action_quest_evidence import _stage_radiant_bounty
-from api.tests.town_seed import fixed_town
+from api.tests.town_seed import fixed_town, seeded_manager
 
 LINE = "+70 deneyim puanı."
 
@@ -35,7 +34,7 @@ class OutOfTurnXpLine(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(self.temporary_directory.cleanup)
         self.store = CampaignStore(Path(self.temporary_directory.name) / "campaigns.sqlite3",
                                    bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(ScriptedModel())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(session_manager=self.manager, ollama_adapter=adapter,

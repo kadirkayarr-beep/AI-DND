@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 from api.tests.auth_fixture import TEST_PLAYER
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8280
 AI_DND_DIR = Path(__file__).resolve().parents[2]
@@ -21,13 +21,12 @@ if str(AI_DND_DIR) not in sys.path:
 
 import game
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 
 
 class HistoricalV5SaveCompatibilityTests(unittest.TestCase):
     def test_legacy_v5_fields_survive_engine_round_trip(self):
         with tempfile.TemporaryDirectory() as td:
-            manager = SessionManager(campaign_store=CampaignStore(Path(td) / "test.sqlite3", bound_principal=TEST_PLAYER))
+            manager = seeded_manager(campaign_store=CampaignStore(Path(td) / "test.sqlite3", bound_principal=TEST_PLAYER))
             with default_town(self, TOWN_SEED):
                 _, _, record, _ = manager.create_campaign("Legacy fixture")
             session = record.game_session
@@ -67,7 +66,7 @@ class HistoricalV5SaveCompatibilityTests(unittest.TestCase):
 
     def test_invalid_v5_spell_record_rejected(self):
         with tempfile.TemporaryDirectory() as td:
-            manager = SessionManager(campaign_store=CampaignStore(Path(td) / "test.sqlite3", bound_principal=TEST_PLAYER))
+            manager = seeded_manager(campaign_store=CampaignStore(Path(td) / "test.sqlite3", bound_principal=TEST_PLAYER))
             with default_town(self, TOWN_SEED):
                 _, _, record, _ = manager.create_campaign("Corrupt fixture")
             legacy = copy.deepcopy(record.game_session.serialize_game_state())

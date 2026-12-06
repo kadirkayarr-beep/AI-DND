@@ -11,6 +11,8 @@ from api.tests import test_intent_response_consistency as existing
 from api.tests.auth_fixture import TEST_PLAYER
 from api.persistence.campaign_models import CampaignStorageError
 from api.tests.journeys.runner import call_kind
+from api.tests.town_seed import seeded_manager
+from api.tests.expected_logs import expects_error_logs
 
 TEXT = 'Ahşap raf üzerinde sıradan boş kavanozlar var.'
 
@@ -102,7 +104,7 @@ class ReceiptContractTests(unittest.IsolatedAsyncioTestCase):
         saved = await self.http.post(f'/api/game/campaigns/{self.campaign_id}/save')
         self.assertEqual(saved.status_code, 200, saved.text)
         history = (await self.http.get(f'/api/game/campaigns/{self.campaign_id}')).json()['history']
-        manager = api.SessionManager(campaign_store=self.store)
+        manager = seeded_manager(campaign_store=self.store)
         app = api.create_app(session_manager=manager, ollama_adapter=api.AuthenticatedOllamaAdapter(self.client), authenticator=api.FixedAuthenticator(TEST_PLAYER))
         async with api.httpx.AsyncClient(transport=api.httpx.ASGITransport(app=app), base_url='http://test') as http:
             resumed = await http.post(f'/api/game/campaigns/{self.campaign_id}/resume')
@@ -121,6 +123,7 @@ class ReceiptContractTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(fresh.rng.getstate(), rng)
             self.assertEqual((await http.get(f'/api/game/campaigns/{self.campaign_id}')).json()['history'], history)
 
+    @expects_error_logs({"Campaign autosave failed": 1})
     async def test_real_receipt_save_failure_restores_state_and_history(self):
         await self.enter()
         before = copy.deepcopy(self.session.serialize_game_state())

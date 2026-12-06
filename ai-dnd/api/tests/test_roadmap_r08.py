@@ -21,11 +21,10 @@ from api.main import create_app
 from api.ollama_adapter import AuthenticatedOllamaAdapter
 from api.persistence.campaign_models import CampaignError
 from api.persistence.campaign_store import CampaignStore
-from api.session_manager import SessionManager
 from api.tests.auth_fixture import TEST_PLAYER
 from api.tests.receipt_archive_fixture import archive_receipts
 from api.tests.test_campaign_api import FakeOllamaClient
-from api.tests.town_seed import default_town
+from api.tests.town_seed import default_town, seeded_manager
 
 TOWN_SEED = 8610
 
@@ -44,7 +43,7 @@ class ArchivedReceiptTests(unittest.IsolatedAsyncioTestCase):
 
     def build(self, _resume_campaign_id=None):
         self.store = CampaignStore(self.db_path, bound_principal=TEST_PLAYER)
-        self.manager = SessionManager(campaign_store=self.store)
+        self.manager = seeded_manager(campaign_store=self.store)
         adapter = AuthenticatedOllamaAdapter(FakeOllamaClient())
         self.enterContext(adapter.engine_binding())
         self.app = create_app(session_manager=self.manager, ollama_adapter=adapter,

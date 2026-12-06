@@ -20,7 +20,6 @@ TRAVEL_CATALOG = (
 DISPOSITIONS = ("sakin", "temkinli", "zorlanıyor")
 PACE_MILES_PER_DAY = {"fast": 30, "normal": 24, "slow": 18}
 PACE_MILES_PER_HOUR = {"fast": 4, "normal": 3, "slow": 2}
-PACE_FEET_PER_MINUTE = {"fast": 400, "normal": 300, "slow": 200}
 PACE_ORDER = ("slow", "normal", "fast")
 
 
