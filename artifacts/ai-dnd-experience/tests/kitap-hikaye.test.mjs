@@ -169,9 +169,12 @@ test('one text column (up to 1179px): a margin row keeps its note in that column
 });
 
 test('the last turn Undo is a 44px tap target on the phone, compact on the desktop, with no inline size', () => {
-  assert.equal(stil('.last-turn-undo', 390)['min-height'], '44px');
-  assert.equal(stil('.last-turn-undo', 390)['min-width'], '44px');
+  // The phone rule is more specific than the 32px base (index.css), so it wins by specificity, not by file order.
+  assert.equal(stil('.kitap-oyun .last-turn-undo', 390)['min-height'], '44px');
+  assert.equal(stil('.kitap-oyun .last-turn-undo', 390)['min-width'], '44px');
+  assert.equal(stil('.kitap-oyun .last-turn-undo', 1440)['min-height'], undefined, 'the desktop keeps the compact size');
   assert.equal(stil('.last-turn-undo', 1440)['min-height'], '32px');
+  assert.equal(stil('.last-turn-undo', 390)['min-height'], '32px', 'no bare phone rule left to win by file order');
   const kaynak = readFileSync(new URL('../src/components/last-turn-bar.tsx', import.meta.url), 'utf8');
   assert.match(kaynak, /className="dnd-button secondary last-turn-undo"/);
   assert.doesNotMatch(kaynak, /minHeight: 32/);

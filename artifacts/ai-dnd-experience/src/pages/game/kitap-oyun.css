@@ -80,6 +80,6 @@
   /* kitap.css keeps a 600px floor for the gallery; in play the book is sized by the screen (a 667px phone is shorter). */
   .kitap-oyun .kitap-cilt { min-height: 0; }
   /* The last turn's Undo under the writing field: a full 44px tap target here (32px on the desktop, index.css). */
-  .last-turn-undo { min-height: 44px; min-width: 44px; }
+  .kitap-oyun .last-turn-undo { min-height: 44px; min-width: 44px; }
   .kitap-pencere.kitap-pencere-alt { top: auto; bottom: 0; left: 0; transform: none; width: 100%; border-radius: var(--kose) var(--kose) 0 0; }
 }

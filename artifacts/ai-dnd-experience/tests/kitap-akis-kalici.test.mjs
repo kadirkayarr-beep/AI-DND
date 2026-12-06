@@ -59,7 +59,7 @@ const kayitlar = [
   { kind: 'narration', text: 'Han sıcak ve kalabalık.' },
 ];
 
-function Hikaye({ sayfala }) {
+function Hikaye({ sayfala, kayitlar }) {
   const s = useStoryScroll({ entries: kayitlar, phase: 'adventure', sessionId: 's1', setResultCue() {}, setNewResponseEntryIndex() {} });
   return sayfala({
     islem: React.createElement('span', null, 'islem'),
@@ -82,7 +82,7 @@ test('desktop: Hikâye, Karakter, Hikâye keeps the left entries and an opened d
   try {
     await React.act(async () => {
       kok.render(React.createElement(KitapOyun, {
-        state: durum, hikaye: (sayfala) => React.createElement(Hikaye, { sayfala }),
+        state: durum, hikaye: (sayfala) => React.createElement(Hikaye, { sayfala, kayitlar }),
         karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
         kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
       }));
@@ -112,6 +112,70 @@ test('desktop: Hikâye, Karakter, Hikâye keeps the left entries and an opened d
     const sag = tid('transcript-scroll');
     assert.ok(tid('kitap-sag-sayfa').contains(sag), 'the right page follows again');
     assert.equal(sag.scrollTop, sag.scrollHeight - sag.clientHeight, 'at its end');
+  } finally {
+    await React.act(async () => kok.unmount());
+    belge.body.removeChild(kap);
+  }
+});
+
+// Fix round 2 (re-review of finding 1): the right page holds the latest exchange, the likeliest place for a dice note
+// the player just opened. Its entries move to the left flow when Karakter opens (another tree), so they remount; what
+// they hold locally (the note's open state, whether the ink was already written) lives outside the entry.
+test('desktop: a dice note opened on the right page stays open in the left flow and back; written ink never replays', async () => {
+  // Fresh entry objects (the ink memory is per entry); the last narration is a new answer with its own dice check.
+  const yeni = kayitlar.map((k) => ({ ...k }));
+  yeni[6] = { ...yeni[6], skillCheckResult: { ...zar, skill: 'Insight', ability: 'wisdom', d20: 11, total: 14, outcome: 'failure' } };
+  const kap = belge.body.appendChild(belge.createElement('div'));
+  const kok = createRoot(kap);
+  const tid = (ad) => bul(kap, (n) => n.getAttribute('data-testid') === ad);
+  const ayracSec = async (etiket) => {
+    const tetik = hepsi(kap, (n) => n.getAttribute('role') === 'tab').find((n) => n.textContent === etiket);
+    const ozellik = tetik[Object.keys(tetik).find((k) => k.startsWith('__reactProps$'))];
+    await React.act(async () => { ozellik.onMouseDown({ button: 0, ctrlKey: false, defaultPrevented: false, preventDefault() {} }); });
+    assert.equal(tetik.getAttribute('aria-selected'), 'true', `${etiket} is open`);
+  };
+  const not = () => {
+    const satir = tid('transcript-narration-6');
+    const dugme = bul(satir, (n) => n.getAttribute('aria-controls'));
+    const ayrinti = bul(satir, (n) => n.getAttribute('id') === dugme.getAttribute('aria-controls'));
+    return { satir, dugme, ayrinti, metin: bul(satir, (n) => n.nodeName === 'P') };
+  };
+  const acikMi = (etiket) => {
+    const { dugme, ayrinti } = not();
+    assert.equal(dugme.getAttribute('aria-expanded'), 'true', `${etiket}: the note is open`);
+    assert.equal(ayrinti.hasAttribute('hidden'), false, `${etiket}: its detail is shown`);
+    assert.equal(dugme.textContent, 'Ayrıntıyı kapat');
+  };
+  const ciz = (liste) => React.act(async () => {
+    kok.render(React.createElement(KitapOyun, {
+      state: durum, hikaye: (sayfala) => React.createElement(Hikaye, { sayfala, kayitlar: liste }),
+      karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
+      kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
+    }));
+  });
+  try {
+    // The story so far, then one turn arrives (the player line and the answer): the answer is written in ink.
+    await ciz(yeni.slice(0, 5));
+    await ciz(yeni);
+    assert.ok(tid('kitap-sag-sayfa').contains(not().satir), 'entry 6 is on the right page');
+    assert.match(not().metin.getAttribute('class'), /\bink-fresh\b/, 'the live answer is written in ink once');
+    await React.act(async () => { not().dugme.click(); });
+    acikMi('right page');
+
+    await ayracSec('Karakter');
+    assert.ok(tid('kitap-sol-sayfa').contains(not().satir), 'entry 6 is now in the left flow');
+    acikMi('Karakter, left flow');
+    assert.doesNotMatch(not().metin.getAttribute('class'), /\bink-fresh\b/, 'the written answer is not written again');
+
+    await ayracSec('Hikâye');
+    assert.ok(tid('kitap-sag-sayfa').contains(not().satir), 'entry 6 is back on the right page');
+    acikMi('back on Hikâye');
+    assert.doesNotMatch(not().metin.getAttribute('class'), /\bink-fresh\b/);
+
+    // Closing still works and is remembered the same way.
+    await React.act(async () => { not().dugme.click(); });
+    await ayracSec('Karakter');
+    assert.equal(not().dugme.getAttribute('aria-expanded'), 'false', 'a closed note stays closed');
   } finally {
     await React.act(async () => kok.unmount());
     belge.body.removeChild(kap);
