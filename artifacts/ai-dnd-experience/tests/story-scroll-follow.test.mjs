@@ -72,6 +72,30 @@ test('observersReattachToNewStoryNode: the story node is a callback ref and the 
   assert.match(source, /scrollRef=\{attachStory\}/, 'the transcript box reports its node through a callback ref');
 });
 
+// T5 (book shell): on the phone another bookmark hides the story page (the box shrinks to nothing, the browser drops its
+// scroll and fires a scroll event); when the reader comes back the story follows its bottom again, new lines included.
+test('bookmarkRoundTripKeepsFollowing: a hidden story page that comes back still follows the live box to its bottom', async () => {
+  const h = await storyFollowHarness();
+  h.node.clientHeight = 0; h.node.clientWidth = 0; h.node.scrollHeight = 0; h.node.scrollTop = 0;
+  h.context.scroll({ currentTarget: h.node });
+  h.resize(0, 0, 0);
+  assert.equal(h.context.wasAtBottom.current, true, 'hiding the page is layout, not the reader leaving the bottom');
+  h.resize(220, 375, 600); // back on Hikâye; a reply arrived meanwhile
+  assert.equal(h.node.scrollTop, 380, 'the latest line is in view');
+});
+
+// T5 (book shell): if a bookmark change rebuilds the story box, every follow callback moves to the new box.
+test('bookmarkRebuildTargetsNewBox: after the story box is rebuilt the observer and the scroll handler read the new box', async () => {
+  const h = await storyFollowHarness();
+  const old = h.node;
+  const fresh = h.remount();
+  h.resize(220, 375, 600);
+  assert.equal(fresh.scrollTop, 380, 'the new box follows its bottom');
+  assert.equal(old.scrollTop, 200, 'the old box is left alone');
+  h.userScroll(100);
+  assert.equal(h.context.wasAtBottom.current, false, 'the reader scrolling the new box is seen');
+});
+
 // D-180: the server's 409 unresolved_action has one message, on every route.
 const refusal = { status: 409, data: { detail: { code: 'unresolved_action', unresolved_action_id: 'open-1' } } };
 const other409 = { status: 409, data: { detail: { code: 'something_else' } } };

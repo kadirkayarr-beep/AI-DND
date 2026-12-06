@@ -181,9 +181,11 @@ test('system theme helpers read and follow prefers-color-scheme: dark and tolera
   assert.equal(readPrefersDark({}), false);
 });
 
-test('Transcript and the story column use the one reading-size control that already exists (Aa); fontScale has no second control', () => {
+test('the story text size has one control, Arayüz\'s Yazı boyu in the book settings; fontScale has no second control', () => {
   const source = readGameBrowserSource();
-  assert.match(source, /<ReadingSettings value=\{readingPreferences\} onChange=\{setReadingPreferences\} \/>/);
+  assert.doesNotMatch(source, /ReadingSettings|readingPreferences/);
+  assert.match(source, /<KitapKabugu [^>]*boy=\{ayar\.boy\}/);
+  assert.equal((read('../src/components/kitap/arayuz-ayarlari.tsx').match(/etiket="Yazı boyu"/g) ?? []).length, 1);
   const panel = read('../src/components/appearance-settings-panel.tsx');
   assert.doesNotMatch(panel, /fontScale|diceSet|hpGauge|spellSlots/);
 });

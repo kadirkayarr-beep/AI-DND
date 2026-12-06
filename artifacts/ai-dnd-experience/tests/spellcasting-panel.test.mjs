@@ -14,18 +14,15 @@ before(async () => {
     server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent',
     plugins: [{ name: 'test-only-spell-surfaces', enforce: 'pre', transform(code, id) {
       if (id.replaceAll('\\', '/').endsWith('/src/pages/game-browser.tsx')) {
-        return code + '\nexport { LeftColumn as TestLeftColumn, DrawerSheet as TestDrawerSheet, CharacterReveal as TestCharacterReveal };';
+        return code + '\nexport { LeftColumn as TestLeftColumn, CharacterReveal as TestCharacterReveal };';
       }
     } }] });
   const { SpellcastingPanel } = await vite.ssrLoadModule('/src/components/spellcasting-panel.tsx');
-  const { TestDrawerSheet, TestCharacterReveal } = await vite.ssrLoadModule('/src/pages/game-browser.tsx');
+  const { TestLeftColumn, TestCharacterReveal } = await vite.ssrLoadModule('/src/pages/game-browser.tsx');
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   render = (spellcasting) => renderToStaticMarkup(React.createElement(SpellcastingPanel, { spellcasting }));
-  renderCharacterPanel = (state) => renderToStaticMarkup(React.createElement(TestDrawerSheet, {
-    drawer: 'character', state, onClose() {}, returnFocus: null, activeTab: 'world', setActiveTab() {},
-    combatEntries: [], sessionId: 'spell-surface', campaignId: 'spell-surface',
-  }));
+  renderCharacterPanel = (state) => renderToStaticMarkup(React.createElement(TestLeftColumn, { state }));
   renderReveal = (state) => renderToStaticMarkup(React.createElement(TestCharacterReveal, {
     state, onContinue() {}, onBack() {},
   }));
@@ -71,7 +68,7 @@ test('panel has no local state, requests, legality calculation or resource consu
   const source = await readFile('src/components/spellcasting-panel.tsx', 'utf8');
   assert.doesNotMatch(source, /useState|useReducer|localStorage|fetch\(|\.mutate|slots\s*\[.*\]\s*=|CLASS_DEFINITIONS/);
   const page = readGameBrowserSource();
-  assert.match(page, /drawer === 'character' \? <LeftColumn state=\{state\} catalog=\{catalog\} decisionScope=\{decisionScope\} conversionBlocked=\{conversionBlocked\} onCommand=\{onEconomyCommand\} \/>/);
+  assert.match(page, /karakter=\{<LeftColumn state=\{state\} catalog=\{characterCatalogQuery\.data\} decisionScope=\{decisionScope\} conversionBlocked=\{turnSending \|\| undoBusy \|\| Boolean\(blockingMutation\(\)\)\} onCommand=\{\(text, command\) => submitTurn\(text, command, 'do'\)\} \/>\}/);
   assert.match(page, /<SpellcastingPanel spellcasting=\{state\.spellcasting\} \/>/);
   assert.doesNotMatch(page, /spellcasting=\{\{|spell_slots_remaining|CLASS_DEFINITIONS|slots\s*\[.*\]\s*=/);
 });
@@ -119,14 +116,14 @@ test('open character panel and reveal each show one supplied spell panel', () =>
     const section = html.slice(html.indexOf('data-testid="panel-spellcasting"'), html.indexOf('</section>', html.indexOf('data-testid="panel-spellcasting"')));
     assert.doesNotMatch(section, /<button|<input|<select/);
   }
-  assert.match(panel, /aria-label="Karakter paneli"/);
+  assert.match(panel, /data-testid="panel-character-column"/);
   assert.match(reveal, /data-testid="screen-character-reveal"/);
   assert.equal(state.character.cantrips.length, 0);
   const emptyPanel = renderCharacterPanel(surfaceState(null));
   const emptyReveal = renderReveal(surfaceState(null));
   assert.equal(spellPanels(emptyPanel).length, 0);
   assert.equal(spellPanels(emptyReveal).length, 0);
-  assert.match(emptyPanel, /aria-label="Karakter paneli"/);
+  assert.match(emptyPanel, /data-testid="panel-character-column"/);
 });
 // D-065: the held Concentration (`GameState.concentration`, D-073) is a read-only row of the open character panel.
 const BLESS = { spell_id: 'Bless', slot_level: 1, started_round: 2, targets: ['player'] };

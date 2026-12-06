@@ -107,8 +107,8 @@ test('identity scroll stays inside the panel and the command box keeps its place
   assert.match(css, /\.play-shell \.command-box \{ position: static; flex: 0 0 auto;/);
   assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*?\.workspace-left, \.world-column \{ display: none; \}/);
   assert.match(panel, /<CharacterIdentityNotes character=\{character\} \/>/);
-  assert.match(page, /import \{ CharacterPanel, [^}]*\} from '@\/components\/character-panel';/);
+  assert.match(page, /import \{ CharacterPanel \} from '@\/components\/character-panel';/);
   assert.match(page, /<CharacterPanel character=\{state\.character\} catalog=\{catalog\} inventory=\{state\.inventory\} walletTotalCp=\{state\.wallet\?\.total_cp \?\? null\} \/>/);
-  assert.match(page, /drawer === 'character' \? <LeftColumn state=\{state\} catalog=\{catalog\} decisionScope=\{decisionScope\} conversionBlocked=\{conversionBlocked\} onCommand=\{onEconomyCommand\} \/>/);
+  assert.match(page, /karakter=\{<LeftColumn state=\{state\} catalog=\{characterCatalogQuery\.data\} decisionScope=\{decisionScope\} conversionBlocked=\{turnSending \|\| undoBusy \|\| Boolean\(blockingMutation\(\)\)\} onCommand=\{\(text, command\) => submitTurn\(text, command, 'do'\)\} \/>\}/);
   assert.doesNotMatch(page, /command-input[\s\S]{0,200}character-identity-notes|character-identity-notes[\s\S]{0,200}command-input/);
 });

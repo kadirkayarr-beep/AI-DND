@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import ts from 'typescript';
-import { clippedControlOverflow, focusReturnTarget, keyboardInset, transcriptFollowsBottom } from '../src/lib/play-viewport.ts';
+import { clippedControlOverflow, keyboardInset, transcriptFollowsBottom } from '../src/lib/play-viewport.ts';
 
 process.env.PORT ||= '4183';
 process.env.BASE_PATH ||= '/';
@@ -50,11 +50,6 @@ const skill = {
   difficulty: 'medium',
   proficient: true,
 };
-
-test('focus returns to the opener and falls back to the draft', () => {
-  assert.equal(focusReturnTarget(true), 'opener');
-  assert.equal(focusReturnTarget(false), 'draft');
-});
 
 test('history reading does not follow the bottom; the bottom still follows', () => {
   assert.equal(transcriptFollowsBottom(true), true);
@@ -159,7 +154,7 @@ test('this package keeps the mode buttons and the existing turn submission path'
   assert.match(page, /submitTurn\(message, undefined, interactionMode\)/);
   assert.match(page, /onDraft=\{\(text, mode = 'do', targetId\) =>/);
   assert.match(page, /setInteractionMode\(mode\)/);
-  assert.match(page, /event\.key === 'Escape'/);
+  assert.match(page, /setMessage\(text\); setComposerOpen\(true\); hikayeyeDon\(\);/);
   assert.match(page, /getElementById\('player-message'\)/);
   assert.doesNotMatch(page, /interaction_mode:\s*undefined/);
 });

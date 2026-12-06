@@ -21,12 +21,14 @@ export async function storyFollowHarness({ following = true } = {}) {
   }; visit(ast);
   assert.ok(resizeEffect && windowEffect);
   const trace = []; const observed = new Set(); let resizeCallback;
-  const content = {}; let top = 200;
-  const node = { clientHeight: 220, clientWidth: 375, scrollHeight: 420,
+  const content = {};
+  // One story box; remount() builds a new one, as React does when the box is rebuilt (a bookmark change, T5).
+  const makeNode = () => { let top = 200; return { clientHeight: 220, clientWidth: 375, scrollHeight: 420,
     get scrollTop() { return top; },
     set scrollTop(value) { top = Math.max(0, Math.min(value, this.scrollHeight - this.clientHeight)); trace.push(['follow', top]); },
     querySelector() { return content; }, getBoundingClientRect() { return { bottom: 420 }; },
-    listeners: {}, addEventListener(type, callback) { this.listeners[type] = callback; }, removeEventListener() {} };
+    listeners: {}, addEventListener(type, callback) { this.listeners[type] = callback; }, removeEventListener() {} }; };
+  let node = makeNode();
   const clock = { now: 10_000 };
   const window = { innerHeight: 812, addEventListener(_, callback) { this.scroll = callback; }, removeEventListener() {} };
   const context = { storyScrollRef: { current: node }, wasAtBottom: { current: following }, storyLayoutRef: { current: null }, storyLayoutScrollTopRef: { current: null },
@@ -36,9 +38,11 @@ export async function storyFollowHarness({ following = true } = {}) {
     ResizeObserver: class { constructor(callback) { resizeCallback = callback; } observe(target) { observed.add(target); } disconnect() { observed.clear(); } } };
   const names = ['readStoryLayout', 'readerIsScrolling', 'isStoryNearBottom', 'scrollStoryToBottom', 'layoutExplainsPosition', 'handleStoryScroll'];
   const code = names.filter(name => declarations.has(name)).map(name => `const ${name} = ${declarations.get(name)};`).join('\n')
-    + `\n(${resizeEffect})(); (${windowEffect})(); globalThis.scroll = handleStoryScroll;`;
+    + `\nglobalThis.observe = ${resizeEffect}; globalThis.unobserve = observe(); (${windowEffect})(); globalThis.scroll = handleStoryScroll;`;
   runInNewContext(ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, context);
-  return { node, context, trace,
+  return { get node() { return node; }, context, trace,
+    // The effect's cleanup runs, the callback ref hands over the new box and the effect runs again on it.
+    remount() { context.unobserve?.(); node = makeNode(); context.storyScrollRef.current = node; context.unobserve = context.observe(); return node; },
     resize(height, width = node.clientWidth, contentHeight = node.scrollHeight, scrollFirst = false) {
       node.clientHeight = height; node.clientWidth = width; node.scrollHeight = contentHeight;
       trace.push(['resize', height, width, contentHeight]);

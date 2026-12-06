@@ -59,7 +59,7 @@ test('music: autoplay attempt, first-gesture fallback, fade out on leaving, reme
   assert.match(button, /return \(\) => stopMenuMusic\(\)/);
   assert.match(button, /aria-label=\{label\}/);
   assert.match(button, /setSetting\('menuMusic', !on\)/);
-  assert.match(panel, /checkbox-menu-music/);
+  assert.match(panel, /<Anahtar etiket="Ana menü müziği" acik=\{settings\.menuMusic\} degisince=\{\(v\) => setSetting\('menuMusic', v\)\} \/>/);
 });
 test('the music button sits on the home screen header and has a visible focus ring', () => {
   assert.match(shell, /<MenuMusicButton \/>/);

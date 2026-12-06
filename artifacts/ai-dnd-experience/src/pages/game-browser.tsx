@@ -12,7 +12,7 @@ import { useTurnSend } from '@/pages/game/use-turn-send';
 import { reconcileState, useActionLifetime, RETRY_MESSAGE, ReconciliationError } from '@/lib/action-reconciliation';
 import { closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved } from '@/lib/pending-action';
 import { findUnresolvedOnServer, RecoveryTimeoutError, settlePending, handleAmbientActionError, type RecoveryApi } from '@/lib/action-recovery';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useStoryScroll } from '@/pages/game/use-story-scroll';
 import { useQueryClient } from '@tanstack/react-query';
 import { type CombatLogEntry } from '@/components/combat-panel';
@@ -27,14 +27,7 @@ import {
 } from '@/components/ambient-event-actions';
 import {
   AlertTriangle,
-  BookOpen,
-  ChevronDown,
-  Heart,
-  Map,
   RefreshCw,
-  Shield,
-  Swords,
-  Users,
 } from 'lucide-react';
 import {
   getGetCampaignsQueryKey,
@@ -71,7 +64,6 @@ import { ActionDeadlineError, startDeadline, withActionDeadline } from '@/lib/ac
 import { gatedStateRead, stateStructuralSharing } from '@/lib/state-envelope';
 import type { AmbientEventActionInputAction, AmbientEventResult, CampaignStartSelection, CharacterCreateInput } from '@workspace/api-client-react';
 import { type TranscriptEntry } from '@/components/campaign-transcript';
-import { readReadingPreferences, writeReadingPreferences } from '@/lib/reading-preferences';
 import { EnvironmentThemeProvider } from '@/components/environment-theme';
 import { EnvironmentAtmosphere } from '@/components/environment-atmosphere';
 import { CampaignLibrary } from '@/components/campaign-library';
@@ -81,10 +73,12 @@ import '@/components/cinematic-gate.css';
 import '@/components/unwritten-play.css';
 import type { CombatActionInput } from '@workspace/api-client-react';
 import { getTurnInteractionMetadata, type InteractionMode } from '@/lib/action-suggestions';
-import { type Drawer, SessionHeader, DrawerSheet } from '@/pages/game/session-chrome';
+import { KitapOyun } from '@/pages/game/kitap-oyun';
+import type { KayitDurumu } from '@/components/kitap/gostergeler';
+import { InventoryPanel } from '@/components/character-panel';
 import { LOCAL_OWNER, statusCode, friendlyError, OpeningScreen, StateSkeleton } from '@/pages/game/shell-parts';
 import { StoryColumn } from '@/pages/game/story-column';
-import { type WorldTab, type RailPanelId, RailSummary } from '@/pages/game/world-panels';
+import { type WorldTab, JournalPanel, LeftColumn, WorldTabs } from '@/pages/game/world-panels';
 import { CharacterReveal } from '@/pages/game/character-reveal';
 
 export { DetailsPanel } from '@/pages/game/world-panels';
@@ -108,10 +102,6 @@ export default function GameBrowser() {
   const [phase, setPhase] = useState<'opening' | 'library' | 'creation' | 'reveal' | 'adventure'>('opening');
   const [creationReturnPhase, setCreationReturnPhase] = useState<'opening' | 'library'>('opening');
   const [entries, setEntries] = useState<TranscriptEntry[]>([]);
-  const [readingPreferences, setReadingPreferences] = useState(readReadingPreferences);
-  useEffect(() => {
-    writeReadingPreferences(readingPreferences);
-  }, [readingPreferences]);
   const [combatEntries, setCombatEntries] = useState<CombatLogEntry[]>([]);
   const [combatEndNotice, setCombatEndNotice] = useState<string | null>(null);
   const [levelUpCard, setLevelUpCard] = useState<LevelUpResult | null>(null);
@@ -127,17 +117,19 @@ export default function GameBrowser() {
   const [notice, setNotice] = useState<Notice | null>(null);
   // Bumped when a recovery settles: the counter panel remounts and reads the server again instead of keeping a stale gate.
   const [panelEpoch, setPanelEpoch] = useState(0);
-  const [drawer, setDrawer] = useState<Drawer>(null);
-  const [expandedRailPanel, setExpandedRailPanel] = useState<RailPanelId | null>(null);
-  const [panelOpener, setPanelOpener] = useState<HTMLElement | null>(null);
-  const focusAfterDrawerCloseRef = useRef<'opener' | 'composer'>('opener');
   const [resultCue, setResultCue] = useState('');
   const [newResponseEntryIndex, setNewResponseEntryIndex] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<WorldTab>('world');
   const [resumingCampaignId, setResumingCampaignId] = useState<string | null>(null);
   const createCampaign = useCreateCampaign();
   const resumeCampaign = useResumeCampaign();
-  const { handleSave, saving: saveBusy } = useSaveCampaignAction({ campaignId, setNotice });
+  // The save result shows in the desk row (KayitBildirimi); a failed save also keeps its reason in the story notices.
+  const [kayit, setKayit] = useState<{ durum?: KayitDurumu; kimlik: number }>({ kimlik: 0 });
+  const { handleSave, saving: saveBusy } = useSaveCampaignAction({ campaignId, setNotice: (next) => {
+    if (next?.tone === 'success') { setKayit((k) => ({ durum: 'kaydedildi', kimlik: k.kimlik + 1 })); return; }
+    if (next?.tone === 'error') setKayit((k) => ({ durum: 'hata', kimlik: k.kimlik + 1 }));
+    setNotice(next);
+  } });
   const campaignsQuery = useGetCampaigns({
     query: {
       queryKey: getGetCampaignsQueryKey(),
@@ -391,8 +383,8 @@ export default function GameBrowser() {
     setMessage('');
     setNotice(null);
     setResumingCampaignId(null);
-    setDrawer(null);
     setActiveTab('world');
+    setKayit((k) => ({ kimlik: k.kimlik }));
     previousCombatActive.current = null;
   };
 
@@ -647,7 +639,6 @@ export default function GameBrowser() {
 
 
 
-  const sessionLabel = useMemo(() => campaignId ? 'Yolculuk sürüyor' : 'Yeni yolculuk', [campaignId]);
   const submitCurrentTurn = () => submitTurn(message, undefined, interactionMode);
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -676,56 +667,16 @@ export default function GameBrowser() {
   );
   if (!sessionId || phase === 'opening') return <OpeningScreen onCreate={handleCreate} onContinue={handleContinue} creating={createCampaign.isPending} notice={notice} loadingCampaigns={campaignsQuery.isLoading} hasCampaigns={Boolean(campaignsQuery.data?.length)} showNoCampaigns={!campaignsQuery.isLoading && !campaignsQuery.error} />;
   if (phase === 'reveal' && state) return <CharacterReveal state={state} catalog={characterCatalogQuery.data} onContinue={handleRevealContinue} onBack={() => { setPhase('opening'); setSessionId(''); }} />;
+  const decisionScope = JSON.stringify([currentAccountOwner() ?? LOCAL_OWNER, campaignId, sessionId]);
   return (
     <EnvironmentThemeProvider state={state}>
-      <div className="design-preview dnd-app play-shell" data-testid="app-session">
-        <EnvironmentAtmosphere />
-        <div className="preview-background">
-        <div className="preview-banner"><span>GERÇEK KAMPANYA</span><span>{sessionLabel} · Defter numarası: {campaignId}</span></div>
-        {state && <SessionHeader state={state} campaignId={campaignId} onSave={handleSave} saving={saveBusy} onReset={reset} onDrawer={(next, opener) => { setPanelOpener(opener); setDrawer(next); }} onOpenCombat={(opener) => { setPanelOpener(opener); setActiveTab('combat'); setDrawer('world'); }} />}
-        <div className="preview-layout">
-          <nav className="preview-rail" aria-label="Kampanya panelleri">
-            <span className="preview-rail-label">YANINDA</span>
-            {[
-              { id: 'character', label: 'Karakter', icon: Shield },
-              { id: 'world', label: 'Dünya', icon: Map },
-              { id: 'npcs', label: 'Kişiler', icon: Users },
-              { id: 'journal', label: 'Günlük', icon: BookOpen },
-              { id: 'combat', label: 'Çatışma', icon: Swords },
-            ].map(({ id, label, icon: Icon }) => (
-              <div className="preview-rail-item" key={id}>
-                <button type="button" aria-controls={`rail-summary-${id}`} aria-expanded={expandedRailPanel === id} onClick={() => setExpandedRailPanel(expandedRailPanel === id ? null : id as RailPanelId)} data-testid={`button-open-panel-${id}`}><Icon size={16} /><span>{label}</span><ChevronDown size={13} /></button>
-                {expandedRailPanel === id && state && <div id={`rail-summary-${id}`}><RailSummary panel={id as RailPanelId} state={state} /></div>}
-              </div>
-            ))}
-            {state && <div className="preview-rail-note"><Heart size={14} /><span>Can<br /><strong>{state.character.current_hp} / {state.character.max_hp}</strong></span></div>}
-          </nav>
-          <main className="preview-play app-main workspace-grid" aria-label="Kampanya hikâyesi">
-          {stateQuery.isLoading ? (
-            <>
-              <div className="workspace-story">
-                <div className="dnd-card p-7" data-testid="story-loading">
-                  <div className="dnd-skeleton h-4 w-36" />
-                  <div className="dnd-skeleton mt-6 h-28 w-full" />
-                  <div className="dnd-skeleton mt-4 h-24 w-4/5" />
-                </div>
-              </div>
-              <StateSkeleton />
-              <StateSkeleton />
-            </>
-          ) : stateQuery.isError ? (
-            <div className="dnd-card p-7 workspace-error" data-testid="error-session-state">
-              <div className="flex items-center gap-2 text-(color:--unw-danger-text)">
-                <AlertTriangle size={16} /> {statusCode(stateQuery.error) === 503 ? 'Dünya şu an sessiz.' : 'Yolculuğun izleri görünmüyor.'}
-              </div>
-              <p className="dnd-serif mt-3 text-lg text-(color:--unw-text-soft)">{friendlyError(stateQuery.error, 'Dünya şu an görünmüyor.')}</p>
-              <button className="dnd-button secondary mt-5" type="button" data-testid="button-retry-session-state" onClick={() => void stateQuery.refetch()}>
-                <RefreshCw size={14} /> Tekrar dene
-              </button>
-            </div>
-          ) : state ? (
-            <>
+      <EnvironmentAtmosphere />
+      {state && !stateQuery.isLoading && !stateQuery.isError ? (
+        <KitapOyun
+          state={state}
+          hikaye={(sayfala) => (
       <StoryColumn
+                sayfala={sayfala}
                 topControls={<>
       <LevelUpCard levelUp={levelUpCard} onClose={() => setLevelUpCard(null)} />
       {campaignId && levelUpEarned(state.character) && <LevelUpControls key={`${currentAccountOwner() ?? LOCAL_OWNER}:${campaignId}:${sessionId}`} sessionId={sessionId} campaignId={campaignId}
@@ -750,8 +701,6 @@ export default function GameBrowser() {
                 decisionScope={JSON.stringify([currentAccountOwner() ?? LOCAL_OWNER, campaignId, sessionId])}
                 state={state}
                 entries={entries}
-                readingPreferences={readingPreferences}
-                setReadingPreferences={setReadingPreferences}
                 composerOpen={composerOpen}
                 setComposerOpen={(open) => { if (!open) { primalKnowledgeIntent.choose(false); tacticalMindIntent.choose(false); redrawPrimalKnowledge(value => value + 1); } setComposerOpen(open); }}
                 message={message}
@@ -790,7 +739,12 @@ export default function GameBrowser() {
                 onAmbientAction={handleAmbientAction}
                 onRetryAmbientAction={retryAmbientAction}
               />
-              <LastTurnBar
+          )}
+          karakter={<LeftColumn state={state} catalog={characterCatalogQuery.data} decisionScope={decisionScope} conversionBlocked={turnSending || undoBusy || Boolean(blockingMutation())} onCommand={(text, command) => submitTurn(text, command, 'do')} />}
+          canta={<InventoryPanel items={state.inventory} />}
+          dunya={(hikayeyeDon) => <WorldTabs state={state} activeTab={activeTab} setActiveTab={setActiveTab} combatEntries={combatEntries} sessionId={sessionId} campaignId={campaignId} sending={turnSending} onExplorationCommand={(text) => submitTurn(text, undefined, 'do')} onSetCombatTarget={setCombatTargetId} onDraft={(text, mode = 'do', targetId) => { setInteractionMode(mode); setConversationTargetId(mode === 'say' ? targetId ?? '' : ''); if (state.combat.active && targetId) setCombatTargetId(targetId); setMessage(text); setComposerOpen(true); hikayeyeDon(); }} />}
+          gunluk={<JournalPanel state={state} sessionId={sessionId} campaignId={campaignId} />}
+          sonHamle={<LastTurnBar
                 summary={summarizeTurnOutcome(visibleLastTurn?.outcome)}
                 canUndo={undoOffered(state, Boolean(visibleLastTurn))}
                 recoveringUndo={undoRequestsRef.current.has(sessionId)}
@@ -799,18 +753,37 @@ export default function GameBrowser() {
                 justUndone={undoneJustNow}
                 turnLabel={visibleLastTurn?.label}
                 purseSpentCp={visibleLastTurn?.purseSpentCp}
-              />
+              />}
+          kaydet={handleSave}
+          kaydediliyor={saveBusy}
+          kayit={kayit}
+          kayitKapat={() => setKayit((k) => ({ kimlik: k.kimlik }))}
+          anaEkran={reset}
+        />
+      ) : (
+        <main className="kitap-oyun-bekle" data-testid="app-session" aria-label="Kampanya hikâyesi">
+          {stateQuery.isLoading ? (
+            <>
+              <div className="dnd-card p-7" data-testid="story-loading">
+                <div className="dnd-skeleton h-4 w-36" />
+                <div className="dnd-skeleton mt-6 h-28 w-full" />
+                <div className="dnd-skeleton mt-4 h-24 w-4/5" />
+              </div>
+              <StateSkeleton />
             </>
+          ) : stateQuery.isError ? (
+            <div className="dnd-card p-7 workspace-error" data-testid="error-session-state">
+              <div className="flex items-center gap-2 text-(color:--unw-danger-text)">
+                <AlertTriangle size={16} /> {statusCode(stateQuery.error) === 503 ? 'Dünya şu an sessiz.' : 'Yolculuğun izleri görünmüyor.'}
+              </div>
+              <p className="dnd-serif mt-3 text-lg text-(color:--unw-text-soft)">{friendlyError(stateQuery.error, 'Dünya şu an görünmüyor.')}</p>
+              <button className="dnd-button secondary mt-5" type="button" data-testid="button-retry-session-state" onClick={() => void stateQuery.refetch()}>
+                <RefreshCw size={14} /> Tekrar dene
+              </button>
+            </div>
           ) : <div className="empty-line" data-testid="empty-session-state">Bu günlük henüz bir durum döndürmedi.</div>}
-          </main>
-        </div>
-        {state && <DrawerSheet drawer={drawer} state={state} catalog={characterCatalogQuery.data} decisionScope={JSON.stringify([currentAccountOwner() ?? LOCAL_OWNER, campaignId, sessionId])} conversionBlocked={turnSending || undoBusy || Boolean(blockingMutation())} onEconomyCommand={(text, command) => submitTurn(text, command, 'do')} returnFocus={panelOpener} focusAfterCloseRef={focusAfterDrawerCloseRef} onClose={() => setDrawer(null)} activeTab={activeTab} setActiveTab={setActiveTab} combatEntries={combatEntries} sessionId={sessionId} campaignId={campaignId} sending={turnSending} onExplorationCommand={(text) => submitTurn(text, undefined, 'do')} onSetCombatTarget={setCombatTargetId} onDraft={(text, mode = 'do', targetId) => { setInteractionMode(mode); setConversationTargetId(mode === 'say' ? targetId ?? '' : ''); if (state.combat.active && targetId) setCombatTargetId(targetId); setMessage(text); setComposerOpen(true); }} />}
-        <div className="session-footnote" data-testid="text-session-label">
-          {sessionLabel} · sahnenin izleri yol boyunca korunur
-          {campaignId && <div data-testid="text-campaign-id">Defter numarası: {campaignId}</div>}
-        </div>
-        </div>
-      </div>
+        </main>
+      )}
     </EnvironmentThemeProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { CharacterPanel, InventoryPanel } from '@/components/character-panel';
+import { CharacterPanel } from '@/components/character-panel';
 import { unresolvedElsewhere } from '@/lib/pending-action';
 import { unresolvedActionMessage } from '@/lib/action-recovery';
 import { useRef, useState, type KeyboardEvent } from 'react';
@@ -26,13 +26,13 @@ import { QuestJournalSection } from '@/components/quest-journal-section';
 import { AdventureJournalSection } from '@/components/adventure-journal-section';
 import type { GameDoor, GameState } from '@workspace/api-client-react';
 import { SpellcastingPanel } from '@/components/spellcasting-panel';
-import { CampaignContextPanel, CampaignDate } from '@/components/campaign-context-panel';
-import { currentSceneContext, classLabel, speciesLabel } from '@/lib/campaign-presentation';
+import { CampaignContextPanel } from '@/components/campaign-context-panel';
+import { currentSceneContext } from '@/lib/campaign-presentation';
 import type { CombatActionInput } from '@workspace/api-client-react';
 import { getContextualActionSuggestions, type InteractionMode } from '@/lib/action-suggestions';
 import { LOCAL_OWNER, Kicker, Rule } from '@/pages/game/shell-parts';
 
-export type WorldTab = 'world' | 'npcs' | 'journal' | 'combat';
+export type WorldTab = 'world' | 'npcs' | 'combat';
 
 function WorldPanel({ state }: { state: GameState }) {
   return <CampaignContextPanel state={state} />;
@@ -116,35 +116,6 @@ function ExperimentalWorldControls({ state, sending, onExplorationCommand, onDra
   </details>;
 }
 
-export type RailPanelId = 'character' | 'world' | 'npcs' | 'journal' | 'combat';
-
-export function RailSummary({ panel, state }: { panel: RailPanelId; state: GameState }) {
-  if (panel === 'character') return <div className="rail-summary" data-testid="summary-character">
-    <strong>{state.character.name}</strong>
-    <span>{speciesLabel(state.character.race)} · {classLabel(state.character.class)} · Seviye {state.character.level}</span>
-    <span>Can {state.character.current_hp}/{state.character.max_hp} · Zırh {state.character.armor_class}</span>
-  </div>;
-  if (panel === 'world') return <div className="rail-summary" data-testid="summary-world">
-    <strong>{state.locations[state.location]?.name ?? 'Konum bilinmiyor'}</strong>
-    <span><CampaignDate state={state} /></span>
-  </div>;
-  if (panel === 'npcs') {
-    const people = currentSceneContext(state).people;
-    return <div className="rail-summary" data-testid="summary-npcs">
-      {people.length ? people.slice(0, 3).map((person) => <span key={person.id}>{person.name}{person.role ? ` · ${person.role}` : ''}</span>) : <span>Bu sahnede görünür kişi yok.</span>}
-    </div>;
-  }
-  if (panel === 'journal') return <div className="rail-summary" data-testid="summary-journal">
-    <span>Yerler {state.journal.discovered_locations.length} · Kişiler {state.journal.known_npcs.length}</span>
-    <span>Süren görevler {state.quest_log?.active_count ?? 0}</span>
-  </div>;
-  return <div className="rail-summary" data-testid="summary-combat">
-    {state.combat.active
-      ? <><strong>Çatışma sürüyor · Tur {state.combat.round}</strong><span>{state.combat.participant_records.filter((item) => item.status === 'active').length} etkin katılımcı</span></>
-      : <span>Çatışma yok.</span>}
-  </div>;
-}
-
 function PeoplePanel({ state }: { state: GameState }) {
   const scenePeople = currentSceneContext(state).people;
   const sceneIds = new Set(scenePeople.map((npc) => npc.id));
@@ -199,7 +170,7 @@ export function DetailsPanel({ state }: { state: GameState }) {
 }
 
 export function LeftColumn({ state, catalog, decisionScope = '', conversionBlocked = true, onCommand }: { state: GameState; catalog?: unknown; decisionScope?: string; conversionBlocked?: boolean; onCommand?: (message: string, command: CombatActionInput) => void }) {
-  return <aside className="state-column workspace-left" data-testid="panel-character-column"><CharacterPanel character={state.character} catalog={catalog} inventory={state.inventory} walletTotalCp={state.wallet?.total_cp ?? null} /><SpellcastingPanel spellcasting={state.spellcasting} concentration={state.concentration} decisionScope={JSON.stringify([decisionScope, state.combat?.combat_id, state.combat?.round, state.combat?.current_turn_index, state.combat?.current_actor_id, state.combat?.active])} conversionBlocked={conversionBlocked} onCommand={onCommand} /><InventoryPanel items={state.inventory} /></aside>;
+  return <aside className="state-column workspace-left" data-testid="panel-character-column"><CharacterPanel character={state.character} catalog={catalog} inventory={state.inventory} walletTotalCp={state.wallet?.total_cp ?? null} /><SpellcastingPanel spellcasting={state.spellcasting} concentration={state.concentration} decisionScope={JSON.stringify([decisionScope, state.combat?.combat_id, state.combat?.round, state.combat?.current_turn_index, state.combat?.current_actor_id, state.combat?.active])} conversionBlocked={conversionBlocked} onCommand={onCommand} /></aside>;
 }
 
 const JOURNAL_ENVIRONMENT_LABELS: Record<string, string> = {
@@ -217,7 +188,7 @@ const JOURNAL_ENVIRONMENT_LABELS: Record<string, string> = {
   unknown: 'Türü bilinmiyor',
 };
 
-function JournalPanel({ state, sessionId, campaignId }: { state: GameState; sessionId: string; campaignId?: string }) {
+export function JournalPanel({ state, sessionId, campaignId }: { state: GameState; sessionId: string; campaignId?: string }) {
   const queryClient = useQueryClient();
   const [commandNotice, setCommandNotice] = useState<string | null>(null);
   // Quest commands change the world too: they wait behind an unresolved play move or species action of this campaign.
@@ -384,7 +355,7 @@ function JournalPanel({ state, sessionId, campaignId }: { state: GameState; sess
 }
 
 export function WorldTabs({ state, activeTab, setActiveTab, combatEntries, sessionId, campaignId, sending, onExplorationCommand, onDraft, onSetCombatTarget }: { state: GameState; activeTab: WorldTab; setActiveTab: (tab: WorldTab) => void; combatEntries: CombatLogEntry[]; sessionId: string; campaignId: string; sending: boolean; onExplorationCommand: (message: string) => void; onDraft: (message: string, mode?: InteractionMode, targetId?: string) => void; onSetCombatTarget: (targetId: string) => void }) {
-  const tabs: { id: WorldTab; label: string }[] = [{ id: 'world', label: 'DÜNYA' }, { id: 'npcs', label: 'KİŞİLER' }, { id: 'journal', label: 'GÜNLÜK' }, { id: 'combat', label: 'ÇATIŞMA' }];
+  const tabs: { id: WorldTab; label: string }[] = [{ id: 'world', label: 'Dünya' }, { id: 'npcs', label: 'Kişiler' }, { id: 'combat', label: 'Çatışma' }];
   const tabRefs = useRef<Partial<Record<WorldTab, HTMLButtonElement>>>({});
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | undefined;
@@ -426,7 +397,6 @@ export function WorldTabs({ state, activeTab, setActiveTab, combatEntries, sessi
       <div role="tabpanel" id="world-panel-content" aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
         {activeTab === 'world' && <><WorldPanel state={state} /><ExperimentalWorldControls state={state} sending={sending} onExplorationCommand={onExplorationCommand} onDraft={onDraft} onSetCombatTarget={onSetCombatTarget} /><DetailsPanel state={state} /></>}
         {activeTab === 'npcs' && <PeoplePanel state={state} />}
-         {activeTab === 'journal' && <JournalPanel state={state} sessionId={sessionId} campaignId={campaignId} />}
         {activeTab === 'combat' && <CombatPanel state={state} entries={combatEntries} sessionId={sessionId} campaignId={campaignId} onDeathMove={onExplorationCommand} sending={sending} />}
       </div>
     </aside>

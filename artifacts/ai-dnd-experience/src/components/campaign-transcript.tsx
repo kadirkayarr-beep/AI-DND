@@ -1,8 +1,7 @@
-import { useState, type CSSProperties, type Ref } from 'react';
+import { useState, type Ref } from 'react';
 import { CircleHelp, MessageCircle, RotateCcw, Swords } from 'lucide-react';
 import type { SkillCheckResult } from '@workspace/api-client-react';
 import { SkillCheckResultCard } from '@/components/skill-check-result';
-import { DEFAULT_READING_PREFERENCES, type ReadingPreferences } from '@/lib/reading-preferences';
 import { explorationInputLabel } from '@/lib/exploration-input';
 import { useAppearance } from '@/components/appearance-provider';
 import { InkText } from '@/components/ink-text';
@@ -50,7 +49,6 @@ export function Transcript({
   entries,
   scrollRef,
   onScroll,
-  readingPreferences = DEFAULT_READING_PREFERENCES,
   resultCue = '',
   newResponseEntryIndex,
   onJumpToNewResponse,
@@ -58,7 +56,6 @@ export function Transcript({
   entries: TranscriptEntry[];
   scrollRef: Ref<HTMLDivElement>;
   onScroll: () => void;
-  readingPreferences?: ReadingPreferences;
   resultCue?: string;
   newResponseEntryIndex: number | null;
   onJumpToNewResponse: (focusTarget: boolean) => void;
@@ -74,10 +71,6 @@ export function Transcript({
   const freshIndex = arrival.entries === entries ? arrival.fresh : freshInkIndex(arrival.entries, entries);
   const lastIndex = entries.length - 1;
   const cue = <div className="sr-only" role="status" aria-live="polite" data-testid="status-new-result">{resultCue}</div>;
-  const readingStyle = {
-    ...(readingPreferences.fontSizePx === null ? {} : { '--story-font-size': `${readingPreferences.fontSizePx}px` }),
-    ...(readingPreferences.lineHeight === null ? {} : { '--story-line-height': String(readingPreferences.lineHeight) }),
-  } as CSSProperties;
   if (!entries.length) return <div className="transcript-region"><div className="transcript-scroll empty-line mt-4" data-testid="empty-transcript">İlk hamleni yaz. Dünya seçiminin ardından karşılık verecek.{cue}</div></div>;
-  return <div className="transcript-region"><div className="transcript-scroll" ref={scrollRef} onScroll={onScroll} data-testid="transcript-scroll" tabIndex={0} aria-label="Hikâye akışı" aria-description="Anlatı ve oyuncunun özgün sözleri tek akışta">{cue}<div className="mt-2" data-testid="transcript-local" style={readingStyle}>{entries.map((entry, index) => entry.kind === 'player' ? <PlayerEntry key={`${entry.kind}-${index}`} entry={entry} index={index} /> : <NarrationEntry key={`${entry.kind}-${index}`} entry={entry} index={index} fresh={index === freshIndex} quill={index === lastIndex} still={still} level={effectsLevel === 'low' ? 'low' : 'full'} />)}</div></div>{newResponseEntryIndex !== null && <button type="button" className="new-response-button" data-testid="button-new-response" aria-label="Yeni yanıta git" onMouseDown={(event) => event.preventDefault()} onClick={(event) => onJumpToNewResponse(event.detail === 0)}>↓ Yeni yanıt</button>}</div>;
+  return <div className="transcript-region"><div className="transcript-scroll" ref={scrollRef} onScroll={onScroll} data-testid="transcript-scroll" tabIndex={0} aria-label="Hikâye akışı" aria-description="Anlatı ve oyuncunun özgün sözleri tek akışta">{cue}<div className="mt-2" data-testid="transcript-local">{entries.map((entry, index) => entry.kind === 'player' ? <PlayerEntry key={`${entry.kind}-${index}`} entry={entry} index={index} /> : <NarrationEntry key={`${entry.kind}-${index}`} entry={entry} index={index} fresh={index === freshIndex} quill={index === lastIndex} still={still} level={effectsLevel === 'low' ? 'low' : 'full'} />)}</div></div>{newResponseEntryIndex !== null && <button type="button" className="new-response-button" data-testid="button-new-response" aria-label="Yeni yanıta git" onMouseDown={(event) => event.preventDefault()} onClick={(event) => onJumpToNewResponse(event.detail === 0)}>↓ Yeni yanıt</button>}</div>;
 }

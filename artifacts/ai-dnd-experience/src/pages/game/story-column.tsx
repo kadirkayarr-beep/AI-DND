@@ -12,7 +12,6 @@ import {
 import {
   ChevronLeft,
   ChevronRight,
-  Feather,
   MessageCircle,
   RefreshCw,
   Send,
@@ -20,13 +19,11 @@ import {
 import { NoticeBanner, type Notice } from '@/components/notice-banner';
 import type { AmbientEventActionInputAction, AmbientEventResult, GameState } from '@workspace/api-client-react';
 import { Transcript, type TranscriptEntry } from '@/components/campaign-transcript';
-import { ReadingSettings } from '@/components/reading-settings';
-import { type ReadingPreferences } from '@/lib/reading-preferences';
 import { ActionEconomyPanel } from '@/components/action-economy-panel';
 import { OuroborosMark } from '@/components/ouroboros-mark';
 import type { CombatActionInput } from '@workspace/api-client-react';
 import { getTurnInteractionMetadata, type InteractionMode } from '@/lib/action-suggestions';
-import { Kicker } from '@/pages/game/shell-parts';
+import type { HikayeParcalari } from '@/pages/game/kitap-oyun';
 import { SceneIdeas } from '@/pages/game/world-panels';
 
 const PREVIOUS_INTERACTION_MODE: Record<InteractionMode, InteractionMode> = { do: 'ask_dm', say: 'do', ask_dm: 'say' };
@@ -35,10 +32,9 @@ const NEXT_INTERACTION_MODE: Record<InteractionMode, InteractionMode> = { do: 's
 
 export function StoryColumn({
   topControls,
+  sayfala,
   state,
   entries,
-  readingPreferences,
-  setReadingPreferences,
   composerOpen,
   setComposerOpen,
   message,
@@ -79,11 +75,11 @@ export function StoryColumn({
   onRetryAmbientAction,
 }: {
   topControls?: ReactNode;
+  /** The book (kitap-oyun.tsx) places the three parts on its pages; without it they stand in one column. */
+  sayfala?: (parcalar: HikayeParcalari) => ReactNode;
   state: GameState;
   decisionScope: string;
   entries: TranscriptEntry[];
-  readingPreferences: ReadingPreferences;
-  setReadingPreferences: (next: ReadingPreferences) => void;
   composerOpen: boolean;
   setComposerOpen: (open: boolean) => void;
   message: string;
@@ -176,15 +172,9 @@ export function StoryColumn({
     if (event.repeat || sending || !message.trim()) return;
     onKeyboardSubmit();
   };
-  return (
-    <section className="story-column workspace-story" data-testid="panel-story">
+  // Three parts the book places on its pages (kitap-oyun.tsx): the action area, the transcript, the writing field.
+  const islem = (
       <div className="story-scene-context" role="region" aria-label="Sahne bilgileri" tabIndex={0}>
-        <div className="story-heading">
-          <div className="story-icon"><Feather size={15} strokeWidth={1.25} /></div>
-          <div><Kicker>Anlatıcı</Kicker><div className="story-meta mt-1">Sahnenin sözü burada yankılanır</div></div>
-          <div className="ml-auto story-meta hidden sm:block">Tur {state.turn_index}</div>
-          <ReadingSettings value={readingPreferences} onChange={setReadingPreferences} />
-        </div>
         {topControls}
         <CombatStatusStrip combat={state.combat} />
         <ActionEconomyPanel decisionScope={decisionScope} state={state} targetId={combatTargetId} sending={sending} onCommand={onEconomyCommand} />
@@ -225,8 +215,10 @@ export function StoryColumn({
         messageInputRef.current?.focus();
       }} />
       </div>
-      <div className="story-reading-column">
-      <Transcript entries={entries} scrollRef={scrollRef} onScroll={onScroll} readingPreferences={readingPreferences} resultCue={resultCue} newResponseEntryIndex={newResponseEntryIndex} onJumpToNewResponse={onJumpToNewResponse} />
+  );
+  const akis = <Transcript entries={entries} scrollRef={scrollRef} onScroll={onScroll} resultCue={resultCue} newResponseEntryIndex={newResponseEntryIndex} onJumpToNewResponse={onJumpToNewResponse} />;
+  const yazma = (
+    <>
       {!composerOpen && !writingClosed && <button ref={composerTriggerRef} className="dnd-button turn-open-button" type="button" disabled={sending} data-testid="button-open-composer" onClick={() => setComposerOpen(true)}><Send size={15} aria-hidden="true" /> {lastCall ? 'Karanlığa seslen' : 'Hamle yap'}</button>}
       {composerOpen && !writingClosed && <div className="command-box" data-testid="command-box">
         <div className="composer-heading">
@@ -286,7 +278,13 @@ export function StoryColumn({
         </div>}
         <div className="command-help" id="player-message-help"><span>Sözlerinle anlat · 1–4000 karakter</span>{desktopEnterSupported && <span className="desktop-enter-hint" data-testid="desktop-enter-hint"><kbd>Enter</kbd> gönder · <kbd>Shift+Enter</kbd> yeni satır</span>}<span data-testid="text-message-count">{message.length} / 4000</span></div>
       </div>}
-      </div>
+    </>
+  );
+  if (sayfala) return sayfala({ islem, akis, yazma });
+  return (
+    <section className="story-column workspace-story" data-testid="panel-story">
+      {islem}
+      <div className="story-reading-column">{akis}{yazma}</div>
     </section>
   );
 }

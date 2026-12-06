@@ -6,7 +6,6 @@ import {
   readPrefersReducedMotion,
   subscribePrefersReducedMotion,
 } from '../src/lib/reduced-motion.ts';
-import { tabStops, trapWrapTarget } from '../src/lib/focus-trap.ts';
 import { createAppearanceStore } from '../src/lib/appearance-store.ts';
 import { resolveEffectsLevel, DEFAULT_APPEARANCE_SETTINGS } from '../src/lib/appearance-settings.ts';
 
@@ -18,7 +17,7 @@ let vite;
 let React;
 let renderToStaticMarkup;
 let AppearanceProvider;
-let AppearanceSettingsPanel;
+let OkumaAyarlari;
 let useAppearance;
 
 before(async () => {
@@ -30,7 +29,7 @@ before(async () => {
     logLevel: 'silent',
   });
   ({ AppearanceProvider, useAppearance } = await vite.ssrLoadModule('/src/components/appearance-provider.tsx'));
-  ({ AppearanceSettingsPanel } = await vite.ssrLoadModule('/src/components/appearance-settings-panel.tsx'));
+  ({ OkumaAyarlari } = await vite.ssrLoadModule('/src/components/appearance-settings-panel.tsx'));
   React = await import('react');
   ({ renderToStaticMarkup } = await import('react-dom/server'));
 });
@@ -43,47 +42,51 @@ function withWindow(fakeWindow, run) {
   try { return run(); } finally { if (had) globalThis.window = previous; else delete globalThis.window; }
 }
 
+// Okuma (A2.8): the appearance settings under Arayüz in the book's settings wheel, on kit controls (Radix toggle groups
+// and switches, no raw inputs).
 const renderPanel = () => renderToStaticMarkup(
-  React.createElement(AppearanceProvider, null, React.createElement(AppearanceSettingsPanel)),
+  React.createElement(AppearanceProvider, null, React.createElement(OkumaAyarlari)),
 );
-const inputTags = (html) => [...html.matchAll(/<input[^>]*>/g)].map((m) => m[0]);
-const checkedIn = (html, name) => inputTags(html)
-  .filter((tag) => tag.includes(`name="${name}"`) && /checked=""/.test(tag))
-  .map((tag) => /value="(\w+)"/.exec(tag)?.[1]);
-const checkedValue = (html) => { const found = checkedIn(html, 'appearance-effects-level'); assert.equal(found.length, 1, 'exactly one effects level is checked'); return found[0]; };
+const EFEKT = { Kapalı: 'off', Az: 'low', Tam: 'full' };
+const HIZ = { Yavaş: 'slow', Normal: 'normal', Hızlı: 'fast', Anında: 'instant' };
+const group = (html, label) => {
+  const start = html.indexOf(`role="radiogroup"`, html.indexOf(`<p class="kitap-etiket">${label}</p>`));
+  assert.ok(start >= 0, `${label} group is rendered`);
+  assert.match(html.slice(start, html.indexOf('>', start)), new RegExp(`aria-label="${label}"`));
+  return html.slice(start, html.indexOf('</div>', start));
+};
+const choices = (html, label) => [...group(html, label).matchAll(/role="radio" aria-checked="(?:true|false)"[^>]*>([^<]*)</g)].map((m) => m[1]);
+const checkedIn = (html, label, names) => [...group(html, label).matchAll(/role="radio" aria-checked="true"[^>]*>([^<]*)</g)].map((m) => names[m[1]]);
+const switches = (html) => [...html.matchAll(/role="switch" aria-checked="(true|false)"[\s\S]*?<span>([^<]*)<\/span><\/label>/g)].map((m) => [m[2], m[1] === 'true']);
+const checkedValue = (html) => { const found = checkedIn(html, 'Efekt seviyesi', EFEKT); assert.equal(found.length, 1, 'exactly one effects level is checked'); return found[0]; };
 
-test('panel renders theme, effects level, ink speed and readability controls in Turkish, as accessible groups, and no control for a setting without a consumer', () => {
+test('Okuma renders effects level and ink speed as choice groups and three switches in Turkish; no theme choice and no control for a setting without a consumer', () => {
   const html = renderPanel();
-  assert.match(html, /data-testid="appearance-settings-panel"/);
-  assert.equal((html.match(/role="radiogroup"/g) ?? []).length, 3);
-  for (const legend of ['Okuma teması', 'Efekt seviyesi', 'Mürekkep belirme hızı', 'Ses', 'Okunabilirlik']) assert.match(html, new RegExp(`<legend>${legend}</legend>`));
-  for (const label of ['Gece', 'Gündüz', 'Sistem', 'Kapalı', 'Az', 'Tam', 'Yavaş', 'Normal', 'Hızlı', 'Anında', 'Ana menü müziği', 'Yüksek kontrast', 'Disleksi dostu yazı tipi']) {
-    assert.match(html, new RegExp(`<span>${label}</span>`), label);
-  }
-  assert.equal(inputTags(html).filter((tag) => tag.includes('type="radio"')).length, 3 + 3 + 4);
-  assert.equal(inputTags(html).filter((tag) => tag.includes('type="checkbox"')).length, 3);
+  assert.match(html, /<h2[^>]*>Okuma<\/h2>/);
+  assert.equal((html.match(/role="radiogroup"/g) ?? []).length, 2);
+  assert.deepEqual(choices(html, 'Efekt seviyesi'), ['Kapalı', 'Az', 'Tam']);
+  assert.deepEqual(choices(html, 'Mürekkep belirme hızı'), ['Yavaş', 'Normal', 'Hızlı', 'Anında']);
+  assert.deepEqual(switches(html).map(([label]) => label), ['Yüksek kontrast', 'Disleksi dostu yazı tipi', 'Ana menü müziği']);
+  assert.doesNotMatch(html, /<input(?![^>]*aria-hidden="true")[^>]*>/, 'no raw input a reader can reach');
   assert.match(html, /Hareketi azalt ayarı sistemden okunur/);
+  // The story theme is chosen by Arayüz's Görünüm in the same window: Okuma has no Gece/Gündüz/Sistem of its own.
+  assert.doesNotMatch(html, /Okuma teması|>Gece<|>Gündüz<|>Sistem</);
   // Dice set, health gauge, spell-slot style and font scale are stored but nothing reads them yet: no control.
   assert.doesNotMatch(html, /zar|can göstergesi|büyü yuvası|yazı boyutu/i);
 });
 
-test('defaults are checked per group: night, full effects, normal ink speed, both readability boxes off, menu music on', () => {
+test('defaults are checked per group: full effects, normal ink speed, both readability switches off, menu music on', () => {
   const html = renderPanel();
-  assert.deepEqual(checkedIn(html, 'appearance-theme'), ['night']);
-  assert.deepEqual(checkedIn(html, 'appearance-effects-level'), ['full']);
-  assert.deepEqual(checkedIn(html, 'appearance-ink-speed'), ['normal']);
-  assert.equal(inputTags(html).filter((tag) => tag.includes('type="checkbox"') && /checked=""/.test(tag)).length, 1);
-  assert.ok(inputTags(html).some((tag) => tag.includes('checkbox-menu-music') && /checked=""/.test(tag)));
+  assert.deepEqual(checkedIn(html, 'Efekt seviyesi', EFEKT), ['full']);
+  assert.deepEqual(checkedIn(html, 'Mürekkep belirme hızı', HIZ), ['normal']);
+  assert.deepEqual(switches(html), [['Yüksek kontrast', false], ['Disleksi dostu yazı tipi', false], ['Ana menü müziği', true]]);
 });
 
-test('stored theme, ink speed and readability flags come back through the provider', () => {
+test('stored ink speed and readability flags come back through the provider', () => {
   const store = { localStorage: { getItem: () => JSON.stringify({ theme: 'day', inkRevealSpeed: 'fast', highContrast: true, dyslexiaFont: true }), setItem() {} } };
   const html = withWindow(store, renderPanel);
-  assert.deepEqual(checkedIn(html, 'appearance-theme'), ['day']);
-  assert.deepEqual(checkedIn(html, 'appearance-ink-speed'), ['fast']);
-  const boxes = inputTags(html).filter((tag) => tag.includes('type="checkbox"'));
-  assert.equal(boxes.length, 3);
-  assert.ok(boxes.every((tag) => /checked=""/.test(tag)));
+  assert.deepEqual(checkedIn(html, 'Mürekkep belirme hızı', HIZ), ['fast']);
+  assert.deepEqual(switches(html), [['Yüksek kontrast', true], ['Disleksi dostu yazı tipi', true], ['Ana menü müziği', true]]);
 });
 
 test('with storage unavailable the panel shows the default level, where a readable store would show the stored one', () => {
@@ -101,8 +104,8 @@ test('the stored level is restored through the provider and marked as current', 
     const store = { localStorage: { getItem: () => JSON.stringify({ effectsLevel: level }), setItem() {} } };
     const html = withWindow(store, renderPanel);
     assert.equal(checkedValue(html), level);
-    assert.deepEqual(checkedIn(html, 'appearance-effects-level'), [level]);
-    assert.equal((html.match(/checked=""/g) ?? []).length, 4, 'one checked radio in each of the three groups, plus the menu-music box (on by default)');
+    assert.deepEqual(checkedIn(html, 'Efekt seviyesi', EFEKT), [level]);
+    assert.equal((html.match(/aria-checked="true"/g) ?? []).length, 3, 'one checked choice in each of the two groups, plus the menu-music switch (on by default)');
   }
 });
 
@@ -163,31 +166,6 @@ test('reduced-motion subscription falls back to addListener, and never throws in
   assert.doesNotThrow(() => subscribePrefersReducedMotion({ matchMedia: () => throwingOff }, () => {})());
 });
 
-function radioStops(checked) {
-  const radios = ['off', 'low', 'full'].map((value) => ({ type: 'radio', name: 'appearance-effects-level', value, checked: value === checked }));
-  return { close: { type: 'submit' }, radios };
-}
-
-test('focus trap: only the checked radio is a Tab stop, so Tab wraps from it for every checked value', () => {
-  for (const [index, checked] of ['off', 'low', 'full'].entries()) {
-    const { close, radios } = radioStops(checked);
-    const stops = tabStops([close, ...radios]);
-    assert.deepEqual(stops, [close, radios[index]]);
-    assert.equal(trapWrapTarget(stops, radios[index], false), close, 'forward from checked radio wraps to first');
-    assert.equal(trapWrapTarget(stops, close, true), radios[index], 'backward from first wraps to checked radio');
-    assert.equal(trapWrapTarget(stops, close, false), null, 'forward from first is left to the browser');
-    assert.equal(trapWrapTarget(stops, radios[index], true), null);
-  }
-});
-
-test('focus trap: no checked radio keeps the first of the group; other groups and non-radios are untouched', () => {
-  const { close, radios } = radioStops(null);
-  const other = { type: 'radio', name: 'other', checked: true };
-  const unnamed = { type: 'radio', checked: false };
-  assert.deepEqual(tabStops([close, ...radios, other, unnamed]), [close, radios[0], other, unnamed]);
-  assert.equal(trapWrapTarget([], close, false), null);
-});
-
 function memoryStorage(initial = null) {
   let value = initial;
   return { getItem: () => value, setItem: (_k, next) => { value = next; }, read: () => value };
@@ -233,20 +211,8 @@ test('provider exposes the reduced-motion-capped level and the raw choice; no-pr
   assert.match(html(reduced, false), /data-level="full" data-choice="full" data-rm="false"/);
 });
 
-test('SessionHeader offers the Görünüm trigger and the settings drawer, leaving character and world intact', () => {
+test('the book play screen keeps Okuma under Arayüz in its settings wheel', () => {
   const source = readGameBrowserSource();
-  assert.match(source, /data-testid="button-open-settings"[^>]*onClick=\{\(event\) => onDrawer\('settings', event\.currentTarget\)\}/);
-  assert.match(source, /Görünüm<\/button>/);
-  assert.match(source, /export type Drawer = 'character' \| 'world' \| 'settings' \| null;/);
-  assert.match(source, /data-testid="button-open-character"/);
-  assert.match(source, /data-testid="button-open-world"/);
-});
-
-test('settings drawer shares the DrawerSheet trap, Escape and focus return, and shows the panel instead of world or character content', () => {
-  const source = readGameBrowserSource();
-  assert.match(source, /tabStops\(Array\.from\(dialog\?\.querySelectorAll/);
-  assert.match(source, /trapWrapTarget\(elements, document\.activeElement, event\.shiftKey\)/);
-  assert.match(source, /event\.key === 'Escape'[\s\S]{0,80}closeRef\.current\(\)/);
-  assert.match(source, /focusReturnTarget\(Boolean\(opener\?\.isConnected\)\)/);
-  assert.match(source, /drawer === 'character' \? <LeftColumn[^\n]*\/> : drawer === 'settings' \? <AppearanceSettingsPanel \/> : <WorldTabs/);
+  assert.match(source, /<AyarCarki [^>]*>\s*<OkumaAyarlari \/>/);
+  assert.match(source, /import \{ OkumaAyarlari \} from '@\/components\/appearance-settings-panel';/);
 });

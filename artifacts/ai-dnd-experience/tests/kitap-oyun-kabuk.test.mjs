@@ -1,0 +1,168 @@
+// A2.6, A2.8: the play screen in the book shell (bookmarks, page heads, desk row), rendered server side with the play
+// fixture's state (tests/play-screen-fixture/main.tsx), and the html attributes the book keeps while it is open.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { after, before, test } from 'node:test';
+import ts from 'typescript';
+import { kitapAyarSeam } from './helpers/kitap-ayar-seam.mjs';
+
+process.env.PORT ||= '4194';
+process.env.BASE_PATH ||= '/';
+delete process.env.REPL_ID;
+
+let vite, React, render, KitapOyun, sunum;
+before(async () => {
+  const { createServer } = await import('vite');
+  vite = await createServer({ configFile: path.join(process.cwd(), 'vite.config.ts'),
+    server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', plugins: [kitapAyarSeam] });
+  ({ KitapOyun } = await vite.ssrLoadModule('/src/pages/game/kitap-oyun.tsx'));
+  sunum = await vite.ssrLoadModule('/src/lib/campaign-presentation.ts');
+  React = await import('react');
+  render = (await import('react-dom/server')).renderToStaticMarkup;
+});
+after(async () => { await vite?.close(); });
+
+// The play fixture's state, only the fields the book reads.
+const durum = (vakit = 'evening') => ({
+  campaign_time: { year: 1492, month: 'Mirtul', day: 12, hour: 18, minute: 40, second: 0, day_index: 12, calendar: 'Harptos',
+    local_convention: 'Faerûn', time_of_day: vakit, display: '12 Mirtul 1492 DR', detail: 'Akşam' },
+  world: { environment: 'tavern', time_of_day: vakit, weather: 'clear' },
+  location: 'courtyard',
+  locations: { courtyard: { id: 'courtyard', name: 'Kuzgun Hanı avlusu', type: 'tavern', description: 'Islak taş avlu.', parent_location_id: null, exit_location_id: null } },
+  character: { name: 'Riven', race: 'human', class: 'rogue', level: 1, max_hp: 12, current_hp: 12 },
+  spellcasting: { cantrips: ['Fire Bolt'], prepared: ['Magic Missile'], slots: { 1: 2 }, slot_turn: null },
+  turn_index: 18,
+});
+
+const ciz = (state = durum()) => render(React.createElement(KitapOyun, {
+  state,
+  hikaye: (sayfala) => sayfala({
+    islem: React.createElement('p', null, 'islem-parcasi'),
+    akis: React.createElement('p', null, 'akis-parcasi'),
+    yazma: React.createElement('p', null, 'yazma-parcasi'),
+  }),
+  karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
+  sonHamle: React.createElement('p', null, 'son-hamle'),
+  kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
+}));
+
+// Page slot by test id: from its opening tag to the next page slot (or the end).
+const sayfa = (html, kimlik) => {
+  const bas = html.indexOf(`data-testid="${kimlik}"`);
+  assert.ok(bas >= 0, `${kimlik} is rendered`);
+  const sonraki = ['kitap-sol-sayfa', 'kitap-sag-sayfa'].map((k) => html.indexOf(`data-testid="${k}"`, bas + 1)).filter((i) => i > bas);
+  return html.slice(bas, sonraki.length ? Math.min(...sonraki) : undefined);
+};
+
+function penceredeKaranlik(f) {
+  const onceki = globalThis.window;
+  globalThis.window = { localStorage: { getItem: (k) => (k === 'unwritten-kitap-ayar-v1' ? JSON.stringify({ gorunum: 'karanlik' }) : null), setItem() {} } };
+  try { return f(); } finally { if (onceki === undefined) delete globalThis.window; else globalThis.window = onceki; }
+}
+
+test('five bookmarks are Radix tabs with the exact labels, Hikâye open by default', () => {
+  const html = ciz();
+  const ayraclar = [...html.matchAll(/<button[^>]*role="tab"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
+  assert.deepEqual(ayraclar, ['Hikâye', 'Karakter', 'Çanta', 'Dünya', 'Günlük']);
+  assert.match(html, /<button[^>]*role="tab"[^>]*aria-selected="true"[^>]*>Hikâye</);
+  assert.match(html, /role="tablist"[^>]*aria-label="Defter ayraçları"/);
+  assert.match(html, /data-testid="kitap-ayrac-hikaye"/);
+});
+
+test('left page head: the place name with the campaign date beside it', () => {
+  const state = durum();
+  const sol = sayfa(ciz(state), 'kitap-sol-sayfa');
+  assert.match(sol, /data-testid="header-location"[^>]*>Kuzgun Hanı avlusu</);
+  const tarih = sunum.campaignDateLabel(state.campaign_time);
+  assert.ok(tarih, 'the fixture date has a label');
+  assert.ok(sol.includes(tarih), 'the date label sits in the left page head');
+  assert.match(sol, /akis-parcasi/);
+});
+
+test('right page head on Hikâye: "<name>, <level>. seviye" with the status strip; the action area and the writing field follow', () => {
+  const sag = sayfa(ciz(), 'kitap-sag-sayfa');
+  assert.match(sag, />Riven, 1\. seviye</);
+  assert.match(sag, /data-testid="header-character-hp"/);
+  assert.match(sag, /aria-label="Durum: can 12 \/ 12"/);
+  assert.match(sag, /data-testid="kitap-islem-alani"[\s\S]*islem-parcasi[\s\S]*son-hamle/);
+  assert.match(sag, /yazma-parcasi/);
+});
+
+test('the turn count is the page number, once', () => {
+  const html = ciz();
+  const numaralar = [...html.matchAll(/class="kitap-sayfa-no"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  assert.deepEqual(numaralar, ['18']);
+  assert.match(sayfa(html, 'kitap-sag-sayfa'), /class="kitap-sayfa-no"/);
+});
+
+test('the old chrome is gone: no notebook number, no "GERÇEK KAMPANYA", no "YANINDA"', () => {
+  const html = ciz();
+  assert.doesNotMatch(html, /Defter numarası|GERÇEK KAMPANYA|YANINDA/);
+});
+
+test('desk row: Ayarlar, Kaydet and Ana ekrana dön buttons, before the bookmarks', () => {
+  const html = ciz();
+  const sekmeler = html.indexOf('role="tablist"');
+  const masa = html.slice(0, sekmeler);
+  assert.match(masa, /<button[^>]*>[\s\S]*?Ayarlar<\/span><\/button>/);
+  assert.match(masa, /<button[^>]*data-testid="button-save-campaign"[^>]*>[\s\S]*?Kaydet<\/span><\/button>/);
+  assert.match(masa, /<button[^>]*data-testid="button-new-session"[^>]*>[\s\S]*?Ana ekrana dön<\/span><\/button>/);
+  assert.match(masa, /aria-label="Gündüze çevir"/, 'evening is the night page, so the theme button offers day');
+});
+
+test('theme follows the story hour by default and the reader\'s fixed choice when set', () => {
+  assert.match(ciz(durum('day')), /data-kitap-tema="gunduz"/);
+  assert.doesNotMatch(ciz(durum('day')), /data-kitap-tema="(gece|karanlik)"/);
+  assert.match(ciz(durum('night')), /data-kitap-tema="gece"/);
+  assert.doesNotMatch(ciz(durum('night')), /data-kitap-tema="(gunduz|karanlik)"/);
+  const karanlik = penceredeKaranlik(() => ciz(durum('day')));
+  assert.match(karanlik, /data-kitap-tema="karanlik"/);
+  assert.doesNotMatch(karanlik, /data-kitap-tema="(gunduz|gece)"/);
+  assert.match(karanlik, /aria-label="Hikâyenin saatine dön"/, 'a fixed look offers the way back to the story hour');
+});
+
+const kaynak = (ad) => readFileSync(new URL(`../src/pages/game/${ad}`, import.meta.url), 'utf8');
+
+test('source contract: no hand-written colour, no raw select or checkbox in the book play screen', () => {
+  for (const ad of ['kitap-oyun.tsx', 'kitap-oyun.css']) {
+    const metin = kaynak(ad);
+    assert.doesNotMatch(metin, /#[0-9a-fA-F]{3,8}\b|rgba?\(/, `${ad} has no colour code`);
+    assert.doesNotMatch(metin, /<select|type="checkbox"|type="radio"/, `${ad} has no raw control`);
+  }
+});
+
+// Reviewer point (Task 1): useKitapKok writes the book attributes on <html> while the book is open, keeps data-unw-theme
+// on the book's side after the appearance provider rewrites it, and gives the old theme back when the book closes.
+test('useKitapKok: attributes on <html> while mounted, data-unw-theme follows unwTemasi, the old theme returns on unmount', async () => {
+  const m = await vite.ssrLoadModule('/src/lib/kitap-ayar.ts');
+  const kodu = readFileSync(new URL('../src/lib/kitap-ayar.ts', import.meta.url), 'utf8');
+  const ast = ts.createSourceFile('kitap-ayar.ts', kodu, ts.ScriptTarget.Latest, true);
+  const kanca = ast.statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === 'useKitapKok');
+  const etkiler = [];
+  (function gez(n) {
+    if (ts.isCallExpression(n) && n.expression.getText(ast) === 'useEffect') etkiler.push({ kod: n.arguments[0].getText(ast), herCizimde: n.arguments.length < 2 });
+    ts.forEachChild(n, gez);
+  })(kanca);
+  assert.ok(etkiler.length > 0, 'the hook uses effects');
+  const nitelik = new Map([['data-unw-theme', 'night'], ['lang', 'tr']]);
+  const kok = { setAttribute: (a, d) => nitelik.set(a, String(d)), getAttribute: (a) => nitelik.get(a) ?? null, removeAttribute: (a) => nitelik.delete(a) };
+  const ayar = { gorunum: 'saat', duzen: 'iki-sayfa', el: 'c', boy: 'buyuk', lambaKaranlikta: false, efektKapali: true };
+  const baglam = vm.createContext({ document: { documentElement: kok }, kokNitelikleri: m.kokNitelikleri, unwTemasi: m.unwTemasi, tema: 'gece', ayar });
+  const calistir = (liste) => liste.map((e) => vm.runInContext(`(${ts.transpileModule(e.kod, {}).outputText.replace(/;\s*$/, '')})()`, baglam));
+  const temizlikler = calistir(etkiler); // mount: every effect runs once, in order
+  assert.equal(nitelik.get('data-kitap-tema'), 'gece');
+  assert.equal(nitelik.get('data-kitap-el'), 'c');
+  assert.equal(nitelik.get('data-kitap-boy'), 'buyuk');
+  assert.equal(nitelik.get('data-kitap-efekt'), 'kapali');
+  assert.equal(nitelik.get('data-unw-theme'), m.unwTemasi('gece'));
+  // The appearance provider rewrites the old theme when a reading setting changes; the book's next render wins again.
+  nitelik.set('data-unw-theme', 'night');
+  calistir(etkiler.filter((e) => e.herCizimde)); // a re-render runs only the effects without a dependency list
+  assert.equal(nitelik.get('data-unw-theme'), m.unwTemasi('gece'));
+  for (const t of temizlikler) if (typeof t === 'function') t();
+  for (const a of ['data-kitap-tema', 'data-kitap-el', 'data-kitap-boy', 'data-kitap-efekt']) assert.equal(nitelik.has(a), false, `${a} is removed`);
+  assert.equal(nitelik.get('data-unw-theme'), 'night', 'the old theme is back');
+  assert.equal(nitelik.get('lang'), 'tr', 'other attributes are untouched');
+});

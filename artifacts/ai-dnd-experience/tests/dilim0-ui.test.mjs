@@ -227,9 +227,12 @@ test('the quest section never says no quests while an adventure runs', () => {
   assert.match(empty, /data-testid="empty-journal-quests"[^>]*>\s*Henüz kayıtlı görev yok\./);
   assert.match(empty, /<span class="character-badge">00<\/span>/);
 });
-test('the rail summary says Süren görevler from the same count', async () => {
+test('the Günlük page counts running quests from the same count', async () => {
   const source = readGameBrowserSource();
-  assert.match(source, /Süren görevler \{state\.quest_log\?\.active_count \?\? 0\}/);
+  assert.match(source, /gunluk=\{<JournalPanel state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} \/>\}/);
+  assert.match(source, /<QuestJournalSection[\s\S]*?questLog=\{state\.quest_log\}/);
+  const section = await readFile('src/components/quest-journal-section.tsx', 'utf8');
+  assert.match(section, /questLog \? questLog\.active_count : /);
   assert.doesNotMatch(source, /Görevler \{state\.quests\?\.length/);
 });
 
@@ -595,7 +598,7 @@ test('subclass display uses only the matching class catalog and hides missing or
   }
 });
 
-test('the live character drawer forwards the real catalog at every production boundary', async () => {
+test('the live character bookmark forwards the real catalog at every production boundary', async () => {
   const source = readGameBrowserSource();
   const ast = ts.createSourceFile('game-browser.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const openings = [];
@@ -604,7 +607,7 @@ test('the live character drawer forwards the real catalog at every production bo
     ts.forEachChild(node, visit);
   }
   visit(ast);
-  for (const tag of ['DrawerSheet', 'LeftColumn', 'CharacterPanel']) {
+  for (const tag of ['LeftColumn', 'CharacterPanel']) {
     const nodes = openings.filter(node => node.tagName.getText(ast) === tag);
     assert.equal(nodes.length, 1, `one production ${tag} call`);
     const attribute = nodes[0].attributes.properties.find(item => ts.isJsxAttribute(item) && item.name.text === 'catalog');

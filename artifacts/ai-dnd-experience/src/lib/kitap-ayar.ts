@@ -1,6 +1,7 @@
 /*
  * Book UI: the reader's book settings (kept in this browser only) and the story-hour theme mapping.
- * The two hooks are thin wrappers; the logic lives in the pure functions so tests can reach it.
+ * The two hooks are thin wrappers; the logic lives in the pure functions. Only what the book screen uses is exported;
+ * tests reach the rest through a test-only re-export (tests/kitap-ayar.test.mjs), so knip sees no unused export.
  */
 import { useEffect, useState } from 'react';
 import type { ArayuzDegeri } from '@/components/kitap/arayuz-ayarlari';
@@ -9,9 +10,9 @@ import {
   type HikayeSaati, type KitapTemasi,
 } from '@/lib/kitap-tema';
 
-export const KITAP_AYAR_ANAHTARI = 'unwritten-kitap-ayar-v1';
+const KITAP_AYAR_ANAHTARI = 'unwritten-kitap-ayar-v1';
 
-export const VARSAYILAN_KITAP_AYARI: ArayuzDegeri = {
+const VARSAYILAN_KITAP_AYARI: ArayuzDegeri = {
   gorunum: VARSAYILAN_GORUNUM, duzen: 'iki-sayfa', el: VARSAYILAN_EL, boy: 'normal', lambaKaranlikta: false, efektKapali: false,
 };
 
@@ -31,7 +32,7 @@ function tarayiciDeposu(): Storage | null {
 }
 
 /** Each field falls back to its default on its own; bad JSON, a bad value or broken storage gives the default. */
-export function kitapAyariOku(depo: Pick<Storage, 'getItem'> | null = tarayiciDeposu()): ArayuzDegeri {
+function kitapAyariOku(depo: Pick<Storage, 'getItem'> | null = tarayiciDeposu()): ArayuzDegeri {
   const v = VARSAYILAN_KITAP_AYARI;
   try {
     const ham: unknown = JSON.parse(depo?.getItem(KITAP_AYAR_ANAHTARI) ?? 'null');
@@ -50,7 +51,7 @@ export function kitapAyariOku(depo: Pick<Storage, 'getItem'> | null = tarayiciDe
   }
 }
 
-export function kitapAyariYaz(deger: ArayuzDegeri, depo: Pick<Storage, 'setItem'> | null = tarayiciDeposu()): void {
+function kitapAyariYaz(deger: ArayuzDegeri, depo: Pick<Storage, 'setItem'> | null = tarayiciDeposu()): void {
   try {
     depo?.setItem(KITAP_AYAR_ANAHTARI, JSON.stringify(deger));
   } catch {
@@ -67,7 +68,7 @@ export function hikayeSaati(vakit: string | null | undefined): HikayeSaati {
 }
 
 /** The old reading tokens (--unw) only know day and night; the book's night paper is light, so only karanlik is night. */
-export function unwTemasi(tema: KitapTemasi): 'day' | 'night' {
+function unwTemasi(tema: KitapTemasi): 'day' | 'night' {
   return tema === 'karanlik' ? 'night' : 'day';
 }
 
@@ -87,18 +88,24 @@ export function kokNitelikleri(tema: KitapTemasi, ayar: ArayuzDegeri): Record<st
   };
 }
 
-/** While the book is mounted the page root carries the book attributes; on unmount the old --unw theme returns. */
+/**
+ * While the book is mounted the page root carries the book attributes; on unmount the old --unw theme returns.
+ * The attributes are written after every render, not only when they change: the appearance provider writes its own
+ * data-unw-theme on <html> whenever a reading setting (contrast, dyslexia font) changes, and the book must win again.
+ */
 export function useKitapKok(tema: KitapTemasi, ayar: ArayuzDegeri): void {
-  const { el, boy, efektKapali } = ayar;
   useEffect(() => {
     const kok = document.documentElement;
     const onceki = kok.getAttribute('data-unw-theme');
-    const nitelikler = kokNitelikleri(tema, { ...VARSAYILAN_KITAP_AYARI, el, boy, efektKapali });
-    for (const [ad, deger] of Object.entries(nitelikler)) kok.setAttribute(ad, deger);
     return () => {
-      for (const ad of Object.keys(nitelikler)) if (ad !== 'data-unw-theme') kok.removeAttribute(ad);
+      for (const ad of Object.keys(kokNitelikleri(tema, ayar))) if (ad !== 'data-unw-theme') kok.removeAttribute(ad);
       if (onceki === null) kok.removeAttribute('data-unw-theme');
       else kok.setAttribute('data-unw-theme', onceki);
     };
-  }, [tema, el, boy, efektKapali]);
+    // Mount and unmount only: the names never change, the values are written by the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    for (const [ad, deger] of Object.entries(kokNitelikleri(tema, ayar))) document.documentElement.setAttribute(ad, deger);
+  });
 }

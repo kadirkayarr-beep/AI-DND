@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { kitapAyarSeam } from './helpers/kitap-ayar-seam.mjs';
 
 process.env.PORT ||= '4193';
 process.env.BASE_PATH ||= '/';
@@ -11,7 +12,7 @@ let vite, m;
 before(async () => {
   const { createServer } = await import('vite');
   vite = await createServer({ configFile: path.join(process.cwd(), 'vite.config.ts'),
-    server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', plugins: [kitapAyarSeam] });
   m = await vite.ssrLoadModule('/src/lib/kitap-ayar.ts');
 });
 after(async () => { await vite?.close(); });

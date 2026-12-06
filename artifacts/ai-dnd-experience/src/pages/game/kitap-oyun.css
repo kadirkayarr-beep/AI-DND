@@ -1,0 +1,46 @@
+/* A2.6: the play screen in the book (kitap-oyun.tsx). Layout only: every colour, face and size is a token from
+   src/index.css. The housed panels still wear their --unw styles; Tasks 3 and 4 restyle them. */
+.kitap-oyun {
+  box-sizing: border-box;
+  /* The on-screen keyboard shrinks the screen (use-keyboard-inset.ts); the book scrolls inside it. */
+  height: calc(100dvh - var(--keyboard-inset, 0px));
+  overflow-x: clip;
+  overflow-y: auto;
+  background: var(--masa);
+  color: var(--murekkep);
+  font-family: var(--kitap-yazi);
+}
+
+/* A page slot fills its page as a column; only its flows scroll. */
+.kitap-oyun-sayfa { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--bosluk-3); }
+.kitap-oyun-akis { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; }
+/* One scroll container for the story (useStoryScroll): the transcript box fills the flow. */
+.kitap-oyun .transcript-region { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.kitap-oyun .transcript-scroll { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; }
+/* Yazı boyu: the book's body size (19 px, 21 px large) for the story text. */
+.kitap-oyun .story-text { font-size: var(--govde); line-height: 1.55; }
+.kitap-oyun .player-entry { font-size: var(--govde); }
+/* Cards, notices and the undo row: under the story in one flow, filling the right page in two. */
+.kitap-islem-alani { flex: 0 1 auto; min-height: 0; max-height: 45%; overflow-y: auto; }
+.kitap-ayrac-icerik > .kitap-islem-alani { flex: 1 1 0; max-height: none; }
+.kitap-oyun-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-top: var(--bosluk-3); }
+/* The old play grid hid these columns on narrow screens and kept the character one sticky (index.css); in a bookmark
+   they are the page itself, on every width. */
+.kitap-oyun .workspace-left, .kitap-oyun .world-column { display: block; position: static; }
+.kitap-oyun-durum { display: inline-flex; }
+
+/* Settings: with Okuma under Arayüz the window is long, so it scrolls inside the room the popover has. */
+.kitap-pusula:has(.kitap-okuma) { max-height: var(--radix-popover-content-available-height); overflow-y: auto; }
+.kitap-okuma { margin-top: var(--bosluk-5); }
+.kitap-oyun-sayfa-dugmeleri { display: flex; flex-wrap: wrap; gap: var(--bosluk-2); margin-top: var(--bosluk-5); }
+
+/* Under 1180px the desk buttons are 44px icon keys, so they clear the bookmarks; the words stay for screen readers. */
+@media (max-width: 1179px) {
+  .kitap-oyun .kitap-masa-ust .kitap-dugme-masa { width: var(--dokunma); padding: 0; }
+  .kitap-oyun .kitap-masa-ust .kitap-dugme-masa .kitap-dar-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Phone (A0-5): the settings come up as a sheet from the bottom edge. */
+@media (max-width: 767px) {
+  .kitap-pencere.kitap-pencere-alt { top: auto; bottom: 0; left: 0; transform: none; width: 100%; border-radius: var(--kose) var(--kose) 0 0; }
+}
