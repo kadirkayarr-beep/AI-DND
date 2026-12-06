@@ -1,0 +1,4444 @@
+{
+ "contexts": {
+  "ambiguous_name": {
+   "diagnostics": {
+    "ambiguities": [
+     {
+      "display_name": "old mill",
+      "entity_ids": [
+       "mill_a",
+       "mill_b"
+      ]
+     }
+    ],
+    "estimated_tokens": 1734,
+    "estimated_total_tokens": 9926,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 3468,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "exploration",
+    "selected_counts": {
+     "location_continuity": 1,
+     "locations": 1,
+     "npc_interactions": 0,
+     "npcs": 0,
+     "recent_turns": 6,
+     "threads": 1
+    }
+   },
+   "packet": {
+    "action_result": {},
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "tavern"
+     }
+    },
+    "player_action": "Visit the Old Mill",
+    "relevant_continuity": {
+     "location_continuity": {
+      "tavern": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Tavern",
+        "turn_index": 1
+       }
+      ]
+     },
+     "locations": {
+      "tavern": {
+       "authority": "canonical_reference",
+       "id": "tavern",
+       "name": "The Tavern"
+      }
+     },
+     "npc_interactions": {},
+     "npcs": {},
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "turn_index": 3
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "What is the news of the mill?",
+       "turn_index": 4
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I will ask Mira about the forge later",
+       "turn_index": 5
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Tekrar araştır the mill",
+       "turn_index": 6
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Walk on",
+       "turn_index": 7
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Goodbye",
+       "turn_index": 8
+      }
+     ],
+     "repetition_fingerprint": {
+      "recent_closings": [],
+      "recent_environment_descriptions": [],
+      "recent_gestures": [],
+      "recent_openings": [],
+      "recent_phrases": []
+     },
+     "story_summary": {
+      "current_arc": [
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_4ab6cee890e7bc1c102b",
+        "thread_id": "thread_4ab6cee890e7bc1c102b",
+        "turn_index": 8
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_cd109cf702ab993c13be",
+        "thread_id": "thread_cd109cf702ab993c13be",
+        "turn_index": 8
+       }
+      ],
+      "current_location": {
+       "authority": "canonical_reference",
+       "location_id": "unnamed"
+      },
+      "important_relationships": [],
+      "major_discoveries": [
+       {
+        "authority": "canonical",
+        "event_type": "discovery",
+        "source": "canonical_event",
+        "text": "A hidden door",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "event_type": "major_discovery",
+        "source": "canonical_event",
+        "text": "A vault",
+        "turn_index": 5
+       }
+      ],
+      "player_history": [
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 3
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_mira",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ],
+      "recent_events": [
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "A bell rang",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "location_id": "forest",
+        "npc_id": "npc_mira",
+        "source": "engine",
+        "text": "Mira waved",
+        "turn_index": 5
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "Old mill creaks",
+        "turn_index": 6
+       }
+      ],
+      "unresolved_threads": []
+     },
+     "style_profile": {
+      "darkness": "grounded",
+      "description_density": "moderate",
+      "dialogue_density": "strong",
+      "humor": "restrained",
+      "pace": "variable",
+      "tone": "immersive high fantasy",
+      "violence_detail": "restrained"
+     },
+     "unresolved_threads": [
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 6,
+       "importance": "medium",
+       "last_reference_turn": 6,
+       "related_entity_ids": [],
+       "status": "open",
+       "summary": "Tekrar araştır the mill",
+       "thread_id": "thread_cd109cf702ab993c13be"
+      }
+     ]
+    }
+   }
+  },
+  "bad_inputs": "Narrative context inputs are invalid.",
+  "direct_query": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 1768,
+    "estimated_total_tokens": 9960,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 3535,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "direct_query",
+    "selected_counts": {
+     "location_continuity": 2,
+     "locations": 2,
+     "npc_interactions": 0,
+     "npcs": 0,
+     "recent_turns": 6,
+     "threads": 0
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "status",
+     "location_id": "tavern"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "forest"
+     },
+     "location_id": "forest"
+    },
+    "player_action": "status?",
+    "relevant_continuity": {
+     "location_continuity": {
+      "forest": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Forest",
+        "turn_index": 5
+       }
+      ],
+      "tavern": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Tavern",
+        "turn_index": 1
+       }
+      ]
+     },
+     "locations": {
+      "forest": {
+       "authority": "canonical_reference",
+       "id": "forest",
+       "name": "The Forest"
+      },
+      "tavern": {
+       "authority": "canonical_reference",
+       "id": "tavern",
+       "name": "The Tavern"
+      }
+     },
+     "npc_interactions": {},
+     "npcs": {},
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "turn_index": 3
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "What is the news of the mill?",
+       "turn_index": 4
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I will ask Mira about the forge later",
+       "turn_index": 5
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Tekrar araştır the mill",
+       "turn_index": 6
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Walk on",
+       "turn_index": 7
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Goodbye",
+       "turn_index": 8
+      }
+     ],
+     "repetition_fingerprint": {
+      "recent_closings": [],
+      "recent_environment_descriptions": [],
+      "recent_gestures": [],
+      "recent_openings": [],
+      "recent_phrases": []
+     },
+     "story_summary": {
+      "current_arc": [
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_4ab6cee890e7bc1c102b",
+        "thread_id": "thread_4ab6cee890e7bc1c102b",
+        "turn_index": 8
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_cd109cf702ab993c13be",
+        "thread_id": "thread_cd109cf702ab993c13be",
+        "turn_index": 8
+       }
+      ],
+      "current_location": {
+       "authority": "canonical_reference",
+       "location_id": "unnamed"
+      },
+      "important_relationships": [],
+      "major_discoveries": [
+       {
+        "authority": "canonical",
+        "event_type": "discovery",
+        "source": "canonical_event",
+        "text": "A hidden door",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "event_type": "major_discovery",
+        "source": "canonical_event",
+        "text": "A vault",
+        "turn_index": 5
+       }
+      ],
+      "player_history": [
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 3
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_mira",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ],
+      "recent_events": [
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "A bell rang",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "location_id": "forest",
+        "npc_id": "npc_mira",
+        "source": "engine",
+        "text": "Mira waved",
+        "turn_index": 5
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "Old mill creaks",
+        "turn_index": 6
+       }
+      ],
+      "unresolved_threads": []
+     },
+     "style_profile": {
+      "darkness": "grounded",
+      "description_density": "moderate",
+      "dialogue_density": "strong",
+      "humor": "restrained",
+      "pace": "variable",
+      "tone": "immersive high fantasy",
+      "violence_detail": "restrained"
+     },
+     "unresolved_threads": []
+    }
+   }
+  },
+  "id_and_name": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 2229,
+    "estimated_total_tokens": 10421,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 4458,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "exploration",
+    "selected_counts": {
+     "location_continuity": 1,
+     "locations": 1,
+     "npc_interactions": 2,
+     "npcs": 2,
+     "recent_turns": 6,
+     "threads": 2
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "talk"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "forest"
+     },
+     "location_id": "forest"
+    },
+    "player_action": "Ask npc_kasim and Mira about the forge",
+    "relevant_continuity": {
+     "location_continuity": {
+      "forest": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Forest",
+        "turn_index": 5
+       }
+      ]
+     },
+     "locations": {
+      "forest": {
+       "authority": "canonical_reference",
+       "id": "forest",
+       "name": "The Forest"
+      }
+     },
+     "npc_interactions": {
+      "npc_kasim": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "high",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       }
+      ],
+      "npc_mira": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "high",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "topic": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ]
+     },
+     "npcs": {
+      "npc_kasim": {
+       "authority": "canonical_reference",
+       "id": "npc_kasim",
+       "location_id": "tavern",
+       "name": "Kasim",
+       "role": "bartender"
+      },
+      "npc_mira": {
+       "authority": "canonical_reference",
+       "id": "npc_mira",
+       "location_id": "forest",
+       "name": "Mira",
+       "role": "smith"
+      }
+     },
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "turn_index": 3
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "What is the news of the mill?",
+       "turn_index": 4
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I will ask Mira about the forge later",
+       "turn_index": 5
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Tekrar araştır the mill",
+       "turn_index": 6
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Walk on",
+       "turn_index": 7
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Goodbye",
+       "turn_index": 8
+      }
+     ],
+     "repetition_fingerprint": {
+      "recent_closings": [],
+      "recent_environment_descriptions": [],
+      "recent_gestures": [],
+      "recent_openings": [],
+      "recent_phrases": []
+     },
+     "story_summary": {
+      "current_arc": [
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_4ab6cee890e7bc1c102b",
+        "thread_id": "thread_4ab6cee890e7bc1c102b",
+        "turn_index": 8
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_cd109cf702ab993c13be",
+        "thread_id": "thread_cd109cf702ab993c13be",
+        "turn_index": 8
+       }
+      ],
+      "current_location": {
+       "authority": "canonical_reference",
+       "location_id": "unnamed"
+      },
+      "important_relationships": [],
+      "major_discoveries": [
+       {
+        "authority": "canonical",
+        "event_type": "discovery",
+        "source": "canonical_event",
+        "text": "A hidden door",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "event_type": "major_discovery",
+        "source": "canonical_event",
+        "text": "A vault",
+        "turn_index": 5
+       }
+      ],
+      "player_history": [
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 3
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_mira",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ],
+      "recent_events": [
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "A bell rang",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "location_id": "forest",
+        "npc_id": "npc_mira",
+        "source": "engine",
+        "text": "Mira waved",
+        "turn_index": 5
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "Old mill creaks",
+        "turn_index": 6
+       }
+      ],
+      "unresolved_threads": []
+     },
+     "style_profile": {
+      "darkness": "grounded",
+      "description_density": "moderate",
+      "dialogue_density": "strong",
+      "humor": "restrained",
+      "pace": "variable",
+      "tone": "immersive high fantasy",
+      "violence_detail": "restrained"
+     },
+     "unresolved_threads": [
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 2,
+       "importance": "high",
+       "last_reference_turn": 3,
+       "related_entity_ids": [
+        "npc_kasim"
+       ],
+       "status": "resolved",
+       "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "thread_id": "thread_cb17cd55e0045bd41423"
+      },
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 5,
+       "importance": "high",
+       "last_reference_turn": 5,
+       "related_entity_ids": [
+        "npc_mira"
+       ],
+       "status": "open",
+       "summary": "I will ask Mira about the forge later",
+       "thread_id": "thread_4ab6cee890e7bc1c102b"
+      }
+     ]
+    }
+   }
+  },
+  "plain": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 1492,
+    "estimated_total_tokens": 9684,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 2984,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "exploration",
+    "selected_counts": {
+     "location_continuity": 0,
+     "locations": 0,
+     "npc_interactions": 0,
+     "npcs": 0,
+     "recent_turns": 6,
+     "threads": 0
+    }
+   },
+   "packet": {
+    "action_result": {},
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {},
+    "player_action": "hello there",
+    "relevant_continuity": {
+     "location_continuity": {},
+     "locations": {},
+     "npc_interactions": {},
+     "npcs": {},
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "turn_index": 3
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "What is the news of the mill?",
+       "turn_index": 4
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I will ask Mira about the forge later",
+       "turn_index": 5
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Tekrar araştır the mill",
+       "turn_index": 6
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Walk on",
+       "turn_index": 7
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Goodbye",
+       "turn_index": 8
+      }
+     ],
+     "repetition_fingerprint": {
+      "recent_closings": [],
+      "recent_environment_descriptions": [],
+      "recent_gestures": [],
+      "recent_openings": [],
+      "recent_phrases": []
+     },
+     "story_summary": {
+      "current_arc": [
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_4ab6cee890e7bc1c102b",
+        "thread_id": "thread_4ab6cee890e7bc1c102b",
+        "turn_index": 8
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_cd109cf702ab993c13be",
+        "thread_id": "thread_cd109cf702ab993c13be",
+        "turn_index": 8
+       }
+      ],
+      "current_location": {
+       "authority": "canonical_reference",
+       "location_id": "unnamed"
+      },
+      "important_relationships": [],
+      "major_discoveries": [
+       {
+        "authority": "canonical",
+        "event_type": "discovery",
+        "source": "canonical_event",
+        "text": "A hidden door",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "event_type": "major_discovery",
+        "source": "canonical_event",
+        "text": "A vault",
+        "turn_index": 5
+       }
+      ],
+      "player_history": [
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 3
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_mira",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ],
+      "recent_events": [
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "A bell rang",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "location_id": "forest",
+        "npc_id": "npc_mira",
+        "source": "engine",
+        "text": "Mira waved",
+        "turn_index": 5
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "Old mill creaks",
+        "turn_index": 6
+       }
+      ],
+      "unresolved_threads": []
+     },
+     "style_profile": {
+      "darkness": "grounded",
+      "description_density": "moderate",
+      "dialogue_density": "strong",
+      "humor": "restrained",
+      "pace": "variable",
+      "tone": "immersive high fantasy",
+      "violence_detail": "restrained"
+     },
+     "unresolved_threads": []
+    }
+   }
+  },
+  "skill_check": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 1649,
+    "estimated_total_tokens": 9841,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 3298,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "skill_check",
+    "selected_counts": {
+     "location_continuity": 1,
+     "locations": 1,
+     "npc_interactions": 0,
+     "npcs": 0,
+     "recent_turns": 6,
+     "threads": 0
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "skill_check"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "forest"
+     },
+     "location_id": "forest"
+    },
+    "player_action": "sneak",
+    "relevant_continuity": {
+     "ledger": {
+      "x": 1
+     },
+     "location_continuity": {
+      "forest": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Forest",
+        "turn_index": 5
+       }
+      ]
+     },
+     "locations": {
+      "forest": {
+       "authority": "canonical_reference",
+       "id": "forest",
+       "name": "The Forest"
+      }
+     },
+     "npc_interactions": {},
+     "npcs": {},
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "turn_index": 3
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "What is the news of the mill?",
+       "turn_index": 4
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I will ask Mira about the forge later",
+       "turn_index": 5
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Tekrar araştır the mill",
+       "turn_index": 6
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Walk on",
+       "turn_index": 7
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Goodbye",
+       "turn_index": 8
+      }
+     ],
+     "repetition_fingerprint": {
+      "recent_closings": [],
+      "recent_environment_descriptions": [],
+      "recent_gestures": [],
+      "recent_openings": [],
+      "recent_phrases": []
+     },
+     "story_summary": {
+      "current_arc": [
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_4ab6cee890e7bc1c102b",
+        "thread_id": "thread_4ab6cee890e7bc1c102b",
+        "turn_index": 8
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_cd109cf702ab993c13be",
+        "thread_id": "thread_cd109cf702ab993c13be",
+        "turn_index": 8
+       }
+      ],
+      "current_location": {
+       "authority": "canonical_reference",
+       "location_id": "unnamed"
+      },
+      "important_relationships": [],
+      "major_discoveries": [
+       {
+        "authority": "canonical",
+        "event_type": "discovery",
+        "source": "canonical_event",
+        "text": "A hidden door",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "event_type": "major_discovery",
+        "source": "canonical_event",
+        "text": "A vault",
+        "turn_index": 5
+       }
+      ],
+      "player_history": [
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 3
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_mira",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ],
+      "recent_events": [
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "A bell rang",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "location_id": "forest",
+        "npc_id": "npc_mira",
+        "source": "engine",
+        "text": "Mira waved",
+        "turn_index": 5
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "Old mill creaks",
+        "turn_index": 6
+       }
+      ],
+      "unresolved_threads": []
+     },
+     "style_profile": {
+      "darkness": "grounded",
+      "description_density": "moderate",
+      "dialogue_density": "strong",
+      "humor": "restrained",
+      "pace": "variable",
+      "tone": "immersive high fantasy",
+      "violence_detail": "restrained"
+     },
+     "unresolved_threads": []
+    }
+   }
+  },
+  "target_filter": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 1770,
+    "estimated_total_tokens": 9962,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 3540,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "combat",
+    "selected_counts": {
+     "location_continuity": 0,
+     "locations": 0,
+     "npc_interactions": 1,
+     "npcs": 1,
+     "recent_turns": 5,
+     "threads": 1
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "attack",
+     "npc_id": "npc_kasim"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "current_npc_target": {
+      "id": "npc_mira"
+     }
+    },
+    "player_action": "Kasim'e söz",
+    "relevant_continuity": {
+     "location_continuity": {},
+     "locations": {},
+     "npc_interactions": {
+      "npc_kasim": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "high",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       }
+      ]
+     },
+     "npcs": {
+      "npc_kasim": {
+       "authority": "canonical_reference",
+       "id": "npc_kasim",
+       "location_id": "tavern",
+       "name": "Kasim",
+       "role": "bartender"
+      }
+     },
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "What is the news of the mill?",
+       "turn_index": 4
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I will ask Mira about the forge later",
+       "turn_index": 5
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Tekrar araştır the mill",
+       "turn_index": 6
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Walk on",
+       "turn_index": 7
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Goodbye",
+       "turn_index": 8
+      }
+     ],
+     "repetition_fingerprint": {
+      "recent_closings": [],
+      "recent_environment_descriptions": [],
+      "recent_gestures": [],
+      "recent_openings": [],
+      "recent_phrases": []
+     },
+     "story_summary": {
+      "current_arc": [
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_4ab6cee890e7bc1c102b",
+        "thread_id": "thread_4ab6cee890e7bc1c102b",
+        "turn_index": 8
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_cd109cf702ab993c13be",
+        "thread_id": "thread_cd109cf702ab993c13be",
+        "turn_index": 8
+       }
+      ],
+      "current_location": {
+       "authority": "canonical_reference",
+       "location_id": "unnamed"
+      },
+      "important_relationships": [],
+      "major_discoveries": [
+       {
+        "authority": "canonical",
+        "event_type": "discovery",
+        "source": "canonical_event",
+        "text": "A hidden door",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "event_type": "major_discovery",
+        "source": "canonical_event",
+        "text": "A vault",
+        "turn_index": 5
+       }
+      ],
+      "player_history": [
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 3
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_mira",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ],
+      "recent_events": [
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "A bell rang",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "location_id": "forest",
+        "npc_id": "npc_mira",
+        "source": "engine",
+        "text": "Mira waved",
+        "turn_index": 5
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "Old mill creaks",
+        "turn_index": 6
+       }
+      ],
+      "unresolved_threads": []
+     },
+     "style_profile": {
+      "darkness": "grounded",
+      "description_density": "moderate",
+      "dialogue_density": "strong",
+      "humor": "restrained",
+      "pace": "variable",
+      "tone": "immersive high fantasy",
+      "violence_detail": "restrained"
+     },
+     "unresolved_threads": [
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 2,
+       "importance": "high",
+       "last_reference_turn": 3,
+       "related_entity_ids": [
+        "npc_kasim"
+       ],
+       "status": "resolved",
+       "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "thread_id": "thread_cb17cd55e0045bd41423"
+      }
+     ]
+    }
+   }
+  },
+  "thread_terms": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 1948,
+    "estimated_total_tokens": 10140,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 3895,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "travel",
+    "selected_counts": {
+     "location_continuity": 1,
+     "locations": 1,
+     "npc_interactions": 1,
+     "npcs": 1,
+     "recent_turns": 6,
+     "threads": 1
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "travel"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "forest"
+     },
+     "location_id": "forest"
+    },
+    "player_action": "I will ask Mira about the forge later",
+    "relevant_continuity": {
+     "ledger": {
+      "events": [
+       "e1"
+      ]
+     },
+     "location_continuity": {
+      "forest": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Forest",
+        "turn_index": 5
+       }
+      ]
+     },
+     "locations": {
+      "forest": {
+       "authority": "canonical_reference",
+       "id": "forest",
+       "name": "The Forest"
+      }
+     },
+     "npc_interactions": {
+      "npc_mira": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "high",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "topic": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ]
+     },
+     "npcs": {
+      "npc_mira": {
+       "authority": "canonical_reference",
+       "id": "npc_mira",
+       "location_id": "forest",
+       "name": "Mira",
+       "role": "smith"
+      }
+     },
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "turn_index": 3
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "What is the news of the mill?",
+       "turn_index": 4
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I will ask Mira about the forge later",
+       "turn_index": 5
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Tekrar araştır the mill",
+       "turn_index": 6
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Walk on",
+       "turn_index": 7
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "Goodbye",
+       "turn_index": 8
+      }
+     ],
+     "repetition_fingerprint": {
+      "recent_closings": [],
+      "recent_environment_descriptions": [],
+      "recent_gestures": [],
+      "recent_openings": [],
+      "recent_phrases": []
+     },
+     "story_summary": {
+      "current_arc": [
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_4ab6cee890e7bc1c102b",
+        "thread_id": "thread_4ab6cee890e7bc1c102b",
+        "turn_index": 8
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "unresolved_thread",
+        "text": "thread_cd109cf702ab993c13be",
+        "thread_id": "thread_cd109cf702ab993c13be",
+        "turn_index": 8
+       }
+      ],
+      "current_location": {
+       "authority": "canonical_reference",
+       "location_id": "unnamed"
+      },
+      "important_relationships": [],
+      "major_discoveries": [
+       {
+        "authority": "canonical",
+        "event_type": "discovery",
+        "source": "canonical_event",
+        "text": "A hidden door",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "event_type": "major_discovery",
+        "source": "canonical_event",
+        "text": "A vault",
+        "turn_index": 5
+       }
+      ],
+      "player_history": [
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_kasim",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 3
+       },
+       {
+        "authority": "narrative_continuity",
+        "npc_id": "npc_mira",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ],
+      "recent_events": [
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "A bell rang",
+        "turn_index": 5
+       },
+       {
+        "authority": "canonical",
+        "location_id": "forest",
+        "npc_id": "npc_mira",
+        "source": "engine",
+        "text": "Mira waved",
+        "turn_index": 5
+       },
+       {
+        "authority": "narrative_continuity",
+        "source": "engine",
+        "text": "Old mill creaks",
+        "turn_index": 6
+       }
+      ],
+      "unresolved_threads": []
+     },
+     "style_profile": {
+      "darkness": "grounded",
+      "description_density": "moderate",
+      "dialogue_density": "strong",
+      "humor": "restrained",
+      "pace": "variable",
+      "tone": "immersive high fantasy",
+      "violence_detail": "restrained"
+     },
+     "unresolved_threads": [
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 5,
+       "importance": "high",
+       "last_reference_turn": 5,
+       "related_entity_ids": [
+        "npc_mira"
+       ],
+       "status": "open",
+       "summary": "I will ask Mira about the forge later",
+       "thread_id": "thread_4ab6cee890e7bc1c102b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "contexts_last": {
+  "ambiguous_name": {
+   "diagnostics": {
+    "ambiguities": [
+     {
+      "display_name": "old mill",
+      "entity_ids": [
+       "mill_a",
+       "mill_b"
+      ]
+     }
+    ],
+    "estimated_tokens": 873,
+    "estimated_total_tokens": 9065,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 1745,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "exploration",
+    "selected_counts": {
+     "location_continuity": 1,
+     "locations": 1,
+     "npc_interactions": 0,
+     "npcs": 0,
+     "recent_turns": 6,
+     "threads": 1
+    }
+   },
+   "packet": {
+    "action_result": {},
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "tavern"
+     }
+    },
+    "player_action": "Visit the Old Mill",
+    "relevant_continuity": {
+     "location_continuity": {
+      "tavern": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Tavern",
+        "turn_index": 1
+       }
+      ]
+     },
+     "locations": {
+      "tavern": {
+       "authority": "canonical_reference",
+       "id": "tavern",
+       "name": "The Tavern"
+      }
+     },
+     "npc_interactions": {},
+     "npcs": {},
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 37 later",
+       "turn_index": 57
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 38 later",
+       "turn_index": 58
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 39 later",
+       "turn_index": 59
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 40 later",
+       "turn_index": 60
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 41 later",
+       "turn_index": 61
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 42 later",
+       "turn_index": 62
+      }
+     ],
+     "repetition_fingerprint": {},
+     "story_summary": {},
+     "style_profile": {},
+     "unresolved_threads": [
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 6,
+       "importance": "medium",
+       "last_reference_turn": 6,
+       "related_entity_ids": [],
+       "status": "open",
+       "summary": "Tekrar araştır the mill",
+       "thread_id": "thread_cd109cf702ab993c13be"
+      }
+     ]
+    }
+   }
+  },
+  "bad_inputs": "Narrative context inputs are invalid.",
+  "direct_query": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 906,
+    "estimated_total_tokens": 9098,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 1812,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "direct_query",
+    "selected_counts": {
+     "location_continuity": 2,
+     "locations": 2,
+     "npc_interactions": 0,
+     "npcs": 0,
+     "recent_turns": 6,
+     "threads": 0
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "status",
+     "location_id": "tavern"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "forest"
+     },
+     "location_id": "forest"
+    },
+    "player_action": "status?",
+    "relevant_continuity": {
+     "location_continuity": {
+      "forest": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Forest",
+        "turn_index": 5
+       }
+      ],
+      "tavern": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Tavern",
+        "turn_index": 1
+       }
+      ]
+     },
+     "locations": {
+      "forest": {
+       "authority": "canonical_reference",
+       "id": "forest",
+       "name": "The Forest"
+      },
+      "tavern": {
+       "authority": "canonical_reference",
+       "id": "tavern",
+       "name": "The Tavern"
+      }
+     },
+     "npc_interactions": {},
+     "npcs": {},
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 37 later",
+       "turn_index": 57
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 38 later",
+       "turn_index": 58
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 39 later",
+       "turn_index": 59
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 40 later",
+       "turn_index": 60
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 41 later",
+       "turn_index": 61
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 42 later",
+       "turn_index": 62
+      }
+     ],
+     "repetition_fingerprint": {},
+     "story_summary": {},
+     "style_profile": {},
+     "unresolved_threads": []
+    }
+   }
+  },
+  "id_and_name": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 1368,
+    "estimated_total_tokens": 9560,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 2735,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "exploration",
+    "selected_counts": {
+     "location_continuity": 1,
+     "locations": 1,
+     "npc_interactions": 2,
+     "npcs": 2,
+     "recent_turns": 6,
+     "threads": 2
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "talk"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "forest"
+     },
+     "location_id": "forest"
+    },
+    "player_action": "Ask npc_kasim and Mira about the forge",
+    "relevant_continuity": {
+     "location_continuity": {
+      "forest": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Forest",
+        "turn_index": 5
+       }
+      ]
+     },
+     "locations": {
+      "forest": {
+       "authority": "canonical_reference",
+       "id": "forest",
+       "name": "The Forest"
+      }
+     },
+     "npc_interactions": {
+      "npc_kasim": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "high",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       }
+      ],
+      "npc_mira": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "high",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "topic": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ]
+     },
+     "npcs": {
+      "npc_kasim": {
+       "authority": "canonical_reference",
+       "id": "npc_kasim",
+       "location_id": "tavern",
+       "name": "Kasim",
+       "role": "bartender"
+      },
+      "npc_mira": {
+       "authority": "canonical_reference",
+       "id": "npc_mira",
+       "location_id": "forest",
+       "name": "Mira",
+       "role": "smith"
+      }
+     },
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 37 later",
+       "turn_index": 57
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 38 later",
+       "turn_index": 58
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 39 later",
+       "turn_index": 59
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 40 later",
+       "turn_index": 60
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 41 later",
+       "turn_index": 61
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 42 later",
+       "turn_index": 62
+      }
+     ],
+     "repetition_fingerprint": {},
+     "story_summary": {},
+     "style_profile": {},
+     "unresolved_threads": [
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 2,
+       "importance": "high",
+       "last_reference_turn": 3,
+       "related_entity_ids": [
+        "npc_kasim"
+       ],
+       "status": "resolved",
+       "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "thread_id": "thread_cb17cd55e0045bd41423"
+      },
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 5,
+       "importance": "high",
+       "last_reference_turn": 5,
+       "related_entity_ids": [
+        "npc_mira"
+       ],
+       "status": "open",
+       "summary": "I will ask Mira about the forge later",
+       "thread_id": "thread_4ab6cee890e7bc1c102b"
+      }
+     ]
+    }
+   }
+  },
+  "plain": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 631,
+    "estimated_total_tokens": 8823,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 1261,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "exploration",
+    "selected_counts": {
+     "location_continuity": 0,
+     "locations": 0,
+     "npc_interactions": 0,
+     "npcs": 0,
+     "recent_turns": 6,
+     "threads": 0
+    }
+   },
+   "packet": {
+    "action_result": {},
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {},
+    "player_action": "hello there",
+    "relevant_continuity": {
+     "location_continuity": {},
+     "locations": {},
+     "npc_interactions": {},
+     "npcs": {},
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 37 later",
+       "turn_index": 57
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 38 later",
+       "turn_index": 58
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 39 later",
+       "turn_index": 59
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 40 later",
+       "turn_index": 60
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 41 later",
+       "turn_index": 61
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 42 later",
+       "turn_index": 62
+      }
+     ],
+     "repetition_fingerprint": {},
+     "story_summary": {},
+     "style_profile": {},
+     "unresolved_threads": []
+    }
+   }
+  },
+  "skill_check": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 788,
+    "estimated_total_tokens": 8980,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 1575,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "skill_check",
+    "selected_counts": {
+     "location_continuity": 1,
+     "locations": 1,
+     "npc_interactions": 0,
+     "npcs": 0,
+     "recent_turns": 6,
+     "threads": 0
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "skill_check"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "forest"
+     },
+     "location_id": "forest"
+    },
+    "player_action": "sneak",
+    "relevant_continuity": {
+     "ledger": {
+      "x": 1
+     },
+     "location_continuity": {
+      "forest": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Forest",
+        "turn_index": 5
+       }
+      ]
+     },
+     "locations": {
+      "forest": {
+       "authority": "canonical_reference",
+       "id": "forest",
+       "name": "The Forest"
+      }
+     },
+     "npc_interactions": {},
+     "npcs": {},
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 37 later",
+       "turn_index": 57
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 38 later",
+       "turn_index": 58
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 39 later",
+       "turn_index": 59
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 40 later",
+       "turn_index": 60
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 41 later",
+       "turn_index": 61
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 42 later",
+       "turn_index": 62
+      }
+     ],
+     "repetition_fingerprint": {},
+     "story_summary": {},
+     "style_profile": {},
+     "unresolved_threads": []
+    }
+   }
+  },
+  "target_filter": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 963,
+    "estimated_total_tokens": 9155,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 1926,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "combat",
+    "selected_counts": {
+     "location_continuity": 0,
+     "locations": 0,
+     "npc_interactions": 1,
+     "npcs": 1,
+     "recent_turns": 6,
+     "threads": 1
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "attack",
+     "npc_id": "npc_kasim"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "current_npc_target": {
+      "id": "npc_mira"
+     }
+    },
+    "player_action": "Kasim'e söz",
+    "relevant_continuity": {
+     "location_continuity": {},
+     "locations": {},
+     "npc_interactions": {
+      "npc_kasim": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "high",
+        "source": "player_utterance",
+        "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+        "turn_index": 2
+       }
+      ]
+     },
+     "npcs": {
+      "npc_kasim": {
+       "authority": "canonical_reference",
+       "id": "npc_kasim",
+       "location_id": "tavern",
+       "name": "Kasim",
+       "role": "bartender"
+      }
+     },
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 37 later",
+       "turn_index": 57
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 38 later",
+       "turn_index": 58
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 39 later",
+       "turn_index": 59
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 40 later",
+       "turn_index": 60
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 41 later",
+       "turn_index": 61
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 42 later",
+       "turn_index": 62
+      }
+     ],
+     "repetition_fingerprint": {},
+     "story_summary": {},
+     "style_profile": {},
+     "unresolved_threads": [
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 2,
+       "importance": "high",
+       "last_reference_turn": 3,
+       "related_entity_ids": [
+        "npc_kasim"
+       ],
+       "status": "resolved",
+       "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+       "thread_id": "thread_cb17cd55e0045bd41423"
+      }
+     ]
+    }
+   }
+  },
+  "thread_terms": {
+   "diagnostics": {
+    "ambiguities": [],
+    "estimated_tokens": 1086,
+    "estimated_total_tokens": 9278,
+    "max_estimated_total_tokens": 32768,
+    "model_context_window_tokens": 40960,
+    "packet_characters": 2172,
+    "reserved_prompt_tokens": 8192,
+    "scene_type": "travel",
+    "selected_counts": {
+     "location_continuity": 1,
+     "locations": 1,
+     "npc_interactions": 1,
+     "npcs": 1,
+     "recent_turns": 6,
+     "threads": 1
+    }
+   },
+   "packet": {
+    "action_result": {
+     "action": "travel"
+    },
+    "authority_boundary": {
+     "canonical_state": "authoritative; must not be contradicted",
+     "ledger": "engine record of what really happened; wins over any narration",
+     "narrative_continuity": "descriptive only; never mechanical authority",
+     "temporary_texture": "presentation only; do not promote to facts, entities, interactive objects, quests, or mechanics"
+    },
+    "canonical": {
+     "location": {
+      "id": "forest"
+     },
+     "location_id": "forest"
+    },
+    "player_action": "I will ask Mira about the forge later",
+    "relevant_continuity": {
+     "ledger": {
+      "events": [
+       "e1"
+      ]
+     },
+     "location_continuity": {
+      "forest": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "medium",
+        "source": "canonical_location",
+        "text": "Canonical location: The Forest",
+        "turn_index": 5
+       }
+      ]
+     },
+     "locations": {
+      "forest": {
+       "authority": "canonical_reference",
+       "id": "forest",
+       "name": "The Forest"
+      }
+     },
+     "npc_interactions": {
+      "npc_mira": [
+       {
+        "authority": "narrative_continuity",
+        "importance": "high",
+        "source": "player_utterance",
+        "text": "I will ask Mira about the forge later",
+        "topic": "I will ask Mira about the forge later",
+        "turn_index": 5
+       }
+      ]
+     },
+     "npcs": {
+      "npc_mira": {
+       "authority": "canonical_reference",
+       "id": "npc_mira",
+       "location_id": "forest",
+       "name": "Mira",
+       "role": "smith"
+      }
+     },
+     "recent_turns": [
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 37 later",
+       "turn_index": 57
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 38 later",
+       "turn_index": 58
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 39 later",
+       "turn_index": 59
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 40 later",
+       "turn_index": 60
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 41 later",
+       "turn_index": 61
+      },
+      {
+       "authority": "unverified_player_claim",
+       "player": "I promise to bring thing number 42 later",
+       "turn_index": 62
+      }
+     ],
+     "repetition_fingerprint": {},
+     "story_summary": {},
+     "style_profile": {},
+     "unresolved_threads": [
+      {
+       "authority": "narrative_continuity",
+       "created_turn": 5,
+       "importance": "high",
+       "last_reference_turn": 5,
+       "related_entity_ids": [
+        "npc_mira"
+       ],
+       "status": "open",
+       "summary": "I will ask Mira about the forge later",
+       "thread_id": "thread_4ab6cee890e7bc1c102b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "empty": {
+  "entity_memory": {
+   "locations": {},
+   "npcs": {}
+  },
+  "location_continuity": {},
+  "npc_interactions": {},
+  "quest_memory": {},
+  "recent_turns": [],
+  "repetition_fingerprint": {
+   "recent_closings": [],
+   "recent_environment_descriptions": [],
+   "recent_gestures": [],
+   "recent_openings": [],
+   "recent_phrases": []
+  },
+  "schema_version": 1,
+  "story_summary": {
+   "current_arc": [],
+   "current_location": null,
+   "important_relationships": [],
+   "major_discoveries": [],
+   "player_history": [],
+   "recent_events": [],
+   "unresolved_threads": []
+  },
+  "style_profile": {
+   "darkness": "grounded",
+   "description_density": "moderate",
+   "dialogue_density": "strong",
+   "humor": "restrained",
+   "pace": "variable",
+   "tone": "immersive high fantasy",
+   "violence_detail": "restrained"
+  },
+  "unresolved_threads": []
+ },
+ "errors": [
+  "Narrative turn text is invalid.",
+  "Narrative turn text is invalid.",
+  "Canonical world state is invalid.",
+  "Canonical world state is invalid.",
+  "Narrative memory is invalid."
+ ],
+ "states": [
+  {
+   "entity_memory": {
+    "locations": {
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     }
+    }
+   },
+   "location_continuity": {
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ]
+   },
+   "npc_interactions": {},
+   "quest_memory": {},
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Merhaba",
+     "turn_index": 1
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "tavern"
+    },
+    "important_relationships": [],
+    "major_discoveries": [],
+    "player_history": [],
+    "recent_events": [],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": []
+  },
+  {
+   "entity_memory": {
+    "locations": {
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     }
+    }
+   },
+   "location_continuity": {
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ]
+   },
+   "npc_interactions": {
+    "npc_kasim": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ]
+   },
+   "quest_memory": {},
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Merhaba",
+     "turn_index": 1
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 2
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cb17cd55e0045bd41423",
+      "thread_id": "thread_cb17cd55e0045bd41423",
+      "turn_index": 2
+     }
+    ],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "tavern"
+    },
+    "important_relationships": [],
+    "major_discoveries": [],
+    "player_history": [
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ],
+    "recent_events": [],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": [
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 2,
+     "importance": "high",
+     "last_reference_turn": 2,
+     "related_entity_ids": [
+      "npc_kasim"
+     ],
+     "status": "open",
+     "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "thread_id": "thread_cb17cd55e0045bd41423"
+    }
+   ]
+  },
+  {
+   "entity_memory": {
+    "locations": {
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     }
+    }
+   },
+   "location_continuity": {
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ]
+   },
+   "npc_interactions": {
+    "npc_kasim": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ]
+   },
+   "quest_memory": {},
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Merhaba",
+     "turn_index": 1
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 2
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 3
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cb17cd55e0045bd41423",
+      "thread_id": "thread_cb17cd55e0045bd41423",
+      "turn_index": 3
+     }
+    ],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "tavern"
+    },
+    "important_relationships": [],
+    "major_discoveries": [],
+    "player_history": [
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 3
+     }
+    ],
+    "recent_events": [],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": [
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 2,
+     "importance": "high",
+     "last_reference_turn": 3,
+     "related_entity_ids": [
+      "npc_kasim"
+     ],
+     "status": "open",
+     "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "thread_id": "thread_cb17cd55e0045bd41423"
+    }
+   ]
+  },
+  {
+   "entity_memory": {
+    "locations": {
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     }
+    }
+   },
+   "location_continuity": {
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ]
+   },
+   "npc_interactions": {
+    "npc_kasim": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ]
+   },
+   "quest_memory": {},
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Merhaba",
+     "turn_index": 1
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 2
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 3
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "What is the news of the mill?",
+     "turn_index": 4
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cb17cd55e0045bd41423",
+      "thread_id": "thread_cb17cd55e0045bd41423",
+      "turn_index": 4
+     }
+    ],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "tavern"
+    },
+    "important_relationships": [],
+    "major_discoveries": [],
+    "player_history": [
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 3
+     }
+    ],
+    "recent_events": [],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": [
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 2,
+     "importance": "high",
+     "last_reference_turn": 3,
+     "related_entity_ids": [
+      "npc_kasim"
+     ],
+     "status": "open",
+     "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "thread_id": "thread_cb17cd55e0045bd41423"
+    }
+   ]
+  },
+  {
+   "entity_memory": {
+    "locations": {
+     "forest": {
+      "authority": "canonical_reference",
+      "id": "forest",
+      "name": "The Forest"
+     },
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     },
+     "npc_mira": {
+      "authority": "canonical_reference",
+      "id": "npc_mira",
+      "location_id": "forest",
+      "name": "Mira",
+      "role": "smith"
+     }
+    }
+   },
+   "location_continuity": {
+    "forest": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Forest",
+      "turn_index": 5
+     }
+    ],
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ]
+   },
+   "npc_interactions": {
+    "npc_kasim": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ],
+    "npc_mira": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "topic": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ]
+   },
+   "quest_memory": {
+    "q1": {
+     "authority": "canonical",
+     "quest_id": "q1",
+     "title": "Forge"
+    }
+   },
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Merhaba",
+     "turn_index": 1
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 2
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 3
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "What is the news of the mill?",
+     "turn_index": 4
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_mira",
+     "player": "I will ask Mira about the forge later",
+     "turn_index": 5
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cb17cd55e0045bd41423",
+      "thread_id": "thread_cb17cd55e0045bd41423",
+      "turn_index": 5
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_4ab6cee890e7bc1c102b",
+      "thread_id": "thread_4ab6cee890e7bc1c102b",
+      "turn_index": 5
+     }
+    ],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "forest"
+    },
+    "important_relationships": [],
+    "major_discoveries": [
+     {
+      "authority": "canonical",
+      "event_type": "discovery",
+      "source": "canonical_event",
+      "text": "A hidden door",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "event_type": "major_discovery",
+      "source": "canonical_event",
+      "text": "A vault",
+      "turn_index": 5
+     }
+    ],
+    "player_history": [
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 3
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_mira",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ],
+    "recent_events": [
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "A bell rang",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "location_id": "forest",
+      "npc_id": "npc_mira",
+      "source": "engine",
+      "text": "Mira waved",
+      "turn_index": 5
+     }
+    ],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": [
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 2,
+     "importance": "high",
+     "last_reference_turn": 3,
+     "related_entity_ids": [
+      "npc_kasim"
+     ],
+     "status": "open",
+     "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "thread_id": "thread_cb17cd55e0045bd41423"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 5,
+     "importance": "high",
+     "last_reference_turn": 5,
+     "related_entity_ids": [
+      "npc_mira"
+     ],
+     "status": "open",
+     "summary": "I will ask Mira about the forge later",
+     "thread_id": "thread_4ab6cee890e7bc1c102b"
+    }
+   ]
+  },
+  {
+   "entity_memory": {
+    "locations": {
+     "forest": {
+      "authority": "canonical_reference",
+      "id": "forest",
+      "name": "The Forest"
+     },
+     "mill_a": {
+      "authority": "canonical_reference",
+      "id": "mill_a",
+      "name": "Old Mill"
+     },
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     },
+     "npc_mira": {
+      "authority": "canonical_reference",
+      "id": "npc_mira",
+      "location_id": "forest",
+      "name": "Mira",
+      "role": "smith"
+     }
+    }
+   },
+   "location_continuity": {
+    "forest": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Forest",
+      "turn_index": 5
+     }
+    ],
+    "mill_a": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Old Mill",
+      "turn_index": 6
+     }
+    ],
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ]
+   },
+   "npc_interactions": {
+    "npc_kasim": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ],
+    "npc_mira": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "topic": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ]
+   },
+   "quest_memory": {
+    "q1": {
+     "authority": "canonical",
+     "quest_id": "q1",
+     "title": "Forge"
+    }
+   },
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Merhaba",
+     "turn_index": 1
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 2
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 3
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "What is the news of the mill?",
+     "turn_index": 4
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_mira",
+     "player": "I will ask Mira about the forge later",
+     "turn_index": 5
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "Tekrar araştır the mill",
+     "turn_index": 6
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cb17cd55e0045bd41423",
+      "thread_id": "thread_cb17cd55e0045bd41423",
+      "turn_index": 6
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_4ab6cee890e7bc1c102b",
+      "thread_id": "thread_4ab6cee890e7bc1c102b",
+      "turn_index": 6
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cd109cf702ab993c13be",
+      "thread_id": "thread_cd109cf702ab993c13be",
+      "turn_index": 6
+     }
+    ],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "mill_a"
+    },
+    "important_relationships": [],
+    "major_discoveries": [
+     {
+      "authority": "canonical",
+      "event_type": "discovery",
+      "source": "canonical_event",
+      "text": "A hidden door",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "event_type": "major_discovery",
+      "source": "canonical_event",
+      "text": "A vault",
+      "turn_index": 5
+     }
+    ],
+    "player_history": [
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 3
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_mira",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ],
+    "recent_events": [
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "A bell rang",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "location_id": "forest",
+      "npc_id": "npc_mira",
+      "source": "engine",
+      "text": "Mira waved",
+      "turn_index": 5
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "Old mill creaks",
+      "turn_index": 6
+     }
+    ],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": [
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 2,
+     "importance": "high",
+     "last_reference_turn": 3,
+     "related_entity_ids": [
+      "npc_kasim"
+     ],
+     "status": "open",
+     "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "thread_id": "thread_cb17cd55e0045bd41423"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 5,
+     "importance": "high",
+     "last_reference_turn": 5,
+     "related_entity_ids": [
+      "npc_mira"
+     ],
+     "status": "open",
+     "summary": "I will ask Mira about the forge later",
+     "thread_id": "thread_4ab6cee890e7bc1c102b"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 6,
+     "importance": "medium",
+     "last_reference_turn": 6,
+     "related_entity_ids": [],
+     "status": "open",
+     "summary": "Tekrar araştır the mill",
+     "thread_id": "thread_cd109cf702ab993c13be"
+    }
+   ]
+  },
+  {
+   "entity_memory": {
+    "locations": {
+     "forest": {
+      "authority": "canonical_reference",
+      "id": "forest",
+      "name": "The Forest"
+     },
+     "mill_a": {
+      "authority": "canonical_reference",
+      "id": "mill_a",
+      "name": "Old Mill"
+     },
+     "mill_b": {
+      "authority": "canonical_reference",
+      "id": "mill_b",
+      "name": "Old Mill"
+     },
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     },
+     "npc_mira": {
+      "authority": "canonical_reference",
+      "id": "npc_mira",
+      "location_id": "forest",
+      "name": "Mira",
+      "role": "smith"
+     }
+    }
+   },
+   "location_continuity": {
+    "forest": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Forest",
+      "turn_index": 5
+     }
+    ],
+    "mill_a": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Old Mill",
+      "turn_index": 6
+     }
+    ],
+    "mill_b": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Old Mill",
+      "turn_index": 7
+     }
+    ],
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ]
+   },
+   "npc_interactions": {
+    "npc_kasim": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ],
+    "npc_mira": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "topic": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ]
+   },
+   "quest_memory": {
+    "q1": {
+     "authority": "canonical",
+     "quest_id": "q1",
+     "title": "Forge"
+    }
+   },
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 2
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 3
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "What is the news of the mill?",
+     "turn_index": 4
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_mira",
+     "player": "I will ask Mira about the forge later",
+     "turn_index": 5
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "Tekrar araştır the mill",
+     "turn_index": 6
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "Walk on",
+     "turn_index": 7
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cb17cd55e0045bd41423",
+      "thread_id": "thread_cb17cd55e0045bd41423",
+      "turn_index": 7
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_4ab6cee890e7bc1c102b",
+      "thread_id": "thread_4ab6cee890e7bc1c102b",
+      "turn_index": 7
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cd109cf702ab993c13be",
+      "thread_id": "thread_cd109cf702ab993c13be",
+      "turn_index": 7
+     }
+    ],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "mill_b"
+    },
+    "important_relationships": [],
+    "major_discoveries": [
+     {
+      "authority": "canonical",
+      "event_type": "discovery",
+      "source": "canonical_event",
+      "text": "A hidden door",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "event_type": "major_discovery",
+      "source": "canonical_event",
+      "text": "A vault",
+      "turn_index": 5
+     }
+    ],
+    "player_history": [
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 3
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_mira",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ],
+    "recent_events": [
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "A bell rang",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "location_id": "forest",
+      "npc_id": "npc_mira",
+      "source": "engine",
+      "text": "Mira waved",
+      "turn_index": 5
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "Old mill creaks",
+      "turn_index": 6
+     }
+    ],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": [
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 2,
+     "importance": "high",
+     "last_reference_turn": 3,
+     "related_entity_ids": [
+      "npc_kasim"
+     ],
+     "status": "open",
+     "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "thread_id": "thread_cb17cd55e0045bd41423"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 5,
+     "importance": "high",
+     "last_reference_turn": 5,
+     "related_entity_ids": [
+      "npc_mira"
+     ],
+     "status": "open",
+     "summary": "I will ask Mira about the forge later",
+     "thread_id": "thread_4ab6cee890e7bc1c102b"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 6,
+     "importance": "medium",
+     "last_reference_turn": 6,
+     "related_entity_ids": [],
+     "status": "open",
+     "summary": "Tekrar araştır the mill",
+     "thread_id": "thread_cd109cf702ab993c13be"
+    }
+   ]
+  },
+  {
+   "entity_memory": {
+    "locations": {
+     "forest": {
+      "authority": "canonical_reference",
+      "id": "forest",
+      "name": "The Forest"
+     },
+     "mill_a": {
+      "authority": "canonical_reference",
+      "id": "mill_a",
+      "name": "Old Mill"
+     },
+     "mill_b": {
+      "authority": "canonical_reference",
+      "id": "mill_b",
+      "name": "Old Mill"
+     },
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     },
+     "unnamed": {
+      "authority": "canonical_reference",
+      "id": "unnamed",
+      "name": "Meta Name"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     },
+     "npc_mira": {
+      "authority": "canonical_reference",
+      "id": "npc_mira",
+      "location_id": "forest",
+      "name": "Mira",
+      "role": "smith"
+     }
+    }
+   },
+   "location_continuity": {
+    "forest": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Forest",
+      "turn_index": 5
+     }
+    ],
+    "mill_a": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Old Mill",
+      "turn_index": 6
+     }
+    ],
+    "mill_b": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Old Mill",
+      "turn_index": 7
+     }
+    ],
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ],
+    "unnamed": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Meta Name",
+      "turn_index": 8
+     }
+    ]
+   },
+   "npc_interactions": {
+    "npc_kasim": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ],
+    "npc_mira": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "topic": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ]
+   },
+   "quest_memory": {
+    "q1": {
+     "authority": "canonical",
+     "quest_id": "q1",
+     "title": "Forge"
+    }
+   },
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_kasim",
+     "player": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "turn_index": 3
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "What is the news of the mill?",
+     "turn_index": 4
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "npc_id": "npc_mira",
+     "player": "I will ask Mira about the forge later",
+     "turn_index": 5
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "Tekrar araştır the mill",
+     "turn_index": 6
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "Walk on",
+     "turn_index": 7
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "Goodbye",
+     "turn_index": 8
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_4ab6cee890e7bc1c102b",
+      "thread_id": "thread_4ab6cee890e7bc1c102b",
+      "turn_index": 8
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cd109cf702ab993c13be",
+      "thread_id": "thread_cd109cf702ab993c13be",
+      "turn_index": 8
+     }
+    ],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "unnamed"
+    },
+    "important_relationships": [],
+    "major_discoveries": [
+     {
+      "authority": "canonical",
+      "event_type": "discovery",
+      "source": "canonical_event",
+      "text": "A hidden door",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "event_type": "major_discovery",
+      "source": "canonical_event",
+      "text": "A vault",
+      "turn_index": 5
+     }
+    ],
+    "player_history": [
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_kasim",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 3
+     },
+     {
+      "authority": "narrative_continuity",
+      "npc_id": "npc_mira",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ],
+    "recent_events": [
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "A bell rang",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "location_id": "forest",
+      "npc_id": "npc_mira",
+      "source": "engine",
+      "text": "Mira waved",
+      "turn_index": 5
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "Old mill creaks",
+      "turn_index": 6
+     }
+    ],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": [
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 2,
+     "importance": "high",
+     "last_reference_turn": 3,
+     "related_entity_ids": [
+      "npc_kasim"
+     ],
+     "status": "resolved",
+     "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "thread_id": "thread_cb17cd55e0045bd41423"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 5,
+     "importance": "high",
+     "last_reference_turn": 5,
+     "related_entity_ids": [
+      "npc_mira"
+     ],
+     "status": "open",
+     "summary": "I will ask Mira about the forge later",
+     "thread_id": "thread_4ab6cee890e7bc1c102b"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 6,
+     "importance": "medium",
+     "last_reference_turn": 6,
+     "related_entity_ids": [],
+     "status": "open",
+     "summary": "Tekrar araştır the mill",
+     "thread_id": "thread_cd109cf702ab993c13be"
+    }
+   ]
+  },
+  {
+   "entity_memory": {
+    "locations": {
+     "forest": {
+      "authority": "canonical_reference",
+      "id": "forest",
+      "name": "The Forest"
+     },
+     "mill_a": {
+      "authority": "canonical_reference",
+      "id": "mill_a",
+      "name": "Old Mill"
+     },
+     "mill_b": {
+      "authority": "canonical_reference",
+      "id": "mill_b",
+      "name": "Old Mill"
+     },
+     "tavern": {
+      "authority": "canonical_reference",
+      "id": "tavern",
+      "name": "The Tavern"
+     },
+     "unnamed": {
+      "authority": "canonical_reference",
+      "id": "unnamed",
+      "name": "Meta Name"
+     }
+    },
+    "npcs": {
+     "npc_kasim": {
+      "authority": "canonical_reference",
+      "id": "npc_kasim",
+      "location_id": "tavern",
+      "name": "Kasim",
+      "role": "bartender"
+     },
+     "npc_mira": {
+      "authority": "canonical_reference",
+      "id": "npc_mira",
+      "location_id": "forest",
+      "name": "Mira",
+      "role": "smith"
+     }
+    }
+   },
+   "location_continuity": {
+    "forest": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Forest",
+      "turn_index": 5
+     }
+    ],
+    "mill_a": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Old Mill",
+      "turn_index": 6
+     }
+    ],
+    "mill_b": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Old Mill",
+      "turn_index": 7
+     }
+    ],
+    "tavern": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: The Tavern",
+      "turn_index": 1
+     }
+    ],
+    "unnamed": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "medium",
+      "source": "canonical_location",
+      "text": "Canonical location: Meta Name",
+      "turn_index": 8
+     }
+    ]
+   },
+   "npc_interactions": {
+    "npc_kasim": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "topic": "Kasim'e söz veriyorum, sonra döneceğim.",
+      "turn_index": 2
+     }
+    ],
+    "npc_mira": [
+     {
+      "authority": "narrative_continuity",
+      "importance": "high",
+      "source": "player_utterance",
+      "text": "I will ask Mira about the forge later",
+      "topic": "I will ask Mira about the forge later",
+      "turn_index": 5
+     }
+    ]
+   },
+   "quest_memory": {
+    "q1": {
+     "authority": "canonical",
+     "quest_id": "q1",
+     "title": "Forge"
+    }
+   },
+   "recent_turns": [
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "I promise to bring thing number 37 later",
+     "turn_index": 57
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "I promise to bring thing number 38 later",
+     "turn_index": 58
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "I promise to bring thing number 39 later",
+     "turn_index": 59
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "I promise to bring thing number 40 later",
+     "turn_index": 60
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "I promise to bring thing number 41 later",
+     "turn_index": 61
+    },
+    {
+     "authority": "presentation",
+     "narration": "[presentation omitted from continuity]",
+     "player": "I promise to bring thing number 42 later",
+     "turn_index": 62
+    }
+   ],
+   "repetition_fingerprint": {
+    "recent_closings": [],
+    "recent_environment_descriptions": [],
+    "recent_gestures": [],
+    "recent_openings": [],
+    "recent_phrases": []
+   },
+   "schema_version": 1,
+   "story_summary": {
+    "current_arc": [
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_4ab6cee890e7bc1c102b",
+      "thread_id": "thread_4ab6cee890e7bc1c102b",
+      "turn_index": 62
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_cd109cf702ab993c13be",
+      "thread_id": "thread_cd109cf702ab993c13be",
+      "turn_index": 62
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "unresolved_thread",
+      "text": "thread_423f91e49125ec4406c6",
+      "thread_id": "thread_423f91e49125ec4406c6",
+      "turn_index": 62
+     }
+    ],
+    "current_location": {
+     "authority": "canonical_reference",
+     "location_id": "tavern"
+    },
+    "important_relationships": [],
+    "major_discoveries": [
+     {
+      "authority": "canonical",
+      "event_type": "discovery",
+      "source": "canonical_event",
+      "text": "A hidden door",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "event_type": "major_discovery",
+      "source": "canonical_event",
+      "text": "A vault",
+      "turn_index": 5
+     }
+    ],
+    "player_history": [
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 3 later",
+      "turn_index": 23
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 4 later",
+      "turn_index": 24
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 5 later",
+      "turn_index": 25
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 6 later",
+      "turn_index": 26
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 7 later",
+      "turn_index": 27
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 8 later",
+      "turn_index": 28
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 9 later",
+      "turn_index": 29
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 10 later",
+      "turn_index": 30
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 11 later",
+      "turn_index": 31
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 12 later",
+      "turn_index": 32
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 13 later",
+      "turn_index": 33
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 14 later",
+      "turn_index": 34
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 15 later",
+      "turn_index": 35
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 16 later",
+      "turn_index": 36
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 17 later",
+      "turn_index": 37
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 18 later",
+      "turn_index": 38
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 19 later",
+      "turn_index": 39
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 20 later",
+      "turn_index": 40
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 21 later",
+      "turn_index": 41
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 22 later",
+      "turn_index": 42
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 23 later",
+      "turn_index": 43
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 24 later",
+      "turn_index": 44
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 25 later",
+      "turn_index": 45
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 26 later",
+      "turn_index": 46
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 27 later",
+      "turn_index": 47
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 28 later",
+      "turn_index": 48
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 29 later",
+      "turn_index": 49
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 30 later",
+      "turn_index": 50
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 31 later",
+      "turn_index": 51
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 32 later",
+      "turn_index": 52
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 33 later",
+      "turn_index": 53
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 34 later",
+      "turn_index": 54
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 35 later",
+      "turn_index": 55
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 36 later",
+      "turn_index": 56
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 37 later",
+      "turn_index": 57
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 38 later",
+      "turn_index": 58
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 39 later",
+      "turn_index": 59
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 40 later",
+      "turn_index": 60
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 41 later",
+      "turn_index": 61
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "player_utterance",
+      "text": "I promise to bring thing number 42 later",
+      "turn_index": 62
+     }
+    ],
+    "recent_events": [
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "A bell rang",
+      "turn_index": 5
+     },
+     {
+      "authority": "canonical",
+      "location_id": "forest",
+      "npc_id": "npc_mira",
+      "source": "engine",
+      "text": "Mira waved",
+      "turn_index": 5
+     },
+     {
+      "authority": "narrative_continuity",
+      "source": "engine",
+      "text": "Old mill creaks",
+      "turn_index": 6
+     }
+    ],
+    "unresolved_threads": []
+   },
+   "style_profile": {
+    "darkness": "grounded",
+    "description_density": "moderate",
+    "dialogue_density": "strong",
+    "humor": "restrained",
+    "pace": "variable",
+    "tone": "immersive high fantasy",
+    "violence_detail": "restrained"
+   },
+   "unresolved_threads": [
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 2,
+     "importance": "high",
+     "last_reference_turn": 3,
+     "related_entity_ids": [
+      "npc_kasim"
+     ],
+     "status": "resolved",
+     "summary": "Kasim'e söz veriyorum, sonra döneceğim.",
+     "thread_id": "thread_cb17cd55e0045bd41423"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 5,
+     "importance": "high",
+     "last_reference_turn": 5,
+     "related_entity_ids": [
+      "npc_mira"
+     ],
+     "status": "open",
+     "summary": "I will ask Mira about the forge later",
+     "thread_id": "thread_4ab6cee890e7bc1c102b"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 6,
+     "importance": "medium",
+     "last_reference_turn": 6,
+     "related_entity_ids": [],
+     "status": "open",
+     "summary": "Tekrar araştır the mill",
+     "thread_id": "thread_cd109cf702ab993c13be"
+    },
+    {
+     "authority": "narrative_continuity",
+     "created_turn": 20,
+     "importance": "high",
+     "last_reference_turn": 62,
+     "related_entity_ids": [],
+     "status": "open",
+     "summary": "I promise to bring thing number 0 later",
+     "thread_id": "thread_423f91e49125ec4406c6"
+    }
+   ]
+  }
+ ]
+}

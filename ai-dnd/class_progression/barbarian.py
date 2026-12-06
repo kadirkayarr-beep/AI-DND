@@ -11,7 +11,7 @@ from typing import Any
 
 import character_progression as core
 from class_progression import noncaster
-from class_progression.base import ClassProgression, EXTRA_ATTACK_ATTACKS  # noqa: F401
+from class_progression.base import ClassProgression, EXTRA_ATTACK_ATTACKS  # noqa: F401 - re-export: character_progression imports EXTRA_ATTACK_ATTACKS from this module
 
 
 BARBARIAN_SKILLS = ("Animal Handling", "Athletics", "Intimidation", "Nature", "Perception", "Survival")

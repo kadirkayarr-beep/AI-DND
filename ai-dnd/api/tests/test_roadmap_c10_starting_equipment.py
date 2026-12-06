@@ -92,7 +92,7 @@ class StartingEquipmentTests(unittest.TestCase):
         s=create();s.commit_location_change('tavern');eq.materialize(s.world_state)
         axes=[i for i in s.world_state['inventory'] if i.get('weapon_id')=='handaxe']
         self.assertEqual(len(axes),4)
-        result=eq.execute(s,'/item drop '+axes[0]['item_id'])
+        eq.execute(s,'/item drop '+axes[0]['item_id'])
         self.assertEqual(sum(i.get('weapon_id')=='handaxe' for i in s.world_state['inventory']),3)
         self.assertTrue(all(i in s.world_state['inventory'] for i in axes[1:]))
 

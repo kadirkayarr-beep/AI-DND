@@ -458,7 +458,7 @@ def _own_exit_ids(fn: ast.AST) -> set[int]:
         for body in (getattr(n, f, None) for f in ("body", "orelse", "finalbody")):
             if not isinstance(body, list):
                 continue
-            for i, (a, b) in enumerate(zip(body, body[1:])):
+            for i, (a, b) in enumerate(zip(body, body[1:], strict=False)):
                 ours |= _tool_exit_ids(a, b, body[i + 2] if i + 2 < len(body) else None)
     return ours
 

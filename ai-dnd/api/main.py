@@ -21,6 +21,7 @@ from pydantic import BaseModel, ValidationError
 
 from api import action_contract, body_limit, failure_policy, runtime_recovery
 from api.auth import (
+    AUTH_MODE_ENV,
     AuthenticationError,
     FixedAuthenticator,
     OidcAuthenticator,
@@ -624,7 +625,7 @@ def create_app(
         except AuthenticationError as error:
             if enabled_for_request(
                 os.environ.get("AI_DND_AUTH_DIAGNOSTICS"),
-                os.environ.get("AI_DND_AUTH_MODE"),
+                os.environ.get(AUTH_MODE_ENV),
                 request.scope.get("server"),
             ):
                 _logger.warning(

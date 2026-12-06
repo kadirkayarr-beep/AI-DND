@@ -126,6 +126,8 @@ class NarrationIntentTests(unittest.TestCase):
             "predicate": "safety_status", "object_id_or_value": "renewed"}]
         world = {"locations": {}, "npcs": [], "features": []}
         reply = game._supported_lore_question_response("Describe High Road's current safety.", context, world)
+        if reply is None:
+            self.fail("Expected a verified road safety answer")
         self.assertIn("safe to travel", reply)
         context["sections"]["official_forgotten_realms_lore"] = []
         self.assertIsNone(game._supported_lore_question_response("Describe High Road's current safety.", context, world))

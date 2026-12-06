@@ -7,6 +7,7 @@ VALUES are not asserted (oracle_status BLOCKED_SOURCE_NOT_LOCAL), only that they
 Not covered here (owners recorded in HANDOFF): lineage/ancestry choices, trait use, level progression, size/tool choice persistence.
 """
 from __future__ import annotations
+from api.persistence.campaign_models import CampaignCorruptError
 
 import json
 import re
@@ -219,7 +220,7 @@ class SingleBonusSourceTests(unittest.TestCase):
         }.items():
             broken = copy.deepcopy(payload)
             broken["engine_save"]["player"]["origin_choices"].update(change)
-            with self.assertRaises(Exception, msg=label):
+            with self.assertRaises(CampaignCorruptError, msg=label):
                 restore_campaign_session(game.create_session(seed=1), broken)
 
     def test_legacy_options_stay_and_their_values_are_not_asserted_from_memory(self):

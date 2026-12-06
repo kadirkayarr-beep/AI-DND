@@ -54,10 +54,10 @@ class PackIndexTests(unittest.TestCase):
             pack_loader.registry_for_pack("fr:pack:not-there:v1")
 
     def test_incomplete_pack_answers_with_default_registry(self):
-        from api.lore_authority.registry import default_lore_registry
+        from api.lore_authority.registry import LoreRegistry
 
         registry = pack_loader.registry_for_pack("fr:pack:incomplete:v1")
-        self.assertEqual(type(registry), type(default_lore_registry()))
+        self.assertEqual(type(registry), type(LoreRegistry.empty()))
 
 
 class ReviewGateTests(unittest.TestCase):

@@ -59,6 +59,11 @@ class FoldCopiesTests(unittest.TestCase):
     def test_second_normalize_text_is_the_canonical_one(self):
         self.assertIs(local_dialogue.normalize_text, living_world.normalize_text)
 
+    def test_pure_forwarders_are_the_canonical_function_itself(self):
+        for module, name in (("everyday_actions", "_fold"), ("grounded_action", "fold")):
+            with self.subTest(copy=f"{module}.{name}"):
+                self.assertIs(_copy(module, name), living_world.normalize_text)
+
 
 class MappingLoadedOnceTests(unittest.TestCase):
     def _clear_caches(self):

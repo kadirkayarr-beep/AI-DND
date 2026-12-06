@@ -30,3 +30,11 @@ Eski devir notu (2026-11-26 - 30): `C:\Users\Kadir\Calisma\AI-DND\AI-DND-k2-kapi
 
 ## Masaüstü (2026-12-02)
 - Rehber: `C:\Users\Kadir\Desktop\MASAUSTU_REHBERI.md`. 50 boş worktree `C:\Users\Kadir\Calisma\AI-DND\` altına, inceleme kopyaları `inceleme-kopyalari\` altına taşındı. Kayıt: `AI-DND-TOOLS/MASAUSTU_TASIMA_20261202.tsv`. Eski belgelerdeki `Desktop\AI-DND-k2-*` yolları artık `Calisma\AI-DND\` altındadır.
+
+## Dalga 4 (2026-12-03 - 06, bitti; oynayış bekliyor)
+- Dal `borc/dalga-4-20261203`, PR #183 (#182 üstüne). Uç `0599df4c`, iki CI iş akışı yeşil (quality 47656661837, bounded 47656661857). main'e birleştirme yok: #179-#183 Kadir oynayışını bekliyor. Defter: `.superpowers/sdd/borc-sifirlama/progress.md` "Dalga 4" bölümü.
+- G4.1, G4.2 A-D, G4.3 ve G4.4 bitti. Bütün dal Opus incelemesi (542d8ba4..07d06fc8): düzeltmeyle onay; iki Important düzeltildi (bütün küçülme adımları PR tabanıyla karşılaştırır; iki kayıt testi günlüğü yine denetler). Büyüme düzeltmesi (Opus onayı): dalga 4'ün büyüttüğü 32 kalite anahtarı başlangıca indi; yeni kök modül `living_world_plan.py` (onay listesinde).
+- Son kapı (`AI-DND-TOOLS/gate-20261206-son2`): dalga 4 büyümesi 0. Kalan büyümeler dalga 4'ten eski (D-682) ve cross-spawn açığı (D-681, yalnız geliştirme, pnpm kilidi değişmeli). desloppify objective 73.7 (hedef 74.9 tutmadı; game.py özel içe aktarmaları, D-598/D-599 motor tasarımı ister).
+- Defter: D-588, D-589, D-591, D-556, D-600 kapandı; D-598, D-599 kısmen; yeni D-681, D-682, D-683; D-587 ve D-648'in yanlış kapanış sha'ları düzeltildi. Sayım (`AI-DND-TOOLS/gate-20261206-prep/regcount2.py`): 671 satır, 22 açık/kısmen, hepsi gerekçeli.
+- Sonra (plan dışı, ayrı iş): motor tasarımı (D-599 ARCH, game.py döngüsü), pnpm kilidi (D-681), eski büyümeler (D-682), küçük bulgular (D-683).
+- Ders: hızlı sete repo geneli bekçiler girer (test_unseeded_sessions, test_game_header_f401_gate, test_engine_patch_census, test_quality_size_budget, test_g215_shrink_rows, test_game_name); docs okuyan testler yuvada atlanır, çalışma ağacında doğrudan `python -m unittest` ile koş; yama ekleyen test sonrası `patch_census.py --write`; workflow metnini değiştiren işte workflow'u okuyan bütün testler aranır (test_ci_discovery_guards, test_quality_flip, test_quality_policy).

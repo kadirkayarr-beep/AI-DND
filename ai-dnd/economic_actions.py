@@ -34,7 +34,7 @@ import tr_case
 import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Callable, Literal
+from typing import Any, Callable, Literal, NoReturn
 
 from game_errors import GameError
 
@@ -794,7 +794,7 @@ def derive_acceptance(state: EconomicState, *, offer_id: str, proposal: Economic
         decisions.append(LineDecision(line_id=line.line_id,
                                       status="refused" if line_response in ("refuse", "unknown") else "accepted",
                                       reason_code=line_reason))
-    for line, decision in zip(lines, decisions):
+    for line, decision in zip(lines, decisions, strict=False):
         if decision.status == "refused" and (not line.optional or proposal.dependency == "all_or_none"):
             # D-096: confirmation could only refuse this card, so none opens and the reason is said now.
             who = living_world.turkish_initial_upper(living_world.public_npc_name(npc))
@@ -1419,7 +1419,7 @@ def settle_entitlement(state: EconomicState, *, event_id: str, payer_id: str, re
     return apply_resolution(state, resolution, confirmed_offer=None)
 
 
-def _reject(reason: str) -> None:
+def _reject(reason: str) -> NoReturn:
     raise EconomicReceiptError(reason)
 
 

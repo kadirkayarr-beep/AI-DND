@@ -565,6 +565,8 @@ class LoreEngineIntegrationTests(unittest.TestCase):
             context,
             world_state,
         )
+        if overview_response is None:
+            self.fail("Expected verified lore answer for the Neverwinter overview question")
         self.assertIn("master crafts and fine goods", overview_response)
         self.assertIn("Neverwinter is rebuilding.", overview_response)
         self.assertIn("Dagult Neverember is the current Lord", overview_response)
@@ -918,7 +920,6 @@ class LoreEngineIntegrationTests(unittest.TestCase):
                 )
                 self.assertFalse(session.ensure_combat_state()["active"])
                 before_character = copy.deepcopy(session.character)
-                before_world = copy.deepcopy(session.world_state)
 
                 with (
                     patch.object(
@@ -1368,7 +1369,8 @@ class Turn29RulershipQueryDeterministicTests(unittest.TestCase):
         ):
             with self.subTest(question=question):
                 response = game._supported_lore_question_response(question, context, world_state)
-                self.assertIsNotNone(response, f"Expected verified lore answer for: {question!r}")
+                if response is None:
+                    self.fail(f"Expected verified lore answer for: {question!r}")
                 self.assertIn("Dagult Neverember", response)
 
     def test_answered_from_loaded_lore_is_system_deterministic(self):
@@ -1401,7 +1403,8 @@ class Turn29RulershipQueryDeterministicTests(unittest.TestCase):
         response = game._supported_lore_question_response(
             "Who rules Neverwinter?", context, world_state
         )
-        self.assertIsNotNone(response, "Expected verified lore answer for English ruler question")
+        if response is None:
+            self.fail("Expected verified lore answer for English ruler question")
         self.assertIn("Dagult Neverember", response)
 
 

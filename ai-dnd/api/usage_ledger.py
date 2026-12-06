@@ -176,7 +176,7 @@ class UsageLedger:
                     row = totals.setdefault(
                         provider, {"calls": 0, "input": 0, "output": 0, "thought": 0, "seconds": 0})
                     row["calls"] += 1
-                    for name, count in zip(_COUNT_FIELDS, counts):
+                    for name, count in zip(_COUNT_FIELDS, counts, strict=False):
                         row[name] += count
                     row["seconds"] += seconds
                     if not usage_known:

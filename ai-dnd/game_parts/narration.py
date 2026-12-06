@@ -1311,7 +1311,7 @@ def ask_dungeon_master(
             options={"temperature": 0.35, "num_predict": 700, "repeat_penalty": 1.15, "repeat_last_n": 128},
         )
     except Exception as error:
-        print(f"Qwen request failed; using deterministic fallback. ({type(error).__name__})")
+        model_phase.log_fallback(logging.getLogger("game_parts.narration"), error, "Narration request")
         narration = game._fallback_for_action_result(player_input, action_result)
         if return_details:
             return {

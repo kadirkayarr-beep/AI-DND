@@ -123,7 +123,13 @@
     "_lw_attention_direct": [
       "money"
     ],
+    "_lw_enter_direct": [
+      "money"
+    ],
     "_lw_merchant_direct": [
+      "money"
+    ],
+    "_lw_procedural_ids": [
       "money"
     ],
     "_lw_scene_attention": [

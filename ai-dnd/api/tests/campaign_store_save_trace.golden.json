@@ -1,0 +1,421 @@
+{
+ "bad_campaign_id_is_not_found": {
+  "error": [
+   "CampaignNotFoundError",
+   "Campaign not found."
+  ],
+  "sql": []
+ },
+ "combat_entry": {
+  "outcome": {
+   "ok": {
+    "revision": 6
+   }
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    UPDATE campaigns SET\n                        updated_at = '2026-01-01T00:00:00+00:00', last_played_at = '2026-01-01T00:00:00+00:00',\n                        campaign_version = 1, save_version = 4, engine_hash = '96b68a2c7a316145b41d1944dcc1a1fd8126b50024b27d97a4d4c157727c3d85',\n                        character_name = 'TestHero', character_race = 'Human', character_class = 'Fighter',\n                        character_level = 1, location = 'Henüz belirlenmedi', payload_json = '<10862:bc4d394a9842>',\n                        revision = revision + 1\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned'\n                        AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'\n                    ",
+   "SELECT changes()",
+   "\n                            SELECT COALESCE(MAX(sequence), 0) + 1\n                            FROM campaign_combat_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                            ",
+   "\n                        INSERT INTO campaign_combat_history (\n                            campaign_id, sequence, event_id, turn_index,\n                            result_json, created_at\n                        ) VALUES ('00000000-0000-4000-8000-000000009120', 1, '33333333-3333-4333-8333-333333333333', 1, '{\"action\":\"attack\",\"status\":\"resolved\",\"success\":true}', '2026-01-01T00:00:00+00:00')\n                        ",
+   "\n                    DELETE FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND sequence NOT IN (\n                        SELECT sequence FROM campaign_combat_history\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                        ORDER BY sequence DESC\n                        LIMIT 50\n                    )\n                    ",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "COMMIT"
+  ]
+ },
+ "defaults_from_store": {
+  "outcome": {
+   "ok": {
+    "revision": 2
+   }
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    UPDATE campaigns SET\n                        updated_at = '2026-01-01T00:00:00+00:00', last_played_at = '2026-01-01T00:00:00+00:00',\n                        campaign_version = 1, save_version = 4, engine_hash = '96b68a2c7a316145b41d1944dcc1a1fd8126b50024b27d97a4d4c157727c3d85',\n                        character_name = 'TestHero', character_race = 'Human', character_class = 'Fighter',\n                        character_level = 1, location = 'Henüz belirlenmedi', payload_json = '<10862:bc4d394a9842>',\n                        revision = revision + 1\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned'\n                        AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'\n                    ",
+   "SELECT changes()",
+   "\n                    DELETE FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND sequence NOT IN (\n                        SELECT sequence FROM campaign_combat_history\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                        ORDER BY sequence DESC\n                        LIMIT 50\n                    )\n                    ",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "COMMIT"
+  ]
+ },
+ "plain": {
+  "outcome": {
+   "ok": {
+    "revision": 1
+   }
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    UPDATE campaigns SET\n                        updated_at = '2026-01-01T00:00:00+00:00', last_played_at = '2026-01-01T00:00:00+00:00',\n                        campaign_version = 1, save_version = 4, engine_hash = '96b68a2c7a316145b41d1944dcc1a1fd8126b50024b27d97a4d4c157727c3d85',\n                        character_name = 'TestHero', character_race = 'Human', character_class = 'Fighter',\n                        character_level = 1, location = 'Henüz belirlenmedi', payload_json = '<10862:bc4d394a9842>',\n                        revision = revision + 1\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned'\n                        AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'\n                    ",
+   "SELECT changes()",
+   "\n                    DELETE FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND sequence NOT IN (\n                        SELECT sequence FROM campaign_combat_history\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                        ORDER BY sequence DESC\n                        LIMIT 50\n                    )\n                    ",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "COMMIT"
+  ]
+ },
+ "receipt_bad_action_id": {
+  "outcome": {
+   "error": [
+    "CampaignValidationError",
+    "Turn action receipt is invalid."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    "
+  ]
+ },
+ "receipt_duplicate": {
+  "outcome": {
+   "error": [
+    "CampaignValidationError",
+    "Turn action has already been committed."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                        SELECT request_hash FROM campaign_turn_actions\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND action_id = '11111111-1111-4111-8111-111111111111'\n                        ",
+   "ROLLBACK"
+  ]
+ },
+ "receipt_hash_nonhex": {
+  "outcome": {
+   "error": [
+    "CampaignValidationError",
+    "Turn action receipt is invalid."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    "
+  ]
+ },
+ "receipt_hash_short": {
+  "outcome": {
+   "error": [
+    "CampaignValidationError",
+    "Turn action receipt is invalid."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    "
+  ]
+ },
+ "receipt_ok": {
+  "outcome": {
+   "ok": {
+    "revision": 7
+   }
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                        SELECT request_hash FROM campaign_turn_actions\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND action_id = '11111111-1111-4111-8111-111111111111'\n                        ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "\n                            SELECT request_hash FROM campaign_turn_actions_archive\n                            WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND action_id = '11111111-1111-4111-8111-111111111111'\n                            ",
+   "\n                    UPDATE campaigns SET\n                        updated_at = '2026-01-01T00:00:00+00:00', last_played_at = '2026-01-01T00:00:00+00:00',\n                        campaign_version = 1, save_version = 4, engine_hash = '96b68a2c7a316145b41d1944dcc1a1fd8126b50024b27d97a4d4c157727c3d85',\n                        character_name = 'TestHero', character_race = 'Human', character_class = 'Fighter',\n                        character_level = 1, location = 'Henüz belirlenmedi', payload_json = '<10862:bc4d394a9842>',\n                        revision = revision + 1\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned'\n                        AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'\n                    ",
+   "SELECT changes()",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_refused_actions'",
+   "SELECT 1 FROM campaign_refused_actions WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND action_id = '11111111-1111-4111-8111-111111111111'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                        INSERT INTO campaign_turn_actions (\n                            campaign_id, action_id, request_hash, response_json, created_at,\n                            base_revision, committed_revision, result_digest\n                        ) VALUES ('00000000-0000-4000-8000-000000009120', '11111111-1111-4111-8111-111111111111', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '{\"action_id\":\"11111111-1111-4111-8111-111111111111\",\"status\":\"ok\"}', '2026-01-01T00:00:00+00:00', 6, 7, '2bd9c50f3c6b447c622759e56f62509adb3233b629f7a3c2a14510407c394320')\n                        ",
+   "\n                    DELETE FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND sequence NOT IN (\n                        SELECT sequence FROM campaign_combat_history\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                        ORDER BY sequence DESC\n                        LIMIT 50\n                    )\n                    ",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "COMMIT"
+  ]
+ },
+ "receipt_response_mismatch": {
+  "outcome": {
+   "error": [
+    "CampaignValidationError",
+    "Turn action receipt is invalid."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    "
+  ]
+ },
+ "receipt_response_nan": {
+  "outcome": {
+   "error": [
+    "CampaignValidationError",
+    "Turn action receipt is invalid."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    "
+  ]
+ },
+ "receipt_response_not_dict": {
+  "outcome": {
+   "error": [
+    "CampaignValidationError",
+    "Turn action receipt is invalid."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    "
+  ]
+ },
+ "receipt_response_unserializable": {
+  "outcome": {
+   "error": [
+    "CampaignValidationError",
+    "Turn action receipt is invalid."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    "
+  ]
+ },
+ "receipt_with_turn_and_combat": {
+  "outcome": {
+   "ok": {
+    "revision": 8
+   }
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                        SELECT request_hash FROM campaign_turn_actions\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND action_id = '22222222-2222-4222-8222-222222222222'\n                        ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "\n                            SELECT request_hash FROM campaign_turn_actions_archive\n                            WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND action_id = '22222222-2222-4222-8222-222222222222'\n                            ",
+   "\n                    UPDATE campaigns SET\n                        updated_at = '2026-01-01T00:00:00+00:00', last_played_at = '2026-01-01T00:00:00+00:00',\n                        campaign_version = 1, save_version = 4, engine_hash = '96b68a2c7a316145b41d1944dcc1a1fd8126b50024b27d97a4d4c157727c3d85',\n                        character_name = 'TestHero', character_race = 'Human', character_class = 'Fighter',\n                        character_level = 1, location = 'Henüz belirlenmedi', payload_json = '<10862:bc4d394a9842>',\n                        revision = revision + 1\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned'\n                        AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'\n                    ",
+   "SELECT changes()",
+   "\n                            SELECT COALESCE(MAX(sequence), 0) + 1\n                            FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                            ",
+   "\n                        INSERT INTO campaign_history (\n                            campaign_id, sequence, player_message, narration, created_at\n                        ) VALUES ('00000000-0000-4000-8000-000000009120', 4, 'm', 'n', '2026-01-01T00:00:00+00:00')\n                        ",
+   "\n                            SELECT COALESCE(MAX(sequence), 0) + 1\n                            FROM campaign_combat_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                            ",
+   "\n                        INSERT INTO campaign_combat_history (\n                            campaign_id, sequence, event_id, turn_index,\n                            result_json, created_at\n                        ) VALUES ('00000000-0000-4000-8000-000000009120', 2, '44444444-4444-4444-8444-444444444444', 2, '{\"action\":\"attack\",\"status\":\"resolved\"}', '2026-01-01T00:00:00+00:00')\n                        ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_refused_actions'",
+   "SELECT 1 FROM campaign_refused_actions WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND action_id = '22222222-2222-4222-8222-222222222222'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                        INSERT INTO campaign_turn_actions (\n                            campaign_id, action_id, request_hash, response_json, created_at,\n                            base_revision, committed_revision, result_digest\n                        ) VALUES ('00000000-0000-4000-8000-000000009120', '22222222-2222-4222-8222-222222222222', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '{\"action_id\":\"22222222-2222-4222-8222-222222222222\",\"status\":\"ok\"}', '2026-01-01T00:00:00+00:00', 7, 8, 'b8123103d558388b856746dca4a308f5d5f78136dcbc7a051320d63c7d87331f')\n                        ",
+   "\n                    DELETE FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND sequence NOT IN (\n                        SELECT sequence FROM campaign_combat_history\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                        ORDER BY sequence DESC\n                        LIMIT 50\n                    )\n                    ",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "COMMIT"
+  ]
+ },
+ "turn_entry_listed_source": {
+  "outcome": {
+   "ok": {
+    "revision": 3
+   }
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    UPDATE campaigns SET\n                        updated_at = '2026-01-01T00:00:00+00:00', last_played_at = '2026-01-01T00:00:00+00:00',\n                        campaign_version = 1, save_version = 4, engine_hash = '96b68a2c7a316145b41d1944dcc1a1fd8126b50024b27d97a4d4c157727c3d85',\n                        character_name = 'TestHero', character_race = 'Human', character_class = 'Fighter',\n                        character_level = 1, location = 'Henüz belirlenmedi', payload_json = '<10862:bc4d394a9842>',\n                        revision = revision + 1\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned'\n                        AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'\n                    ",
+   "SELECT changes()",
+   "\n                            SELECT COALESCE(MAX(sequence), 0) + 1\n                            FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                            ",
+   "\n                        INSERT INTO campaign_history (\n                            campaign_id, sequence, player_message, narration, created_at\n                        ) VALUES ('00000000-0000-4000-8000-000000009120', 1, 'hello', 'the room is quiet', '2026-01-01T00:00:00+00:00')\n                        ",
+   "\n                    DELETE FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND sequence NOT IN (\n                        SELECT sequence FROM campaign_combat_history\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                        ORDER BY sequence DESC\n                        LIMIT 50\n                    )\n                    ",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "COMMIT"
+  ]
+ },
+ "turn_entry_no_source": {
+  "outcome": {
+   "ok": {
+    "revision": 5
+   }
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    UPDATE campaigns SET\n                        updated_at = '2026-01-01T00:00:00+00:00', last_played_at = '2026-01-01T00:00:00+00:00',\n                        campaign_version = 1, save_version = 4, engine_hash = '96b68a2c7a316145b41d1944dcc1a1fd8126b50024b27d97a4d4c157727c3d85',\n                        character_name = 'TestHero', character_race = 'Human', character_class = 'Fighter',\n                        character_level = 1, location = 'Henüz belirlenmedi', payload_json = '<10862:bc4d394a9842>',\n                        revision = revision + 1\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned'\n                        AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'\n                    ",
+   "SELECT changes()",
+   "\n                            SELECT COALESCE(MAX(sequence), 0) + 1\n                            FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                            ",
+   "\n                        INSERT INTO campaign_history (\n                            campaign_id, sequence, player_message, narration, created_at\n                        ) VALUES ('00000000-0000-4000-8000-000000009120', 3, 'x', 'y', '2026-01-01T00:00:00+00:00')\n                        ",
+   "\n                    DELETE FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND sequence NOT IN (\n                        SELECT sequence FROM campaign_combat_history\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                        ORDER BY sequence DESC\n                        LIMIT 50\n                    )\n                    ",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "COMMIT"
+  ]
+ },
+ "turn_entry_unlisted_source": {
+  "outcome": {
+   "ok": {
+    "revision": 4
+   }
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT sequence, player_message, narration, created_at FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120' ORDER BY sequence ASC",
+   "\n                    SELECT action_id, request_hash, response_json, created_at\n                    FROM campaign_turn_actions\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY rowid ASC\n                    ",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_turn_actions_archive'",
+   "SELECT action_id, turn_index, narration_digest, skill_json FROM campaign_turn_actions_archive WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND skill_json IS NOT NULL ORDER BY rowid ASC",
+   "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'campaign_history_sources'",
+   "SELECT sequence, narration_source FROM campaign_history_sources WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    SELECT sequence, event_id, turn_index, result_json, created_at\n                    FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                    ORDER BY sequence ASC\n                    ",
+   "BEGIN IMMEDIATE",
+   "SELECT name FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'",
+   "SELECT revision FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "\n                    UPDATE campaigns SET\n                        updated_at = '2026-01-01T00:00:00+00:00', last_played_at = '2026-01-01T00:00:00+00:00',\n                        campaign_version = 1, save_version = 4, engine_hash = '96b68a2c7a316145b41d1944dcc1a1fd8126b50024b27d97a4d4c157727c3d85',\n                        character_name = 'TestHero', character_race = 'Human', character_class = 'Fighter',\n                        character_level = 1, location = 'Henüz belirlenmedi', payload_json = '<10862:bc4d394a9842>',\n                        revision = revision + 1\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned'\n                        AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'save-trace-tests'\n                    ",
+   "SELECT changes()",
+   "\n                            SELECT COALESCE(MAX(sequence), 0) + 1\n                            FROM campaign_history WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                            ",
+   "\n                        INSERT INTO campaign_history (\n                            campaign_id, sequence, player_message, narration, created_at\n                        ) VALUES ('00000000-0000-4000-8000-000000009120', 2, 'again', 'still quiet', '2026-01-01T00:00:00+00:00')\n                        ",
+   "\n                    DELETE FROM campaign_combat_history\n                    WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND sequence NOT IN (\n                        SELECT sequence FROM campaign_combat_history\n                        WHERE campaign_id = '00000000-0000-4000-8000-000000009120'\n                        ORDER BY sequence DESC\n                        LIMIT 50\n                    )\n                    ",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120'",
+   "COMMIT"
+  ]
+ },
+ "wrong_principal": {
+  "outcome": {
+   "error": [
+    "CampaignNotFoundError",
+    "Campaign not found."
+   ]
+  },
+  "sql": [
+   "BEGIN",
+   "SELECT * FROM campaigns WHERE campaign_id = '00000000-0000-4000-8000-000000009120' AND ownership_state = 'owned' AND owner_issuer = 'https://tests.invalid/ai-dnd' AND owner_subject = 'somebody-else'"
+  ]
+ }
+}

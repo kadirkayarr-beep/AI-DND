@@ -995,16 +995,11 @@ def room_note(npc: dict[str, Any], text: Any, *, world: dict | None = None) -> s
     return f"Burada kalacak oda verilir, gecelik {shown}; oda yok deme."
 
 
-def _priced_in(folded: str) -> tuple[str, str, int] | None:
-    """The thing on the list the words name, as a word of its own: 'biraz' and 'birader' are no beer."""
-    return shop_trade.priced_in(folded)
-
-
 def price_note(npc: dict[str, Any], text: Any, *, world=None) -> str:
     """What whoever serves says a thing costs is what the purse will pay for it: one list, said and charged."""
     folded = living_world.normalize_text(text)
     if not _SERVER.search(living_world.normalize_text(npc.get("role"))) or not (
-            _priced_in(folded) or _PRICE_ASKED.search(folded)):
+            shop_trade.priced_in(folded) or _PRICE_ASKED.search(folded)):
         return ""
     prices = ", ".join(f"{line['label']} {line['unit_cp']} bakır" for line in shop_trade.goods(world, npc))
     return f"Burada fiyatlar şöyle: {prices}. Fiyat sorulursa bunları söyle, başka fiyat söyleme."

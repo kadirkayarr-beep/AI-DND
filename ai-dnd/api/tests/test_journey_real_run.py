@@ -18,7 +18,6 @@ import socket
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
@@ -293,14 +292,15 @@ class TheRealRun(Offline):
     def test_the_call_cap_stops_the_run_early_and_the_report_is_still_written(self):
         write_scenarios(self.scenarios, probe("01_a", 3), probe("02_b", 3))
         chain = FakeChain(self.folder)
-        engine_lines = io.StringIO()
         # The estimate is an upper bound; the cap still holds inside the run if the engine makes more calls.
-        with redirect_stdout(engine_lines), patch.object(real_run, "estimate_calls", return_value=3):
-            # the engine prints its fallback line for each refused call
+        with self.assertLogs("game_parts.narration", level="DEBUG") as engine_logs, patch.object(real_run, "estimate_calls", return_value=3):
+            # the engine logs its fallback line for each refused call (G4.2 B: it was a print)
             code, printed = self.run_command("--yap", "--scenarios", "all", "--out", str(self.out),
                                              "--max-calls", "3", chain=chain)
         self.assertEqual(code, 0, printed)
-        self.assertIn("_CallCapReached", engine_lines.getvalue())
+        # the same line the old print carried: the narration request fell back on the call cap
+        self.assertTrue(any("Narration request fell back" in line and "error_type=_CallCapReached" in line
+                            for line in engine_logs.output), engine_logs.output)
         self.assertLessEqual(chain.local.calls, 3)
         self.assertLessEqual(len(chain.cloud_requests), 3)
         report = self.report()

@@ -1,7 +1,7 @@
 """Timed effect lifecycle (K03): clock-driven expiry from the ACTUAL elapsed game time, once per source event.
 
 Each timed species effect keeps its remaining seconds in an optional, versioned `effect_clock` inside the species trait
-state (saves without it adapt from the legacy turn counter: 1 turn = 6 s). Two boundaries exist and never both consume
+state (an effect without a clock is left to the turn-boundary owner, 1 turn = 6 s). Two boundaries exist and never both consume
 the same moment:
   * "clock": time that really passed (wait, rest, travel, ...). Consumed here, from `campaign_time`'s actual elapsed seconds.
   * "round": the 6 s combat-round tick. The turn-boundary owner (game._finish_species_player_turn) already counts that
@@ -79,8 +79,8 @@ def advance_effects(session: object, elapsed_s: int, source_event_id: str, bound
         if not _is_active(state, effect_id) or clock["last_event"].get(effect_id) == source_event_id:
             continue
         remaining = clock["remaining_s"].get(effect_id)
-        if remaining is None:  # legacy save: adapt from the turn counter
-            remaining = state[turns_field] * ROUND_SECONDS
+        if remaining is None:  # no clock for this effect: the turn-boundary owner counts it (old saves do not matter)
+            continue
         remaining -= elapsed_s
         if remaining <= 0:
             _expire(state, effect_id)

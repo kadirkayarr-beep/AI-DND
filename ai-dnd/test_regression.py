@@ -129,7 +129,7 @@ def test_unlocked_door_normal_open():
     assert door["open"] == True, f"FAIL: Door should be open, got {door}"
     # Should NOT be a skill check
     assert result["action_result"].get("action") != "skill_check", \
-        f"FAIL: Unlocked door should not trigger skill check"
+        "FAIL: Unlocked door should not trigger skill check"
     print("PASS: test_unlocked_door_normal_open")
 
 
@@ -188,7 +188,7 @@ def test_enter_through_door():
         "location": "tavern"
     })
 
-    result = run_turn("içeri giriyorum")
+    run_turn("içeri giriyorum")
 
     # Door should be open after entering
     door = game._current_door()
@@ -231,7 +231,7 @@ def test_location_name_vs_character_name():
     assert result3["action_result"].get("query_type") == "npc_identity", \
         f"FAIL: query_type should be npc_identity, got {result3['action_result'].get('query_type')}"
     assert "TestNPC" in result3["action_result"].get("direct_response", ""), \
-        f"FAIL: NPC identity response should contain NPC name"
+        "FAIL: NPC identity response should contain NPC name"
 
     # "Benim adım ne?" should return character info (explicit self reference)
     result4 = run_turn("benim adım ne?")
@@ -527,10 +527,10 @@ def test_ground_item_same_location():
     game.world_state["inventory"].remove("Kılıç")
 
     # Pick up in same location
-    result = run_turn("kılıcı alıyorum")
+    run_turn("kılıcı alıyorum")
 
     assert "Kılıç" in game.world_state["inventory"], \
-        f"FAIL: Should pick up sword in same location"
+        "FAIL: Should pick up sword in same location"
     print("PASS: test_ground_item_same_location")
 
 
@@ -549,11 +549,11 @@ def test_ground_item_different_location():
     game.world_state["location"] = "forest"
 
     # Try to pick up
-    result = run_turn("kılıcı alıyorum")
+    run_turn("kılıcı alıyorum")
 
     # Should NOT pick up
     assert "Kılıç" not in game.world_state["inventory"], \
-        f"FAIL: Should not pick up sword from different location"
+        "FAIL: Should not pick up sword from different location"
     print("PASS: test_ground_item_different_location")
 
 
@@ -683,7 +683,8 @@ def test_unsupported_attack():
             assert asked["action_result"]["status"] == "clarification", asked
             # Flag on, the front reading is the one allowed call and its result is rejected without side effects.
             import front_proposal
-            assert parse.call_count == int(front_proposal.enabled()), parse.call_args_list
+            if parse.call_count != int(front_proposal.enabled()):
+                raise AssertionError(parse.call_args_list)
             chat.assert_not_called()
 
         # a clarification turn legitimately notes the combat category (6522af70), as test_combat_v2 expects

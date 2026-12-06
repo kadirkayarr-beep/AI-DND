@@ -1013,11 +1013,11 @@ def holds_a_yes(text: Any, npc: Any, thread: Thread, *, firm: bool = False) -> b
     if "accept" not in read or {"decline", "withdraw", "unclear"} & set(read) or any(after for _, _, after in clauses):
         return False
     if not firm or any(kind == "accept" and not _bare_answer(tokens, table, names)
-                       for kind, (tokens, _, _) in zip(read, clauses)):
+                       for kind, (tokens, _, _) in zip(read, clauses, strict=False)):
         return True
     ends = tuple(table["first_person_ends"])  # 'tamam, nereden başlayım': going straight on to the doing of it
     return any(kind != "accept" and any(word.endswith(ends) and word not in table["fillers"] for word in tokens)
-               for kind, (tokens, _, _) in zip(read, clauses))
+               for kind, (tokens, _, _) in zip(read, clauses, strict=False))
 
 
 _FINITE_ENDS = ("yorum", "yoruz", "dum", "dim", "tum", "tim", "rim", "yim", "lim", "cagim", "cegim", "cam", "cem")
@@ -1058,7 +1058,7 @@ def says_yes_in_a_longer_line(text: Any, npc: Any, thread: Thread) -> bool:
     window = next(((start, end) for start in range(len(tokens)) for end in range(start + 2, min(start + 4, len(tokens)) + 1)
                    if " ".join(tokens[start:end]) in table["accept"]), None)
     if window is None:
-        window = next(((at, at + 2) for at, (word, following) in enumerate(zip(tokens, tokens[1:]))
+        window = next(((at, at + 2) for at, (word, following) in enumerate(zip(tokens, tokens[1:], strict=False))
                        if word == "kabul" and following in _ACCEPT_VERBS), None)
     if window is None:
         return False

@@ -46,8 +46,7 @@ SCHEMA_VERSION = 1
 LOCAL_WALK_SECONDS = 600
 
 
-def fold(text: Any) -> str:
-    return living_world.normalize_text(text)
+fold = living_world.normalize_text
 
 
 # ---------------------------------------------------------------------------
@@ -2670,27 +2669,25 @@ def _condition_target_binding(tokens, cands, world):
 def _condition_name_phrase_matches(name_words, tokens):
     if not name_words or len(tokens) < len(name_words):
         return False
-    for start in range(len(tokens) - len(name_words) + 1):
-        matched = True
-        for offset, name_word in enumerate(name_words):
-            token = tokens[start + offset]
-            variants = {name_word, _soften(name_word)}
-            if token in variants:
-                continue
-            tail = next(
-                (
-                    token[len(variant):]
-                    for variant in variants
-                    if token.startswith(variant) and len(token) > len(variant)
-                ),
-                None,
-            )
-            if not tail or not npc_statements._CASE_TAIL.fullmatch(tail):
-                matched = False
-                break
-        if matched:
-            return True
-    return False
+    return any(
+        all(_condition_name_word_matches(name_word, tokens[start + offset]) for offset, name_word in enumerate(name_words))
+        for start in range(len(tokens) - len(name_words) + 1)
+    )
+
+
+def _condition_name_word_matches(name_word, token):
+    variants = {name_word, _soften(name_word)}
+    if token in variants:
+        return True
+    tail = next(
+        (
+            token[len(variant):]
+            for variant in variants
+            if token.startswith(variant) and len(token) > len(variant)
+        ),
+        None,
+    )
+    return bool(tail) and npc_statements._CASE_TAIL.fullmatch(tail) is not None
 
 
 def _condition_holds(
@@ -3632,7 +3629,7 @@ def _decide(session, player_input: Any, *, interaction_mode, allow_model: bool, 
         suggested = model_ground(run, player_input, p["candidates"])
         actionable = [m for m in suggested if m["verb"] not in {"talk", "other"}]
         if len(actionable) == len(steps):
-            for step, hint in zip(steps, actionable):
+            for step, hint in zip(steps, actionable, strict=False):
                 if step["target"] is None:
                     step["target"] = hint["target"]
                     step["detail"] = step["detail"] or hint["detail"]

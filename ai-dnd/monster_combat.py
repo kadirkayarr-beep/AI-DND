@@ -367,7 +367,7 @@ def choose(session, candidates, memory, *, deterministic=False):
     weights = [max(1, int(c["score"] - best + 10)) for c in viable]
     roll = session.rng.randint(1, sum(weights))
     position = roll
-    for candidate, weight in zip(viable, weights):
+    for candidate, weight in zip(viable, weights, strict=False):
         position -= weight
         if position <= 0:
             return candidate, [{"purpose": "decision", "roll": roll, "range": [1, sum(weights)]}]

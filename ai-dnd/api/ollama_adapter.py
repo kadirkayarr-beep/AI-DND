@@ -211,6 +211,7 @@ def _fit_history(messages: list[Any], window: int, reply_tokens: int) -> list[An
         if len(items) < 2 or not all(item.startswith("- ") for item in items):
             break
         removed = 0
+        summary, count = "", 1  # the loop below runs at least once: len(items) >= 2 above
         for count in range(1, len(items)):
             removed += len(items[count - 1]) + 1
             summary = _history_summary(items[:count])

@@ -5,6 +5,7 @@ Values only, read from the page renders (no book text): core traits and Martial 
 features PDF 102, Warrior of the Open Hand PDF 106. Effects are in test_roadmap_c15_monk_features. Synthetic faults are unit
 boundaries, not native campaign evidence.
 """
+from equipment_economy import EquipmentError
 import copy
 import unittest
 from unittest.mock import patch
@@ -336,7 +337,7 @@ class SavedState(unittest.TestCase):
         import equipment_economy
         proof = {"worn_armor_v1": {"version": 1, "armor_id": None}}
         equipment_economy.validate_worn_armor(proof, {"class": "Monk"}, 4)
-        with self.assertRaises(Exception):
+        with self.assertRaises(EquipmentError):
             equipment_economy.validate_worn_armor(proof, {"class": "Fighter"}, 4)
 
 

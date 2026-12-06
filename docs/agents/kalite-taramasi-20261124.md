@@ -131,14 +131,10 @@ Not: 'DÜZELTME' yazan yerlerde Opus doğrulaması ilk taramanın iddiasını da
 
 | işlev | satır | küçültme planı | sıra ve inceleme |
 |---|---|---|---|
-| `game_parts/combat_flow.py::resolve_species_trait_action` | 361 | Tür özelliği başına bir işleyici; ortak doğrulama ve sonuç kurma ayrı yardımcı | Dilim sonrası ayrı bölme görevi; Sonnet |
-| `game_parts/living_world_turn.py::plan_living_world_turn` | 308 | Planlama aşamaları (bağlam, aday, seçim, kayıt) ayrı işlevler; kayıt aşaması tek yerde kalır | Ayrı bölme görevi; kayıt yazdığı için Opus |
 | `game_parts/lore.py::_player_question_has_unverified_lore_claim` | 196 | Soru türüne göre kontrol tablosu ve küçük sınayıcılar | Ayrı bölme görevi; Sonnet |
-| `game_parts/lore.py::_supported_lore_question_response` | 479 | Cevap türü başına bir kurucu; ortak kaynak seçimi ayrı | Ayrı bölme görevi; Sonnet |
 | `game_parts/narration.py::ask_dungeon_master` | 282 | İstem kurma, model çağrısı, yanıt ayrıştırma, onarım aşamaları ayrı | Ayrı bölme görevi; Opus (model hattı) |
 | `game_parts/narration.py::validate_world_updates` | 155 | Güncelleme türü başına doğrulayıcı | Ayrı bölme görevi; Opus (kayıt güncellemesi) |
 | `game_parts/narration_safety.py::_narration_safety_decision` | 748 | Karar kuralları kural başına işleve; sıra tablosu tek yerde | Ayrı bölme görevi (en büyük); Opus |
-| `game_parts/new_game.py::initialize_game` | 197 | Karakter, dünya, kasaba, açılış aşamaları ayrı | Ayrı bölme görevi; Opus (kayıt) |
 | `game_parts/savefile.py::load_game` | 186 | Okuma, doğrulama, kurma aşamaları ayrı; doğrulama sırası korunur | Ayrı bölme görevi; Opus (kayıt) |
 | `game_parts/terminal.py::run` | 184 | Komut dağıtım tablosu; yalnız terminal kullanır | Ayrı bölme görevi; Sonnet |
 | `game_parts/turn.py::_dispatch_player_turn` | 238 | Hamle türü başına yönlendirici; tur indeksi tek kez artar | D-345 ile birlikte; Opus (Geri Al) |

@@ -779,6 +779,7 @@ def execute(session, text, *, advance_turn=True):
         return None
     before = copy.deepcopy(session.world_state)
     success, reason, fresh_offer, offered = False, None, None, False
+    tokens, narration = [], None  # tokens stays empty when shlex.split refuses the line (every read needs `success`); every path out of the try sets narration
     try:
         tokens = ["/item", "list"] if natural_list else shlex.split(text)
         if len(tokens) < 2 or tokens[0] != "/item":

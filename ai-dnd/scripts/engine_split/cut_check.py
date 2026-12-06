@@ -113,7 +113,7 @@ def check(base_root: Path, root: Path, rows: list[dict]) -> list[str]:
     for (file, function), cuts in groups.items():
         text = _read(base_root / file).split("\n")
         spans = sorted((s, e) for s, e, _ in cuts)
-        if any(b[0] < a[1] for a, b in zip(spans, spans[1:])):
+        if any(b[0] < a[1] for a, b in zip(spans, spans[1:], strict=False)):
             findings.append(f"{function}: cut blocks overlap")
             continue
         for s, e, row in sorted(cuts, key=lambda c: -c[0]):

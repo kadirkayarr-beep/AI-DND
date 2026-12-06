@@ -33,6 +33,8 @@ import sys
 from typing import Any, Mapping
 
 from api.auth import (
+    AUTH_MODE_ENV,
+    AUTH_MODE_LOCAL,
     AuthenticationError,
     FailClosedAuthenticator,
     Principal,
@@ -41,7 +43,7 @@ from api.auth import (
 )
 
 
-LOCAL_PLAY_MODE = "local"
+LOCAL_PLAY_MODE = AUTH_MODE_LOCAL
 LOCAL_PRINCIPAL = Principal("urn:ai-dnd:local-play", "owner")
 
 _LOOPBACK_BINDS = ("127.0.0.1", "::1")
@@ -145,7 +147,7 @@ def local_authenticator_from_environ(
     listen_host: str | None,
 ) -> LocalPlayAuthenticator | FailClosedAuthenticator:
     if (
-        environ.get("AI_DND_AUTH_MODE") != LOCAL_PLAY_MODE
+        environ.get(AUTH_MODE_ENV) != LOCAL_PLAY_MODE
         or listen_host not in _LOOPBACK_BINDS
         or _is_production_configuration(environ)
     ):
@@ -182,7 +184,7 @@ def prepare_listener(
     host: str,
     port: int,
 ) -> tuple[socket.socket, LocalPlayAuthenticator]:
-    if environ.get("AI_DND_AUTH_MODE") != LOCAL_PLAY_MODE:
+    if environ.get(AUTH_MODE_ENV) != LOCAL_PLAY_MODE:
         raise LocalPlayRefused("Set AI_DND_AUTH_MODE=local to start local play.")
     if _is_production_configuration(environ):
         raise LocalPlayRefused("Local play refuses a production configuration.")

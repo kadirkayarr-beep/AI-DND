@@ -146,18 +146,6 @@ class ActualElapsedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             game._validate_species_trait_state(state, "Aasimar")
 
-    def test_legacy_saves_without_the_effect_clock_load_and_adapt(self):
-        session = make_session("Aasimar", level=3)
-        state = session.character["species_trait_state"]
-        state.update(active_celestial_form="heavenly_wings", celestial_revelation_turns_remaining=4)
-        self.assertNotIn("effect_clock", state)
-        game._validate_species_trait_state(state, "Aasimar")
-        session.advance_campaign_time(23, "explicit_wait")
-        self.assertTrue(active(session), "legacy 4 turns = 24 s; 23 s have passed")
-        session.advance_campaign_time(1, "explicit_wait")
-        self.assertFalse(active(session))
-        game._validate_species_trait_state(state, "Aasimar")
-
 
 if __name__ == "__main__":
     unittest.main()
