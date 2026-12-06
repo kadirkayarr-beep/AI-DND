@@ -739,3 +739,76 @@ test('D-065: an enemy hit shows the Concentration save it caused, on both log pa
   const none = renderCombatPanel(makeState(), [{ id: 'c4', turnIndex: 4, result: { ...criticalExchange, enemy_actions: [hit(undefined), hit(null)] } }]);
   assert.doesNotMatch(none, /-concentration"|Konsantrasyon/);
 });
+
+// Task 5: every roll the engine made is on the card: both d20s, the damage dice, the saving throw, the initiative counts.
+test('Task 5: advantage and disadvantage show both d20s with the kept one marked', () => {
+  const swing = (mode, rolls, kept) => ({ action: 'attack', success: true, outcome: 'hit', target_name: 'Bandit',
+    attack_roll: kept, attack_rolls: rolls, attack_roll_mode: mode, attack_bonus: 5, attack_total: kept + 5, target_ac: 12 });
+  const advantage = renderCombatPanel(makeState(), [{ id: 'a1', turnIndex: 1, result: swing('advantage', [4, 15], 15) }]);
+  assert.match(advantage, /data-testid="combat-entry-a1-d20s"[^>]*>Avantaj:/);
+  assert.match(advantage, /<span>d20 4<\/span>/);
+  assert.match(advantage, /<strong class="combat-d20-kept" data-kept="true">d20 15<\/strong>/);
+  assert.doesNotMatch(advantage, /data-kept="true">d20 4</);
+  const disadvantage = renderCombatPanel(makeState(), [{ id: 'a2', turnIndex: 2, result: swing('disadvantage', [15, 4], 4) }]);
+  assert.match(disadvantage, /data-testid="combat-entry-a2-d20s"[^>]*>Dezavantaj:/);
+  assert.match(disadvantage, /data-kept="true">d20 4</);
+  const normal = renderCombatPanel(makeState(), [{ id: 'a3', turnIndex: 3, result: swing('normal', [12], 12) }]);
+  assert.doesNotMatch(normal, /-d20s"|Avantaj|Dezavantaj/);
+});
+
+test('Task 5: damage shows its dice and modifier, and a critical says the dice were doubled', () => {
+  const hit = { action: 'attack', success: true, outcome: 'hit', target_name: 'Bandit', attack_roll: 15, attack_bonus: 5,
+    attack_total: 20, target_ac: 12, critical: false, damage: 12, damage_rolls: [4, 5], damage_modifier: 3 };
+  const plain = renderCombatPanel(makeState(), [{ id: 'd1', turnIndex: 1, result: hit }]);
+  assert.match(plain, /data-testid="combat-entry-d1-damage-dice"[^>]*>4 \+ 5, \+3 = 12/);
+  assert.doesNotMatch(plain, /Kritik: zarlar/);
+  const critical = renderCombatPanel(makeState(), [{ id: 'd2', turnIndex: 2, result: { ...hit, outcome: 'critical_hit',
+    critical: true, damage: 17, damage_rolls: [4, 5, 2, 3] , damage_modifier: 3 } }]);
+  assert.match(critical, /4 \+ 5 \+ 2 \+ 3, \+3 = 17 · Kritik: zarlar iki katına çıktı/);
+  const negative = renderCombatPanel(makeState(), [{ id: 'd3', turnIndex: 3, result: { ...hit, damage: 5, damage_rolls: [6], damage_modifier: -1 } }]);
+  assert.match(negative, />6, −1 = 5</);
+  // The total is the engine's own damage; when the dice and modifier do not add up to it (resistance) no "=" is claimed.
+  const resisted = renderCombatPanel(makeState(), [{ id: 'd4', turnIndex: 4, result: { ...hit, damage: 6 } }]);
+  assert.match(resisted, /data-testid="combat-entry-d4-damage-dice"[^>]*>4 \+ 5, \+3</);
+  assert.doesNotMatch(resisted, /\+3 = /);
+});
+
+test('Task 5: a grapple, a shove or a spell save shows the save the engine rolled', () => {
+  const save = { action: 'attack', success: true, outcome: 'hit', target_name: 'Bandit', save_roll: 7, save_total: 12, save_dc: 13 };
+  const full = renderCombatPanel(makeState(), [{ id: 's1', turnIndex: 1, result: save }]);
+  assert.match(full, /data-testid="combat-entry-s1-save"[^>]*>Kurtarma: d20 7, toplam 12, zorluk 13</);
+  // A spell goes through the action economy: its save rides on the turn and is shown under the spell step.
+  const spell = renderCombatPanel(makeState(), [{ id: 's2', turnIndex: 2, result: { action: 'action_economy', spell: 'Toll the Dead',
+    attack_or_save: 'save', save_roll: 3, save_total: 5, save_dc: 13, economy_steps: [{ kind: 'magic', result: { spell_id: 'Toll the Dead' } }] } }]);
+  assert.match(spell, /data-testid="combat-entry-s2-0-save"[^>]*>Kurtarma: d20 3, toplam 5, zorluk 13</);
+  const noSave = renderCombatPanel(makeState(), [{ id: 's4', turnIndex: 4, result: { action: 'action_economy',
+    economy_steps: [{ kind: 'magic', result: { spell_id: 'Magic Missile' } }] } }]);
+  assert.doesNotMatch(noSave, /Kurtarma:|undefined|NaN/);
+  const partial = renderCombatPanel(makeState(), [{ id: 's3', turnIndex: 3, result: { ...save, save_total: undefined, save_dc: null } }]);
+  assert.match(partial, />Kurtarma: d20 7</);
+  assert.doesNotMatch(partial, /toplam|zorluk|undefined|NaN/);
+});
+
+test('Task 5: a result with none of the new fields shows nothing extra', () => {
+  const html = renderCombatPanel(makeState(), [{ id: 'n1', turnIndex: 1, result: { ...criticalExchange } }]);
+  assert.doesNotMatch(html, /-d20s"|-damage-dice"|-save"|Avantaj|Dezavantaj|Kurtarma:|Kritik: zarlar|undefined|NaN/);
+  const empty = renderCombatPanel(makeState(), [{ id: 'n2', turnIndex: 2, result: { ...criticalExchange, attack_rolls: [20],
+    damage_rolls: [], damage_modifier: null, save_roll: null, attack_roll_mode: null } }]);
+  assert.doesNotMatch(empty, /-d20s"|-damage-dice"|-save"|undefined|NaN/);
+});
+
+test('Task 5: the initiative strip shows the count the engine rolled beside each name, and nothing when there is none', () => {
+  const state = makeState({ combat: activeCombat({ participant_records: [{ id: 'player', initiative: 18 }, { id: 'npc_bandit', initiative: 7 }] }) });
+  const html = renderCombatPanel(state, []);
+  assert.match(html, /data-testid="combat-initiative-total-0"[^>]*>18</);
+  assert.match(html, /data-testid="combat-initiative-total-1"[^>]*>7</);
+  const bare = renderCombatPanel(makeState({ combat: activeCombat() }), []);
+  assert.doesNotMatch(bare, /combat-initiative-total|undefined|NaN/);
+});
+
+test('Task 5: the death save readout shows the d20 the engine rolled and invents no modifier', () => {
+  const html = renderCombatPanel(makeState(), [{ id: 'x1', turnIndex: 1, result: { action: 'death_save',
+    death_save: { roll: 12, outcome: 'success', successes: 1, failures: 0, stable: false, dead: false, prone: false } } }]);
+  assert.match(html, /Ölüm kurtarma zarı · d20: 12/);
+  assert.doesNotMatch(html, /bitkinlik|undefined|NaN/);
+});

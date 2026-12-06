@@ -421,6 +421,25 @@
   font-size: 15px;
 }
 
+.combat-dice-note {
+  margin-top: 9px;
+  color: var(--unw-accent-light);
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+}
+
+.combat-d20-kept {
+  color: var(--unw-text);
+  text-decoration: underline;
+}
+
+.combat-initiative-total {
+  margin-left: auto;
+  color: var(--unw-accent-light);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+}
+
 .combat-roll-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

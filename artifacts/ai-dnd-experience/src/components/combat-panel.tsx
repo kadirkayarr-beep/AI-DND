@@ -245,6 +245,51 @@ function concentrationText(check: NonNullable<AttackResult['concentration_check'
   return `Konsantrasyon ${check.kept ? 'korundu' : 'bozuldu'} · ${spell}${save}${bless}`;
 }
 
+const ROLL_MODE_LABELS: Record<string, string> = { advantage: 'Avantaj', disadvantage: 'Dezavantaj' };
+
+function signed(value: number): string {
+  return value < 0 ? `−${Math.abs(value)}` : `+${value}`;
+}
+
+/** The d20s the engine rolled (two with Avantaj / Dezavantaj, the kept one marked), its damage dice and its save. */
+function DiceNotes({ result, prefix }: { result: AttackResult; prefix: string }) {
+  const mode = result.attack_roll_mode === 'advantage' || result.attack_roll_mode === 'disadvantage' ? result.attack_roll_mode : undefined;
+  const rolls = (result.attack_rolls ?? []).filter((roll) => typeof roll === 'number');
+  const keptAt = rolls.indexOf(result.attack_roll as number);
+  const dice = (result.damage_rolls ?? []).filter((roll) => typeof roll === 'number');
+  const modifier = typeof result.damage_modifier === 'number' ? result.damage_modifier : undefined;
+  const sum = dice.reduce((total, roll) => total + roll, 0) + (modifier ?? 0);
+  const saved = typeof result.save_roll === 'number';
+  const saveParts = saved ? [
+    `d20 ${result.save_roll}`,
+    ...(typeof result.save_total === 'number' ? [`toplam ${result.save_total}`] : []),
+    ...(typeof result.save_dc === 'number' ? [`zorluk ${result.save_dc}`] : []),
+  ] : [];
+
+  return (
+    <>
+      {mode && rolls.length === 2 && (
+        <div className="combat-dice-note" data-testid={`${prefix}-d20s`}>
+          {ROLL_MODE_LABELS[mode]}:{' '}
+          {rolls.map((roll, index) => (
+            <span key={index}>
+              {index > 0 && ' · '}
+              {index === keptAt ? <strong className="combat-d20-kept" data-kept="true">d20 {roll}</strong> : <span>d20 {roll}</span>}
+            </span>
+          ))}
+        </div>
+      )}
+      {dice.length > 0 && (
+        <div className="combat-dice-note" data-testid={`${prefix}-damage-dice`}>
+          {dice.join(' + ')}{modifier ? `, ${signed(modifier)}` : ''}{typeof result.damage === 'number' && sum === result.damage ? ` = ${result.damage}` : ''}
+          {result.critical === true ? ' · Kritik: zarlar iki katına çıktı' : ''}
+        </div>
+      )}
+      {saved && <div className="combat-dice-note" data-testid={`${prefix}-save`}>Kurtarma: {saveParts.join(', ')}</div>}
+    </>
+  );
+}
+
 function AttackReadout({
   result,
   entryId,
@@ -313,12 +358,7 @@ function AttackReadout({
         </div>
       )}
 
-      {hasValue(result.save_roll) && (
-        <div className="combat-roll-grid" aria-label="Kurtarma değeri">
-          <RollMetric label="KURTARMA" value={result.save_roll ?? undefined} testId={`${prefix}-save-roll`} />
-          <RollMetric label="DC" value={result.save_dc ?? undefined} testId={`${prefix}-save-dc`} />
-        </div>
-      )}
+      <DiceNotes result={result} prefix={prefix} />
 
       {hasValue(result.damage) && !(result.outcome === 'healed' && result.damage === 0) && (
         <div className="combat-damage" data-testid={`${prefix}-damage`}>
@@ -379,6 +419,7 @@ function AttackReadout({
 function InitiativeStrip({ state }: { state: GameState }) {
   const order = state.combat.initiative_order;
   if (!order?.length) return null;
+  const records = state.combat.participant_records ?? [];
 
   return (
     <section className="combat-initiative" aria-labelledby="combat-initiative-heading">
@@ -391,6 +432,9 @@ function InitiativeStrip({ state }: { state: GameState }) {
           <li className={`combat-initiative-item ${state.combat.current_actor_id === participant ? 'combat-initiative-current' : ''}`} key={`${participant}-${index}`} data-testid={`combat-initiative-${index}`} aria-current={state.combat.current_actor_id === participant ? 'step' : undefined}>
             <span className="combat-initiative-index">{String(index + 1).padStart(2, '0')}</span>
             <span>{participantName(participant, state)}</span>
+            {typeof records.find((record) => record.id === participant)?.initiative === 'number' && (
+              <span className="combat-initiative-total" data-testid={`combat-initiative-total-${index}`}>{records.find((record) => record.id === participant)?.initiative}</span>
+            )}
           </li>
         ))}
       </ol>
@@ -427,7 +471,7 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
       <div className="combat-entry-index">{String(entry.turnIndex).padStart(2, '0')}</div>
       <div className="combat-entry-body">
         {undoneMark(entry)}
-        {(result.economy_steps ?? []).map((step, index) => {
+        {(result.economy_steps ?? []).map((step, index, steps) => {
           const kind = typeof step.kind === 'string' ? step.kind : 'hamle';
           const rawAttack = kind === 'attack' ? step.result : kind === 'react' ? step.response : null;
           const attack = rawAttack !== null && typeof rawAttack === 'object' && 'action' in rawAttack && rawAttack.action === 'attack'
@@ -443,6 +487,9 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
               : kind === 'react' ? (term('ready') + " " + term('reaction') + " çözüldü")
               : kind === 'attack' || kind === 'continue_attack' ? (term('attack') + " " + term('action') + " çözüldü")
               : otherStepText(kind, step)}</div>
+            {kind === 'magic' && steps.findIndex((other) => other.kind === 'magic') === index && (
+              <DiceNotes result={result} prefix={`combat-entry-${entry.id}-${index}`} />
+            )}
             {attack !== null && <AttackReadout result={attack} entryId={`${entry.id}-${index}`} heading="Saldırının sonucu" />}
             {npcAttacks.map((npcAttack, npcIndex) => <AttackReadout key={npcIndex}
               result={npcAttack as AttackResult} entryId={`${entry.id}-${index}-${npcIndex}`} heading="Rakibin saldırısı" enemy />)}
