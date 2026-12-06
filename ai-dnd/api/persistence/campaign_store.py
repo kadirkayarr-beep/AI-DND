@@ -204,6 +204,10 @@ def _lacks_unversioned_schema(path: Path) -> bool:
     return not set(_UNVERSIONED_TABLES) <= tables or not set(_UNVERSIONED_RECEIPT_COLUMNS) <= columns
 
 
+def _is_request_hash(value: Any) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(char in "0123456789abcdef" for char in value)
+
+
 def _has_archive(connection: sqlite3.Connection) -> bool:
     """True when this file has the receipt archive table (read only; never creates it)."""
     return connection.execute(
@@ -795,9 +799,7 @@ class CampaignStore:
         if (
             not isinstance(action_id, str)
             or not _is_uuid4(action_id)
-            or not isinstance(request_hash, str)
-            or len(request_hash) != 64
-            or any(char not in "0123456789abcdef" for char in request_hash)
+            or not _is_request_hash(request_hash)
             or not isinstance(response, dict)
             or response.get("action_id") != action_id
         ):
