@@ -20,9 +20,14 @@
 /* Yazı boyu: the book's body size (19 px, 21 px large) for the story text. */
 .kitap-oyun .story-text { font-size: var(--govde); line-height: 1.55; }
 .kitap-oyun .player-entry { font-size: var(--govde); }
-/* Cards, notices and the undo row: under the story in one flow, filling the right page in two. */
-.kitap-islem-alani { flex: 0 1 auto; min-height: 0; max-height: 45%; overflow-y: auto; }
-.kitap-ayrac-icerik > .kitap-islem-alani { flex: 1 1 0; max-height: none; }
+/* Cards, notices and the undo row with the writing field under them: one box (kitap-oyun.tsx moves it between pages).
+   Under the story in one flow, filling the right page in two. */
+.kitap-hikaye-yuva, .kitap-hikaye-parcalari { display: flex; flex-direction: column; min-height: 0; gap: var(--bosluk-3); }
+.kitap-hikaye-parcalari { flex: 1 1 auto; }
+.kitap-hikaye-yuva[data-yer="sol"] { flex: 0 1 auto; max-height: 60%; }
+.kitap-hikaye-yuva[data-yer="sag"] { flex: 1 1 0; }
+.kitap-islem-alani { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.kitap-hikaye-yuva[data-yer="sag"] .kitap-islem-alani { flex: 1 1 0; }
 .kitap-oyun-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-top: var(--bosluk-3); }
 /* The old play grid hid these columns on narrow screens and kept the character one sticky (index.css); in a bookmark
    they are the page itself, on every width. */

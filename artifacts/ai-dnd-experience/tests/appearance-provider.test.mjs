@@ -68,7 +68,7 @@ test('Okuma renders effects level and ink speed as choice groups and three switc
   assert.deepEqual(choices(html, 'Mürekkep belirme hızı'), ['Yavaş', 'Normal', 'Hızlı', 'Anında']);
   assert.deepEqual(switches(html).map(([label]) => label), ['Yüksek kontrast', 'Disleksi dostu yazı tipi', 'Ana menü müziği']);
   assert.doesNotMatch(html, /<input(?![^>]*aria-hidden="true")[^>]*>/, 'no raw input a reader can reach');
-  assert.match(html, /Hareketi azalt ayarı sistemden okunur/);
+  assert.doesNotMatch(html, /Hareketi azalt/, 'no explanatory filler');
   // The story theme is chosen by Arayüz's Görünüm in the same window: Okuma has no Gece/Gündüz/Sistem of its own.
   assert.doesNotMatch(html, /Okuma teması|>Gece<|>Gündüz<|>Sistem</);
   // Dice set, health gauge, spell-slot style and font scale are stored but nothing reads them yet: no control.
@@ -87,6 +87,11 @@ test('stored ink speed and readability flags come back through the provider', ()
   const html = withWindow(store, renderPanel);
   assert.deepEqual(checkedIn(html, 'Mürekkep belirme hızı', HIZ), ['fast']);
   assert.deepEqual(switches(html), [['Yüksek kontrast', true], ['Disleksi dostu yazı tipi', true], ['Ana menü müziği', true]]);
+  // The stored theme has no control in Okuma (the book's Görünüm), but the provider still restores it for the screens
+  // outside the book (library, character creation).
+  const ThemeProbe = () => React.createElement('i', { 'data-theme': useAppearance().settings.theme });
+  const probe = withWindow(store, () => renderToStaticMarkup(React.createElement(AppearanceProvider, null, React.createElement(ThemeProbe))));
+  assert.match(probe, /data-theme="day"/);
 });
 
 test('with storage unavailable the panel shows the default level, where a readable store would show the stored one', () => {

@@ -27,7 +27,6 @@ export function OkumaAyarlari() {
       <h2 id="kitap-okuma-baslik" className="kitap-arayuz-baslik">Okuma</h2>
       <p className="kitap-etiket">Efekt seviyesi</p>
       <SeciciGrup etiket="Efekt seviyesi" deger={settings.effectsLevel} degisince={(v) => setSetting('effectsLevel', v)} secenekler={EFEKTLER} />
-      <p className="kitap-etiket">Hareketi azalt ayarı sistemden okunur; açıksa efektleri sınırlar.</p>
       <p className="kitap-etiket">Mürekkep belirme hızı</p>
       <SeciciGrup etiket="Mürekkep belirme hızı" deger={settings.inkRevealSpeed} degisince={(v) => setSetting('inkRevealSpeed', v)} secenekler={MUREKKEP_HIZLARI} />
       <Anahtar etiket="Yüksek kontrast" acik={settings.highContrast} degisince={(v) => setSetting('highContrast', v)} />

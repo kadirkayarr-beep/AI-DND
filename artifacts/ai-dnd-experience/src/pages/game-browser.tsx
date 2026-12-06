@@ -698,7 +698,7 @@ export default function GameBrowser() {
         disabled={turnSending || undoBusy || Boolean(blockingMutation())} outcome={visibleLastTurn?.outcome ?? null} outcomeKey={visibleLastTurn?.actionId ?? null}
         probeKey={shopProbeKey(state)} onTrade={(text) => submitTurn(text, undefined, 'do')} />}
                 </>}
-                decisionScope={JSON.stringify([currentAccountOwner() ?? LOCAL_OWNER, campaignId, sessionId])}
+                decisionScope={decisionScope}
                 state={state}
                 entries={entries}
                 composerOpen={composerOpen}

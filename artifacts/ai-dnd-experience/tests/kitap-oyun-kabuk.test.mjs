@@ -75,6 +75,7 @@ test('left page head: the place name with the campaign date beside it', () => {
   const state = durum();
   const sol = sayfa(ciz(state), 'kitap-sol-sayfa');
   assert.match(sol, /data-testid="header-location"[^>]*>Kuzgun Hanı avlusu</);
+  assert.match(sol, /data-testid="text-neutral-atmosphere"/, 'the date keeps its test id');
   const tarih = sunum.campaignDateLabel(state.campaign_time);
   assert.ok(tarih, 'the fixture date has a label');
   assert.ok(sol.includes(tarih), 'the date label sits in the left page head');
@@ -110,6 +111,8 @@ test('desk row: Ayarlar, Kaydet and Ana ekrana dön buttons, before the bookmark
   assert.match(masa, /<button[^>]*data-testid="button-save-campaign"[^>]*>[\s\S]*?Kaydet<\/span><\/button>/);
   assert.match(masa, /<button[^>]*data-testid="button-new-session"[^>]*>[\s\S]*?Ana ekrana dön<\/span><\/button>/);
   assert.match(masa, /aria-label="Gündüze çevir"/, 'evening is the night page, so the theme button offers day');
+  assert.equal((html.match(/class="kitap-kayit"/g) ?? []).length, 1, 'one save notice');
+  assert.match(masa, /class="kitap-kayit"/, 'on the desktop the save notice sits in the desk row');
 });
 
 test('theme follows the story hour by default and the reader\'s fixed choice when set', () => {
@@ -124,6 +127,15 @@ test('theme follows the story hour by default and the reader\'s fixed choice whe
 });
 
 const kaynak = (ad) => readFileSync(new URL(`../src/pages/game/${ad}`, import.meta.url), 'utf8');
+
+// The server render is the desktop layout; the phone branch is read from the source. The phone's Kaydet sits in the
+// settings sheet, so its result shows there too: one notice, in the sheet on the phone and on the desk otherwise.
+test('phone: the save result shows in the settings sheet beside Kaydet, not on the desk behind the sheet', () => {
+  const metin = kaynak('kitap-oyun.tsx');
+  assert.match(metin, /\{darEkran \? <div className="kitap-oyun-sayfa-dugmeleri">\{kayitDugmeleri\('ikinci'\)\}\{kayitBildirimi\}<\/div> : null\}/);
+  assert.match(metin, /\{darEkran \? null : kayitBildirimi\}/);
+  assert.equal((metin.match(/<KayitBildirimi /g) ?? []).length, 1);
+});
 
 test('source contract: no hand-written colour, no raw select or checkbox in the book play screen', () => {
   for (const ad of ['kitap-oyun.tsx', 'kitap-oyun.css']) {
