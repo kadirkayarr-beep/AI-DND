@@ -331,11 +331,11 @@ def _dispatch_player_turn(
     if getattr(game._session(), "_front_strike", None):
         target_id, interaction_mode = game._session()._front_strike["id"], "do"
     elif (target_id is not None and combat_action is None
-          and not game._session().world_state.get("combat", {}).get("active")):
-        if bold_acts.is_act_not_talk(game._session(), player_input):
-            # D-172: with the person chosen by the talk button, a scare or a look-over is still an act on them, not a
-            # line to them; it takes the same route as without the button, so the dice and the narrator answer.
-            interaction_mode, target_id = "do", None
+          and not game._session().world_state.get("combat", {}).get("active")
+          and bold_acts.is_act_not_talk(game._session(), player_input)):
+        # D-172: with the person chosen by the talk button, a scare or a look-over is still an act on them, not a
+        # line to them; it takes the same route as without the button, so the dice and the narrator answer.
+        interaction_mode, target_id = "do", None
     import spell_effects
     _exit = game._dpt_narrative_spell(action_id=action_id, check_evidence=check_evidence, check_feature=check_feature, combat_action=combat_action, interaction_mode=interaction_mode, messages=messages, player_input=player_input, scene_plan=scene_plan, session_id=session_id, spell_effects=spell_effects, target_id=target_id)
     if _exit is not game._TURN_FALL_THROUGH:
