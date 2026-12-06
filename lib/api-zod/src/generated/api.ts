@@ -1211,6 +1211,8 @@ export const createGameSessionResponseStateSpellcastingOneSorceryPointsMaxMax = 
 
 export const createGameSessionResponseStateSpellcastingOneSlotsMinOne = 0;
 
+export const createGameSessionResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
+
 
 export const createGameSessionResponseStateSpellcastingOneSlotTurnOneMin = 3;
 export const createGameSessionResponseStateSpellcastingOneSlotTurnOneMax = 3;
@@ -1774,6 +1776,7 @@ export const CreateGameSessionResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(createGameSessionResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(createGameSessionResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(createGameSessionResponseStateSpellcastingOneSlotTurnOneMin).max(createGameSessionResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -1844,7 +1847,8 @@ export const CreateGameSessionResponse = zod.object({
   "armor_class": zod.int().min(createGameSessionResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -2319,6 +2323,8 @@ export const getGameSessionStateResponseSpellcastingOneSorceryPointsMaxMin = 2;
 export const getGameSessionStateResponseSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const getGameSessionStateResponseSpellcastingOneSlotsMinOne = 0;
+
+export const getGameSessionStateResponseSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const getGameSessionStateResponseSpellcastingOneSlotTurnOneMin = 3;
@@ -2881,6 +2887,7 @@ export const GetGameSessionStateResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(getGameSessionStateResponseSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(getGameSessionStateResponseSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(getGameSessionStateResponseSpellcastingOneSlotTurnOneMin).max(getGameSessionStateResponseSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -2951,7 +2958,8 @@ export const GetGameSessionStateResponse = zod.object({
   "armor_class": zod.int().min(getGameSessionStateResponseCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -3443,6 +3451,8 @@ export const resolveSpeciesTraitActionResponseStateSpellcastingOneSorceryPointsM
 export const resolveSpeciesTraitActionResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const resolveSpeciesTraitActionResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const resolveSpeciesTraitActionResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const resolveSpeciesTraitActionResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -4010,6 +4020,7 @@ export const ResolveSpeciesTraitActionResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(resolveSpeciesTraitActionResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(resolveSpeciesTraitActionResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(resolveSpeciesTraitActionResponseStateSpellcastingOneSlotTurnOneMin).max(resolveSpeciesTraitActionResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -4080,7 +4091,8 @@ export const ResolveSpeciesTraitActionResponse = zod.object({
   "armor_class": zod.int().min(resolveSpeciesTraitActionResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -4597,6 +4609,8 @@ export const prepareGameSessionSpellsResponseStateSpellcastingOneSorceryPointsMa
 export const prepareGameSessionSpellsResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const prepareGameSessionSpellsResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const prepareGameSessionSpellsResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const prepareGameSessionSpellsResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -5162,6 +5176,7 @@ export const PrepareGameSessionSpellsResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(prepareGameSessionSpellsResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(prepareGameSessionSpellsResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(prepareGameSessionSpellsResponseStateSpellcastingOneSlotTurnOneMin).max(prepareGameSessionSpellsResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -5232,7 +5247,8 @@ export const PrepareGameSessionSpellsResponse = zod.object({
   "armor_class": zod.int().min(prepareGameSessionSpellsResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -5844,6 +5860,8 @@ export const playGameTurnResponseStateSpellcastingOneSorceryPointsMaxMin = 2;
 export const playGameTurnResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const playGameTurnResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const playGameTurnResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const playGameTurnResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -6595,6 +6613,7 @@ export const PlayGameTurnResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(playGameTurnResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(playGameTurnResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(playGameTurnResponseStateSpellcastingOneSlotTurnOneMin).max(playGameTurnResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -6665,7 +6684,8 @@ export const PlayGameTurnResponse = zod.object({
   "armor_class": zod.int().min(playGameTurnResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -6975,6 +6995,12 @@ export const PlayGameTurnResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatResultOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -7012,8 +7038,6 @@ export const PlayGameTurnResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -7054,6 +7078,12 @@ export const PlayGameTurnResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatResultOneEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -7121,6 +7151,12 @@ export const PlayGameTurnResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatResultOneEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -7197,6 +7233,12 @@ export const PlayGameTurnResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatHistoryEntryOneResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -7234,8 +7276,6 @@ export const PlayGameTurnResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -7276,6 +7316,12 @@ export const PlayGameTurnResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -7343,6 +7389,12 @@ export const PlayGameTurnResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -7731,6 +7783,8 @@ export const getGameActionStatusResponseResponseTwoStateSpellcastingOneSorceryPo
 export const getGameActionStatusResponseResponseTwoStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const getGameActionStatusResponseResponseTwoStateSpellcastingOneSlotsMinOne = 0;
+
+export const getGameActionStatusResponseResponseTwoStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const getGameActionStatusResponseResponseTwoStateSpellcastingOneSlotTurnOneMin = 3;
@@ -8485,6 +8539,7 @@ export const GetGameActionStatusResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(getGameActionStatusResponseResponseTwoStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(getGameActionStatusResponseResponseTwoStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(getGameActionStatusResponseResponseTwoStateSpellcastingOneSlotTurnOneMin).max(getGameActionStatusResponseResponseTwoStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -8555,7 +8610,8 @@ export const GetGameActionStatusResponse = zod.object({
   "armor_class": zod.int().min(getGameActionStatusResponseResponseTwoStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -8865,6 +8921,12 @@ export const GetGameActionStatusResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatResultOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -8902,8 +8964,6 @@ export const GetGameActionStatusResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -8944,6 +9004,12 @@ export const GetGameActionStatusResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -9011,6 +9077,12 @@ export const GetGameActionStatusResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -9087,6 +9159,12 @@ export const GetGameActionStatusResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -9124,8 +9202,6 @@ export const GetGameActionStatusResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -9166,6 +9242,12 @@ export const GetGameActionStatusResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -9233,6 +9315,12 @@ export const GetGameActionStatusResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -9547,6 +9635,8 @@ export const abandonGameActionResponseResponseTwoStateSpellcastingOneSorceryPoin
 export const abandonGameActionResponseResponseTwoStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const abandonGameActionResponseResponseTwoStateSpellcastingOneSlotsMinOne = 0;
+
+export const abandonGameActionResponseResponseTwoStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const abandonGameActionResponseResponseTwoStateSpellcastingOneSlotTurnOneMin = 3;
@@ -10301,6 +10391,7 @@ export const AbandonGameActionResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(abandonGameActionResponseResponseTwoStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(abandonGameActionResponseResponseTwoStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(abandonGameActionResponseResponseTwoStateSpellcastingOneSlotTurnOneMin).max(abandonGameActionResponseResponseTwoStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -10371,7 +10462,8 @@ export const AbandonGameActionResponse = zod.object({
   "armor_class": zod.int().min(abandonGameActionResponseResponseTwoStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -10681,6 +10773,12 @@ export const AbandonGameActionResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatResultOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -10718,8 +10816,6 @@ export const AbandonGameActionResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -10760,6 +10856,12 @@ export const AbandonGameActionResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -10827,6 +10929,12 @@ export const AbandonGameActionResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -10903,6 +11011,12 @@ export const AbandonGameActionResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -10940,8 +11054,6 @@ export const AbandonGameActionResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -10982,6 +11094,12 @@ export const AbandonGameActionResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -11049,6 +11167,12 @@ export const AbandonGameActionResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -11370,6 +11494,8 @@ export const undoGameTurnResponseStateSpellcastingOneSorceryPointsMaxMin = 2;
 export const undoGameTurnResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const undoGameTurnResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const undoGameTurnResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const undoGameTurnResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -11937,6 +12063,7 @@ export const UndoGameTurnResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(undoGameTurnResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(undoGameTurnResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(undoGameTurnResponseStateSpellcastingOneSlotTurnOneMin).max(undoGameTurnResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -12007,7 +12134,8 @@ export const UndoGameTurnResponse = zod.object({
   "armor_class": zod.int().min(undoGameTurnResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -12487,6 +12615,8 @@ export const acceptGameQuestResponseStateSpellcastingOneSorceryPointsMaxMin = 2;
 export const acceptGameQuestResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const acceptGameQuestResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const acceptGameQuestResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const acceptGameQuestResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -13077,6 +13207,7 @@ export const AcceptGameQuestResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(acceptGameQuestResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(acceptGameQuestResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(acceptGameQuestResponseStateSpellcastingOneSlotTurnOneMin).max(acceptGameQuestResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -13147,7 +13278,8 @@ export const AcceptGameQuestResponse = zod.object({
   "armor_class": zod.int().min(acceptGameQuestResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -13649,6 +13781,8 @@ export const cancelGameQuestResponseStateSpellcastingOneSorceryPointsMaxMin = 2;
 export const cancelGameQuestResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const cancelGameQuestResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const cancelGameQuestResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const cancelGameQuestResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -14239,6 +14373,7 @@ export const CancelGameQuestResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(cancelGameQuestResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(cancelGameQuestResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(cancelGameQuestResponseStateSpellcastingOneSlotTurnOneMin).max(cancelGameQuestResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -14309,7 +14444,8 @@ export const CancelGameQuestResponse = zod.object({
   "armor_class": zod.int().min(cancelGameQuestResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -14819,6 +14955,8 @@ export const resolveAmbientEventActionResponseStateSpellcastingOneSorceryPointsM
 export const resolveAmbientEventActionResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const resolveAmbientEventActionResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const resolveAmbientEventActionResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const resolveAmbientEventActionResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -15392,6 +15530,7 @@ export const ResolveAmbientEventActionResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(resolveAmbientEventActionResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(resolveAmbientEventActionResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(resolveAmbientEventActionResponseStateSpellcastingOneSlotTurnOneMin).max(resolveAmbientEventActionResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -15462,7 +15601,8 @@ export const ResolveAmbientEventActionResponse = zod.object({
   "armor_class": zod.int().min(resolveAmbientEventActionResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -18751,6 +18891,8 @@ export const createCampaignResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const createCampaignResponseStateSpellcastingOneSlotsMinOne = 0;
 
+export const createCampaignResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
+
 
 export const createCampaignResponseStateSpellcastingOneSlotTurnOneMin = 3;
 export const createCampaignResponseStateSpellcastingOneSlotTurnOneMax = 3;
@@ -19403,6 +19545,7 @@ export const CreateCampaignResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(createCampaignResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(createCampaignResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(createCampaignResponseStateSpellcastingOneSlotTurnOneMin).max(createCampaignResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -19473,7 +19616,8 @@ export const CreateCampaignResponse = zod.object({
   "armor_class": zod.int().min(createCampaignResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -19817,6 +19961,12 @@ export const CreateCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -19854,8 +20004,6 @@ export const CreateCampaignResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -19896,6 +20044,12 @@ export const CreateCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -19963,6 +20117,12 @@ export const CreateCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -20216,6 +20376,8 @@ export const getCampaignResponseStateSpellcastingOneSorceryPointsMaxMin = 2;
 export const getCampaignResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const getCampaignResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const getCampaignResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const getCampaignResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -20879,6 +21041,7 @@ export const GetCampaignResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(getCampaignResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(getCampaignResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(getCampaignResponseStateSpellcastingOneSlotTurnOneMin).max(getCampaignResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -20949,7 +21112,8 @@ export const GetCampaignResponse = zod.object({
   "armor_class": zod.int().min(getCampaignResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -21293,6 +21457,12 @@ export const GetCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -21330,8 +21500,6 @@ export const GetCampaignResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -21372,6 +21540,12 @@ export const GetCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -21439,6 +21613,12 @@ export const GetCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -21679,6 +21859,8 @@ export const resumeCampaignResponseStateSpellcastingOneSorceryPointsMaxMin = 2;
 export const resumeCampaignResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const resumeCampaignResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const resumeCampaignResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const resumeCampaignResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -22332,6 +22514,7 @@ export const ResumeCampaignResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(resumeCampaignResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(resumeCampaignResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(resumeCampaignResponseStateSpellcastingOneSlotTurnOneMin).max(resumeCampaignResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -22402,7 +22585,8 @@ export const ResumeCampaignResponse = zod.object({
   "armor_class": zod.int().min(resumeCampaignResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -22746,6 +22930,12 @@ export const ResumeCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -22783,8 +22973,6 @@ export const ResumeCampaignResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -22825,6 +23013,12 @@ export const ResumeCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -22892,6 +23086,12 @@ export const ResumeCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -25971,6 +26171,8 @@ export const createLegacyCampaignResponseStateSpellcastingOneSorceryPointsMaxMax
 
 export const createLegacyCampaignResponseStateSpellcastingOneSlotsMinOne = 0;
 
+export const createLegacyCampaignResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
+
 
 export const createLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMin = 3;
 export const createLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMax = 3;
@@ -26623,6 +26825,7 @@ export const CreateLegacyCampaignResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(createLegacyCampaignResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(createLegacyCampaignResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(createLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMin).max(createLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -26693,7 +26896,8 @@ export const CreateLegacyCampaignResponse = zod.object({
   "armor_class": zod.int().min(createLegacyCampaignResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -27037,6 +27241,12 @@ export const CreateLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -27074,8 +27284,6 @@ export const CreateLegacyCampaignResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -27116,6 +27324,12 @@ export const CreateLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -27183,6 +27397,12 @@ export const CreateLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -27438,6 +27658,8 @@ export const getLegacyCampaignResponseStateSpellcastingOneSorceryPointsMaxMin = 
 export const getLegacyCampaignResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const getLegacyCampaignResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const getLegacyCampaignResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const getLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -28101,6 +28323,7 @@ export const GetLegacyCampaignResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(getLegacyCampaignResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(getLegacyCampaignResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(getLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMin).max(getLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -28171,7 +28394,8 @@ export const GetLegacyCampaignResponse = zod.object({
   "armor_class": zod.int().min(getLegacyCampaignResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -28515,6 +28739,12 @@ export const GetLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -28552,8 +28782,6 @@ export const GetLegacyCampaignResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -28594,6 +28822,12 @@ export const GetLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -28661,6 +28895,12 @@ export const GetLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -28902,6 +29142,8 @@ export const resumeLegacyCampaignResponseStateSpellcastingOneSorceryPointsMaxMin
 export const resumeLegacyCampaignResponseStateSpellcastingOneSorceryPointsMaxMax = 5;
 
 export const resumeLegacyCampaignResponseStateSpellcastingOneSlotsMinOne = 0;
+
+export const resumeLegacyCampaignResponseStateSpellcastingOneSlotMaximumsMinOne = 0;
 
 
 export const resumeLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMin = 3;
@@ -29555,6 +29797,7 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "cantrips": zod.array(zod.string()),
   "prepared": zod.array(zod.string()),
   "slots": zod.record(zod.string(), zod.int().min(resumeLegacyCampaignResponseStateSpellcastingOneSlotsMinOne)),
+  "slot_maximums": zod.record(zod.string(), zod.int().min(resumeLegacyCampaignResponseStateSpellcastingOneSlotMaximumsMinOne)).describe('The full slot count per level (what a long rest restores to), from the engine\'s own class and level table; same keys as slots.'),
   "slot_turn": zod.union([zod.array(zod.union([zod.string(),zod.int().min(1)])).min(resumeLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMin).max(resumeLegacyCampaignResponseStateSpellcastingOneSlotTurnOneMax),zod.null()]).describe('Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal.')
 }).describe('Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.'),zod.null()]).optional().describe('Optional read-only projection of existing Python spell state; absence/null grants no spell access. This is not a cast-legality decision.'),
   "concentration": zod.union([zod.object({
@@ -29625,7 +29868,8 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "armor_class": zod.int().min(resumeLegacyCampaignResponseStateCombatParticipantRecordsItemArmorClassMin),
   "status": zod.string(),
   "primary_action_available": zod.boolean(),
-  "is_current_actor": zod.boolean()
+  "is_current_actor": zod.boolean(),
+  "initiative": zod.int().optional().describe('The initiative count the engine rolled and ordered by; absent when none is stored.')
 })),
   "target_id": zod.string().nullable(),
   "end_reason": zod.string().nullable()
@@ -29969,6 +30213,12 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -30006,8 +30256,6 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "spell": zod.string().nullish(),
   "casting_ability": zod.string().nullish(),
   "attack_or_save": zod.string().nullish(),
-  "save_roll": zod.int().nullish(),
-  "save_dc": zod.int().nullish(),
   "healing": zod.int().nullish(),
   "heal_source": zod.union([zod.enum(['spell', 'rest', 'class_feature', 'species', 'death_save', 'potion']),zod.null()]).optional().describe('Where a healing event came from; potion is reserved (no engine path yet).'),
   "slot_spent": zod.boolean().nullish(),
@@ -30048,6 +30296,12 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
@@ -30115,6 +30369,12 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "resolution_id": zod.string().nullish(),
   "critical_state": zod.string().nullish(),
   "resolution": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]).optional(),
+  "attack_roll_mode": zod.union([zod.enum(['normal', 'advantage', 'disadvantage']),zod.null()]).optional(),
+  "damage_rolls": zod.array(zod.int()).nullish(),
+  "damage_modifier": zod.int().nullish(),
+  "save_roll": zod.int().nullish(),
+  "save_total": zod.int().nullish(),
+  "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),

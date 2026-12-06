@@ -3620,6 +3620,36 @@ components:
           - type: object
             additionalProperties: true
           - type: 'null'
+        attack_roll_mode:
+          anyOf:
+          - type: string
+            enum:
+            - normal
+            - advantage
+            - disadvantage
+          - type: 'null'
+        damage_rolls:
+          type:
+          - array
+          - 'null'
+          items:
+            type: integer
+        damage_modifier:
+          type:
+          - integer
+          - 'null'
+        save_roll:
+          type:
+          - integer
+          - 'null'
+        save_total:
+          type:
+          - integer
+          - 'null'
+        save_dc:
+          type:
+          - integer
+          - 'null'
         death_save:
           anyOf:
           - $ref: '#/components/schemas/DeathSaveResult'
@@ -3796,6 +3826,36 @@ components:
           - type: object
             additionalProperties: true
           - type: 'null'
+        attack_roll_mode:
+          anyOf:
+          - type: string
+            enum:
+            - normal
+            - advantage
+            - disadvantage
+          - type: 'null'
+        damage_rolls:
+          type:
+          - array
+          - 'null'
+          items:
+            type: integer
+        damage_modifier:
+          type:
+          - integer
+          - 'null'
+        save_roll:
+          type:
+          - integer
+          - 'null'
+        save_total:
+          type:
+          - integer
+          - 'null'
+        save_dc:
+          type:
+          - integer
+          - 'null'
         death_save:
           anyOf:
           - $ref: '#/components/schemas/DeathSaveResult'
@@ -3819,14 +3879,6 @@ components:
         attack_or_save:
           type:
           - string
-          - 'null'
-        save_roll:
-          type:
-          - integer
-          - 'null'
-        save_dc:
-          type:
-          - integer
           - 'null'
         healing:
           type:
@@ -5528,6 +5580,13 @@ components:
           additionalProperties:
             type: integer
             minimum: 0
+        slot_maximums:
+          type: object
+          description: The full slot count per level (what a long rest restores to),
+            from the engine's own class and level table; same keys as slots.
+          additionalProperties:
+            type: integer
+            minimum: 0
         slot_turn:
           description: Existing marker [combat_id, round, turn_index], or null; not
             evidence that a cast is currently legal.
@@ -5545,6 +5604,7 @@ components:
       - cantrips
       - prepared
       - slots
+      - slot_maximums
       - slot_turn
     GameConcentration:
       type: object
@@ -6592,6 +6652,10 @@ components:
           type: boolean
         is_current_actor:
           type: boolean
+        initiative:
+          type: integer
+          description: The initiative count the engine rolled and ordered by; absent
+            when none is stored.
       required:
       - id
       - kind

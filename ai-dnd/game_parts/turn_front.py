@@ -504,8 +504,9 @@ def _execute_intent_internal(intent, player_input, npc_target=None, target_id=No
         result.update({"action": "dialogue" if intent_type == "dialogue" else intent_type, "state_changes": []})
     return result
 
-def _hideout_check(skill, dc):
-    """Dice stay with the existing check owner. The hideout only hears success."""
+def _hideout_check(skill, dc, rolls=None):
+    """Dice stay with the existing check owner. The hideout only hears success; a caller that passes a list also gets
+    the whole roll appended to it, so the turn can show the dice."""
     character = game._session().character
     result = game.perform_skill_check(
         skill,
@@ -515,6 +516,8 @@ def _hideout_check(skill, dc):
         character.get("proficiency_bonus") or 2,
         expertise_skills=character.get("expertise_skills") or (),
     )
+    if rolls is not None:
+        rolls.append(result)
     return result["result"] == "BAŞARILI"
 
 def _adventure_scene_turn(player_input):
@@ -552,7 +555,8 @@ def _adventure_scene_turn(player_input):
 
 def _adventure_check_reply(session, skill):
     before = copy.deepcopy(session.world_state)
-    passed = game._hideout_check(skill, game.DIFFICULTY_DC["medium"])
+    rolls = []
+    passed = game._hideout_check(skill, game.DIFFICULTY_DC["medium"], rolls)
     turn_index = turn_close.advance(session.world_state)
     evidence = {
         "action": "skill_check",
@@ -574,6 +578,7 @@ def _adventure_check_reply(session, skill):
             "success": passed,
             "status": "resolved",
             "state_changes": [],
+            **({"check_roll": rolls[-1]} if rolls else {}),
         },
     }
 

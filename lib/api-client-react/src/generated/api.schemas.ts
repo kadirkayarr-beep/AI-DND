@@ -1803,6 +1803,11 @@ export interface SorceryPoints {
 export type GameSpellcastingSlots = {[key: string]: number};
 
 /**
+ * The full slot count per level (what a long rest restores to), from the engine's own class and level table; same keys as slots.
+ */
+export type GameSpellcastingSlotMaximums = {[key: string]: number};
+
+/**
  * Authoritative lists, remaining slots and last slot-use marker. No values are inferred from character creation or class.
  */
 export interface GameSpellcasting {
@@ -1811,6 +1816,8 @@ export interface GameSpellcasting {
   cantrips: string[];
   prepared: string[];
   slots: GameSpellcastingSlots;
+  /** The full slot count per level (what a long rest restores to), from the engine's own class and level table; same keys as slots. */
+  slot_maximums: GameSpellcastingSlotMaximums;
   /** Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal. */
   slot_turn: (string | number)[] | null;
 }
@@ -1921,6 +1928,8 @@ export interface CombatParticipantState {
   status: string;
   primary_action_available: boolean;
   is_current_actor: boolean;
+  /** The initiative count the engine rolled and ordered by; absent when none is stored. */
+  initiative?: number;
 }
 
 /**
@@ -3007,6 +3016,15 @@ export const GameActionStatusState = {
  */
 export type GameActionStatusDetail = { [key: string]: unknown } | null;
 
+export type CombatTurnResultAttackRollMode = typeof CombatTurnResultAttackRollMode[keyof typeof CombatTurnResultAttackRollMode] | null;
+
+
+export const CombatTurnResultAttackRollMode = {
+  normal: 'normal',
+  advantage: 'advantage',
+  disadvantage: 'disadvantage',
+} as const;
+
 /**
  * @nullable
  */
@@ -3058,6 +3076,15 @@ export const CombatTurnResultHealSource = {
   species: 'species',
   death_save: 'death_save',
   potion: 'potion',
+} as const;
+
+export type CombatAttackResultAttackRollMode = typeof CombatAttackResultAttackRollMode[keyof typeof CombatAttackResultAttackRollMode] | null;
+
+
+export const CombatAttackResultAttackRollMode = {
+  normal: 'normal',
+  advantage: 'advantage',
+  disadvantage: 'disadvantage',
 } as const;
 
 export type CombatAttackResultSpeciesEffectsItem = { [key: string]: unknown };
@@ -3142,6 +3169,17 @@ export interface CombatAttackResult {
   /** @nullable */
   critical_state?: string | null;
   resolution?: CombatAttackResultResolution;
+  attack_roll_mode?: CombatAttackResultAttackRollMode;
+  /** @nullable */
+  damage_rolls?: number[] | null;
+  /** @nullable */
+  damage_modifier?: number | null;
+  /** @nullable */
+  save_roll?: number | null;
+  /** @nullable */
+  save_total?: number | null;
+  /** @nullable */
+  save_dc?: number | null;
   death_save?: DeathSaveResult | null;
   death_resolution?: DeathResolutionResult | null;
   concentration_check?: ConcentrationCheckResult | null;
@@ -3241,6 +3279,17 @@ export interface CombatTurnResult {
   /** @nullable */
   critical_state?: string | null;
   resolution?: CombatTurnResultResolution;
+  attack_roll_mode?: CombatTurnResultAttackRollMode;
+  /** @nullable */
+  damage_rolls?: number[] | null;
+  /** @nullable */
+  damage_modifier?: number | null;
+  /** @nullable */
+  save_roll?: number | null;
+  /** @nullable */
+  save_total?: number | null;
+  /** @nullable */
+  save_dc?: number | null;
   death_save?: DeathSaveResult | null;
   death_resolution?: DeathResolutionResult | null;
   concentration_check?: ConcentrationCheckResult | null;
@@ -3250,10 +3299,6 @@ export interface CombatTurnResult {
   casting_ability?: string | null;
   /** @nullable */
   attack_or_save?: string | null;
-  /** @nullable */
-  save_roll?: number | null;
-  /** @nullable */
-  save_dc?: number | null;
   /** @nullable */
   healing?: number | null;
   /** Where a healing event came from; potion is reserved (no engine path yet). */

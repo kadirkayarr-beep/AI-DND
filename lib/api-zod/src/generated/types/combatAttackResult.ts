@@ -5,6 +5,7 @@
  * AI-DND API contract. Prefer the /game/... route family for new clients. The matching /... paths are retained as legacy compatibility aliases.
  * OpenAPI spec version: 0.1.0
  */
+import type { CombatAttackResultAttackRollMode } from './combatAttackResultAttackRollMode';
 import type { CombatAttackResultResolution } from './combatAttackResultResolution';
 import type { CombatAttackResultSpeciesEffectsItem } from './combatAttackResultSpeciesEffectsItem';
 import type { ConcentrationCheckResult } from './concentrationCheckResult';
@@ -89,6 +90,17 @@ export interface CombatAttackResult {
   /** @nullable */
   critical_state?: string | null;
   resolution?: CombatAttackResultResolution;
+  attack_roll_mode?: CombatAttackResultAttackRollMode;
+  /** @nullable */
+  damage_rolls?: number[] | null;
+  /** @nullable */
+  damage_modifier?: number | null;
+  /** @nullable */
+  save_roll?: number | null;
+  /** @nullable */
+  save_total?: number | null;
+  /** @nullable */
+  save_dc?: number | null;
   death_save?: DeathSaveResult | null;
   death_resolution?: DeathResolutionResult | null;
   concentration_check?: ConcentrationCheckResult | null;

@@ -13,6 +13,7 @@ import game
 import character_progression
 import sorcery_points
 import spell_concentration
+import spell_scope
 import barbarian_rage
 import fighter_features
 import paladin_features
@@ -126,7 +127,7 @@ _DOOR_FIELDS = (
 _LOCATION_FIELDS = (
     "id", "name", "type", "description", "parent_location_id", "exit_location_id"
 )
-_COMBAT_ATTACK_FIELDS = (
+_COMBAT_COPIED_FIELDS = (
     "action",
     "status",
     "success",
@@ -161,9 +162,13 @@ _COMBAT_ATTACK_FIELDS = (
     "death_save",
     "death_resolution",
     "concentration_check",
+    "save_roll",
+    "save_dc",
 )
-_COMBAT_TURN_FIELDS = (
-    *_COMBAT_ATTACK_FIELDS,
+# Read off the roll the engine made (`_roll_fields`), never copied raw: the engine's damage entries are dicts.
+_COMBAT_DERIVED_FIELDS = ("attack_roll_mode", "damage_rolls", "damage_modifier", "save_total")
+_COMBAT_ATTACK_FIELDS = (*_COMBAT_COPIED_FIELDS, *_COMBAT_DERIVED_FIELDS)
+_COMBAT_TURN_EXTRA_FIELDS = (
     "combat_id",
     "combat_status",
     "round",
@@ -171,8 +176,6 @@ _COMBAT_TURN_FIELDS = (
     "spell",
     "casting_ability",
     "attack_or_save",
-    "save_roll",
-    "save_dc",
     "healing",
     "heal_source",
     "slot_spent",
@@ -183,6 +186,7 @@ _COMBAT_TURN_FIELDS = (
     "turn_owner",
     "economy_steps",
 )
+_COMBAT_TURN_FIELDS = (*_COMBAT_ATTACK_FIELDS, *_COMBAT_TURN_EXTRA_FIELDS)
 
 
 def _conversation_projection(world: Mapping[str, Any]) -> dict[str, Any]:
@@ -309,6 +313,41 @@ def _sanitize_combat_names(projected: dict[str, Any], world_state: Any) -> dict[
     return projected
 
 
+def _roll_fields(source: Mapping[str, Any]) -> dict[str, Any]:
+    """What the attack, its damage dice and its save already show, read from the roll the engine made.
+
+    Nothing is rolled or saved here. The damage modifier is the engine's own raw damage less the dice it rolled.
+    """
+    fields: dict[str, Any] = {}
+    resolution = source.get("resolution")
+    if isinstance(resolution, Mapping):
+        if resolution.get("resolution_type") == "attack_roll":
+            advantage, disadvantage = resolution.get("advantage") is True, resolution.get("disadvantage") is True
+            fields["attack_roll_mode"] = ("advantage" if advantage and not disadvantage
+                                          else "disadvantage" if disadvantage and not advantage else "normal")
+        elif resolution.get("resolution_type") == "saving_throw" and type(resolution.get("selected_roll")) is int:
+            fields.update(save_roll=resolution["selected_roll"], save_total=resolution.get("total"),
+                          save_dc=resolution.get("dc"))
+    dice = [roll for entry in source.get("damage_rolls") or [] if isinstance(entry, Mapping)
+            for roll in (entry.get("rolls") or entry.get("raw_rolls") or []) if type(roll) is int]
+    if dice:
+        fields["damage_rolls"] = dice
+        if type(source.get("raw_damage")) is int:
+            fields["damage_modifier"] = source["raw_damage"] - sum(dice)
+    return fields
+
+
+def _spell_save_total(action_result: Mapping[str, Any]) -> dict[str, Any]:
+    """A saving-throw spell shows the total of the save its step rolled (the roll and DC already ride on the turn)."""
+    for step in action_result.get("economy_steps") or []:
+        result = step.get("result") if isinstance(step, Mapping) and step.get("kind") == "magic" else None
+        resolution = result.get("resolution") if isinstance(result, Mapping) else None
+        if (isinstance(resolution, Mapping) and resolution.get("resolution_type") == "saving_throw"
+                and type(resolution.get("total")) is int):
+            return {"save_total": resolution["total"]}
+    return {}
+
+
 def serialize_combat_result(action_result: Any, session: Any = None) -> dict[str, Any] | None:
     """Expose only Python-owned combat outcome fields to the browser."""
     if not isinstance(action_result, Mapping) or action_result.get("action") not in {
@@ -326,18 +365,20 @@ def serialize_combat_result(action_result: Any, session: Any = None) -> dict[str
 
     world_state = getattr(session, "world_state", None)
     projected = _sanitize_combat_names(
-        _project_fields(action_result, _COMBAT_TURN_FIELDS), world_state
+        _project_fields(action_result, (*_COMBAT_COPIED_FIELDS, *_COMBAT_TURN_EXTRA_FIELDS)), world_state
     )
+    projected.update(_roll_fields(action_result))
+    projected.update(_spell_save_total(action_result))
     enemy_action = action_result.get("enemy_action")
     if isinstance(enemy_action, Mapping):
         projected["enemy_action"] = _sanitize_combat_names(
-            _project_fields(enemy_action, _COMBAT_ATTACK_FIELDS), world_state
+            {**_project_fields(enemy_action, _COMBAT_COPIED_FIELDS), **_roll_fields(enemy_action)}, world_state
         )
     enemy_actions = action_result.get("enemy_actions")
     if isinstance(enemy_actions, list):
         projected["enemy_actions"] = [
             _sanitize_combat_names(
-                _project_fields(item, _COMBAT_ATTACK_FIELDS), world_state
+                {**_project_fields(item, _COMBAT_COPIED_FIELDS), **_roll_fields(item)}, world_state
             )
             for item in enemy_actions
             if isinstance(item, Mapping)
@@ -394,6 +435,7 @@ def serialize_combat_state(value: Any, world_state: Any = None) -> dict[str, Any
                         "armor_class",
                         "status",
                         "primary_action_available",
+                        "initiative",
                     ),
                 )),
                 "is_current_actor": record.get("id") == current_actor_id,
@@ -436,6 +478,28 @@ def serialize_combat_history_entry(
     return entry.model_dump(exclude_unset=True)
 
 
+def _rolled_view(action_result: Any) -> Any:
+    """A turn that made a d20 check without being a plain skill check shows the roll the engine made, as one.
+
+    A flight, a stand-down, a hideout or adventure check carries the whole check under `check_roll`; a forage carries
+    it flat. The values are copied from that one roll; the outcome is the resolution's own.
+    """
+    if not isinstance(action_result, Mapping) or action_result.get("action") == "skill_check":
+        return action_result
+    nested = action_result.get("check_roll")
+    if isinstance(nested, Mapping) and "dice" in nested:
+        source = nested
+    elif action_result.get("action") == "foraging" and "dice" in action_result:
+        source = action_result
+    else:
+        return action_result
+    resolution = source.get("resolution")
+    outcome = resolution.get("outcome") if isinstance(resolution, Mapping) else None
+    if not isinstance(outcome, str):
+        return action_result
+    return {**source, "action": "skill_check", "outcome": outcome.lower()}
+
+
 def serialize_skill_check_result(
     action_result: Any,
     session: Any,
@@ -443,6 +507,7 @@ def serialize_skill_check_result(
     check_evidence: list[Any] | None = None,
 ) -> dict[str, Any] | None:
     """Expose only a validated projection of a Python-owned skill check."""
+    action_result = _rolled_view(action_result)
     # A deed that rolled carries the same dice as a plain check, so the player sees it the same way; so does a talk
     # whose coin ask rolled (D-166, `game._show_coin_roll`).
     rolled = isinstance(action_result, Mapping) and (
@@ -498,8 +563,9 @@ def serialize_skill_check_result(
         ),
         None,
     )
-    if difficulty is None and 15 <= dc <= max(game.DIFFICULTY_DC.values()):
+    if difficulty is None and min(game.DIFFICULTY_DC.values()) < dc <= max(game.DIFFICULTY_DC.values()):
         # D-269: max(15, Intelligence score) falls between two steps; the card names the first step at or above it.
+        # The flight and stand-down checks (DC 12) fall between the first two steps and are named the same way.
         difficulty = next(label for label, configured_dc in game.DIFFICULTY_DC.items() if configured_dc >= dc)
     if difficulty is None:
         raise SkillCheckResultSerializationError("Invalid skill-check result.")
@@ -839,6 +905,7 @@ def serialize_session_state(
         "spellcasting": (
             {**{key: copy.deepcopy(world["spellcasting_v1"][key])
                 for key in ("cantrips", "prepared", "slots", "slot_turn")},
+             "slot_maximums": spell_scope.slot_maximums(getattr(session, "character", None), world["spellcasting_v1"]),
              **({"sorcery_points": points, "convert_spell_slot": {"options": sorcery_points.conversion_options(session)}}
                 if points is not None else {})}
             if world.get("spellcasting_v1") is not None else None

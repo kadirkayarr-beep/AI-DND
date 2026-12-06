@@ -1943,7 +1943,7 @@
   "kind": "function",
   "module": "game_parts.turn_front",
   "session_bound": true,
-  "signature": "(skill, dc)"
+  "signature": "(skill, dc, rolls=None)"
  },
  "_historical_player_name_from_claims": {
   "kind": "function",

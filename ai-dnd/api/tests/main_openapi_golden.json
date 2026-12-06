@@ -1628,6 +1628,22 @@
       ],
       "title": "Attack Roll"
      },
+     "attack_roll_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "normal",
+         "advantage",
+         "disadvantage"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attack Roll Mode"
+     },
      "attack_rolls": {
       "anyOf": [
        {
@@ -1695,6 +1711,31 @@
        }
       ],
       "title": "Damage"
+     },
+     "damage_modifier": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Damage Modifier"
+     },
+     "damage_rolls": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Damage Rolls"
      },
      "damage_type": {
       "anyOf": [
@@ -1782,6 +1823,39 @@
        }
       ],
       "title": "Resolution Id"
+     },
+     "save_dc": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Save Dc"
+     },
+     "save_roll": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Save Roll"
+     },
+     "save_total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Save Total"
      },
      "species_effects": {
       "anyOf": [
@@ -2061,6 +2135,22 @@
       ],
       "title": "Attack Roll"
      },
+     "attack_roll_mode": {
+      "anyOf": [
+       {
+        "enum": [
+         "normal",
+         "advantage",
+         "disadvantage"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attack Roll Mode"
+     },
      "attack_rolls": {
       "anyOf": [
        {
@@ -2205,6 +2295,31 @@
        }
       ],
       "title": "Damage"
+     },
+     "damage_modifier": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Damage Modifier"
+     },
+     "damage_rolls": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Damage Rolls"
      },
      "damage_type": {
       "anyOf": [
@@ -2405,6 +2520,17 @@
        }
       ],
       "title": "Save Roll"
+     },
+     "save_total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Save Total"
      },
      "slot_spent": {
       "anyOf": [
