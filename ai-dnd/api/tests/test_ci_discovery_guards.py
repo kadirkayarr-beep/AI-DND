@@ -66,7 +66,7 @@ class TestCiWorkflowSteps(unittest.TestCase):
 
     def test_ci_checks_that_the_engine_size_budget_only_shrinks(self):
         job = _job(QUALITY, "python-gate")
-        self.assertIn("scripts.quality_gate.size_lock_shrink api/tests/engine_split_locks/size_budget.json origin/main", job)
+        self.assertIn('scripts.quality_gate.size_lock_shrink api/tests/engine_split_locks/size_budget.json "origin/$BASE"', job)
 
     def test_ci_runs_the_protected_persistence_tests_and_fails_on_a_skip(self):
         # D-467: those nine tests are skipped in every slot run; in CI a skip must fail the job.
