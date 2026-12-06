@@ -349,11 +349,31 @@ _EDGE = re.compile(r"^([\w.*]+)\s*->\s*([\w.*]+)$")
 _CONTRACT_LISTS = ("source_modules", "forbidden_modules", "modules")
 
 
+def _section_edges(cp: configparser.ConfigParser, section: str) -> set[str]:
+    """The ignored edges one ini section lists; a `->` line that does not parse raises ValueError."""
+    edges: set[str] = set()
+    for line in cp.get(section, "ignore_imports", fallback="").splitlines():
+        code = line.split("#", 1)[0].strip()
+        if "->" not in code:
+            continue
+        m = _EDGE.match(code)
+        if not m:
+            raise ValueError(f"unparsable ignore_imports line in [{section}]: {code!r}")
+        edges.add(f"{m.group(1)} -> {m.group(2)}")
+    return edges
+
+
+def _section_contract(cp: configparser.ConfigParser, section: str) -> dict[str, set[str]]:
+    return {
+        k: {x.split("#", 1)[0].strip() for x in cp.get(section, k).splitlines() if x.split("#", 1)[0].strip()}
+        for k in _CONTRACT_LISTS if cp.has_option(section, k)
+    }
+
+
 def _ini_model(text: str) -> tuple[set[str], dict[str, dict[str, set[str]]]]:
     """(ignored edges, contracts) of an import-linter ini. A line with `->` in ignore_imports that does not parse
     (a wildcard `a.* -> b.x` does) raises ValueError: an edge the gate cannot read must not pass."""
     cp = configparser.ConfigParser(interpolation=None, delimiters=("=",))
-    cp.optionxform = str  # type: ignore[assignment,method-assign]
     try:
         cp.read_string(text)
     except configparser.Error as exc:
@@ -361,24 +381,28 @@ def _ini_model(text: str) -> tuple[set[str], dict[str, dict[str, set[str]]]]:
     edges: set[str] = set()
     contracts: dict[str, dict[str, set[str]]] = {}
     for section in cp.sections():
-        for line in cp.get(section, "ignore_imports", fallback="").splitlines():
-            code = line.split("#", 1)[0].strip()
-            if "->" not in code:
-                continue
-            m = _EDGE.match(code)
-            if not m:
-                raise ValueError(f"unparsable ignore_imports line in [{section}]: {code!r}")
-            edges.add(f"{m.group(1)} -> {m.group(2)}")
+        edges |= _section_edges(cp, section)
         if section.startswith("importlinter:contract:"):
-            contracts[section] = {
-                k: {x.split("#", 1)[0].strip() for x in cp.get(section, k).splitlines() if x.split("#", 1)[0].strip()}
-                for k in _CONTRACT_LISTS if cp.has_option(section, k)
-            }
+            contracts[section] = _section_contract(cp, section)
     return edges, contracts
 
 
 def _edge_set(text: str) -> set[str]:
     return _ini_model(text)[0]
+
+
+def _lost_contract_entries(
+    old_contracts: dict[str, dict[str, set[str]]], new_contracts: dict[str, dict[str, set[str]]],
+) -> list[str]:
+    problems: list[str] = []
+    for name, lists in sorted(old_contracts.items()):
+        if name not in new_contracts:
+            problems.append(f"LOST: contract [{name}] is missing")
+            continue
+        for key, entries in sorted(lists.items()):
+            for lost in sorted(entries - new_contracts[name].get(key, set())):
+                problems.append(f"LOST: [{name}] {key} lost {lost!r}")
+    return problems
 
 
 def _check_edges_shrink(path: Path, ref: str) -> int:
@@ -401,13 +425,7 @@ def _check_edges_shrink(path: Path, ref: str) -> int:
         print(f"BASELINE ERROR: {exc}", file=sys.stderr)
         return 2
     problems = [f"GREW: import-linter ignored edge {g!r} is new" for g in sorted(new_edges - old_edges)]
-    for name, lists in sorted(old_contracts.items()):
-        if name not in new_contracts:
-            problems.append(f"LOST: contract [{name}] is missing")
-            continue
-        for key, entries in sorted(lists.items()):
-            for lost in sorted(entries - new_contracts[name].get(key, set())):
-                problems.append(f"LOST: [{name}] {key} lost {lost!r}")
+    problems += _lost_contract_entries(old_contracts, new_contracts)
     for p in problems:
         print(p)
     return 1 if problems else 0

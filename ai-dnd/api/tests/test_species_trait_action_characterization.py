@@ -8,6 +8,7 @@ import json
 import re
 import unittest
 
+from typing import Any, cast
 from unittest.mock import patch
 
 import barbarian_rage
@@ -1802,7 +1803,7 @@ def scrub(result):
     return result
 
 
-class SpeciesTraitActionCharacterization(unittest.TestCase):
+class TestSpeciesTraitActionCharacterization(unittest.TestCase):
     def fight(self, species, **kw):
         session = make_session(species, **kw)
         foe = enemy("foe-1")
@@ -1949,7 +1950,7 @@ def interrupted(seconds):
     return {"interrupted": True, "elapsed_seconds": seconds, "requested_seconds": 28800, "reason": "long_rest"}
 
 
-class SpeciesTraitActionWholeState(unittest.TestCase):
+class TestSpeciesTraitActionWholeState(unittest.TestCase):
     def scenarios(self):
         out = {}
         for name, make in (("paladin", lambda: created_paladin(3)), ("barbarian", barbarian), ("sorcerer", created_sorcerer),
@@ -1981,9 +1982,10 @@ class SpeciesTraitActionWholeState(unittest.TestCase):
         out["draconic_choose"] = worn(session, "choose_draconic_ancestry", draconic_ancestry="red")
         out["draconic_choose_again"] = worn(session, "choose_draconic_ancestry", draconic_ancestry="blue")
         session, npc = dragonborn(level=5)
+        npc_id = cast(Any, npc)["id"]
         with patch.object(session, "roll_damage", return_value=13), patch.object(session, "roll_d20", return_value=2):
-            out["breath_weapon"] = worn(session, "breath_weapon", shape="cone", target_id=npc["id"])
-        out["breath_weapon_bad_shape"] = worn(session, "breath_weapon", shape="sphere", target_id=npc["id"])
+            out["breath_weapon"] = worn(session, "breath_weapon", shape="cone", target_id=npc_id)
+        out["breath_weapon_bad_shape"] = worn(session, "breath_weapon", shape="sphere", target_id=npc_id)
         return out
 
     def test_every_rest_and_feature_keeps_its_exact_whole_state_changes(self):

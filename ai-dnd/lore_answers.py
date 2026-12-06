@@ -5,7 +5,7 @@ and one answer step per question kind, tried in the same order as before. Engine
 """
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 import game
 
@@ -19,6 +19,14 @@ class _Ask:
     facts: Any
     canonical_names: Any
     is_turkish: Any
+
+
+class _QuestionKinds(NamedTuple):
+    distance: bool
+    lord: bool
+    route_continuation: bool
+    political_form: bool
+    rebuilding: bool
 
 
 _OVERVIEW_PRIORITY = {
@@ -81,6 +89,22 @@ def _query_intents(normalized_input, lore_context, is_overview_request):
     return query_intents
 
 
+def _here_entity_id(normalized_input, lore_context, names_by_id, query_intents):
+    """The loaded current-location entity a "who rules here" question means, or None."""
+    if "current_ruler" not in query_intents or not re.search(
+        r"\b(?:this\s+(?:city|town|settlement)|current\s+"
+        r"(?:city|town|settlement)|bu\s+(?:sehir|sehr|kent|yer)\w*|"
+        r"burada\w*|here)\b",
+        normalized_input,
+    ):
+        return None
+    diagnostics = lore_context.get("diagnostics", {}) if isinstance(lore_context, dict) else {}
+    current_location_entity_id = diagnostics.get("current_location_entity_id")
+    if isinstance(current_location_entity_id, str) and current_location_entity_id in names_by_id:
+        return current_location_entity_id
+    return None
+
+
 def _matched_entities(player_input, normalized_input, lore_context, world_state, query_intents):
     """(names_by_id, mentioned_ids) of the loaded entities the question names, or None when it names none or an unregistered one."""
     names_by_id, known_phrases, known_tokens = game._lore_entity_names(
@@ -103,24 +127,9 @@ def _matched_entities(player_input, normalized_input, lore_context, world_state,
             for name in names
         )
     }
-    if (
-        "current_ruler" in query_intents
-        and re.search(
-            r"\b(?:this\s+(?:city|town|settlement)|current\s+"
-            r"(?:city|town|settlement)|bu\s+(?:sehir|sehr|kent|yer)\w*|"
-            r"burada\w*|here)\b",
-            normalized_input,
-        )
-    ):
-        diagnostics = lore_context.get("diagnostics", {}) if isinstance(lore_context, dict) else {}
-        current_location_entity_id = diagnostics.get(
-            "current_location_entity_id"
-        )
-        if (
-            isinstance(current_location_entity_id, str)
-            and current_location_entity_id in names_by_id
-        ):
-            mentioned_ids.add(current_location_entity_id)
+    current_location_entity_id = _here_entity_id(normalized_input, lore_context, names_by_id, query_intents)
+    if current_location_entity_id is not None:
+        mentioned_ids.add(current_location_entity_id)
     if not mentioned_ids:
         return None
     return names_by_id, mentioned_ids
@@ -138,8 +147,8 @@ def _loaded_facts(sections):
     return facts
 
 
-def _canonical_names(sections, world_state):
-    canonical_names = {
+def _verified_names(sections):
+    return {
         entity["entity_id"]: entity["canonical_name"]
         for entity in sections.get("verified_entities", [])
         if isinstance(entity, dict)
@@ -147,17 +156,29 @@ def _canonical_names(sections, world_state):
         and isinstance(entity.get("canonical_name"), str)
         and entity["canonical_name"].strip()
     } if isinstance(sections, dict) else {}
+
+
+def _add_location_names(canonical_names, world_state):
+    for location_id, location in world_state.get("locations", {}).items():
+        if isinstance(location, dict) and isinstance(location.get("name"), str):
+            canonical_names.setdefault(location_id, location["name"])
+
+
+def _add_collection_names(canonical_names, world_state):
+    for collection in ("npcs", "features"):
+        for entity in world_state.get(collection, []):
+            if not isinstance(entity, dict) or not isinstance(entity.get("name"), str):
+                continue
+            entity_id = entity.get("id") or entity.get("feature_id")
+            if isinstance(entity_id, str):
+                canonical_names.setdefault(entity_id, entity["name"])
+
+
+def _canonical_names(sections, world_state):
+    canonical_names = _verified_names(sections)
     if isinstance(world_state, dict):
-        for location_id, location in world_state.get("locations", {}).items():
-            if isinstance(location, dict) and isinstance(location.get("name"), str):
-                canonical_names.setdefault(location_id, location["name"])
-        for collection in ("npcs", "features"):
-            for entity in world_state.get(collection, []):
-                if not isinstance(entity, dict) or not isinstance(entity.get("name"), str):
-                    continue
-                entity_id = entity.get("id") or entity.get("feature_id")
-                if isinstance(entity_id, str):
-                    canonical_names.setdefault(entity_id, entity["name"])
+        _add_location_names(canonical_names, world_state)
+        _add_collection_names(canonical_names, world_state)
     return canonical_names
 
 
@@ -231,11 +252,15 @@ def _render_loaded_fact(ask, fact, include_year=False):
     value_name = _display_fact_value(ask, value)
     if not subject_name or not value_name:
         return None
-    if predicate == "safety_status":
-        if fact.get("fact_id") == "fr:fact:high_road_safety_restored" and value == "renewed":
-            return f"{subject_name} yeniden güvenle yolculuk edilebilir durumdadır." if is_turkish else f"{subject_name} is again safe to travel."
+    if predicate == "safety_status" and fact.get("fact_id") == "fr:fact:high_road_safety_restored" and value == "renewed":
+        return f"{subject_name} yeniden güvenle yolculuk edilebilir durumdadır." if is_turkish else f"{subject_name} is again safe to travel."
     if predicate in {"current_status"} or predicate.endswith("_status"):
         return _render_status_fact(ask, subject_name, value, value_name, predicate, include_year)
+    return _render_naming_fact(ask, predicate, subject_name, value, value_name)
+
+
+def _render_naming_fact(ask, predicate, subject_name, value, value_name):
+    """Known-as, known-for, lord and membership statements; any other predicate goes on to the next renderer."""
     if predicate == "known_as":
         return f"{subject_name} is known as {value_name}."
     if predicate == "known_for":
@@ -243,7 +268,7 @@ def _render_loaded_fact(ask, fact, include_year=False):
     if predicate in {"current_lord_id", "current_lord"}:
         return f"{value_name} is the current Lord of {subject_name}."
     if predicate == "member_of":
-        if is_turkish:
+        if ask.is_turkish:
             return f"{subject_name}, {value_name} üyesidir."
         alliance_name = (
             value_name
@@ -251,6 +276,12 @@ def _render_loaded_fact(ask, fact, include_year=False):
             else f"the {value_name}"
         )
         return f"{subject_name} is a member of {alliance_name}."
+    return _render_region_fact(ask, predicate, subject_name, value, value_name)
+
+
+def _render_region_fact(ask, predicate, subject_name, value, value_name):
+    """Region and purpose statements; any other predicate goes on to the next renderer."""
+    is_turkish = ask.is_turkish
     if predicate == "distinct_from_region":
         if is_turkish:
             return f"{subject_name} ve {value_name}, kitabın bölge sınıflandırmasında ayrı bölgelerdir."
@@ -277,6 +308,12 @@ def _render_loaded_fact(ask, fact, include_year=False):
             f"The stated purpose of {organization_name} includes "
             f"{value_name}."
         )
+    return _render_route_fact(ask, predicate, subject_name, value, value_name)
+
+
+def _render_route_fact(ask, predicate, subject_name, value, value_name):
+    """Route and political-form statements; any other predicate has no statement."""
+    is_turkish = ask.is_turkish
     if predicate == "continues_as":
         if is_turkish:
             return f"{subject_name}, {value_name} olarak devam eder."
@@ -285,8 +322,6 @@ def _render_loaded_fact(ask, fact, include_year=False):
         if value == "major_northern_trade_route":
             return f"{subject_name}, Kuzey’in başlıca ticaret yollarından biridir." if is_turkish else f"{subject_name} is one of the North’s major trade routes."
         return f"{subject_name} is a {value_name}."
-    if predicate == "safety_status":
-        return f"{subject_name}'s safety status is {value_name}."
     if predicate == "political_form":
         if value == "settlement_coalition_not_a_realm":
             return f"{subject_name} is a settlement coalition, not a realm."
@@ -351,6 +386,21 @@ def _route_answer(ask):
     return None
 
 
+def _statements_for(ask, predicate, with_object):
+    """Every loaded statement of one predicate about the mentioned entities, once each, in fact order."""
+    statements = []
+    for fact in ask.facts:
+        if (
+            str(fact.get("predicate", "")).casefold() == predicate
+            and fact.get("subject_id") in ask.mentioned_ids
+            and (not with_object or fact.get("object_id_or_value") in ask.mentioned_ids)
+        ):
+            statement = _render_loaded_fact(ask, fact)
+            if statement and statement not in statements:
+                statements.append(statement)
+    return statements
+
+
 def _focused_answer(ask):
     """Membership and purpose questions: every matching loaded statement, joined."""
     normalized_input = ask.normalized_input
@@ -364,31 +414,9 @@ def _focused_answer(ask):
     ))
     if not (membership_question or purpose_question):
         return None
-    membership_statements = []
-    purpose_statements = []
-    for fact in ask.facts:
-        predicate = str(fact.get("predicate", "")).casefold()
-        if (
-            membership_question
-            and predicate == "member_of"
-            and fact.get("subject_id") in ask.mentioned_ids
-            and fact.get("object_id_or_value") in ask.mentioned_ids
-        ):
-            statement = _render_loaded_fact(ask, fact)
-            if statement and statement not in membership_statements:
-                membership_statements.append(statement)
-        if (
-            purpose_question
-            and predicate == "purpose"
-            and fact.get("subject_id") in ask.mentioned_ids
-        ):
-            statement = _render_loaded_fact(ask, fact)
-            if statement and statement not in purpose_statements:
-                purpose_statements.append(statement)
-    focused_statements = membership_statements + purpose_statements
-    if focused_statements:
-        return " ".join(focused_statements)
-    return None
+    membership_statements = _statements_for(ask, "member_of", True) if membership_question else []
+    purpose_statements = _statements_for(ask, "purpose", False) if purpose_question else []
+    return " ".join(membership_statements + purpose_statements) or None
 
 
 def _distinct_answer(ask):
@@ -457,87 +485,97 @@ def _political_form_answer(ask, subject_id, object_id, notes):
     return None
 
 
+def _question_kinds(normalized_input):
+    return _QuestionKinds(
+        distance=bool(re.search(
+            r"\b(?:distance|how far|how many\s+(?:miles?|kilometers?|"
+            r"kilometres?|meters?|metres?)|miles?|kilometers?|"
+            r"kilometres?|meters?|metres?|kac mil|kac kilometre|"
+            r"ne kadar uzak|uzaklik)\b",
+            normalized_input,
+        )),
+        lord=bool(re.search(
+            r"\b(?:rule\w*|lord\w*|leader\w*|lead\w*|role\w*|position\w*|"
+            r"hukumdar\w*|yonet\w*)\b",
+            normalized_input,
+        )),
+        route_continuation=bool(re.search(
+            r"\b(?:contin\w*|devam\w*)\b",
+            normalized_input,
+        )),
+        political_form=bool(re.search(
+            r"\b(?:realm|kingdom|country|nation|krallik|ulke|devlet)\b",
+            normalized_input,
+        )),
+        rebuilding=bool(re.search(
+            r"\b(?:rebuild\w*|reconstruction|yeniden insa|insaat)\b",
+            normalized_input,
+        )),
+    )
+
+
+def _lord_question_answer(ask, fact, notes, kinds):
+    if not kinds.lord:
+        return None
+    if fact.get("object_id_or_value") in ask.mentioned_ids or re.search(
+        r"\b(?:who|whose|kim(?:dir)?)\b", ask.normalized_input
+    ):
+        return _lord_answer(ask, fact, notes)
+    return None
+
+
+def _continues_question_answer(ask, fact, notes, kinds):
+    subject_id = fact.get("subject_id")
+    object_id = fact.get("object_id_or_value")
+    if kinds.distance or not kinds.route_continuation or object_id not in ask.mentioned_ids:
+        return None
+    if notes:
+        return notes
+    subject_name = _entity_name(ask, subject_id)
+    object_name = _entity_name(ask, object_id)
+    if subject_name and object_name:
+        if ask.is_turkish:
+            return f"{subject_name}, {object_name} olarak devam eder."
+        return f"{subject_name} continues as {object_name}."
+    return None
+
+
+def _rebuilding_question_answer(ask, fact, notes):
+    subject_name = _entity_name(ask, fact.get("subject_id"))
+    if subject_name and fact.get("object_id_or_value") in {"rebuilding", "under_reconstruction"}:
+        if ask.is_turkish:
+            return f"{subject_name} yeniden inşa ediliyor."
+        return f"{subject_name} is rebuilding."
+    if notes:
+        return notes
+    return None
+
+
+def _fact_question_answer(ask, fact, kinds):
+    """The answer one loaded fact gives to a lord, route, political form or rebuilding question, or None."""
+    if fact.get("subject_id") not in ask.mentioned_ids:
+        return None
+    predicate = str(fact.get("predicate", ""))
+    notes = fact.get("notes")
+    notes = notes.strip() if isinstance(notes, str) else ""
+    if predicate in {"current_lord_id", "current_lord"}:
+        return _lord_question_answer(ask, fact, notes, kinds)
+    if predicate == "continues_as":
+        return _continues_question_answer(ask, fact, notes, kinds)
+    if predicate == "political_form" and kinds.political_form:
+        return _political_form_answer(ask, fact.get("subject_id"), fact.get("object_id_or_value"), notes)
+    if predicate == "current_status" and kinds.rebuilding:
+        return _rebuilding_question_answer(ask, fact, notes)
+    return None
+
+
 def _question_fact_answer(ask):
     """The first loaded fact that answers a lord, route, political form or rebuilding question."""
-    normalized_input = ask.normalized_input
-    mentioned_ids = ask.mentioned_ids
-    distance_question = bool(re.search(
-        r"\b(?:distance|how far|how many\s+(?:miles?|kilometers?|"
-        r"kilometres?|meters?|metres?)|miles?|kilometers?|"
-        r"kilometres?|meters?|metres?|kac mil|kac kilometre|"
-        r"ne kadar uzak|uzaklik)\b",
-        normalized_input,
-    ))
-    lord_question = bool(re.search(
-        r"\b(?:rule\w*|lord\w*|leader\w*|lead\w*|role\w*|position\w*|"
-        r"hukumdar\w*|yonet\w*)\b",
-        normalized_input,
-    ))
-    route_continuation_question = bool(re.search(
-        r"\b(?:contin\w*|devam\w*)\b",
-        normalized_input,
-    ))
-    political_form_question = bool(re.search(
-        r"\b(?:realm|kingdom|country|nation|krallik|ulke|devlet)\b",
-        normalized_input,
-    ))
-    rebuilding_question = bool(re.search(
-        r"\b(?:rebuild\w*|reconstruction|yeniden insa|insaat)\b",
-        normalized_input,
-    ))
+    kinds = _question_kinds(ask.normalized_input)
     for fact in ask.facts:
-        subject_id = fact.get("subject_id")
-        object_id = fact.get("object_id_or_value")
-        predicate = str(fact.get("predicate", ""))
-        notes = fact.get("notes")
-        notes = notes.strip() if isinstance(notes, str) else ""
-        if (
-            predicate in {"current_lord_id", "current_lord"}
-            and lord_question
-            and subject_id in mentioned_ids
-            and (
-                object_id in mentioned_ids
-                or re.search(r"\b(?:who|whose|kim(?:dir)?)\b", normalized_input)
-            )
-        ):
-            answer = _lord_answer(ask, fact, notes)
-            if answer:
-                return answer
-        if (
-            predicate == "continues_as"
-            and not distance_question
-            and route_continuation_question
-            and subject_id in mentioned_ids
-            and object_id in mentioned_ids
-        ):
-            if notes:
-                return notes
-            subject_name = _entity_name(ask, subject_id)
-            object_name = _entity_name(ask, object_id)
-            if subject_name and object_name:
-                if ask.is_turkish:
-                    return f"{subject_name}, {object_name} olarak devam eder."
-                return f"{subject_name} continues as {object_name}."
-        if (
-            predicate == "political_form"
-            and political_form_question
-            and subject_id in mentioned_ids
-        ):
-            answer = _political_form_answer(ask, subject_id, object_id, notes)
-            if answer:
-                return answer
-        if (
-            predicate == "current_status"
-            and rebuilding_question
-            and subject_id in mentioned_ids
-        ):
-            subject_name = _entity_name(ask, subject_id)
-            if subject_name and object_id in {"rebuilding", "under_reconstruction"}:
-                if ask.is_turkish:
-                    return f"{subject_name} yeniden inşa ediliyor."
-                return f"{subject_name} is rebuilding."
-            if notes:
-                return notes
+        answer = _fact_question_answer(ask, fact, kinds)
+        if answer:
+            return answer
     return None
 
 
@@ -564,7 +602,8 @@ def _overview_answer(ask):
     return None
 
 
-def supported_response(player_input, lore_context, world_state):
+def _build_ask(player_input, lore_context, world_state):
+    """The _Ask of an answerable lore question, or None when the input is none or names no loaded entity."""
     if not isinstance(player_input, str) or not player_input.strip():
         return None
     is_overview_request = _is_overview_request(player_input)
@@ -578,9 +617,15 @@ def supported_response(player_input, lore_context, world_state):
         return None
     names_by_id, mentioned_ids = matched
     sections = lore_context.get("sections", {}) if isinstance(lore_context, dict) else {}
-    ask = _Ask(normalized_input, query_intents, names_by_id, mentioned_ids, _loaded_facts(sections),
-               _canonical_names(sections, world_state), _is_turkish(player_input, normalized_input))
+    return _Ask(normalized_input, query_intents, names_by_id, mentioned_ids, _loaded_facts(sections),
+                _canonical_names(sections, world_state), _is_turkish(player_input, normalized_input))
 
+
+def supported_response(player_input, lore_context, world_state):
+    ask = _build_ask(player_input, lore_context, world_state)
+    if ask is None:
+        return None
+    query_intents = ask.query_intents
     if "current_status" in query_intents:
         response = _status_answer(ask)
         if response:

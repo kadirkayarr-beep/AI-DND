@@ -18,13 +18,13 @@ import bound_text
 import npc_speech_boundary
 
 
-class ResolvedNarrationAnnotation(unittest.TestCase):
+class TestResolvedNarrationAnnotation(unittest.TestCase):
     def test_turn_annotation_resolves(self):
         hints = typing.get_type_hints(game._narrate_resolved_turn)
         self.assertIs(hints["resolved_turn"], game.ResolvedTurn)
 
 
-class ItemCommandRefusals(unittest.TestCase):
+class TestItemCommandRefusals(unittest.TestCase):
     def test_unbalanced_quote_is_refused_without_a_crash(self):
         session = game.create_session(seed=1)
         before = copy.deepcopy(session.world_state)
@@ -37,7 +37,7 @@ class ItemCommandRefusals(unittest.TestCase):
         self.assertEqual(session.world_state, before)
 
 
-class ReceiptDeltaKind(unittest.TestCase):
+class TestReceiptDeltaKind(unittest.TestCase):
     def test_unknown_delta_kind_is_refused(self):
         empty = ea.EconomicFacts(balances={}, stock={}, items={}, services=[], sink_totals={})
         bogus = ea.AssetDelta(owner_id="player", asset_kind=typing.cast(typing.Any, "bogus"), asset_id="cp", before=0, after=0)
@@ -50,7 +50,7 @@ class ReceiptDeltaKind(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "delta_kind")
 
 
-class LoopClosures(unittest.TestCase):
+class TestLoopClosures(unittest.TestCase):
     def test_bound_row_takes_the_slots_of_its_own_link(self):
         links = [{"thread_id": "t1", "yer": "Han"}, {"thread_id": "t2", "yer": "Kule", "kisi": "Ayla"},
                  {"thread_id": "t3", "yer": "Liman", "kisi": "Bora"}]

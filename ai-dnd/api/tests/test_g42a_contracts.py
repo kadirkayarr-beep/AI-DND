@@ -15,9 +15,12 @@ from api.tests.auth_fixture import PLAYER_A, PLAYER_B
 from api.tests.town_seed import seeded_manager
 
 
+_CLAIM_OWNER = "token-1"
+
+
 def _attempt_row(campaign_id: str) -> dict:
     return {
-        "campaign_id": campaign_id, "trigger_id": "trigger-1", "attempt_id": "attempt-1", "owner_token": "token-1",
+        "campaign_id": campaign_id, "trigger_id": "trigger-1", "attempt_id": "attempt-1", "owner_token": _CLAIM_OWNER,
         "canon_stamp": "stamp", "model_id": "model", "prompt_contract_version": "1", "envelope_version": "1",
         "envelope_hash": "h" * 64, "proposal_schema_version": "1", "gate_policy_version": "1",
         "incident_schema_version": "1",
@@ -33,7 +36,7 @@ class _Base(unittest.TestCase):
         self.store.create_campaign(self.campaign_id, "A", game.create_session(seed=1), principal=PLAYER_A)
 
 
-class ManagerListCampaigns(_Base):
+class TestManagerListCampaigns(_Base):
     def test_list_campaigns_takes_the_principal(self) -> None:
         other = str(uuid.uuid4())
         self.store.create_campaign(other, "B", game.create_session(seed=2), principal=PLAYER_B)
@@ -46,7 +49,7 @@ class ManagerListCampaigns(_Base):
             seeded_manager(campaign_store=self.store).list_campaigns()
 
 
-class EmergenceStorePrincipal(_Base):
+class TestEmergenceStorePrincipal(_Base):
     def test_get_and_compact_take_the_principal(self) -> None:
         self.assertIsNone(self.store.get_emergence_attempt(self.campaign_id, "trigger-1", principal=PLAYER_A))
         self.assertEqual(self.store.compact_emergence_attempts(self.campaign_id, principal=PLAYER_A), 0)
@@ -61,17 +64,21 @@ class EmergenceStorePrincipal(_Base):
             self.store.claim_emergence_attempt(_attempt_row(self.campaign_id), principal=PLAYER_B)
         with self.assertRaises(CampaignNotFoundError):
             self.store.update_emergence_attempt(
-                self.campaign_id, "trigger-1", "token-1", ("claiming",), {"status": "failed"}, principal=PLAYER_B,
+                self.campaign_id, "trigger-1", _CLAIM_OWNER, ("claiming",), {"status": "failed"}, principal=PLAYER_B,
             )
         row = self.store.get_emergence_attempt(self.campaign_id, "trigger-1", principal=PLAYER_A)
+        if row is None:
+            self.fail("The owner's attempt row must still be readable")
         self.assertEqual(row["status"], "claiming")
 
 
-class AbandonActionContract(_Base):
+class TestAbandonActionContract(_Base):
     def test_a_vanished_refusal_row_is_a_storage_error_not_a_type_error(self) -> None:
-        with patch.object(CampaignStore, "get_refused_action", return_value=None):
-            with self.assertRaises(CampaignStorageError):
-                self.store.abandon_action(self.campaign_id, str(uuid.uuid4()), principal=PLAYER_A)
+        with (
+            patch.object(CampaignStore, "get_refused_action", return_value=None),
+            self.assertRaises(CampaignStorageError),
+        ):
+            self.store.abandon_action(self.campaign_id, str(uuid.uuid4()), principal=PLAYER_A)
 
 
 if __name__ == "__main__":

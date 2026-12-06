@@ -46,6 +46,43 @@ def _require_action_turn(req):
         action_economy.validate_actor(_session())
 
 
+def _rest_precheck(action, elapsed_seconds):
+    """Every refusal a rest can give before the clock moves; returns the shortest allowed rest in seconds."""
+    if "campaign_time" not in _session().world_state:
+        raise ValueError("Dinlenmeden önce başlangıç sahnesi belirlenmeli.")
+    minimum = 3600 if action == "short_rest" else 8 * 3600
+    if elapsed_seconds is not None and (
+        type(elapsed_seconds) is not int or not minimum <= elapsed_seconds <= campaign_time.DAY * 365
+    ):
+        raise ValueError("Dinlenme süresi geçersiz.")
+    if game.ensure_combat_state()["active"]:
+        raise ValueError("Çatışma sırasında dinlenemezsin.")
+    if action == "long_rest" and game.long_rest_gap_seconds(_session().world_state):
+        raise ValueError("Yeni uzun dinlenmeye başlamadan önce son tamamlanmadan 16 oyun saati geçmeli.")
+    return minimum
+
+
+def _interrupted_rest_result(action, rest_time):
+    """The result of a rest the clock cut short; an hour of a long rest still gives the Short Rest hit dice and rage."""
+    import barbarian_rage
+    import character_progression
+    interrupted_effects = {"time_result": rest_time, "rest_completed": False}
+    if action == "long_rest" and rest_time.get("elapsed_seconds", 0) >= 3600:
+        # PHB 2024 Long Rest (PDF 370): rested at least 1 hour before the interruption -> the benefits of a Short Rest.
+        # Only the Hit Point Dice window is given here; species Short Rest features are not (HANDOFF).
+        import hit_dice
+        interrupted_effects["short_rest_hit_dice"] = True  # only the Hit Dice part of the Short Rest benefits
+        interrupted_effects["hit_dice"] = hit_dice.open_window(_session())
+        # Rage has its own source-backed Short Rest recovery. An
+        # interrupted Long Rest after an hour grants one, not all uses.
+        barbarian_rage.restore(_session(), "short_rest")
+        character_progression.rest_recovery(_session(), "short_rest")
+    return {
+        "action": action, "message": "Dinlenme tamamlanmadı; önce karşılaşma için karar vermelisin.",
+        "effects": interrupted_effects,
+    }
+
+
 def _rest_prelude(action, elapsed_seconds):
     """Checks and clock advance both rests share. Returns (rest_time, early_result); early_result is None for a finished rest."""
     import barbarian_rage
@@ -56,39 +93,14 @@ def _rest_prelude(action, elapsed_seconds):
         import sorcery_points
         sorcery_points.prepare_restore(_session())
     game.ensure_campaign_clock()
-    if "campaign_time" not in _session().world_state:
-        raise ValueError("Dinlenmeden önce başlangıç sahnesi belirlenmeli.")
-    minimum = 3600 if action == "short_rest" else 8 * 3600
-    if elapsed_seconds is not None and (
-        type(elapsed_seconds) is not int or not minimum <= elapsed_seconds <= campaign_time.DAY * 365
-    ):
-        raise ValueError("Dinlenme süresi geçersiz.")
-    if game.ensure_combat_state()["active"]:
-        raise ValueError("Çatışma sırasında dinlenemezsin.")
-    if action == "long_rest":
-        if game.long_rest_gap_seconds(_session().world_state):
-            raise ValueError("Yeni uzun dinlenmeye başlamadan önce son tamamlanmadan 16 oyun saati geçmeli.")
+    minimum = _rest_precheck(action, elapsed_seconds)
     rest_time = game.advance_campaign_time(elapsed_seconds if elapsed_seconds is not None else minimum, action)
     if rest_time.get("condition_death"):
         # D-145: the one result shape every rest answers with, so the panel's contract keeps the death too.
         return rest_time, {"action": action, "message": "Dinlenme, mevcut ölüm politikasınca kesildi.",
                            "effects": {"time_result": rest_time, "rest_completed": False}}
     if rest_time.get("interrupted"):
-        interrupted_effects = {"time_result": rest_time, "rest_completed": False}
-        if action == "long_rest" and rest_time.get("elapsed_seconds", 0) >= 3600:
-            # PHB 2024 Long Rest (PDF 370): rested at least 1 hour before the interruption -> the benefits of a Short Rest.
-            # Only the Hit Point Dice window is given here; species Short Rest features are not (HANDOFF).
-            import hit_dice
-            interrupted_effects["short_rest_hit_dice"] = True  # only the Hit Dice part of the Short Rest benefits
-            interrupted_effects["hit_dice"] = hit_dice.open_window(_session())
-            # Rage has its own source-backed Short Rest recovery. An
-            # interrupted Long Rest after an hour grants one, not all uses.
-            barbarian_rage.restore(_session(), "short_rest")
-            character_progression.rest_recovery(_session(), "short_rest")
-        return rest_time, {
-            "action": action, "message": "Dinlenme tamamlanmadı; önce karşılaşma için karar vermelisin.",
-            "effects": interrupted_effects,
-        }
+        return rest_time, _interrupted_rest_result(action, rest_time)
     return rest_time, None
 
 

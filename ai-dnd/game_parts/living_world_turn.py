@@ -3,11 +3,9 @@ import campaign_time
 import interaction_adventure
 import json
 import living_world
+import living_world_plan
 import adventure.play as adventure_play
 import event_order
-import local_dialogue
-import re
-import talk_front
 
 
 def ensure_campaign_clock():
@@ -331,47 +329,20 @@ def _lw_procedural_ids(world_state):
         if isinstance(entity, dict)
         and entity.get("reality_layer") == "PROCEDURAL_LOCAL_FICTION"
     }
-    procedural_before.update(
-        npc["id"] for npc in world_state.get("npcs", [])
-        if isinstance(npc, dict)
-        and npc.get("reality_layer") == "PROCEDURAL_LOCAL_FICTION"
-        and isinstance(npc.get("id"), str)
-    )
-    procedural_before.update(
-        shop["id"] for shop in world_state.get("shops", [])
-        if isinstance(shop, dict)
-        and shop.get("reality_layer") == "PROCEDURAL_LOCAL_FICTION"
-        and isinstance(shop.get("id"), str)
-    )
+    procedural_before.update(living_world_plan._lw_procedural_listed_ids(world_state.get("npcs", [])))
+    procedural_before.update(living_world_plan._lw_procedural_listed_ids(world_state.get("shops", [])))
     return procedural_before
 
 
 def _lw_classify_action(player_input, interaction_mode, scene_exploration_question, anchored_structure, affirmative_anchored_inspection, world_state):
     """The scene intent, the text the action is read from and the scene action this turn names."""
-    scene_intent = living_world.affirmative_scene_intent(player_input, interaction_mode)
-    suppress_anchored_action = False
-    if anchored_structure:
-        if affirmative_anchored_inspection:
-            scene_intent = ("inspect", player_input)
-        elif not scene_exploration_question:
-            scene_intent = None
-            suppress_anchored_action = True
+    scene_intent, suppress_anchored_action = living_world_plan._lw_anchored_scene_intent(
+        player_input, interaction_mode, scene_exploration_question, anchored_structure, affirmative_anchored_inspection)
     # Keep action authority and target resolution in the same clause. A question
     # or declined verb elsewhere in the turn cannot authorize another actor.
     action_input = scene_intent[1] if scene_intent else player_input
     action = scene_intent[0] if scene_intent else living_world.classify_scene_action(player_input)
-    if action == "sit" and (getattr(game._session(), "_front_read", None) or {"kind": "sit"})["kind"] != "sit":
-        action = None  # a line read as something else only has the word otur in it
-    if scene_intent is None and action == "enter":
-        action = None
-    if interaction_mode == "say":
-        action = None
-    elif interaction_mode == "ask_dm" and action not in {"presence", "look"}:
-        action = None
-    if (action == "presence" and interaction_mode == "ask_dm"
-            and (_front_say := talk_front.current(game._session())) is not None
-            and _front_say.get("asks") == "person" and talk_front.spoken_to(_front_say, game.active_npcs()) is not None):
-        action = None  # D-326: "Çavuş, bu gece kim var?" is asked of the person the reading names, not a scene list
+    action = living_world_plan._lw_narrow_action(action, scene_intent, interaction_mode)
     if (
         action is None
         and interaction_mode not in {"say", "ask_dm"}
@@ -379,15 +350,7 @@ def _lw_classify_action(player_input, interaction_mode, scene_exploration_questi
         and game._names_current_local_exit(action_input)
     ):
         action = "exit"
-    inspect_action = bool(
-        not suppress_anchored_action
-        and
-        interaction_mode not in {"say", "ask_dm"}
-        and isinstance(action_input, str)
-        and re.search(r"(?:incel\w*|gözden geçir\w*|inspect|examine)", action_input, re.IGNORECASE)
-        and not re.search(r"(?:perception|investigation|algı kontrolü|araştırma kontrolü)", action_input, re.IGNORECASE)
-    )
-    if inspect_action:
+    if living_world_plan._lw_names_inspection(suppress_anchored_action, interaction_mode, action_input):
         action = "inspect"
     elif suppress_anchored_action:
         action = None
@@ -418,27 +381,11 @@ def _lw_local_tavern_direct(current, world_state, direct):
 
 
 def _lw_enter_direct(current, direct, entry_text, player_input, target_id, targetless_entry_reference, world_state):
-    import grounded_action
     text = str(entry_text)
-    candidate = None
     explicit_tavern_target = living_world.has_tavern_reference(text)
     named_candidate = game.resolve_location_reference(text)
     named_record = world_state.get("locations", {}).get(named_candidate, {})
-    if target_id is not None:
-        candidate = target_id
-    elif (isinstance(named_record, dict)
-          and named_record.get("reality_layer") == "PROCEDURAL_LOCAL_FICTION"):
-        # An existing canonical destination wins over a generic venue noun.
-        # Never substitute/create another inn for a named shop or locked door.
-        candidate = named_candidate
-    elif explicit_tavern_target:
-        root_location = current
-        while game._engine_location_parent(root_location):
-            root_location = game._engine_location_parent(root_location)
-        existing_tavern = game._ensure_local_tavern(
-            root_location, open_for_entry=True
-        )
-        candidate = existing_tavern.get("id") if existing_tavern else None
+    candidate = living_world_plan._lw_chosen_destination(current, target_id, named_candidate, named_record, explicit_tavern_target)
     if candidate is None:
         candidate = named_candidate
     if (
@@ -449,64 +396,7 @@ def _lw_enter_direct(current, direct, entry_text, player_input, target_id, targe
     ):
         candidate = targetless_entry_reference["location_id"]
     candidate_record = world_state.get("locations", {}).get(candidate, {})
-    if (
-        candidate
-        and candidate != current
-        and isinstance(candidate_record, dict)
-        and candidate_record.get("reality_layer") == "PROCEDURAL_LOCAL_FICTION"
-        and candidate_record.get("parent_location_id") == current
-    ):
-        entry = grounded_action.enter_existing_place(game._session(), candidate, player_input)
-        direct = {
-            "action": "enter",
-            "status": entry["status"],
-            "success": entry["status"] == "completed",
-            "target_id": candidate,
-            "state_changes": [],
-            "direct_response": entry["text"],
-            **({"arrival_narration": entry["arrival_narration"]} if entry.get("arrival_narration") else {}),
-        }
-    elif (
-        candidate == current
-        and isinstance(candidate_record, dict)
-        and direct is None
-    ):
-        direct = {
-            "action": "enter",
-            "status": "already_inside",
-            "success": True,
-            "target_id": candidate,
-            "state_changes": [],
-            "direct_response": (
-                "Zaten buradasın. "
-                + game._scene_presence_text(candidate)
-            ),
-        }
-    elif (
-        direct is None
-        and isinstance(world_state.get("locations", {}).get(current), dict)
-        and world_state["locations"][current].get("scene_kind") == "tavern"
-    ):
-        direct = {
-            "action": "enter",
-            "status": "already_inside",
-            "success": True,
-            "target_id": current,
-            "state_changes": [],
-            "direct_response": (
-                "Zaten içeridesin. "
-                + game._scene_presence_text(current)
-            ),
-        }
-    elif direct is None and explicit_tavern_target:
-        direct = {
-            "action": "enter",
-            "status": "unresolved",
-            "success": False,
-            "state_changes": [],
-            "direct_response": "Girebileceğin belirgin bir yer göremiyorsun.",
-        }
-    return direct
+    return living_world_plan._lw_enter_outcome(current, direct, candidate, candidate_record, explicit_tavern_target, player_input, world_state)
 
 
 def _lw_exit_direct(current, direct, turn_index, world_state):
@@ -568,33 +458,10 @@ def plan_living_world_turn(player_input, target_id=None, interaction_mode=None):
     game._reopen_public_doors()
     world_state = game._session().world_state
     interaction_mode = game._normalize_interaction_mode(interaction_mode)
-    if (getattr(game._session(), "_front_read", None) or {}).get("kind") in game._PLANNER_STAYS_OUT:
-        return game._lw_no_plan()
-    anchored_structure = living_world.is_anchored_structure_inquiry(player_input)
-    affirmative_anchored_inspection = (
-        anchored_structure
-        and living_world.affirmative_structure_inspection(
-            player_input, interaction_mode
-        )
-    )
-    # LR00 fix: a turn the grounded owner will take must not get this planner's
-    # side effects first (a tavern created by a tavern search, a person made
-    # the active interlocutor by an approach). The dry run writes nothing.
-    import grounded_action
-    if not affirmative_anchored_inspection and grounded_action.resolve_turn(
-        game._session(), player_input, interaction_mode=interaction_mode, target_id=target_id, dry_run=True,
-    ):
-        return game._lw_no_plan()
-    exploratory_structure_question = living_world.is_exploratory_structure_question(
-        player_input, interaction_mode
-    )
-    _exit = game._lw_anchored_exit(affirmative_anchored_inspection=affirmative_anchored_inspection, anchored_structure=anchored_structure, exploratory_structure_question=exploratory_structure_question, interaction_mode=interaction_mode)
+    _exit, anchored_structure, affirmative_anchored_inspection, exploratory_structure_question = living_world_plan._lw_plan_gates(
+        player_input, target_id, interaction_mode, world_state)
     if _exit is not game._TURN_FALL_THROUGH:
         return _exit
-    if (not world_state.get("combat", {}).get("active")
-            and interaction_adventure.hint(player_input) == "plan"):
-        # Planning is not a scene visit, merchant discovery or clock consumer.
-        return game._lw_no_plan()
     flags = world_state.setdefault("flags", {})
     turn_index = int(flags.get("turn_index", 0)) + 1
     before = game._world_snapshot()
@@ -604,22 +471,7 @@ def plan_living_world_turn(player_input, target_id=None, interaction_mode=None):
     game.ensure_campaign_clock()
     scene_intent, action_input, action = game._lw_classify_action(player_input, interaction_mode, exploratory_structure_question, anchored_structure, affirmative_anchored_inspection, world_state)
     scene_exploration_question = exploratory_structure_question
-    shop_request = (
-        interaction_mode not in {"say", "ask_dm"}
-        and target_id is None
-        and game._explicit_campaign_shop_request(player_input)
-    )
-    normalized_input = game._normalize_turkish_typos(str(player_input))
-    explicit_local_npc_reference = game._lw_explicit_npc_ref(current=current, player_input=player_input)
-    addressed_local_dialogue = game._lw_addressed_dialogue(explicit_local_npc_reference=explicit_local_npc_reference, interaction_mode=interaction_mode, normalized_input=normalized_input, player_input=player_input, target_id=target_id)
-    tavern_search = game._lw_tavern_search(addressed_local_dialogue=addressed_local_dialogue, current=current, interaction_mode=interaction_mode, normalized_input=normalized_input, player_input=player_input, shop_request=shop_request)
-    merchant_search = (
-        interaction_mode not in {"say", "ask_dm"}
-        and not shop_request
-        and not addressed_local_dialogue
-        and living_world.is_merchant_search(player_input)
-    )
-    scene_attention = game._lw_scene_attention(action=action, merchant_search=merchant_search, player_input=player_input, tavern_search=tavern_search)
+    merchant_search, tavern_search, scene_attention = living_world_plan._lw_plan_searches(action, current, interaction_mode, player_input, target_id)
     targetless_entry_reference = None
     entry_text = living_world._text_outside_quotes(action_input)
     targetless_entry_reference = game._lw_targetless_entry(action=action, current=current, entry_text=entry_text, target_id=target_id, targetless_entry_reference=targetless_entry_reference, turn_index=turn_index, world_state=world_state)
@@ -629,34 +481,6 @@ def plan_living_world_turn(player_input, target_id=None, interaction_mode=None):
         return _exit
     game._lw_attention_direct(action=action, combat=combat, current=current, interaction_mode=interaction_mode, merchant_search=merchant_search, scene_attention=scene_attention, scene_intent=scene_intent, targetless_entry_reference=targetless_entry_reference, turn_index=turn_index, world_state=world_state)
 
-    direct = None
-    resolved_npc = None
-    deferred_referent_id = None
-    if (
-        not combat.get("active")
-        and living_world.is_anchored_structure_inquiry(action_input)
-    ):
-        direct = game._observe_anchored_structure(action_input, interaction_mode)
-    if not combat.get("active") and direct is None and tavern_search:
-        direct = game._lw_local_tavern_direct(current, world_state, direct)
-
-    direct = game._lw_merchant_direct(combat=combat, current=current, direct=direct, merchant_search=merchant_search, turn_index=turn_index, world_state=world_state)
-
-    if not combat.get("active") and action == "enter":
-        direct = game._lw_enter_direct(current, direct, entry_text, player_input, target_id, targetless_entry_reference, world_state)
-
-    if not combat.get("active") and action == "exit":
-        direct = game._lw_exit_direct(current, direct, turn_index, world_state)
-
-    deferred_referent_id, direct, resolved_npc = game._lw_scene_referent(action=action, action_input=action_input, combat=combat, current=current, deferred_referent_id=deferred_referent_id, direct=direct, resolved_npc=resolved_npc, scene_intent=scene_intent, turn_index=turn_index, world_state=world_state)
-
-    world_subject_question = (
-        True if interaction_mode == "ask_dm"
-        else False if interaction_mode == "say"
-        else local_dialogue.is_world_subject_question(action_input)
-    )
-    direct, resolved_npc = game._lw_scene_answer(action=action, action_input=action_input, combat=combat, deferred_referent_id=deferred_referent_id, direct=direct, interaction_mode=interaction_mode, resolved_npc=resolved_npc, scene_exploration_question=scene_exploration_question, target_id=target_id, world_subject_question=world_subject_question)
-
-    direct = game._lw_presence_look(action=action, action_input=action_input, combat=combat, current=current, direct=direct, player_input=player_input, resolved_npc=resolved_npc, target_id=target_id, turn_index=turn_index, world_state=world_state)
+    direct, resolved_npc, deferred_referent_id = living_world_plan._lw_plan_directs(action, action_input, combat, current, entry_text, interaction_mode, merchant_search, player_input, scene_exploration_question, scene_intent, tavern_search, target_id, targetless_entry_reference, turn_index, world_state)
 
     return game._lw_plan_result(action, before, deferred_referent_id, direct, procedural_before, resolved_npc, world_state)

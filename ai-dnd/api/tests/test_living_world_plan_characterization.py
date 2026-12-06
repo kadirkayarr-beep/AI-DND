@@ -10,6 +10,7 @@ import hashlib
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 import game
 
@@ -47,8 +48,8 @@ def run_case(location, text, mode, target_id, combat):
         session.world_state.setdefault("combat", {})["active"] = True
     try:
         plan = session.plan_living_world_turn(text, target_id=target_id, interaction_mode=mode)
-        outcome = {"plan": plan}
-    except Exception as error:  # the type and text are part of the behaviour
+        outcome: dict[str, Any] = {"plan": plan}
+    except ValueError as error:  # the type and text are part of the behaviour
         outcome = {"error": [type(error).__name__, str(error)]}
     outcome["world_digest"] = {
         key: hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()[:16]

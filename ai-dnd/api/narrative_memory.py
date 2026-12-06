@@ -470,6 +470,57 @@ def _copy_canonical_quests(base: dict[str, Any], action: dict[str, Any]) -> None
                 base["quest_memory"][quest["quest_id"]] = record
 
 
+def _event_text_and_source(event: Any) -> tuple[str, str] | None:
+    if not isinstance(event, dict):
+        return None
+    event_text = event.get("summary") or event.get("text") or event.get("description")
+    source = event.get("source")
+    if not isinstance(event_text, str) or not event_text.strip() or not isinstance(source, str):
+        return None
+    return event_text, source
+
+
+def _event_entity_references(
+    event: dict[str, Any], base: dict[str, Any], npcs: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    """The npc and location ids an event names, or None when it names one the memory does not know."""
+    npc_ref = event.get("npc_id")
+    location_ref = event.get("location_id")
+    if isinstance(npc_ref, str) and npc_ref not in npcs:
+        return None
+    if isinstance(location_ref, str) and location_ref not in base["entity_memory"]["locations"]:
+        return None
+    references: dict[str, Any] = {}
+    if isinstance(npc_ref, str):
+        references["npc_id"] = npc_ref
+    if isinstance(location_ref, str):
+        references["location_id"] = location_ref
+    return references
+
+
+def _event_reference_record(
+    base: dict[str, Any], event: Any, npcs: dict[str, dict[str, Any]], turn: int,
+) -> dict[str, Any] | None:
+    text_and_source = _event_text_and_source(event)
+    if text_and_source is None:
+        return None
+    references = _event_entity_references(event, base, npcs)
+    if references is None:
+        return None
+    event_text, source = text_and_source
+    return _summary_record(
+        event_text,
+        source=source,
+        authority=(
+            "canonical"
+            if event.get("authority") == "canonical"
+            else "narrative_continuity"
+        ),
+        turn_index=turn,
+        **references,
+    )
+
+
 def _record_event_references(
     base: dict[str, Any], action: dict[str, Any], npcs: dict[str, dict[str, Any]], turn: int,
 ) -> None:
@@ -480,34 +531,9 @@ def _record_event_references(
         event_references = action.get("events")
     if isinstance(event_references, list):
         for event in event_references:
-            if not isinstance(event, dict):
+            record = _event_reference_record(base, event, npcs, turn)
+            if record is None:
                 continue
-            event_text = event.get("summary") or event.get("text") or event.get("description")
-            source = event.get("source")
-            if not isinstance(event_text, str) or not event_text.strip() or not isinstance(source, str):
-                continue
-            npc_ref = event.get("npc_id")
-            location_ref = event.get("location_id")
-            if isinstance(npc_ref, str) and npc_ref not in npcs:
-                continue
-            if isinstance(location_ref, str) and location_ref not in base["entity_memory"]["locations"]:
-                continue
-            references: dict[str, Any] = {}
-            if isinstance(npc_ref, str):
-                references["npc_id"] = npc_ref
-            if isinstance(location_ref, str):
-                references["location_id"] = location_ref
-            record = _summary_record(
-                event_text,
-                source=source,
-                authority=(
-                    "canonical"
-                    if event.get("authority") == "canonical"
-                    else "narrative_continuity"
-                ),
-                turn_index=turn,
-                **references,
-            )
             events = base["story_summary"]["recent_events"]
             if record not in events:
                 events.append(record)
@@ -535,45 +561,56 @@ def _record_canonical_discoveries(base: dict[str, Any], action: dict[str, Any], 
                 base["story_summary"]["major_discoveries"] = discoveries[-MAX_THREADS:]
 
 
+def _find_open_thread(
+    base: dict[str, Any], player_message: str, npc_id: Any, clarification: bool,
+) -> dict[str, Any] | None:
+    """The open thread about the same person and the same matter, or None."""
+    candidate_terms = _thread_terms(player_message)
+    for item in base["unresolved_threads"]:
+        if item["status"] != "open":
+            continue
+        if item["related_entity_ids"] != (
+            [] if clarification else ([npc_id] if isinstance(npc_id, str) else [])
+        ):
+            continue
+        overlap = candidate_terms & _thread_terms(item["summary"])
+        if overlap and _thread_intent(item["summary"]):
+            return item
+    return None
+
+
+def _open_or_touch_thread(
+    base: dict[str, Any], player_message: str, turn: int, npc_id: Any, clarification: bool,
+) -> None:
+    subject = re.sub(r"\s+", " ", player_message.casefold()).strip()[:MAX_TOPIC]
+    thread_entity_id = "" if clarification else str(npc_id or "")
+    existing = _find_open_thread(base, player_message, npc_id, clarification)
+    if existing is None:
+        base["unresolved_threads"].append({
+            "thread_id": _stable_id(thread_entity_id, subject),
+            "related_entity_ids": (
+                []
+                if clarification
+                else ([npc_id] if isinstance(npc_id, str) else [])
+            ),
+            "summary": player_message.strip()[:MAX_TEXT],
+            "status": "open",
+            "importance": "high" if _PROMISE_RE.search(player_message) else "medium",
+            "authority": "narrative_continuity",
+            "created_turn": turn,
+            "last_reference_turn": turn,
+        })
+    else:
+        existing["last_reference_turn"] = turn
+
+
 def _update_threads(
     base: dict[str, Any], player_message: str, action: dict[str, Any], turn: int, npc_id: Any,
     clarification: bool,
 ) -> None:
     """Open or touch the thread a promise or follow-up names, close resolved ones, and rebuild the open-thread arc."""
     if _PROMISE_RE.search(player_message) or _FOLLOW_UP_RE.search(player_message):
-        subject = re.sub(r"\s+", " ", player_message.casefold()).strip()[:MAX_TOPIC]
-        thread_entity_id = "" if clarification else str(npc_id or "")
-        candidate_terms = _thread_terms(player_message)
-        existing = None
-        for item in base["unresolved_threads"]:
-            if item["status"] != "open":
-                continue
-            if item["related_entity_ids"] != (
-                [] if clarification else ([npc_id] if isinstance(npc_id, str) else [])
-            ):
-                continue
-            overlap = candidate_terms & _thread_terms(item["summary"])
-            if overlap and _thread_intent(item["summary"]):
-                existing = item
-                break
-        thread_id = _stable_id(thread_entity_id, subject) if existing is None else existing["thread_id"]
-        if existing is None:
-            base["unresolved_threads"].append({
-                "thread_id": thread_id,
-                "related_entity_ids": (
-                    []
-                    if clarification
-                    else ([npc_id] if isinstance(npc_id, str) else [])
-                ),
-                "summary": player_message.strip()[:MAX_TEXT],
-                "status": "open",
-                "importance": "high" if _PROMISE_RE.search(player_message) else "medium",
-                "authority": "narrative_continuity",
-                "created_turn": turn,
-                "last_reference_turn": turn,
-            })
-        else:
-            existing["last_reference_turn"] = turn
+        _open_or_touch_thread(base, player_message, turn, npc_id, clarification)
     resolved = action.get("resolved_thread_ids")
     if isinstance(resolved, list):
         for item in base["unresolved_threads"]:
@@ -593,17 +630,8 @@ def _update_threads(
     ][-MAX_THREADS:]
 
 
-def update_narrative_memory(
-    memory: dict[str, Any] | None,
-    *,
-    player_message: str,
-    narration: str,
-    action_result: dict[str, Any] | None,
-    world_state_before: dict[str, Any],
-    world_state_after: dict[str, Any],
-    world_metadata: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """Apply one committed turn to a fresh bounded memory value."""
+def _fresh_validated_base(memory: dict[str, Any] | None) -> dict[str, Any]:
+    """A copy of the memory (or a new one) with the repetition fingerprint reset and old narration omitted."""
     base = empty_narrative_memory() if memory is None else copy.deepcopy(memory)
     validate_narrative_memory(base)
     base["repetition_fingerprint"] = copy.deepcopy(
@@ -616,10 +644,43 @@ def update_narrative_memory(
         }
         for turn in base["recent_turns"]
     ]
+    return base
+
+
+def _check_turn_inputs(
+    player_message: str, narration: str, world_state_before: Any, world_state_after: Any,
+) -> None:
     if not _text(player_message, 4000) or not _text(narration, 4000):
         raise ValueError("Narrative turn text is invalid.")
     if not isinstance(world_state_before, dict) or not isinstance(world_state_after, dict):
         raise ValueError("Canonical world state is invalid.")
+
+
+def _record_scene_entities(
+    base: dict[str, Any], npcs: dict[str, dict[str, Any]], npc_id: Any, clarification: bool, player_message: str,
+    turn: int, world_state_after: dict[str, Any], world_metadata: dict[str, Any] | None,
+) -> None:
+    if not clarification and isinstance(npc_id, str) and npc_id in npcs:
+        _record_npc(base, npcs, npc_id, player_message, turn)
+
+    location_id = world_state_after.get("location")
+    if isinstance(location_id, str) and location_id and location_id != "Henüz belirlenmedi":
+        _record_location(base, location_id, world_state_after, world_metadata, turn)
+
+
+def update_narrative_memory(
+    memory: dict[str, Any] | None,
+    *,
+    player_message: str,
+    narration: str,
+    action_result: dict[str, Any] | None,
+    world_state_before: dict[str, Any],
+    world_state_after: dict[str, Any],
+    world_metadata: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Apply one committed turn to a fresh bounded memory value."""
+    base = _fresh_validated_base(memory)
+    _check_turn_inputs(player_message, narration, world_state_before, world_state_after)
     action = action_result if isinstance(action_result, dict) else {}
     clarification = action.get("status") in {
         "clarification",
@@ -631,12 +692,7 @@ def update_narrative_memory(
     _record_turn(base, player_message, turn, npc_id, clarification)
 
     npcs = _canonical_npcs(world_state_after)
-    if not clarification and isinstance(npc_id, str) and npc_id in npcs:
-        _record_npc(base, npcs, npc_id, player_message, turn)
-
-    location_id = world_state_after.get("location")
-    if isinstance(location_id, str) and location_id and location_id != "Henüz belirlenmedi":
-        _record_location(base, location_id, world_state_after, world_metadata, turn)
+    _record_scene_entities(base, npcs, npc_id, clarification, player_message, turn, world_state_after, world_metadata)
 
     if _PROMISE_RE.search(player_message):
         _record_promise_history(base, player_message, turn, npc_id, npcs, clarification)
@@ -649,6 +705,31 @@ def update_narrative_memory(
     return base
 
 
+def _explicit_entity_ids(
+    text: str, action: dict[str, Any], npc_records: dict[str, Any], location_records: dict[str, Any],
+) -> set[str]:
+    """Entity ids the action names or the message spells out as an id."""
+    explicit_ids: set[str] = set()
+    for value in (action.get("npc_id"), action.get("target_id"), action.get("location_id")):
+        if isinstance(value, str) and value in {**npc_records, **location_records}:
+            explicit_ids.add(value)
+    for entity_id in {**npc_records, **location_records}:
+        if re.search(rf"(?<![\w-]){re.escape(entity_id.casefold())}(?![\w-])", text):
+            explicit_ids.add(entity_id)
+    return explicit_ids
+
+
+def _name_mentions(text: str, npc_records: dict[str, Any], location_records: dict[str, Any]) -> dict[str, list[str]]:
+    """Entity ids by the lower-cased name the message mentions."""
+    mentions: dict[str, list[str]] = {}
+    for records in (npc_records, location_records):
+        for entity_id, record in records.items():
+            name = str(record.get("name", "")).strip().casefold()
+            if name and re.search(rf"(?<!\w){re.escape(name)}(?:['’]?[a-zçğıöşü]+)?(?!\w)", text):
+                mentions.setdefault(name, []).append(entity_id)
+    return mentions
+
+
 def _select_context_entities(
     memory: dict[str, Any], canonical_context: dict[str, Any], player_message: str, action: dict[str, Any],
 ) -> tuple[set[str], list[dict[str, Any]]]:
@@ -657,20 +738,9 @@ def _select_context_entities(
     entities = memory["entity_memory"]
     npc_records = entities["npcs"]
     location_records = entities["locations"]
-    explicit_ids: set[str] = set()
-    for value in (action.get("npc_id"), action.get("target_id"), action.get("location_id")):
-        if isinstance(value, str) and value in {**npc_records, **location_records}:
-            explicit_ids.add(value)
-    for entity_id in {**npc_records, **location_records}:
-        if re.search(rf"(?<![\w-]){re.escape(entity_id.casefold())}(?![\w-])", text):
-            explicit_ids.add(entity_id)
+    explicit_ids = _explicit_entity_ids(text, action, npc_records, location_records)
 
-    mentions: dict[str, list[str]] = {}
-    for records in (npc_records, location_records):
-        for entity_id, record in records.items():
-            name = str(record.get("name", "")).strip().casefold()
-            if name and re.search(rf"(?<!\w){re.escape(name)}(?:['’]?[a-zçğıöşü]+)?(?!\w)", text):
-                mentions.setdefault(name, []).append(entity_id)
+    mentions = _name_mentions(text, npc_records, location_records)
     ambiguities = [
         {"display_name": name, "entity_ids": sorted(ids)}
         for name, ids in sorted(mentions.items())
@@ -686,24 +756,35 @@ def _select_context_entities(
     return explicit_ids, ambiguities
 
 
-def _filter_recent_turns(
-    memory: dict[str, Any], canonical_context: dict[str, Any], action: dict[str, Any],
-) -> list[dict[str, Any]]:
-    """Recent turns of the NPC the scene targets, without other NPCs' turns or lines said to them."""
+def _target_npc_id(canonical_context: dict[str, Any], action: dict[str, Any]) -> Any:
     target_npc_id = None
     if isinstance(canonical_context.get("current_npc_target"), dict):
         target_npc_id = canonical_context["current_npc_target"].get("id")
     if not target_npc_id and isinstance(action, dict):
         target_npc_id = action.get("npc_id") or action.get("target_id")
+    return target_npc_id
+
+
+def _other_npc_utterances(memory: dict[str, Any], target_npc_id: Any) -> set[str]:
+    """What the player has said to NPCs other than the target."""
+    other_npc_utterances = set()
+    for other_id, interactions in memory.get("npc_interactions", {}).items():
+        if other_id != target_npc_id and isinstance(interactions, list):
+            for item in interactions:
+                if isinstance(item, dict) and item.get("text"):
+                    other_npc_utterances.add(item["text"].strip())
+    return other_npc_utterances
+
+
+def _filter_recent_turns(
+    memory: dict[str, Any], canonical_context: dict[str, Any], action: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Recent turns of the NPC the scene targets, without other NPCs' turns or lines said to them."""
+    target_npc_id = _target_npc_id(canonical_context, action)
 
     filtered_recent_turns = []
     if target_npc_id:
-        other_npc_utterances = set()
-        for other_id, interactions in memory.get("npc_interactions", {}).items():
-            if other_id != target_npc_id and isinstance(interactions, list):
-                for item in interactions:
-                    if isinstance(item, dict) and item.get("text"):
-                        other_npc_utterances.add(item["text"].strip())
+        other_npc_utterances = _other_npc_utterances(memory, target_npc_id)
         for turn_item in memory["recent_turns"][-MAX_RECENT_TURNS:]:
             if turn_item.get("npc_id") and turn_item.get("npc_id") != target_npc_id:
                 continue
@@ -715,15 +796,10 @@ def _filter_recent_turns(
     return filtered_recent_turns
 
 
-def _context_packet(
-    memory: dict[str, Any], canonical_context: dict[str, Any], player_message: str, action: dict[str, Any],
-    explicit_ids: set[str], ledger: dict[str, Any] | None,
-) -> dict[str, Any]:
-    entities = memory["entity_memory"]
-    npc_records = entities["npcs"]
-    location_records = entities["locations"]
-    selected_npcs = sorted(entity_id for entity_id in explicit_ids if entity_id in npc_records)
-    selected_locations = sorted(entity_id for entity_id in explicit_ids if entity_id in location_records)
+def _referenced_threads(
+    memory: dict[str, Any], player_message: str, explicit_ids: set[str],
+) -> list[dict[str, Any]]:
+    """Threads about a selected entity, or open general ones that share terms with the message; important first."""
     referenced_threads = [
         thread for thread in memory["unresolved_threads"]
         if (
@@ -742,6 +818,13 @@ def _context_packet(
             item["thread_id"],
         )
     )
+    return referenced_threads
+
+
+def _selected_continuity(
+    memory: dict[str, Any], selected_npcs: list[str], selected_locations: list[str],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The stored interactions of the selected NPCs and the stored (non-texture) facts of the selected locations."""
     relevant_interactions = {
         entity_id: memory["npc_interactions"].get(entity_id, [])
         for entity_id in selected_npcs
@@ -755,6 +838,20 @@ def _context_packet(
         for entity_id in selected_locations
         if entity_id in memory["location_continuity"]
     }
+    return relevant_interactions, relevant_locations
+
+
+def _context_packet(
+    memory: dict[str, Any], canonical_context: dict[str, Any], player_message: str, action: dict[str, Any],
+    explicit_ids: set[str], ledger: dict[str, Any] | None,
+) -> dict[str, Any]:
+    entities = memory["entity_memory"]
+    npc_records = entities["npcs"]
+    location_records = entities["locations"]
+    selected_npcs = sorted(entity_id for entity_id in explicit_ids if entity_id in npc_records)
+    selected_locations = sorted(entity_id for entity_id in explicit_ids if entity_id in location_records)
+    referenced_threads = _referenced_threads(memory, player_message, explicit_ids)
+    relevant_interactions, relevant_locations = _selected_continuity(memory, selected_npcs, selected_locations)
     filtered_recent_turns = _filter_recent_turns(memory, canonical_context, action)
 
     packet: dict[str, Any] = {
