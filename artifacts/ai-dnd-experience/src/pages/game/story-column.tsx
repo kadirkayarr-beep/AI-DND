@@ -19,7 +19,7 @@ import { ActionEconomyPanel } from '@/components/action-economy-panel';
 import { OuroborosMark } from '@/components/ouroboros-mark';
 import type { CombatActionInput } from '@workspace/api-client-react';
 import { getTurnInteractionMetadata, type InteractionMode } from '@/lib/action-suggestions';
-import { HAMLE_TURU, KIP_ESLEME } from '@/lib/kitap-hikaye';
+import { HAMLE_TURU, KIP_ESLEME, uzunlukUyarisi } from '@/lib/kitap-hikaye';
 import { useDikte } from '@/lib/use-dikte';
 import type { HikayeParcalari } from '@/pages/game/kitap-oyun';
 import { SceneIdeas } from '@/pages/game/world-panels';
@@ -152,7 +152,7 @@ export function StoryColumn({
     const next = before ? `${before} ${words}` : words;
     draft.current = next;
     setMessage(next);
-  });
+  }, sending || writingClosed);
   // Three parts the book places on its pages (kitap-oyun.tsx): the action area, the transcript, the writing field.
   const islem = (
       <div className="story-scene-context" role="region" aria-label="Sahne bilgileri" tabIndex={0}>
@@ -198,10 +198,8 @@ export function StoryColumn({
   );
   const akis = (bolum: AkisBolumu, sonra?: ReactNode) => <Transcript entries={entries} scrollRef={scrollRef} onScroll={onScroll} resultCue={resultCue} newResponseEntryIndex={newResponseEntryIndex} onJumpToNewResponse={onJumpToNewResponse} bolum={bolum} sonra={sonra} />;
   const targetId = getTurnInteractionMetadata(state, interactionMode, conversationTargetId, combatTargetId).target_id;
-  // Only near or over the cap is there anything to say about the length.
-  const lengthWarning = message.length > MESAJ_SINIRI
-    ? `Metin ${MESAJ_SINIRI} karakteri geçiyor (${message.length}); göndermek için kısalt.`
-    : message.length >= MESAJ_SINIRI - 200 ? `Sınıra yaklaştın: ${message.length} / ${MESAJ_SINIRI} karakter.` : null;
+  // Only near or over the cap is there anything to say about the length; a screen reader hears it once per state.
+  const uzunluk = uzunlukUyarisi(message.length, MESAJ_SINIRI);
   // The writing field (kit YazmaAlani) with the target lists and the one-shot choices above it.
   const yazma = writingClosed ? null : (
     <div className="kitap-yazma" data-testid="command-box">
@@ -224,11 +222,12 @@ export function StoryColumn({
         <TacticalMindControl state={state} mode={interactionMode} targetId={targetId} checked={tacticalMindOptIn} blocked={sending} onChange={onTacticalMindChange} />
       </div>
       <YazmaAlani kip={KIP_ESLEME[interactionMode]} kipDegisince={(kip) => setInteractionMode(HAMLE_TURU[kip])} kipKapali={sending || state.combat.active}
-        metin={message} metinDegisince={setMessage} gonder={onKeyboardSubmit} disabled={sending}
+        metin={message} metinDegisince={setMessage} gonder={onKeyboardSubmit} disabled={sending} gonderKapali={message.length > MESAJ_SINIRI}
         mikrofonDestegi={dikte.destek} dinliyor={dikte.dinliyor} dinlemeDegisince={dikte.degistir}
         yerTutucu={lastCall ? 'Karanlığa seslen' : undefined} alanRef={messageInputRef} girdi={{ id: 'player-message', 'data-testid': 'input-player-message', maxLength: MESAJ_SINIRI }} gonderKimligi="button-send-turn" />
       {dikte.hata && <p className="kitap-kenar-metin" role="status" data-testid="text-dictation-error">{dikte.hata}</p>}
-      {lengthWarning && <p className="kitap-kenar-metin" role="status" data-testid="text-message-count">{lengthWarning}</p>}
+      {uzunluk.gorunen && <p className="kitap-kenar-metin" data-testid="text-message-count">{uzunluk.gorunen}</p>}
+      <span className="sr-only" role="status" data-testid="status-message-length">{uzunluk.duyuru}</span>
       {sending && <div className="pending-turn-status" data-testid="pending-turn-status" role="status" aria-live="polite" aria-atomic="true">
         <span className="pending-turn-mark"><OuroborosMark /></span>
         <span>Hamlen işleniyor</span>

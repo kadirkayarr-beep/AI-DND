@@ -146,6 +146,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .dnd-button:hover:not(:disabled) { background: var(--unw-surface); transform: translateY(-1px); }
 .dnd-button:disabled { cursor: not-allowed; opacity: .52; }
+/* The last turn's Undo: compact beside the outcome line; on phone widths a 44 px tap target (kitap-oyun.css). */
+.last-turn-undo { min-height: 32px; min-width: 32px; padding: 0 10px; gap: 6px; }
 .dnd-button.secondary {
   border-color: color-mix(in srgb, var(--unw-accent-light) 45%, var(--unw-border));
   background: color-mix(in srgb, var(--unw-surface) 78%, transparent);

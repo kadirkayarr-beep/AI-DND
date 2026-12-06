@@ -113,6 +113,24 @@ test('newResponseWhileKarakterOpen: the rebuilt one-flow box still marks a new r
   assert.deepEqual(h.context.cleared, [['index', null], ['cue', '']]);
 });
 
+// Task 3 fix round 1 (controller measurement, 390x844): the phone's one-flow box is first built as the two-page left
+// page (the width is known one render later) and arrives as the follow box with that page's scrollTop, 575 px short of
+// the end. A box that takes over following lands on its end at once, before any layout or scroll event.
+test('oneFlowBoxLandsOnEnd: a box handed over while following starts at its end, not where its old role left it', async () => {
+  const h = await storyFollowHarness();
+  const kutu = h.remount(0);
+  assert.equal(kutu.scrollTop, 200, 'the new follow box rests on its end (scrollHeight 420 - clientHeight 220)');
+  h.context.scroll({ currentTarget: kutu }); // the browser's scroll event for that move
+  assert.equal(h.context.wasAtBottom.current, true, 'still following');
+  h.resize(220, 375, 640); // a new answer arrives
+  assert.equal(kutu.scrollTop, 420, 'and it follows the new end');
+});
+test('oneFlowBoxLandsOnEnd: a reader who was reading back is not moved by the hand-over', async () => {
+  const h = await storyFollowHarness({ following: false });
+  const kutu = h.remount(40);
+  assert.equal(kutu.scrollTop, 40);
+});
+
 // D-180: the server's 409 unresolved_action has one message, on every route.
 const refusal = { status: 409, data: { detail: { code: 'unresolved_action', unresolved_action_id: 'open-1' } } };
 const other409 = { status: 409, data: { detail: { code: 'something_else' } } };

@@ -40,7 +40,8 @@ function dikteBaslat(Sinif: TanimaSinifi, { ekle, hata, bitti }: { ekle: (metin:
   return t;
 }
 
-export function useDikte(ekle: (metin: string) => void): { destek: boolean; dinliyor: boolean; degistir: (acik: boolean) => void; hata: string | null } {
+/** `kapali`: the writing field is unavailable (a turn is sending, or death closed it). Listening stops and cannot start. */
+export function useDikte(ekle: (metin: string) => void, kapali = false): { destek: boolean; dinliyor: boolean; degistir: (acik: boolean) => void; hata: string | null } {
   const [destek] = useState(() => tanimaSinifi(typeof window === 'undefined' ? undefined : window) !== null);
   const [dinliyor, setDinliyor] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
@@ -62,7 +63,7 @@ export function useDikte(ekle: (metin: string) => void): { destek: boolean; dinl
       return;
     }
     const Sinif = tanimaSinifi(window);
-    if (!Sinif || tanima.current) return;
+    if (!Sinif || tanima.current || kapali) return;
     setHata(null);
     try {
       const t: Tanima = dikteBaslat(Sinif, {
@@ -77,5 +78,7 @@ export function useDikte(ekle: (metin: string) => void): { destek: boolean; dinl
       setHata('Ses alınamadı.');
     }
   };
+  // A send that starts, or death closing the field, switches the microphone off: no words go into a draft nobody sees.
+  useEffect(() => { if (kapali && tanima.current) degistir(false); }, [kapali]);
   return { destek, dinliyor, degistir, hata };
 }

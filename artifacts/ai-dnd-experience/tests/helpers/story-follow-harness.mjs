@@ -27,7 +27,7 @@ export async function storyFollowHarness({ following = true } = {}) {
   const entry = (testId) => { if (!entries.has(testId)) entries.set(testId, { tabIndex: 0, focused: false, scrolled: null,
     scrollIntoView(options) { this.scrolled = options; }, focus(options) { this.focused = options ?? true; } }); return entries.get(testId); };
   // One story box; remount() builds a new one, as React does when the box is rebuilt (a bookmark change, T5).
-  const makeNode = () => { let top = 200; return { clientHeight: 220, clientWidth: 375, scrollHeight: 420,
+  const makeNode = (start = 200) => { let top = start; return { clientHeight: 220, clientWidth: 375, scrollHeight: 420,
     get scrollTop() { return top; },
     set scrollTop(value) { top = Math.max(0, Math.min(value, this.scrollHeight - this.clientHeight)); trace.push(['follow', top]); },
     querySelector(selector) { const id = selector.match(/data-testid="([^"]+)"/)?.[1]; return id && id !== 'transcript-local' ? entry(id) : content; }, getBoundingClientRect() { return { bottom: 420 }; },
@@ -47,8 +47,9 @@ export async function storyFollowHarness({ following = true } = {}) {
     + (declarations.has('jumpToNewResponse') ? '\nglobalThis.jump = jumpToNewResponse;' : '');
   runInNewContext(ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, context);
   return { get node() { return node; }, context, trace, entry,
-    // The effect's cleanup runs, the callback ref hands over the new box and the effect runs again on it.
-    remount() { context.unobserve?.(); node = makeNode(); context.storyScrollRef.current = node; context.unobserve = context.observe(); return node; },
+    // The effect's cleanup runs, the callback ref hands over the new box and the effect runs again on it. `start` is the
+    // new box's scrollTop as it arrives (a reused left page keeps where its old role left it).
+    remount(start) { context.unobserve?.(); node = makeNode(start); context.storyScrollRef.current = node; context.unobserve = context.observe(); return node; },
     resize(height, width = node.clientWidth, contentHeight = node.scrollHeight, scrollFirst = false) {
       node.clientHeight = height; node.clientWidth = width; node.scrollHeight = contentHeight;
       trace.push(['resize', height, width, contentHeight]);

@@ -64,6 +64,9 @@ export function useStoryScroll({ entries, phase, sessionId, setResultCue, setNew
   }, [entries]);
   useEffect(() => {
     const node = storyScrollRef.current;
+    // A box that takes over following (the phone's first render builds the two-page left page, a bookmark turns the left
+    // page into the one flow) lands on its end at once, not where its old role left its scroll.
+    if (node && transcriptFollowsBottom(wasAtBottom.current) && node.scrollHeight > node.clientHeight + 2) scrollStoryToBottom(node);
     const content = node?.querySelector('[data-testid="transcript-local"]');
     if (!node || !content || typeof ResizeObserver === 'undefined') return;
     storyLayoutRef.current = readStoryLayout(node);

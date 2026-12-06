@@ -122,3 +122,82 @@ test('a 2 500-character narration stays inside the right page: the flow scrolls,
   assert.match(css, /\.kitap-oyun \.transcript-scroll \{[^}]*overflow-y: auto/);
   assert.match(css, /\.kitap-oyun-sayfa \{[^}]*overflow: hidden/);
 });
+
+// ---------- Fix round 1 ----------
+// CSS contract over the book's play CSS, the kit and the global sheet: which declarations apply at a given width.
+const { createRequire } = await import('node:module');
+const postcss = createRequire(createRequire(import.meta.url).resolve('vite'))('postcss');
+const sayfaCss = postcss.parse(['../src/index.css', '../src/components/kitap/kitap.css', '../src/pages/game/kitap-oyun.css']
+  .map((d) => readFileSync(new URL(d, import.meta.url), 'utf8')).join('\n'));
+function stil(secici, gen) {
+  const out = {};
+  sayfaCss.walkRules((kural) => {
+    if (!kural.selectors.includes(secici)) return;
+    for (let p = kural.parent; p; p = p.parent) {
+      if (p.type !== 'atrule' || p.name !== 'media') continue;
+      const min = p.params.match(/min-width:\s*(\d+)px/), max = p.params.match(/max-width:\s*(\d+)px/);
+      if ((min && gen < +min[1]) || (max && gen > +max[1]) || /prefers-|hover|pointer|max-height/.test(p.params)) return;
+    }
+    kural.walkDecls((d) => { out[d.prop] = d.value; });
+  });
+  return out;
+}
+
+test('phone (390 and 375 wide): the book fills the play root exactly, with no floor that can push it past the root', () => {
+  for (const gen of [390, 375]) {
+    assert.equal(stil('.kitap-oyun', gen).height, 'calc(100dvh - var(--player-account-lane) - var(--keyboard-inset, 0px))', `${gen}: the root ends above the account lane`);
+    // desk top padding + book + desk bottom padding = the root (without the keyboard inset: then the root scrolls the book).
+    assert.equal(stil('.kitap-masa', gen).padding, 'var(--masa-ust-bosluk) 5px 5px');
+    assert.equal(stil('.kitap-oyun .kitap-cilt', gen).height, 'calc(100dvh - var(--player-account-lane) - var(--masa-ust-bosluk) - 5px)', `${gen}: the book is the root minus the desk paddings`);
+    assert.equal(stil('.kitap-oyun .kitap-cilt', gen)['min-height'], '0', `${gen}: no 600px floor (a 667px phone is shorter)`);
+  }
+  // 391-767: the root is the full screen and the kit's book is the screen minus the same desk paddings; no floor either.
+  assert.equal(stil('.kitap-oyun', 600).height, 'calc(100dvh - var(--keyboard-inset, 0px))');
+  assert.equal(stil('.kitap-cilt', 600).height, 'calc(100dvh - var(--masa-ust-bosluk) - 5px)');
+  assert.equal(stil('.kitap-oyun .kitap-cilt', 600)['min-height'], '0');
+  // The page slot fills what is left of its page and clips; it sets no height of its own.
+  const sayfa = stil('.kitap-oyun-sayfa', 390);
+  assert.equal(sayfa['min-height'], '0');
+  assert.equal(sayfa.height, undefined);
+  assert.equal(sayfa.overflow, 'hidden');
+});
+
+test('one text column (up to 1179px): a margin row keeps its note in that column; two columns from 1180px', () => {
+  assert.equal(stil('.kitap-satir-kenarda > .kitap-kenar-metin', 390)['grid-column'], '1');
+  assert.equal(stil('.kitap-satir-kenarda > .kitap-kenar-metin', 900)['grid-column'], '1');
+  assert.equal(stil('.kitap-satir-kenarda > .kitap-kenar-metin', 1440)['grid-column'], '2');
+});
+
+test('the last turn Undo is a 44px tap target on the phone, compact on the desktop, with no inline size', () => {
+  assert.equal(stil('.last-turn-undo', 390)['min-height'], '44px');
+  assert.equal(stil('.last-turn-undo', 390)['min-width'], '44px');
+  assert.equal(stil('.last-turn-undo', 1440)['min-height'], '32px');
+  const kaynak = readFileSync(new URL('../src/components/last-turn-bar.tsx', import.meta.url), 'utf8');
+  assert.match(kaynak, /className="dnd-button secondary last-turn-undo"/);
+  assert.doesNotMatch(kaynak, /minHeight: 32/);
+});
+
+test('over the 4000 cap Gönder is off (the field stays open to shorten it); at the cap it is on', async () => {
+  const { YazmaAlani } = await vite.ssrLoadModule('/src/components/kitap/yazma-alani.tsx');
+  const ciz = (ek) => render(React.createElement(YazmaAlani, { kip: 'yap', kipDegisince() {}, metin: 'metin', metinDegisince() {}, gonder() {},
+    mikrofonDestegi: false, gonderKimligi: 'button-send-turn', ...ek }));
+  assert.match(ciz({ gonderKapali: true }), /<button[^>]*disabled=""[^>]*data-testid="button-send-turn"/);
+  assert.doesNotMatch(ciz({ gonderKapali: true }), /<textarea[^>]* disabled=""/, 'the field itself stays open');
+  assert.doesNotMatch(ciz({}), /<button[^>]*disabled=""[^>]*data-testid="button-send-turn"/);
+  const kolon = readFileSync(new URL('../src/pages/game/story-column.tsx', import.meta.url), 'utf8');
+  assert.match(kolon, /gonderKapali=\{message\.length > MESAJ_SINIRI\}/);
+});
+
+test('the length note: shown near and over the cap; a screen reader hears it once per state, not per keystroke', () => {
+  const u = hikaye.uzunlukUyarisi;
+  assert.deepEqual(u(100, 4000), { gorunen: null, duyuru: '' });
+  assert.equal(u(3800, 4000).gorunen, 'Sınıra yaklaştın: 3800 / 4000 karakter.');
+  assert.equal(u(3850, 4000).duyuru, u(3999, 4000).duyuru, 'typing near the cap changes nothing to announce');
+  assert.equal(u(4000, 4000).duyuru, 'Sınıra yaklaştın.');
+  assert.equal(u(4001, 4000).gorunen, 'Metin 4000 karakteri geçiyor (4001); göndermek için kısalt.');
+  assert.equal(u(4001, 4000).duyuru, u(4500, 4000).duyuru);
+  assert.notEqual(u(4001, 4000).duyuru, u(3999, 4000).duyuru, 'near, then over: announced again');
+  const kolon = readFileSync(new URL('../src/pages/game/story-column.tsx', import.meta.url), 'utf8');
+  assert.match(kolon, /<p className="kitap-kenar-metin" data-testid="text-message-count">\{uzunluk\.gorunen\}<\/p>/, 'the visible note is not a live region');
+  assert.match(kolon, /<span className="sr-only" role="status" data-testid="status-message-length">\{uzunluk\.duyuru\}<\/span>/);
+});

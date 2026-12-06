@@ -41,3 +41,13 @@ export function zarNotuMetni(r: SkillCheckResult): string {
 /** Turn mode -> writing field mode, and back. */
 export const KIP_ESLEME: Record<InteractionMode, YazmaKipi> = { do: 'yap', say: 'soyle', ask_dm: 'sor' };
 export const HAMLE_TURU: Record<YazmaKipi, InteractionMode> = { yap: 'do', soyle: 'say', sor: 'ask_dm' };
+
+/**
+ * The writing field's length note. Only near (200 below) or over the cap is there anything to show. `duyuru` is what a
+ * screen reader hears: it changes only when the state changes (near, then over), not on every keystroke.
+ */
+export function uzunlukUyarisi(uzunluk: number, sinir: number): { gorunen: string | null; duyuru: string } {
+  if (uzunluk > sinir) return { gorunen: `Metin ${sinir} karakteri geçiyor (${uzunluk}); göndermek için kısalt.`, duyuru: `Metin ${sinir} karakteri geçiyor; göndermek için kısalt.` };
+  if (uzunluk >= sinir - 200) return { gorunen: `Sınıra yaklaştın: ${uzunluk} / ${sinir} karakter.`, duyuru: 'Sınıra yaklaştın.' };
+  return { gorunen: null, duyuru: '' };
+}

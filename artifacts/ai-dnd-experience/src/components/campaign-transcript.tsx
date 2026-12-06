@@ -136,12 +136,14 @@ export function Transcript({
     if (kutu.firstElementChild) gozcu.observe(kutu.firstElementChild);
     return () => gozcu.disconnect();
   }, [bolum, son]);
+  // Every branch keeps the same children in the same slots (cue, lines, action area): a bookmark that turns the left page
+  // into the one flow (and back) keeps every entry mounted, so an opened dice note stays open and no ink is rebuilt.
   if (bolum === 'sol') {
-    return <div className="transcript-region"><div className="transcript-scroll kitap-akis" ref={solKutu} tabIndex={0} aria-label="Hikâyenin önceki satırları"><div className="kitap-oyun-satirlar">{satirlar}</div></div></div>;
+    return <div className="transcript-region"><div className="transcript-scroll kitap-akis" ref={solKutu} tabIndex={0} aria-label="Hikâyenin önceki satırları">{null}<div className="kitap-oyun-satirlar">{satirlar}</div>{null}</div></div>;
   }
 
   const cue = <div className="sr-only" role="status" aria-live="polite" data-testid="status-new-result">{resultCue}</div>;
-  if (!entries.length) return <div className="transcript-region"><div className="transcript-scroll kitap-akis" ref={scrollRef} onScroll={onScroll} data-testid="transcript-scroll"><p className="kitap-p" data-testid="empty-transcript">İlk hamleni yaz. Dünya seçiminin ardından karşılık verecek.</p>{cue}{sonra}</div></div>;
+  if (!entries.length) return <div className="transcript-region"><div className="transcript-scroll kitap-akis" ref={scrollRef} onScroll={onScroll} data-testid="transcript-scroll">{cue}<p className="kitap-p" data-testid="empty-transcript">İlk hamleni yaz. Dünya seçiminin ardından karşılık verecek.</p>{sonra}</div></div>;
   return (
     <div className="transcript-region">
       <div className="transcript-scroll kitap-akis" ref={scrollRef} onScroll={onScroll} data-testid="transcript-scroll" tabIndex={0} aria-label="Hikâye akışı" aria-description="Anlatı ve oyuncunun özgün sözleri tek akışta">

@@ -62,15 +62,24 @@
 @media (max-width: 1179px) {
   .kitap-oyun .kitap-masa-ust .kitap-dugme-masa { width: var(--dokunma); padding: 0; }
   .kitap-oyun .kitap-masa-ust .kitap-dugme-masa .kitap-dar-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* One text column here (kitap.css, up to 767px and 768-1179px): a margin row's note stays in that column. */
+  .kitap-satir-kenarda > .kitap-kenar-metin { grid-column: 1; }
 }
 
 /* Phones up to 390px: the player account badge sits fixed in the bottom lane (index.css), so the book ends above it
    and the writing field at the page foot is never under the badge. */
 @media (max-width: 390px) {
   .kitap-oyun { height: calc(100dvh - var(--player-account-lane) - var(--keyboard-inset, 0px)); }
+  /* The book fills that height exactly: desk top padding + book + desk bottom padding (5px, kitap.css) = the root. The
+     keyboard inset is left out on purpose: with the keyboard up the root shrinks and the book scrolls inside it. */
+  .kitap-oyun .kitap-cilt { height: calc(100dvh - var(--player-account-lane) - var(--masa-ust-bosluk) - 5px); }
 }
 
 /* Phone (A0-5): the settings come up as a sheet from the bottom edge. */
 @media (max-width: 767px) {
+  /* kitap.css keeps a 600px floor for the gallery; in play the book is sized by the screen (a 667px phone is shorter). */
+  .kitap-oyun .kitap-cilt { min-height: 0; }
+  /* The last turn's Undo under the writing field: a full 44px tap target here (32px on the desktop, index.css). */
+  .last-turn-undo { min-height: 44px; min-width: 44px; }
   .kitap-pencere.kitap-pencere-alt { top: auto; bottom: 0; left: 0; transform: none; width: 100%; border-radius: var(--kose) var(--kose) 0 0; }
 }
