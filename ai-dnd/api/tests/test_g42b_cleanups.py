@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import contextlib
 import io
+import types
 import unittest
+from typing import Any
 from unittest.mock import patch
 
 import effect_lifecycle
@@ -24,7 +26,8 @@ class NarrationOutageTests(unittest.TestCase):
                 self.assertLogs("game_parts.narration", level="DEBUG") as logs,
             ):
                 model.chat.side_effect = ConnectionError("offline")
-                game.ask_dungeon_master([], "Etrafa bakıyorum.", session=s)
+                ask: Any = game.ask_dungeon_master  # the engine wraps it with a session argument at runtime
+                ask([], "Etrafa bakıyorum.", session=s)
         self.assertEqual(out.getvalue(), "")
         self.assertTrue(any("Narration" in line for line in logs.output))
 
@@ -45,7 +48,7 @@ class EffectWithoutClockTests(unittest.TestCase):
 class ThreadFailureTests(unittest.TestCase):
     def test_a_broken_thread_writer_is_logged_and_clears_the_thread_turn(self):
         import town_knowledge
-        session = type("S", (), {"_thread_turn": {"x": 1}})()
+        session = types.SimpleNamespace(_thread_turn={"x": 1})
         with self.assertLogs("town_knowledge", level="ERROR"):
             try:
                 raise RuntimeError("boom")

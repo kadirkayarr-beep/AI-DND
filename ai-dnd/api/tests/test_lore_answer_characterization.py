@@ -259,7 +259,7 @@ QUESTIONS = (
 VARIANTS = ((True, True), (False, True), (True, False), (False, False))
 
 
-class LoreAnswerCharacterization(unittest.TestCase):
+class TestLoreAnswerCharacterization(unittest.TestCase):
     def answers(self):
         out = {}
         for with_notes, diagnostics in VARIANTS:

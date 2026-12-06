@@ -522,7 +522,7 @@ def run(creation_choice=None, inputs=(), **patches):
             "inputs_left": len(list(answers))}
 
 
-class NewGameCharacterization(unittest.TestCase):
+class TestNewGameCharacterization(unittest.TestCase):
     def scenarios(self):
         menus = iter(["Elf", "Wizard"])
         return {

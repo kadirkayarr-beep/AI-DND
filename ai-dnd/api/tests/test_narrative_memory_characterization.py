@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import unittest
 from pathlib import Path
+from typing import Any, cast
 
 from api.narrative_memory import (
     MAX_THREADS,
@@ -69,7 +70,7 @@ TURNS = [
 
 
 def run_chain():
-    memory = None
+    memory: Any = None
     states = []
     for index, (message, narration, action, location) in enumerate(TURNS, start=1):
         action = json.loads(json.dumps(action))
@@ -137,7 +138,7 @@ def run_contexts(memory):
         packet, diagnostics = build_narrative_context(memory, canon, message, action, ledger)
         out[name] = {"packet": packet, "diagnostics": diagnostics}
     try:
-        build_narrative_context(memory, [], "x")
+        build_narrative_context(memory, cast(Any, []), "x")
         out["bad_inputs"] = "no error"
     except ValueError as error:
         out["bad_inputs"] = str(error)
