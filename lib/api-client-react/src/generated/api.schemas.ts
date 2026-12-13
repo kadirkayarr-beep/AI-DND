@@ -1353,6 +1353,28 @@ export interface PrimalKnowledgeCheck {
   skills: PrimalKnowledgeCheckSkillsItem[];
 }
 
+export type HitDiceOfferDie = typeof HitDiceOfferDie[keyof typeof HitDiceOfferDie];
+
+
+export const HitDiceOfferDie = {
+  NUMBER_6: 6,
+  NUMBER_8: 8,
+  NUMBER_10: 10,
+  NUMBER_12: 12,
+} as const;
+
+/**
+ * The character's Hit Point Dice. `open` is true only while the engine would accept spending one.
+ */
+export interface HitDiceOffer {
+  die: HitDiceOfferDie;
+  /** @minimum 0 */
+  remaining: number;
+  /** @minimum 1 */
+  total: number;
+  open: boolean;
+}
+
 export type RageStateMaxUses = typeof RageStateMaxUses[keyof typeof RageStateMaxUses];
 
 
@@ -1681,6 +1703,7 @@ export type GameCharacterSpellSlotsRemaining = {[key: string]: number};
 
 export interface GameCharacter {
   primal_knowledge_check?: PrimalKnowledgeCheck;
+  hit_dice?: HitDiceOffer;
   rage?: RageState;
   fighter?: FighterState;
   paladin?: PaladinState;

@@ -6052,12 +6052,31 @@ components:
             type: string
             enum: [Acrobatics, Intimidation, Perception, Stealth, Survival]
       required: [available, reason, skills]
+    HitDiceOffer:
+      type: object
+      additionalProperties: false
+      description: The character's Hit Point Dice. `open` is true only while the engine would accept spending one.
+      properties:
+        die:
+          type: integer
+          enum: [6, 8, 10, 12]
+        remaining:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 1
+        open:
+          type: boolean
+      required: [die, remaining, total, open]
     GameCharacter:
       type: object
       additionalProperties: false
       properties:
         primal_knowledge_check:
           $ref: '#/components/schemas/PrimalKnowledgeCheck'
+        hit_dice:
+          $ref: '#/components/schemas/HitDiceOffer'
         rage:
           $ref: '#/components/schemas/RageState'
         fighter:

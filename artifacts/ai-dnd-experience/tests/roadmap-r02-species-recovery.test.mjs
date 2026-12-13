@@ -1,5 +1,5 @@
-// R02: the species stuck-key exit. The REAL settleWithServer body of SpeciesTraitControls (AST-selected from
-// src/components/species-trait-controls.tsx, run in a vm) with the transport replaced by the shared backend bodies
+// R02: the species stuck-key exit. The REAL settleWithServer body of useSpeciesAction (AST-selected from
+// src/lib/use-species-action.ts, run in a vm) with the transport replaced by the shared backend bodies
 // (r02_intent_contract.json). Client wiring only; the backend contract is covered by the Python tests.
 import { gateInjection } from './support/state-gate-env.mjs';
 import assert from 'node:assert/strict';
@@ -13,9 +13,9 @@ import * as recovery from '../src/lib/action-recovery.ts';
 import * as pending from '../src/lib/pending-action.ts';
 
 const contract = JSON.parse(await readFile(new URL('../../../ai-dnd/api/tests/fixtures/r02_intent_contract.json', import.meta.url), 'utf8'));
-const source = await readFile(new URL('../src/components/species-trait-controls.tsx', import.meta.url), 'utf8');
-const ast = ts.createSourceFile('species-trait-controls.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const component = ast.statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === 'SpeciesTraitControls');
+const source = await readFile(new URL('../src/lib/use-species-action.ts', import.meta.url), 'utf8');
+const ast = ts.createSourceFile('use-species-action.ts', source, ts.ScriptTarget.Latest, true);
+const component = ast.statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === 'useSpeciesAction');
 const declaration = component.body.statements.find((n) => ts.isVariableStatement(n)
   && n.declarationList.declarations.some((d) => d.name.getText(ast) === 'settleWithServer'));
 assert.ok(declaration, 'the real settleWithServer exists');

@@ -715,8 +715,7 @@
 }
 
 .species-traits-heading,
-.species-trait-control-row,
-.species-trait-rests {
+.species-trait-control-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -788,18 +787,6 @@
   cursor: not-allowed;
 }
 
-.species-trait-button-secondary {
-  border-color: color-mix(in srgb, var(--unw-border) 39%, transparent);
-  background: color-mix(in srgb, var(--unw-surface) 25%, transparent);
-  color: var(--unw-text-soft);
-}
-
-.species-trait-rests {
-  justify-content: flex-start;
-  padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--unw-accent-light) 14%, transparent);
-}
-
 .species-trait-feedback {
   margin: 0;
   padding: 9px 10px;
@@ -845,8 +832,7 @@
 }
 
 @media (max-width: 480px) {
-  .species-trait-control-row,
-  .species-trait-rests {
+  .species-trait-control-row {
     align-items: stretch;
     flex-direction: column;
   }

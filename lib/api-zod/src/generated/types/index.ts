@@ -214,6 +214,8 @@ export * from './healthResponse';
 export * from './healthResponseEngine';
 export * from './healthResponseModel';
 export * from './healthResponseStatus';
+export * from './hitDiceOffer';
+export * from './hitDiceOfferDie';
 export * from './identityContextField';
 export * from './identitySuggestionJob';
 export * from './identitySuggestionRequest';

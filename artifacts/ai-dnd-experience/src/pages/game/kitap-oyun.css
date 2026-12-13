@@ -112,7 +112,7 @@
   box-shadow: none;
 }
 /* The species card's own thin rules and list frames (combat-panel.css mixes them paler) are the page's rule too. */
-.kitap-oyun :is(.species-trait-group, .species-trait-rests, .species-trait-select-label select) { border-color: var(--cizgi); }
+.kitap-oyun :is(.species-trait-group, .species-trait-select-label select) { border-color: var(--cizgi); }
 .kitap-oyun :is(.dnd-kicker, .dnd-button, .story-meta, .transcript-undone-label, .identity-note-label, .location-current small, .status-pill, .reader-note, .journal-entry > span, .journal-chronicle-entry > span, .combat-overline, .combat-state-seal) {
   font-family: inherit;
   letter-spacing: normal;
@@ -168,7 +168,9 @@
 .kitap-karakter :is(.kitap-dugme, .kitap-yuva):is(:focus-visible, .kitap-odak-goster) { outline-offset: -2px; }
 .kitap-blok { display: flex; flex-direction: column; gap: var(--bosluk-2); min-width: 0; }
 .kitap-yuva-sayi { display: flex; flex-direction: column; }
-.rest-controls { display: flex; flex-wrap: wrap; gap: var(--bosluk-2); }
+.rest-controls, .species-action-recovery { display: flex; flex-wrap: wrap; gap: var(--bosluk-2); }
+.species-action-recovery .kitap-dugme { max-width: 100%; height: auto; padding-block: var(--bosluk-1); white-space: normal; }
+.hit-dice-controls { display: flex; flex-direction: column; align-items: flex-start; gap: var(--bosluk-2); }
 .kitap-tam-satir { flex: 1 0 100%; margin: 0; }
 /* The score is written on a short rule with its name under it; the name comes first for a screen reader. */
 .kitap-nitelikler { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--bosluk-3); margin: 0; }

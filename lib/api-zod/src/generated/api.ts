@@ -1136,6 +1136,9 @@ export const createGameSessionResponseStateJournalQuestsMax = 100;
 export const createGameSessionResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const createGameSessionResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const createGameSessionResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const createGameSessionResponseStateCharacterRageUsesRemainingMin = 0;
 export const createGameSessionResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -1533,6 +1536,12 @@ export const CreateGameSessionResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(createGameSessionResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(createGameSessionResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(createGameSessionResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(createGameSessionResponseStateCharacterRageUsesRemainingMin).max(createGameSessionResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -2249,6 +2258,9 @@ export const getGameSessionStateResponseJournalQuestsMax = 100;
 export const getGameSessionStateResponseCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const getGameSessionStateResponseCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const getGameSessionStateResponseCharacterHitDiceRemainingMin = 0;
+
+
 export const getGameSessionStateResponseCharacterRageUsesRemainingMin = 0;
 export const getGameSessionStateResponseCharacterRageUsesRemainingMax = 3;
 
@@ -2644,6 +2656,12 @@ export const GetGameSessionStateResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(getGameSessionStateResponseCharacterPrimalKnowledgeCheckSkillsMin).max(getGameSessionStateResponseCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(getGameSessionStateResponseCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(getGameSessionStateResponseCharacterRageUsesRemainingMin).max(getGameSessionStateResponseCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -3377,6 +3395,9 @@ export const resolveSpeciesTraitActionResponseStateJournalQuestsMax = 100;
 export const resolveSpeciesTraitActionResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const resolveSpeciesTraitActionResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const resolveSpeciesTraitActionResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const resolveSpeciesTraitActionResponseStateCharacterRageUsesRemainingMin = 0;
 export const resolveSpeciesTraitActionResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -3777,6 +3798,12 @@ export const ResolveSpeciesTraitActionResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(resolveSpeciesTraitActionResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(resolveSpeciesTraitActionResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(resolveSpeciesTraitActionResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(resolveSpeciesTraitActionResponseStateCharacterRageUsesRemainingMin).max(resolveSpeciesTraitActionResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -4535,6 +4562,9 @@ export const prepareGameSessionSpellsResponseStateJournalQuestsMax = 100;
 export const prepareGameSessionSpellsResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const prepareGameSessionSpellsResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const prepareGameSessionSpellsResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const prepareGameSessionSpellsResponseStateCharacterRageUsesRemainingMin = 0;
 export const prepareGameSessionSpellsResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -4933,6 +4963,12 @@ export const PrepareGameSessionSpellsResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(prepareGameSessionSpellsResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(prepareGameSessionSpellsResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(prepareGameSessionSpellsResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(prepareGameSessionSpellsResponseStateCharacterRageUsesRemainingMin).max(prepareGameSessionSpellsResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -5786,6 +5822,9 @@ export const playGameTurnResponseStateJournalQuestsMax = 100;
 export const playGameTurnResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const playGameTurnResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const playGameTurnResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const playGameTurnResponseStateCharacterRageUsesRemainingMin = 0;
 export const playGameTurnResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -6370,6 +6409,12 @@ export const PlayGameTurnResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(playGameTurnResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(playGameTurnResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(playGameTurnResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(playGameTurnResponseStateCharacterRageUsesRemainingMin).max(playGameTurnResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -7715,6 +7760,9 @@ export const getGameActionStatusResponseResponseTwoStateJournalQuestsMax = 100;
 export const getGameActionStatusResponseResponseTwoStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const getGameActionStatusResponseResponseTwoStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const getGameActionStatusResponseResponseTwoStateCharacterHitDiceRemainingMin = 0;
+
+
 export const getGameActionStatusResponseResponseTwoStateCharacterRageUsesRemainingMin = 0;
 export const getGameActionStatusResponseResponseTwoStateCharacterRageUsesRemainingMax = 3;
 
@@ -8302,6 +8350,12 @@ export const GetGameActionStatusResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(getGameActionStatusResponseResponseTwoStateCharacterPrimalKnowledgeCheckSkillsMin).max(getGameActionStatusResponseResponseTwoStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(getGameActionStatusResponseResponseTwoStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(getGameActionStatusResponseResponseTwoStateCharacterRageUsesRemainingMin).max(getGameActionStatusResponseResponseTwoStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -9573,6 +9627,9 @@ export const abandonGameActionResponseResponseTwoStateJournalQuestsMax = 100;
 export const abandonGameActionResponseResponseTwoStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const abandonGameActionResponseResponseTwoStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const abandonGameActionResponseResponseTwoStateCharacterHitDiceRemainingMin = 0;
+
+
 export const abandonGameActionResponseResponseTwoStateCharacterRageUsesRemainingMin = 0;
 export const abandonGameActionResponseResponseTwoStateCharacterRageUsesRemainingMax = 3;
 
@@ -10160,6 +10217,12 @@ export const AbandonGameActionResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(abandonGameActionResponseResponseTwoStateCharacterPrimalKnowledgeCheckSkillsMin).max(abandonGameActionResponseResponseTwoStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(abandonGameActionResponseResponseTwoStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(abandonGameActionResponseResponseTwoStateCharacterRageUsesRemainingMin).max(abandonGameActionResponseResponseTwoStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -11438,6 +11501,9 @@ export const undoGameTurnResponseStateJournalQuestsMax = 100;
 export const undoGameTurnResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const undoGameTurnResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const undoGameTurnResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const undoGameTurnResponseStateCharacterRageUsesRemainingMin = 0;
 export const undoGameTurnResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -11838,6 +11904,12 @@ export const UndoGameTurnResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(undoGameTurnResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(undoGameTurnResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(undoGameTurnResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(undoGameTurnResponseStateCharacterRageUsesRemainingMin).max(undoGameTurnResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -12559,6 +12631,9 @@ export const acceptGameQuestResponseStateJournalQuestsMax = 100;
 export const acceptGameQuestResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const acceptGameQuestResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const acceptGameQuestResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const acceptGameQuestResponseStateCharacterRageUsesRemainingMin = 0;
 export const acceptGameQuestResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -12982,6 +13057,12 @@ export const AcceptGameQuestResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(acceptGameQuestResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(acceptGameQuestResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(acceptGameQuestResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(acceptGameQuestResponseStateCharacterRageUsesRemainingMin).max(acceptGameQuestResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -13725,6 +13806,9 @@ export const cancelGameQuestResponseStateJournalQuestsMax = 100;
 export const cancelGameQuestResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const cancelGameQuestResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const cancelGameQuestResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const cancelGameQuestResponseStateCharacterRageUsesRemainingMin = 0;
 export const cancelGameQuestResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -14148,6 +14232,12 @@ export const CancelGameQuestResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(cancelGameQuestResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(cancelGameQuestResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(cancelGameQuestResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(cancelGameQuestResponseStateCharacterRageUsesRemainingMin).max(cancelGameQuestResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -14899,6 +14989,9 @@ export const resolveAmbientEventActionResponseStateJournalQuestsMax = 100;
 export const resolveAmbientEventActionResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const resolveAmbientEventActionResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const resolveAmbientEventActionResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const resolveAmbientEventActionResponseStateCharacterRageUsesRemainingMin = 0;
 export const resolveAmbientEventActionResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -15305,6 +15398,12 @@ export const ResolveAmbientEventActionResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(resolveAmbientEventActionResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(resolveAmbientEventActionResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(resolveAmbientEventActionResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(resolveAmbientEventActionResponseStateCharacterRageUsesRemainingMin).max(resolveAmbientEventActionResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -18834,6 +18933,9 @@ export const createCampaignResponseStateJournalQuestsMax = 100;
 export const createCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const createCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const createCampaignResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const createCampaignResponseStateCharacterRageUsesRemainingMin = 0;
 export const createCampaignResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -19320,6 +19422,12 @@ export const CreateCampaignResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(createCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(createCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(createCampaignResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(createCampaignResponseStateCharacterRageUsesRemainingMin).max(createCampaignResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -20323,6 +20431,9 @@ export const getCampaignResponseStateJournalQuestsMax = 100;
 export const getCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const getCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const getCampaignResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const getCampaignResponseStateCharacterRageUsesRemainingMin = 0;
 export const getCampaignResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -20819,6 +20930,12 @@ export const GetCampaignResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(getCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(getCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(getCampaignResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(getCampaignResponseStateCharacterRageUsesRemainingMin).max(getCampaignResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -21809,6 +21926,9 @@ export const resumeCampaignResponseStateJournalQuestsMax = 100;
 export const resumeCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const resumeCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const resumeCampaignResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const resumeCampaignResponseStateCharacterRageUsesRemainingMin = 0;
 export const resumeCampaignResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -22295,6 +22415,12 @@ export const ResumeCampaignResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(resumeCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(resumeCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(resumeCampaignResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(resumeCampaignResponseStateCharacterRageUsesRemainingMin).max(resumeCampaignResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -26123,6 +26249,9 @@ export const createLegacyCampaignResponseStateJournalQuestsMax = 100;
 export const createLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const createLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const createLegacyCampaignResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const createLegacyCampaignResponseStateCharacterRageUsesRemainingMin = 0;
 export const createLegacyCampaignResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -26609,6 +26738,12 @@ export const CreateLegacyCampaignResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(createLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(createLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(createLegacyCampaignResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(createLegacyCampaignResponseStateCharacterRageUsesRemainingMin).max(createLegacyCampaignResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -27614,6 +27749,9 @@ export const getLegacyCampaignResponseStateJournalQuestsMax = 100;
 export const getLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const getLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const getLegacyCampaignResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const getLegacyCampaignResponseStateCharacterRageUsesRemainingMin = 0;
 export const getLegacyCampaignResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -28110,6 +28248,12 @@ export const GetLegacyCampaignResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(getLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(getLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(getLegacyCampaignResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(getLegacyCampaignResponseStateCharacterRageUsesRemainingMin).max(getLegacyCampaignResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),
@@ -29101,6 +29245,9 @@ export const resumeLegacyCampaignResponseStateJournalQuestsMax = 100;
 export const resumeLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin = 5;
 export const resumeLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax = 5;
 
+export const resumeLegacyCampaignResponseStateCharacterHitDiceRemainingMin = 0;
+
+
 export const resumeLegacyCampaignResponseStateCharacterRageUsesRemainingMin = 0;
 export const resumeLegacyCampaignResponseStateCharacterRageUsesRemainingMax = 3;
 
@@ -29587,6 +29734,12 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "reason": zod.string().nullable(),
   "skills": zod.array(zod.enum(['Acrobatics', 'Intimidation', 'Perception', 'Stealth', 'Survival'])).min(resumeLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMin).max(resumeLegacyCampaignResponseStateCharacterPrimalKnowledgeCheckSkillsMax)
 }).optional(),
+  "hit_dice": zod.object({
+  "die": zod.union([zod.literal(6),zod.literal(8),zod.literal(10),zod.literal(12)]),
+  "remaining": zod.int().min(resumeLegacyCampaignResponseStateCharacterHitDiceRemainingMin),
+  "total": zod.int().min(1),
+  "open": zod.boolean()
+}).optional().describe('The character\'s Hit Point Dice. `open` is true only while the engine would accept spending one.'),
   "rage": zod.object({
   "uses_remaining": zod.int().min(resumeLegacyCampaignResponseStateCharacterRageUsesRemainingMin).max(resumeLegacyCampaignResponseStateCharacterRageUsesRemainingMax),
   "max_uses": zod.union([zod.literal(2),zod.literal(3)]),

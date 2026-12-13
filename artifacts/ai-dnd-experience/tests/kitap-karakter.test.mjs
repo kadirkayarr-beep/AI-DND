@@ -116,25 +116,43 @@ test('a class without spells has no "Büyü yuvaları" at all; its rest buttons 
 // the button ("Kısa dinlen · 1 saat", "Uzun dinlenme"); "uzun dinlenmede yenilenir" in a sentence is not a button.
 const DINLENME_DUGMESI = /<RestControls\b|button-rest-|['"](?:short|long)_rest['"]|(?:Kısa|Uzun) dinlen(?:me)?(?=\s*[<·{])/g;
 
-test('K26: the rest buttons are drawn in one place of the whole game screen, and one known card waits for the hit-dice offer', () => {
+test('K26: the rest buttons are drawn in one place of the whole game screen', () => {
   const kok = new URL('../src/', import.meta.url);
   const cizen = readdirSync(kok, { recursive: true }).map((ad) => ad.replaceAll('\\', '/')).filter((ad) => /\.tsx$/.test(ad))
     .flatMap((ad) => (readFileSync(new URL(ad, kok), 'utf8').match(DINLENME_DUGMESI) ?? []).map((iz) => `${ad.split('/').at(-1)}: ${iz}`));
-  // species-trait-controls.tsx: only the reply of its rest carries the offer to spend hit dice (effects.hit_dice), so its two
-  // buttons stay until the Karakter rest brings that offer too. They are listed here one by one; a third place is red.
   assert.deepEqual(cizen.sort(), [
     'kitap-karakter.tsx: <RestControls',
     'rest-controls.tsx: Kısa dinlenme', 'rest-controls.tsx: Uzun dinlenme', 'rest-controls.tsx: button-rest-', 'rest-controls.tsx: button-rest-',
-    "species-trait-controls.tsx: 'long_rest'", "species-trait-controls.tsx: 'short_rest'",
-    'species-trait-controls.tsx: Kısa dinlen', 'species-trait-controls.tsx: Uzun dinlen',
   ]);
 });
 
-test('K26, the reason of the exception: the hit-dice offer is read from the species card\'s own reply and nowhere else', () => {
+test('K26: the Hit Dice are spent in one place, under the rest buttons, from the engine\'s own offer', () => {
   const kok = new URL('../src/', import.meta.url);
-  const harcayan = readdirSync(kok, { recursive: true }).map((ad) => ad.replaceAll('\\', '/')).filter((ad) => /\.tsx$/.test(ad) && /['"]spend_hit_die['"]/.test(readFileSync(new URL(ad, kok), 'utf8')));
-  assert.deepEqual(harcayan, ['components/species-trait-controls.tsx']);
-  assert.match(readFileSync(new URL('components/species-trait-controls.tsx', kok), 'utf8'), /readHitDiceOffer\(feedback\?\.result\.effects\)/);
+  const harcayan = readdirSync(kok, { recursive: true }).map((ad) => ad.replaceAll('\\', '/')).filter((ad) => /\.tsx$/.test(ad) && /action: ['"]spend_hit_die['"]/.test(readFileSync(new URL(ad, kok), 'utf8')));
+  assert.deepEqual(harcayan, ['components/hit-dice-controls.tsx']);
+  const html = ciz(zarli());
+  const sira = ['button-rest-short', 'button-rest-long', 'hit-dice-controls', 'karakter-nitelikler'].map((k) => yer(html, new RegExp(`data-testid="${k}"`)));
+  assert.deepEqual(sira, [...sira].sort((a, b) => a - b));
+  assert.doesNotMatch(html.slice(sira[1], sira[2]), /data-testid="(?!button-rest-long)/, 'nothing between the rest buttons and the Hit Dice');
+});
+
+// The engine's offer on the character: `open` only while it would take a die.
+const zarli = (zar = {}, ek = {}) => durum({ character: { ...durum().character, hit_dice: { die: 10, remaining: 2, total: 5, open: true, ...zar } }, ...ek });
+const ZAR = /<button([^>]*)data-testid="species-action-spend-hit-die"[^>]*>(.*?)<\/button>/;
+
+test('Hit Dice: the button names the die and the dice left, and one line says it cannot be undone', () => {
+  const html = ciz(zarli());
+  const [, nitelik, yazi] = html.match(ZAR);
+  assert.equal(metin(yazi), 'Can zarı harca · d10 · 2 / 5 zar');
+  assert.doesNotMatch(nitelik, /disabled=""/);
+  assert.match(html, /data-testid="hit-dice-undo-note">Harcanan zar geri alınamaz; önceki turun Geri Al hakkı da kapanır\.</);
+  assert.match(ciz(zarli(), { restBlocked: 'Hamlen işleniyor.' }).match(ZAR)[1], /disabled=""/, 'closed while no action can go out');
+});
+
+test('Hit Dice: nothing is drawn while the window is closed, without dice, or when the server sends no offer', () => {
+  for (const state of [durum(), zarli({ open: false }), zarli({ remaining: 0 }), zarli({ open: undefined })]) {
+    assert.doesNotMatch(ciz(state), /hit-dice|spend-hit-die|Can zarı/);
+  }
 });
 
 test('rest buttons: closed with the reason under them while a move is on its way, gone in combat and while down or dead', () => {

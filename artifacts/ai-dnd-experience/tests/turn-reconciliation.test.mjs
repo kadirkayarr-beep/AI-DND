@@ -226,9 +226,9 @@ test('deadline aborts a stalled read even if transport ignores cancellation', as
 });
 
 
-const speciesSource = await readFile(new URL('../src/components/species-trait-controls.tsx', import.meta.url), 'utf8');
-const speciesAst = ts.createSourceFile('species.tsx', speciesSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const speciesComponent = speciesAst.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'SpeciesTraitControls');
+const speciesSource = await readFile(new URL('../src/lib/use-species-action.ts', import.meta.url), 'utf8');
+const speciesAst = ts.createSourceFile('species.ts', speciesSource, ts.ScriptTarget.Latest, true);
+const speciesComponent = speciesAst.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'useSpeciesAction');
 const selected = speciesComponent.body.statements.filter(n => ts.isVariableStatement(n) && n.declarationList.declarations.some(d => ['scope','retryKey','[retryInput, setRetryInput]','send'].includes(d.name.getText(speciesAst))));
 assert.equal(selected.length, 4);
 const speciesCode = ts.transpileModule(selected.map(n => n.getText(speciesAst)).join('\n') + '\nglobalThis.send = send; globalThis.restoredRetry = retryInput;', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;

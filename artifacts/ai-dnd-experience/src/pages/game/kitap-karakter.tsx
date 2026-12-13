@@ -5,11 +5,13 @@ import type { CombatActionInput, GameState } from '@workspace/api-client-react';
 import { CharacterPanel } from '@/components/character-panel';
 import { BuyuYuvalari, CanMuhru, KenarNotu } from '@/components/kitap/gostergeler';
 import { BolumBasligi, BosSatirlar, KitapDugme } from '@/components/kitap/kontroller';
+import { HitDiceControls } from '@/components/hit-dice-controls';
 import { RestControls } from '@/components/rest-controls';
 import { SpellcastingPanel } from '@/components/spellcasting-panel';
 import { classLabel, currentSceneContext, speciesLabel } from '@/lib/campaign-presentation';
 import { coinText } from '@/lib/coins';
 import { yuvaSeviyeleri } from '@/lib/spell-slots';
+import { useSpeciesAction } from '@/lib/use-species-action';
 import { QUEST_COMMAND_FAILED, useQuestCommands } from '@/pages/game/use-quest-commands';
 
 const NITELIKLER = [
@@ -79,6 +81,25 @@ function AcikIsler({ state, sessionId, campaignId, onLateQuestFailure }: { state
   );
 }
 
+/** The rest buttons and, while the engine would take one, the Hit Dice under them. A die on its way closes the rest buttons too. */
+function Dinlenme({ state, sessionId, campaignId, onRest, restBlocked }: {
+  state: GameState;
+  sessionId: string;
+  campaignId?: string;
+  onRest: (message: string) => void;
+  restBlocked?: string;
+}) {
+  const canZari = useSpeciesAction(sessionId, campaignId);
+  const engel = canZari.sending ? 'Can zarın atılıyor.'
+    : canZari.retryInput?.action === 'spend_hit_die' ? 'Can zarının sonucu henüz doğrulanmadı.' : restBlocked;
+  return (
+    <>
+      <RestControls state={state} onSend={onRest} blocked={engel} />
+      <HitDiceControls state={state} action={canZari} blocked={Boolean(restBlocked)} />
+    </>
+  );
+}
+
 export function KitapKarakter({ state, sessionId, campaignId, catalog, decisionScope = '', conversionBlocked = true, onCommand, onRest, restBlocked, onLateQuestFailure }: {
   state: GameState;
   sessionId: string;
@@ -103,7 +124,7 @@ export function KitapKarakter({ state, sessionId, campaignId, catalog, decisionS
         <div data-testid="text-character-hp"><CanMuhru boy="buyuk" can={character.current_hp} enCok={character.max_hp} basHarf={character.name.charAt(0)} /></div>
       </header>
       <Yuvalar spellcasting={state.spellcasting} />
-      <RestControls state={state} onSend={onRest} blocked={restBlocked} />
+      <Dinlenme state={state} sessionId={sessionId} campaignId={campaignId} onRest={onRest} restBlocked={restBlocked} />
       <dl className="kitap-nitelikler" aria-label="Yetenekler" data-testid="karakter-nitelikler">
         {NITELIKLER.map(([ad, alan]) => <div key={alan}><dt className="kitap-etiket">{ad}</dt><dd className="kitap-el">{character[alan]}</dd></div>)}
       </dl>

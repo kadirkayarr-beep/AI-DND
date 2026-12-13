@@ -398,18 +398,22 @@ test('Dünya: an exploration command is closed while an Undo runs (the press wou
   } finally { await k.kaldir(); }
 });
 
+// The server's character with this added: each test starts from the fixture's own character.
+const kisi = (ek) => { ekDurum = {}; return { ...durum(1).character, ...ek }; };
+const ORK = () => ({ character: kisi({ race: 'Orc', species: 'Orc', species_trait_state: { adrenaline_rush_uses_remaining: 2 } }) });
+
 // ---- Item 7: the rest buttons follow the species card at once ----
 for (const [ad, son, yanitla] of [
   ['the server proves it was never applied', 'abandon', (_, yol) => json({ action_id: yol.split('/').at(-2), state: 'not_applied', detail: { code: 'abandoned', not_applied: true } })],
   ['a retry is refused', 'retry', null],
 ]) {
   test(`two pages: a species action that is stuck closes the rest buttons, and they open when ${ad}`, async () => {
-    const k = await oyna(1280);
+    const k = await oyna(1280, ORK());
     const geldi = async (sekme) => { await k.ayrac(sekme); if (sekme === 'Dünya') await k.tikla('tab-combat'); };
     try {
       k.yanit['species-actions'] = hata500;
       await geldi('Dünya');
-      await k.tikla('species-action-short-rest'); await k.dur(40);
+      await k.tikla('species-action-adrenaline-rush'); await k.dur(40);
       assert.ok(k.oge('species-action-retry'), 'the action is stuck');
       await geldi('Karakter');
       for (const kimlik of DINLENME) assert.ok(kapali(k.oge(kimlik)), `${kimlik} is closed`);
@@ -424,6 +428,117 @@ for (const [ad, son, yanitla] of [
     } finally { await k.kaldir(); }
   });
 }
+
+// ---- Task 4c: the Hit Dice on Karakter, against a scripted engine that opens and closes its own window ----
+const ZAR_YOLU = 'POST /api/game/sessions/oturum/species-actions';
+const zarDurumu = (remaining, open, current_hp) => ({ character: kisi({ current_hp, hit_dice: { die: 8, remaining, total: 3, open } }) });
+/** One spent die: the engine's reply, after which the state reads `sonra`. */
+const zarYaniti = (govde, sonra, [zar, can]) => {
+  ekDurum = sonra;
+  const kalan = sonra.character.hit_dice.remaining;
+  return json({ session_id: 'oturum', action_id: govde.action_id, state: durum(1), result: { action: 'spend_hit_die', message: 'x',
+    effects: { dice: [zar], modifier: 1, healing: can, heal_source: 'rest', current_hp: sonra.character.current_hp, remaining: kalan, hit_dice: { die: 8, remaining: kalan, total: 3, can_spend: kalan > 0 } } } });
+};
+const ZAR_DUGME = 'species-action-spend-hit-die';
+const yazi = (k, kimlik) => k.oge(kimlik)?.textContent ?? '';
+
+for (const gen of [390, 1280]) {
+  test(`${gen}px: the player spends a Hit Die, sees the roll on Karakter, decides again, and the button goes with the window`, async () => {
+    const k = await oyna(gen, zarDurumu(2, true, 3));
+    try {
+      const govdeler = [];
+      const yanitlar = [[zarDurumu(1, true, 8), [4, 5]], [zarDurumu(0, false, 11), [2, 3]]];
+      k.yanit['species-actions'] = (govde) => { govdeler.push(govde); return zarYaniti(govde, ...yanitlar.shift()); };
+      await k.ayrac('Karakter');
+      assert.equal(yazi(k, ZAR_DUGME), 'Can zarı harca · d8 · 2 / 3 zar');
+      await k.tikla(ZAR_DUGME); await k.dur(60);
+      assert.equal(k.acik(), 'Karakter', 'the result shows here');
+      assert.equal(yazi(k, 'species-action-hit-dice-receipt'), 'd8 zarı: 4, Dayanıklılık +1 · 5 can yenilendi · 1 / 3 zar kaldı');
+      assert.match(yazi(k, 'text-character-hp'), /8 \/ 12/);
+      assert.equal(yazi(k, ZAR_DUGME), 'Can zarı harca · d8 · 1 / 3 zar');
+      assert.ok(!kapali(k.oge(ZAR_DUGME)));
+      await k.tikla(ZAR_DUGME); await k.dur(60);
+      assert.ok(!k.oge(ZAR_DUGME), 'the window is closed');
+      assert.equal(yazi(k, 'species-action-hit-dice-receipt'), 'd8 zarı: 2, Dayanıklılık +1 · 3 can yenilendi · 0 / 3 zar kaldı');
+      assert.deepEqual(govdeler.map((g) => g.action), ['spend_hit_die', 'spend_hit_die']);
+      assert.notEqual(govdeler[0].action_id, govdeler[1].action_id);
+      assert.ok(!k.istekler.includes(TUR), 'a spent die is no turn');
+      assert.ok(!k.oge('species-action-retry'));
+    } finally { await k.kaldir(); }
+  });
+}
+
+test('while the die rolls the page closes its buttons and says why, without calling the action stuck', async () => {
+  const k = await oyna(390, zarDurumu(2, true, 3));
+  try {
+    const zar = tutulan();
+    k.yanit['species-actions'] = async (govde) => { await zar.soz; return zarYaniti(govde, zarDurumu(1, true, 8), [4, 5]); };
+    await k.ayrac('Karakter'); await k.tikla(ZAR_DUGME);
+    for (const kimlik of [ZAR_DUGME, ...DINLENME]) assert.ok(kapali(k.oge(kimlik)), `${kimlik} is closed`);
+    assert.equal(yazi(k, 'text-rest-blocked'), 'Can zarın atılıyor.');
+    assert.ok(!k.oge('species-action-retry'));
+    await k.tikla(ZAR_DUGME);
+    zar.birak(); await k.dur(80);
+    assert.equal(k.istekler.filter((i) => i === ZAR_YOLU).length, 1, 'a second press sends nothing');
+    for (const kimlik of [ZAR_DUGME, ...DINLENME]) assert.ok(!kapali(k.oge(kimlik)), `${kimlik} is open again`);
+    assert.equal(yazi(k, 'text-rest-blocked'), '');
+  } finally { await k.kaldir(); }
+});
+
+test('phone: a refused spend says so on Karakter, the page reads the state again and the closed offer goes', async () => {
+  const k = await oyna(390, zarDurumu(2, true, 3));
+  try {
+    k.yanit['species-actions'] = () => { ekDurum = zarDurumu(2, false, 3); return json({ detail: { code: 'species_action_unavailable', message: 'x' } }, 409); };
+    await k.ayrac('Karakter'); await k.tikla(ZAR_DUGME); await k.dur(80);
+    assert.equal(k.acik(), 'Karakter');
+    assert.equal(yazi(k, 'species-action-failure'), 'Bu seçim uygulanmadı. Durumunu kontrol edip başka bir seçim yapabilirsin.');
+    assert.ok(!k.oge(ZAR_DUGME), 'the server closed the window: the button does not stay');
+    assert.ok(!k.oge('species-action-retry'));
+    for (const kimlik of DINLENME) assert.ok(!kapali(k.oge(kimlik)), `${kimlik} is open`);
+  } finally { await k.kaldir(); }
+});
+
+test('a spend without an answer is stuck on Karakter with its ways out; the retry sends the same action once more', async () => {
+  const k = await oyna(390, zarDurumu(2, true, 3));
+  try {
+    const govdeler = [];
+    k.yanit['species-actions'] = (govde) => { govdeler.push(govde); return hata500(); };
+    await k.ayrac('Karakter'); await k.tikla(ZAR_DUGME); await k.dur(60);
+    assert.equal(k.acik(), 'Karakter');
+    assert.match(yazi(k, 'species-action-failure'), /Aynı işlemi yeniden dene/);
+    assert.equal(yazi(k, 'text-rest-blocked'), 'Can zarının sonucu henüz doğrulanmadı.');
+    for (const kimlik of ['species-action-retry', 'species-action-check', 'species-action-abandon']) assert.ok(k.oge(kimlik), kimlik);
+    assert.ok(kapali(k.oge(ZAR_DUGME)));
+    // Leaving and coming back loses nothing: the stored action is the same one.
+    await k.ayrac('Hikâye'); await k.ayrac('Karakter');
+    k.yanit['species-actions'] = (govde) => { govdeler.push(govde); return zarYaniti(govde, zarDurumu(1, true, 8), [4, 5]); };
+    await k.tikla('species-action-retry'); await k.dur(60);
+    assert.equal(govdeler.length, 2);
+    assert.deepEqual(govdeler[0], govdeler[1]);
+    assert.ok(!k.oge('species-action-retry'));
+    assert.match(yazi(k, 'species-action-hit-dice-receipt'), /^d8 zarı: 4/);
+    for (const kimlik of DINLENME) assert.ok(!kapali(k.oge(kimlik)), `${kimlik} is open`);
+  } finally { await k.kaldir(); }
+});
+
+test('two pages: the rest turn brings the offer, and the next turn takes the roll and the offer away', async () => {
+  const k = await oyna(1280, zarDurumu(3, false, 3));
+  try {
+    const asil = k.yanit.turn;
+    await k.ayrac('Karakter');
+    assert.ok(!k.oge(ZAR_DUGME), 'no rest yet');
+    k.yanit.turn = (govde) => { ekDurum = zarDurumu(3, true, 3); return asil(govde); };
+    await k.tikla('button-rest-short'); await k.dur(80);
+    assert.equal(yazi(k, ZAR_DUGME), 'Can zarı harca · d8 · 3 / 3 zar');
+    // The state carries the turn number the server is at; the spend does not move it.
+    k.yanit['species-actions'] = (govde) => { const y = zarYaniti(govde, zarDurumu(2, true, 8), [4, 5]); return y; };
+    await k.tikla(ZAR_DUGME); await k.dur(60);
+    assert.match(yazi(k, 'species-action-hit-dice-receipt'), /^d8 zarı: 4/);
+    k.yanit.turn = (govde) => { ekDurum = zarDurumu(2, false, 8); return asil(govde); };
+    await k.tikla('button-rest-short'); await k.dur(80);
+    assert.ok(!k.oge('hit-dice-controls'), 'the roll belongs to the turn it was made in');
+  } finally { await k.kaldir(); }
+});
 
 // ---- Item 8: a save error and the way out of an uncertain move stand together ----
 test('a failed save leaves the notice with the retry button in place and says its reason beside it', async () => {

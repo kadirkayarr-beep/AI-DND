@@ -19,6 +19,7 @@ import fighter_features
 import paladin_features
 import rogue_features
 import monk_features
+import hit_dice
 import living_world
 import campaign_time
 import scheduled_events
@@ -828,6 +829,9 @@ def serialize_session_state(
     monk = monk_features.projection(session) if isinstance(session, game.GameSession) else None
     if monk is not None:
         character["monk"] = monk
+    dice = hit_dice.projection(session) if isinstance(session, game.GameSession) else None
+    if dice is not None:
+        character["hit_dice"] = dice
     if player.get("class") in ("Barbarian", "Fighter", "Monk", "Paladin", "Rogue") or (
             player.get("class") in ("Sorcerer", "Wizard", "Cleric") and "progression_level" in player):
         disclosure = character_progression.progression_disclosure(
