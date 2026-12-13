@@ -127,7 +127,9 @@ function participantName(participant: string, state: GameState): string {
     return state.character.name;
   }
 
-  return state.npcs.find((npc) => npc.id === participant)?.name ?? participant;
+  // The combat record first: the dead leave state.npcs, but keep their place in the order.
+  return state.combat.participant_records?.find((record) => record.id === participant)?.name
+    ?? state.npcs.find((npc) => npc.id === participant)?.name ?? participant;
 }
 
 function HealthMetric({

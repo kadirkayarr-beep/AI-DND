@@ -3,10 +3,10 @@ import { term, termTitle } from '@/lib/tr-terms';
 import { applyGameState, nextRevision } from '@/lib/game-state-gate';
 import { stableTurnActionId, clearPendingTurnAction, reconcileState, useActionLifetime, RETRY_MESSAGE } from '@/lib/action-reconciliation';
 import { currentAccountOwner } from '@/lib/account-session';
-import { readPending } from '@/lib/pending-action';
+import { readPending, speciesActionChanged } from '@/lib/pending-action';
 import { breathAttackLeft, breathTargets, hitDiceReceiptText, hitDiceWindowStillOpen, readHitDiceOffer } from '@/lib/species-trait-state';
 import { askServer, unresolvedActionMessage } from '@/lib/action-recovery';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { readFighterProjection } from '@/components/fighter-controls';
 import { readPaladinProjection } from '@/components/paladin-controls';
 import { playerAbilityMessage } from '@/lib/campaign-presentation';
@@ -141,6 +141,8 @@ export function SpeciesTraitControls({
   const [retryInput, setRetryInput] = useState<SpeciesTraitActionInput | null>(() => {
     try { return JSON.parse(window.sessionStorage.getItem(retryKey) ?? 'null'); } catch { return null; }
   });
+  // The stored action and this state always change together: say so to whoever the stored action blocks.
+  useEffect(() => { speciesActionChanged(); }, [retryInput]);
 
   const character = state.character;
   const traits = character.species_trait_state;

@@ -101,6 +101,16 @@ export function speciesActionUnresolved(campaignScope: string): boolean {
   return read(`${SPECIES_RETRY_PREFIX}${campaignScope}:retry`) !== null;
 }
 
+// The species card stores and settles its action without its parents; they redraw what it blocks through this.
+const speciesListeners = new Set<() => void>();
+export function onSpeciesActionChange(listener: () => void): () => void {
+  speciesListeners.add(listener);
+  return () => { speciesListeners.delete(listener); };
+}
+export function speciesActionChanged(): void {
+  for (const listener of speciesListeners) listener();
+}
+
 /**
  * Which unresolved mutation of this campaign should stop another one. Children that cannot see GameBrowser
  * state (death-wait, quest commands) use this; the ambient action lives only in GameBrowser state.

@@ -53,6 +53,7 @@ export function StoryColumn({
   decisionScope,
   sending,
   notice,
+  saveNotice,
   scrollRef,
   onScroll,
   resultCue,
@@ -94,6 +95,8 @@ export function StoryColumn({
   onEconomyCommand: (message: string, command: CombatActionInput) => void;
   sending: boolean;
   notice: Notice | null;
+  /** Why the last save failed; it stands beside `notice`, which may hold the only way out of an uncertain move. */
+  saveNotice?: Notice;
   scrollRef: Ref<HTMLDivElement>;
   onScroll: () => void;
   resultCue: string;
@@ -177,6 +180,7 @@ export function StoryColumn({
           </div>
         )}
       {notice && <div className="mt-5"><NoticeBanner notice={notice} /></div>}
+      {saveNotice && <div className="mt-5"><NoticeBanner notice={saveNotice} /></div>}
       {state.conversation.active && state.conversation.interlocutor && (
           <div className="active-interlocutor" role="status" data-testid="active-interlocutor">
             <MessageCircle size={13} aria-hidden="true" />

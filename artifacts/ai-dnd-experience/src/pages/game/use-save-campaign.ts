@@ -6,7 +6,7 @@ import { friendlyError } from '@/pages/game/shell-parts';
 /** The Save button: one save at a time, a notice for the result, and the campaign list refreshed after a good save. */
 export function useSaveCampaignAction({ campaignId, setNotice }: {
   campaignId: string;
-  setNotice: (notice: Notice | null) => void;
+  setNotice: (notice: Notice) => void;
 }) {
   const queryClient = useQueryClient();
   const saveCampaign = useSaveCampaign();

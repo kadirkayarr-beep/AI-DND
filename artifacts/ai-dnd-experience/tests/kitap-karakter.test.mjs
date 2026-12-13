@@ -112,12 +112,29 @@ test('a class without spells has no "Büyü yuvaları" at all; its rest buttons 
   }
 });
 
-test('K26: the rest buttons are drawn in one place of the whole game screen', () => {
+// Every way a .tsx file can draw a rest button: the kit's component, its test id, the engine's request kind, or the words on
+// the button ("Kısa dinlen · 1 saat", "Uzun dinlenme"); "uzun dinlenmede yenilenir" in a sentence is not a button.
+const DINLENME_DUGMESI = /<RestControls\b|button-rest-|['"](?:short|long)_rest['"]|(?:Kısa|Uzun) dinlen(?:me)?(?=\s*[<·{])/g;
+
+test('K26: the rest buttons are drawn in one place of the whole game screen, and one known card waits for the hit-dice offer', () => {
   const kok = new URL('../src/', import.meta.url);
-  const cizen = readdirSync(kok, { recursive: true }).filter((ad) => /\.tsx$/.test(ad))
-    .flatMap((ad) => (readFileSync(new URL(ad.replaceAll('\\', '/'), kok), 'utf8').match(/<RestControls\b|button-rest-/g) ?? []).map(() => ad.replaceAll('\\', '/').split('/').at(-1)));
-  assert.deepEqual([...new Set(cizen)].sort(), ['kitap-karakter.tsx', 'rest-controls.tsx']);
-  assert.equal(cizen.filter((ad) => ad === 'kitap-karakter.tsx').length, 1);
+  const cizen = readdirSync(kok, { recursive: true }).map((ad) => ad.replaceAll('\\', '/')).filter((ad) => /\.tsx$/.test(ad))
+    .flatMap((ad) => (readFileSync(new URL(ad, kok), 'utf8').match(DINLENME_DUGMESI) ?? []).map((iz) => `${ad.split('/').at(-1)}: ${iz}`));
+  // species-trait-controls.tsx: only the reply of its rest carries the offer to spend hit dice (effects.hit_dice), so its two
+  // buttons stay until the Karakter rest brings that offer too. They are listed here one by one; a third place is red.
+  assert.deepEqual(cizen.sort(), [
+    'kitap-karakter.tsx: <RestControls',
+    'rest-controls.tsx: Kısa dinlenme', 'rest-controls.tsx: Uzun dinlenme', 'rest-controls.tsx: button-rest-', 'rest-controls.tsx: button-rest-',
+    "species-trait-controls.tsx: 'long_rest'", "species-trait-controls.tsx: 'short_rest'",
+    'species-trait-controls.tsx: Kısa dinlen', 'species-trait-controls.tsx: Uzun dinlen',
+  ]);
+});
+
+test('K26, the reason of the exception: the hit-dice offer is read from the species card\'s own reply and nowhere else', () => {
+  const kok = new URL('../src/', import.meta.url);
+  const harcayan = readdirSync(kok, { recursive: true }).map((ad) => ad.replaceAll('\\', '/')).filter((ad) => /\.tsx$/.test(ad) && /['"]spend_hit_die['"]/.test(readFileSync(new URL(ad, kok), 'utf8')));
+  assert.deepEqual(harcayan, ['components/species-trait-controls.tsx']);
+  assert.match(readFileSync(new URL('components/species-trait-controls.tsx', kok), 'utf8'), /readHitDiceOffer\(feedback\?\.result\.effects\)/);
 });
 
 test('rest buttons: closed with the reason under them while a move is on its way, gone in combat and while down or dead', () => {

@@ -135,8 +135,8 @@ const state = () => ({
   },
   character: {
     name: "Riven",
-    race: "human",
-    class: casterClass ?? "rogue",
+    race: "Human",
+    class: casterClass ?? "Rogue",
     strength: 10, dexterity: 14, constitution: 12, intelligence: 11, wisdom: 13, charisma: 10,
     proficient_skills: ["Stealth"],
     expertise_skills: [],
@@ -257,8 +257,8 @@ window.fetch = async (input, init) => {
       last_played_at: "2026-10-17T08:00:00Z",
       save_version: 1,
       character_name: "Riven",
-      character_race: "human",
-      character_class: "rogue",
+      character_race: "Human",
+      character_class: "Rogue",
       character_level: 1,
       location: "courtyard",
     }]);

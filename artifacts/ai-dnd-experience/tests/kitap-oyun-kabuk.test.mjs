@@ -266,3 +266,48 @@ test('useKitapKok: attributes on <html> while mounted, data-unw-theme follows un
   assert.equal(nitelik.get('data-unw-theme'), 'night', 'the old theme is back');
   assert.equal(nitelik.get('lang'), 'tr', 'other attributes are untouched');
 });
+
+// ---- Task 4b ----
+const kuralGovdesi = (dosya, secici) => { const s = yorumsuz(dosya); const i = s.indexOf(`${secici} {`); assert.ok(i >= 0, `${dosya}: ${secici}`); return s.slice(s.indexOf('{', i) + 1, s.indexOf('}', i)); };
+
+test('high contrast: the quiet ink and the pale rule become ink wherever the book sets its theme, so every card rule, button border and label follows', () => {
+  const css = yorumsuz('pages/game/kitap-oyun.css');
+  const kural = /(:root\[data-unw-contrast="high"\][^{}]*\[data-kitap-tema\][^{}]*)\{([^}]*)\}/.exec(css);
+  assert.ok(kural, 'a high-contrast rule on [data-kitap-tema]');
+  const seciciler = kural[1].split(',').map((s) => s.trim());
+  // The theme stands on the play screen, again on the desk inside it, and on <html> for the windows drawn outside the book.
+  assert.deepEqual(seciciler.sort(), [':root[data-unw-contrast="high"] [data-kitap-tema]', ':root[data-unw-contrast="high"][data-kitap-tema]']);
+  assert.match(kural[2], /--soluk:\s*var\(--murekkep\);/);
+  assert.match(kural[2], /--cizgi:\s*var\(--murekkep\);/);
+  // The housed panels' old names keep reading the book's names, so they need no copy of the rule.
+  assert.match(css, /--unw-text-soft:\s*var\(--soluk\);/);
+  assert.match(css, /--unw-border:\s*var\(--cizgi\);/);
+  // A life bar is drawn with the rule's colour behind the ink: with both in ink it would always look full.
+  const cubuk = /:root\[data-unw-contrast="high"\] \.kitap-oyun :is\(\.combat-health-track, \.health-track\) \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(cubuk, /background:\s*none/);
+  // combat-panel.css mixes the species card's rules and list frames paler; in the book they are the page's rule.
+  assert.match(kitapKurali(':is\\(\\.species-trait-group').govde, /border-color:\s*var\(--cizgi\)/);
+  assert.match(cubuk, /outline:\s*1px solid var\(--murekkep\)/);
+});
+
+test('the inner tabs of Dünya are 44px targets', () => {
+  assert.match(kuralGovdesi('index.css', '.world-tabs button'), /min-height:\s*44px/);
+});
+
+test('the level-up form: one field per row with space between, its lists as wide as the page and 44px high', () => {
+  const form = kitapKurali('\\[data-testid="level-up-choices"\\]').govde;
+  assert.match(form, /display:\s*flex/); assert.match(form, /flex-direction:\s*column/); assert.match(form, /gap:\s*var\(--bosluk-3\)/);
+  const etiket = kitapKurali('\\[data-testid="level-up-choices"\\] label').govde;
+  assert.match(etiket, /display:\s*flex/); assert.match(etiket, /flex-direction:\s*column/);
+  const liste = kitapKurali('\\[data-testid="level-up-choices"\\] select').govde;
+  assert.match(liste, /width:\s*100%/); assert.match(liste, /min-height:\s*var\(--dokunma\)/);
+});
+
+test('two pages, Çanta, Dünya and Günlük: place, date and life stand in one line of the left head', () => {
+  const s = yorumsuz('components/kitap/kitap.css');
+  const genis = [...s.matchAll(/@media \(min-width: 1180px\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
+  assert.match(genis, /\.kitap-bolum-yan-sira \{[^}]*flex-wrap:\s*nowrap/);
+  assert.match(genis, /\.kitap-bolum-2:has\(\.kitap-bolum-yan-sira\) > \.kitap-bolum-yan \{[^}]*flex:\s*0 0 auto/);
+  assert.match(genis, /\.kitap-bolum-2:has\(\.kitap-bolum-yan-sira\) \.kitap-bolum-baslik \{[^}]*font-size:\s*clamp\(20px,[^;]*var\(--baslik-boy\)\)/);
+  for (const parca of ['header-location', 'text-neutral-atmosphere', 'header-character-hp']) assert.match(ciz(), new RegExp(`data-testid="${parca}"`));
+});

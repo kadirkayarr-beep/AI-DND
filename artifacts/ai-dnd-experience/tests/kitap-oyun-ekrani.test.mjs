@@ -33,6 +33,8 @@ after(async () => { await vite?.close(); });
 
 const is = (quest_id, title, ek = {}) => ({ quest_id, title, summary: 's', giver: null, recipient: null, place: null, status: 'offered',
   objectives: [], result: null, promised_cp: null, record_kind: 'dynamic', raw_status: 'DISCOVERED', ...ek });
+// What a test adds to the server's state (hit points, an adventure under way).
+let ekDurum = {};
 const durum = (tur) => ({
   campaign_time: { year: 1492, month: 'Mirtul', day: 12, hour: 18, minute: 40, second: 0, day_index: 12, calendar: 'Harptos',
     local_convention: 'Faerûn', time_of_day: 'evening', display: '12 Mirtul 1492 DR', detail: 'Akşam' },
@@ -52,14 +54,16 @@ const durum = (tur) => ({
   quest_offers: [{ quest_id: 'q-kuyu', title: 'Kuyu temizliği', description: 'd', giver_npc_id: null, objectives: [] }],
   quest_log: { active: [], offered: [is('dyn.peynir', 'Peynir evinde paket ayırma')], done: [], let_go: [], trails: [], rumors: [], active_count: 0 },
   campaign_adventures: { rumors: [], active: [], completed: [], failed: [], timeline: [], affordances: [] }, known_lore: [], known_factions: [],
+  ...ekDurum,
 });
 
 const json = (govde, status = 200) => new Response(JSON.stringify(govde), { status, headers: { 'content-type': 'application/json' } });
 const bekle = (ms = 25) => new Promise((r) => setTimeout(r, ms));
 
 /** The play screen at this width, opened from the campaign list, with the scripted server's answers in `yanit`. */
-async function oyna(gen) {
+async function oyna(gen, ek = {}) {
   genislik = gen;
+  ekDurum = ek;
   sessionStorage.clear();
   const gecmis = [{ player_message: 'Avluya bakıyorum.', narration: 'Kapı kilitli.', created_at: '2026-10-17T08:00:00Z' }];
   const istekler = [];
@@ -90,6 +94,8 @@ async function oyna(gen) {
   const oge = (kimlik) => bul(kap, (n) => n.getAttribute('data-testid') === kimlik);
   const dur = (ms) => React.act(async () => { await bekle(ms); });
   const tikla = async (kimlik) => { const d = oge(kimlik); assert.ok(d, `${kimlik} is drawn`); await React.act(async () => { d.click(); await bekle(); }); };
+  // The same control may stand on two pages (a death save: in the story and on Çatışma); this presses the one on that page.
+  const sayfada = async (sayfa, kimlik) => { const d = bul(oge(sayfa), (n) => n.getAttribute('data-testid') === kimlik); assert.ok(d, `${kimlik} is drawn on ${sayfa}`); await React.act(async () => { d.click(); await bekle(); }); };
   const gelene = async (kimlik) => { for (let i = 0; i < 80 && !(oge(kimlik) && !oge(kimlik).hasAttribute('disabled')); i += 1) await dur(); assert.ok(oge(kimlik), `${kimlik} comes`); };
   await React.act(async () => {
     kok.render(React.createElement(QueryClientProvider, { client: istemci }, React.createElement(AppearanceProvider, null, React.createElement(GameBrowser))));
@@ -108,7 +114,7 @@ async function oyna(gen) {
   // What the player can see: on the phone the other page is hidden (kitap-darda-gizli).
   const gorunen = () => hepsi(kap, (n) => n.className.split(' ').includes('kitap-sayfa') && !(gen < 768 && n.className.includes('kitap-darda-gizli'))).map((n) => n.textContent).join('\n');
   const kaldir = async () => { await React.act(async () => kok.unmount()); belge.body.removeChild(kap); globalThis.fetch = onceki; istemci.clear(); };
-  return { kap, oge, tikla, dur, ayrac, acik, gorunen, istekler, yanit, kaldir };
+  return { kap, oge, tikla, sayfada, dur, ayrac, acik, gorunen, istekler, yanit, kaldir };
 }
 
 
@@ -320,4 +326,141 @@ test('Günlük: "Karakter sayfasında kabul et" opens Karakter on that offer\'s 
       assert.ok(!k.istekler.some((i) => /quests/.test(i)), 'the link accepts nothing itself');
     } finally { await k.kaldir(); }
   }
+});
+
+// ---- Task 4b, item 1: a command given on Dünya answers where the player can read it ----
+const YOLA_CIK = 'button-explore-begin';
+const sessiz503 = () => json({ detail: { code: 'ollama_unavailable', message: 'x' } }, 503);
+const baygin = { character: { ...durum(1).character, current_hp: 0 }, death_state: { ...durum(1).death_state, status: 'unconscious' } };
+
+for (const [ad, ek, git, dugme] of [
+  ['Dünya, an exploration command', {}, [], YOLA_CIK],
+  ['Çatışma, a death save', baygin, ['tab-combat'], 'button-death-wait'],
+]) {
+  const varis = async (gen) => { const k = await oyna(gen, ek); await k.ayrac('Dünya'); for (const t of git) await k.tikla(t); return k; };
+
+  test(`phone, ${ad}: the press opens Hikâye with the narration, and the writing field stays without focus`, async () => {
+    const k = await varis(390);
+    try {
+      await k.sayfada('kitap-ayrac-dunya', dugme); await k.dur(60);
+      assert.equal(k.acik(), 'Hikâye');
+      assert.match(k.gorunen(), /Yankı: /);
+      assert.notEqual(belge.activeElement?.getAttribute('id'), 'player-message');
+      assert.equal(k.istekler.filter((i) => i === TUR).length, 1);
+    } finally { await k.kaldir(); }
+  });
+
+  test(`phone, ${ad}: a failed press shows its notice with the retry button`, async () => {
+    const k = await varis(390);
+    try {
+      k.yanit.turn = sessiz503;
+      await k.sayfada('kitap-ayrac-dunya', dugme); await k.dur(60);
+      assert.equal(k.acik(), 'Hikâye');
+      assert.match(k.gorunen(), /Dünya şu an sessiz/);
+      assert.match(k.gorunen(), /Aynı hamleyi yeniden dene/);
+    } finally { await k.kaldir(); }
+  });
+
+  test(`phone, ${ad}: a refused press shows why and sends nothing`, async () => {
+    const k = await varis(390);
+    try {
+      sessionStorage.setItem(YEDEK, '{}');
+      await k.sayfada('kitap-ayrac-dunya', dugme); await k.dur(40);
+      assert.equal(k.acik(), 'Hikâye');
+      assert.match(k.gorunen(), /Tür yeteneği henüz doğrulanamadı/);
+      assert.ok(!k.istekler.includes(TUR));
+    } finally { await k.kaldir(); }
+  });
+
+  test(`two pages, ${ad}: the press stays on Dünya and the left page shows the notice`, async () => {
+    const k = await varis(1280);
+    try {
+      k.yanit.turn = sessiz503;
+      await k.sayfada('kitap-ayrac-dunya', dugme); await k.dur(60);
+      assert.equal(k.acik(), 'Dünya');
+      assert.match(k.oge('kitap-sol-sayfa').textContent, /Dünya şu an sessiz/);
+    } finally { await k.kaldir(); }
+  });
+}
+
+test('Dünya: an exploration command is closed while an Undo runs (the press would be dropped without a word)', async () => {
+  const k = await oyna(1280);
+  try {
+    await k.ayrac('Karakter'); await k.tikla('button-rest-short'); await k.dur(60);
+    await k.ayrac('Dünya');
+    const geri = tutulan();
+    k.yanit.undo = async () => { await geri.soz; return hata500(); };
+    await k.tikla('button-undo-last-turn');
+    await k.tikla('button-confirm-undo');
+    assert.ok(k.istekler.some((i) => i.endsWith('/undo')));
+    assert.ok(kapali(k.oge(YOLA_CIK)));
+    geri.birak(); await k.dur(60);
+  } finally { await k.kaldir(); }
+});
+
+// ---- Item 7: the rest buttons follow the species card at once ----
+for (const [ad, son, yanitla] of [
+  ['the server proves it was never applied', 'abandon', (_, yol) => json({ action_id: yol.split('/').at(-2), state: 'not_applied', detail: { code: 'abandoned', not_applied: true } })],
+  ['a retry is refused', 'retry', null],
+]) {
+  test(`two pages: a species action that is stuck closes the rest buttons, and they open when ${ad}`, async () => {
+    const k = await oyna(1280);
+    const geldi = async (sekme) => { await k.ayrac(sekme); if (sekme === 'Dünya') await k.tikla('tab-combat'); };
+    try {
+      k.yanit['species-actions'] = hata500;
+      await geldi('Dünya');
+      await k.tikla('species-action-short-rest'); await k.dur(40);
+      assert.ok(k.oge('species-action-retry'), 'the action is stuck');
+      await geldi('Karakter');
+      for (const kimlik of DINLENME) assert.ok(kapali(k.oge(kimlik)), `${kimlik} is closed`);
+      assert.match(k.oge('text-rest-blocked')?.textContent ?? '', /^Tür yeteneği henüz doğrulanamadı/);
+      await geldi('Dünya');
+      if (yanitla) k.yanit[son] = yanitla; else k.yanit['species-actions'] = () => json({ detail: { code: 'campaign_error', message: 'x' } }, 409);
+      await k.tikla(`species-action-${son}`); await k.dur(40);
+      assert.ok(!k.oge('species-action-retry'), 'settled');
+      await geldi('Karakter');
+      assert.equal(k.oge('text-rest-blocked')?.textContent ?? '', '');
+      for (const kimlik of DINLENME) assert.ok(!kapali(k.oge(kimlik)), `${kimlik} is open`);
+    } finally { await k.kaldir(); }
+  });
+}
+
+// ---- Item 8: a save error and the way out of an uncertain move stand together ----
+test('a failed save leaves the notice with the retry button in place and says its reason beside it', async () => {
+  const k = await oyna(1280);
+  try {
+    const asil = k.yanit.turn;
+    const sol = () => k.oge('kitap-sol-sayfa').textContent;
+    k.yanit.turn = sessiz503; k.yanit.save = hata500;
+    await k.ayrac('Karakter'); await k.tikla('button-rest-short'); await k.dur(60);
+    await k.tikla('button-save-campaign'); await k.dur(40);
+    assert.ok(k.istekler.some((i) => i.endsWith('/save')));
+    assert.match(sol(), /Kayıt tamamlanamadı/);
+    assert.match(sol(), /Dünya şu an sessiz/);
+    for (const kimlik of ['button-retry-turn', 'button-check-action', 'button-abandon-action']) assert.ok(k.oge(kimlik), kimlik);
+    // The next move that goes out ends the old save's reason, as it always did.
+    const hamle = tutulan();
+    k.yanit.turn = async (govde) => { await hamle.soz; return asil(govde); };
+    await k.tikla('button-retry-turn');
+    assert.doesNotMatch(sol(), /Kayıt tamamlanamadı/);
+    hamle.birak(); await k.dur(80);
+    assert.match(sol(), /Yankı: Bir saat kısa dinleniyorum\./);
+    assert.doesNotMatch(sol(), /Kayıt tamamlanamadı|Dünya şu an sessiz/);
+  } finally { await k.kaldir(); }
+});
+
+test('a good save ends the reason of the failed one; a new failure says it again', async () => {
+  const k = await oyna(1280);
+  try {
+    const sol = () => k.gorunen(); // on Hikâye the notices stand after the last entry, on the right page
+    k.yanit.save = hata500;
+    await k.tikla('button-save-campaign'); await k.dur(40);
+    assert.match(sol(), /Kayıt tamamlanamadı/);
+    k.yanit.save = () => json({ campaign_id: 'macera', saved: true });
+    await k.tikla('button-save-campaign'); await k.dur(40);
+    assert.doesNotMatch(sol(), /Kayıt tamamlanamadı/);
+    k.yanit.save = hata500;
+    await k.tikla('button-save-campaign'); await k.dur(40);
+    assert.equal((sol().match(/Kayıt tamamlanamadı/g) ?? []).length, 1);
+  } finally { await k.kaldir(); }
 });

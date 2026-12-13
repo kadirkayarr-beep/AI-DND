@@ -73,8 +73,9 @@
   --app-font-sans: var(--kitap-yazi);
 }
 :root:not([data-unw-font="dyslexia"]) .kitap-oyun { --unw-font-read: var(--kitap-yazi); }
-/* Okuma, high contrast: no quiet ink and no pale rules in the panels. */
-:root[data-unw-contrast="high"] .kitap-oyun { --unw-text-soft: var(--murekkep); --unw-border: var(--murekkep); }
+/* Okuma, high contrast: no quiet ink and no pale rules. The theme's names themselves change, wherever the book sets a
+   theme (the play screen, the desk inside it, and <html> for the windows outside the book), so every rule follows. */
+:root[data-unw-contrast="high"][data-kitap-tema], :root[data-unw-contrast="high"] [data-kitap-tema] { --soluk: var(--murekkep); --cizgi: var(--murekkep); }
 /* A card lies on the page itself; a thin rule above it keeps it apart. */
 .kitap-oyun :is(.dnd-card, .level-up-card, .death-card, .notice, .ambient-event-panel, .combat-transition-banner, .command-combat-turn-note, .active-interlocutor, .combat-status-strip, .combat-panel, .species-traits, .state-panel, [data-testid="action-economy-panel"]) {
   margin: 0 0 var(--bosluk-4);
@@ -92,6 +93,15 @@
 .kitap-oyun .notice:is(.error, .success) { border-color: var(--cizgi); background: none; color: var(--murekkep); }
 .kitap-oyun .active-interlocutor { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bosluk-2); }
 .kitap-oyun fieldset > .dnd-button { margin: var(--bosluk-2) var(--bosluk-2) 0 0; }
+/* The level-up form: one field per row, the name over its list; a tick box stands beside its words. */
+.kitap-oyun [data-testid="level-up-choices"] { display: flex; flex-direction: column; gap: var(--bosluk-3); min-width: 0; margin: var(--bosluk-4) 0 0; padding: 0; border: 0; }
+.kitap-oyun [data-testid="level-up-choices"] fieldset { display: flex; flex-direction: column; gap: var(--bosluk-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.kitap-oyun [data-testid="level-up-choices"] legend { padding: 0; font-weight: 600; }
+.kitap-oyun [data-testid="level-up-choices"] p { margin: 0; }
+.kitap-oyun [data-testid="level-up-choices"] label { display: flex; flex-direction: column; gap: var(--bosluk-1); }
+.kitap-oyun [data-testid="level-up-choices"] label:has(> input) { flex-direction: row; align-items: center; gap: var(--bosluk-2); min-height: var(--dokunma); }
+.kitap-oyun [data-testid="level-up-choices"] select { width: 100%; min-height: var(--dokunma); border-bottom: 1px solid var(--murekkep); }
+.kitap-oyun [data-testid="level-up-choices"] > .dnd-button { margin: 0; }
 /* A row inside a card ends in a thin rule instead of a box. */
 .kitap-oyun :is(.data-row, .key-value, .empty-line, .location-current, .spell-prep fieldset, .spell-prep-feedback, .combat-combatant, .combat-result-card, .combat-event, .combat-initiative-item, .combat-idle-state, .combat-ended-state, .species-trait-feedback, .cc-progression-notice) {
   padding: var(--bosluk-2) 0;
@@ -101,6 +111,8 @@
   background: none;
   box-shadow: none;
 }
+/* The species card's own thin rules and list frames (combat-panel.css mixes them paler) are the page's rule too. */
+.kitap-oyun :is(.species-trait-group, .species-trait-rests, .species-trait-select-label select) { border-color: var(--cizgi); }
 .kitap-oyun :is(.dnd-kicker, .dnd-button, .story-meta, .transcript-undone-label, .identity-note-label, .location-current small, .status-pill, .reader-note, .journal-entry > span, .journal-chronicle-entry > span, .combat-overline, .combat-state-seal) {
   font-family: inherit;
   letter-spacing: normal;
@@ -116,6 +128,8 @@
 .kitap-oyun :is(.combat-combatant-mark, .combat-state-seal, .combat-current-actor, .combat-outcome-marker, .combat-outcome-natural) { padding: 0; border: 0; background: none; color: var(--murekkep); font-weight: 600; }
 .kitap-oyun .combat-health-track { background: var(--cizgi); }
 .kitap-oyun .combat-panel .combat-health-fill { background: var(--murekkep); }
+/* Rule and ink are one colour in high contrast: the empty part of a life bar is an outline there. */
+:root[data-unw-contrast="high"] .kitap-oyun :is(.combat-health-track, .health-track) { background: none; outline: 1px solid var(--murekkep); }
 /* The kit's button (kitap.css, .kitap-dugme): ruled; the one that commits is filled. The last turn's Undo stays a compact
    key beside the outcome line on the desktop (Task 3; its 44px phone rule is at the end of this file). */
 .kitap-oyun :is(.dnd-button:not(.last-turn-undo), .action-suggestion, .species-trait-button) { min-height: var(--dokunma); min-width: var(--dokunma); padding: var(--bosluk-1) var(--bosluk-4); }

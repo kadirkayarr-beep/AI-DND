@@ -322,7 +322,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .workspace-story { max-width: none; }
 .world-column { min-width: 0; }
 .world-tabs { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 12px; border-bottom: 1px solid var(--unw-border); }
-.world-tabs button { min-height: 36px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--unw-text-soft); cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.world-tabs button { min-height: 44px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--unw-text-soft); cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
 .world-tabs button:hover, .world-tabs button.active { color: var(--unw-accent-light); border-bottom-color: color-mix(in srgb, var(--unw-accent-light) 55%, var(--unw-border)); }
 .world-tabs button.combat-live { color: var(--unw-accent-light); }
 .world-tabs button.combat-live.active { border-bottom-color: color-mix(in srgb, var(--unw-accent-light) 55%, var(--unw-border)); }

@@ -583,6 +583,18 @@ html[data-kitap-tema] body { background: var(--masa-zemin); }
   .kitap-ayrac { padding: 0 5px; font-size: 13px; }
 }
 
+/* Two pages with the story in one flow: place, date and life stand in one line (targets 04 and 06). The place name gets
+   smaller as the page narrows (27px at 1440, 20px from 1280 down) and wraps only when it is longer than what is left. */
+@media (min-width: 1180px) {
+  .kitap-bolum-2:has(.kitap-bolum-yan-sira) { container-type: inline-size; }
+  .kitap-bolum-2:has(.kitap-bolum-yan-sira) .kitap-bolum-baslik { min-width: 0; font-size: clamp(20px, calc(9.2cqi - 27px), var(--baslik-boy)); }
+  .kitap-bolum-2:has(.kitap-bolum-yan-sira) > .kitap-bolum-yan { flex: 0 0 auto; }
+  .kitap-bolum-yan-sira { flex-wrap: nowrap; white-space: nowrap; }
+  .kitap-bolum-yan-sira .kitap-durum { flex-wrap: nowrap; gap: var(--bosluk-2); }
+  .kitap-bolum-yan-sira .kitap-muhur { width: 32px; height: 32px; }
+  .kitap-bolum-yan-sira .kitap-muhur-sayi { font-size: calc(var(--el) * 1.1); }
+}
+
 /* Narrow pages, phone included (ui-polish 12 and 15): the date goes under the heading; the page opens on its last
    lines, so its top fades over a longer stretch, with room above the first line when it is not scrolled. */
 @media (max-width: 1179px) {

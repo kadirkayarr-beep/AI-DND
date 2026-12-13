@@ -10,9 +10,9 @@ import { useSaveCampaignAction } from '@/pages/game/use-save-campaign';
 import { useUndoLastTurn, type LastTurn } from '@/pages/game/use-undo-last-turn';
 import { useTurnSend } from '@/pages/game/use-turn-send';
 import { reconcileState, useActionLifetime, RETRY_MESSAGE, ReconciliationError } from '@/lib/action-reconciliation';
-import { closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved } from '@/lib/pending-action';
+import { closePending, createIntentKey, onSpeciesActionChange, readPending, resumePending, speciesActionUnresolved } from '@/lib/pending-action';
 import { findUnresolvedOnServer, RecoveryTimeoutError, settlePending, handleAmbientActionError, type RecoveryApi } from '@/lib/action-recovery';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useStoryScroll } from '@/pages/game/use-story-scroll';
 import { useQueryClient } from '@tanstack/react-query';
 import { type CombatLogEntry } from '@/components/combat-panel';
@@ -123,12 +123,11 @@ export default function GameBrowser() {
   const [resumingCampaignId, setResumingCampaignId] = useState<string | null>(null);
   const createCampaign = useCreateCampaign();
   const resumeCampaign = useResumeCampaign();
-  // The save result shows in the desk row (KayitBildirimi); a failed save also keeps its reason in the story notices.
-  const [kayit, setKayit] = useState<{ durum?: KayitDurumu; kimlik: number }>({ kimlik: 0 });
+  // The save result shows in the desk row (KayitBildirimi); a failed save also gives its reason in the story, beside the
+  // notice there and not in its place: that one may hold the only way out of an uncertain move (retry, recover).
+  const [kayit, setKayit] = useState<{ durum?: KayitDurumu; kimlik: number; neden?: Notice }>({ kimlik: 0 });
   const { handleSave, saving: saveBusy } = useSaveCampaignAction({ campaignId, setNotice: (next) => {
-    if (next?.tone === 'success') { setKayit((k) => ({ durum: 'kaydedildi', kimlik: k.kimlik + 1 })); return; }
-    if (next?.tone === 'error') setKayit((k) => ({ durum: 'hata', kimlik: k.kimlik + 1 }));
-    setNotice(next);
+    setKayit((k) => (next.tone === 'success' ? { durum: 'kaydedildi', kimlik: k.kimlik + 1 } : { durum: 'hata', kimlik: k.kimlik + 1, neden: next }));
   } });
   const campaignsQuery = useGetCampaigns({
     query: {
@@ -163,6 +162,10 @@ export default function GameBrowser() {
   const [inFlightSessions, setInFlightSessions] = useState<Set<string>>(new Set());
   useEffect(() => { setInFlightSessions(new Set(inFlightSessionsRef.current)); }, [sessionId]);
   const turnSending = inFlightSessions.has(sessionId);
+  // A move that goes out ends the reason of an earlier failed save, as it ends the notices.
+  useEffect(() => { if (turnSending) setKayit((k) => (k.neden ? { ...k, neden: undefined } : k)); }, [turnSending]);
+  // The species card keeps and settles its action itself: redraw when that changes, so what blockingMutation closes opens again.
+  useSyncExternalStore(onSpeciesActionChange, () => speciesActionUnresolved(campaignId || sessionId), () => false);
   // LR00-P5/P7: the last completed turn's receipt summary and undo target.
   const [lastTurn, setLastTurn] = useState<LastTurn | null>(null);
   const lastTurnRef = useRef(lastTurn);
@@ -722,6 +725,7 @@ export default function GameBrowser() {
                 onEconomyCommand={(text, command) => submitTurn(text, command, 'do')}
                 sending={turnSending}
                 notice={notice}
+                saveNotice={kayit.neden}
                 scrollRef={attachStory}
                 onScroll={handleStoryScroll}
                 resultCue={resultCue}
@@ -741,7 +745,7 @@ export default function GameBrowser() {
           )}
           karakter={(hikayeyeGec, gecUyari) => <KitapKarakter state={state} sessionId={sessionId} campaignId={campaignId} catalog={characterCatalogQuery.data} decisionScope={decisionScope} conversionBlocked={turnSending || undoBusy || Boolean(blockingMutation())} onCommand={(text, command) => { submitTurn(text, command, 'do'); hikayeyeGec(); }} onRest={(text) => { submitTurn(text, undefined, 'do'); hikayeyeGec(); }} restBlocked={restBlocked} onLateQuestFailure={gecUyari} />}
           canta={<KitapCanta state={state} />}
-          dunya={(hikayeyeDon) => <WorldTabs state={state} activeTab={activeTab} setActiveTab={setActiveTab} combatEntries={combatEntries} sessionId={sessionId} campaignId={campaignId} sending={turnSending} onExplorationCommand={(text) => submitTurn(text, undefined, 'do')} onSetCombatTarget={setCombatTargetId} onDraft={(text, mode = 'do', targetId) => { setInteractionMode(mode); setConversationTargetId(mode === 'say' ? targetId ?? '' : ''); if (state.combat.active && targetId) setCombatTargetId(targetId); setMessage(text); hikayeyeDon(); }} />}
+          dunya={(hikayeyeDon, hikayeyeGec) => <WorldTabs state={state} activeTab={activeTab} setActiveTab={setActiveTab} combatEntries={combatEntries} sessionId={sessionId} campaignId={campaignId} sending={turnSending || undoBusy} onExplorationCommand={(text) => { submitTurn(text, undefined, 'do'); hikayeyeGec(); }} onSetCombatTarget={setCombatTargetId} onDraft={(text, mode = 'do', targetId) => { setInteractionMode(mode); setConversationTargetId(mode === 'say' ? targetId ?? '' : ''); if (state.combat.active && targetId) setCombatTargetId(targetId); setMessage(text); hikayeyeDon(); }} />}
           gunluk={(kabuleGit, gecUyari) => <JournalPanel state={state} sessionId={sessionId} campaignId={campaignId} onGoToAccept={kabuleGit} onLateQuestFailure={gecUyari} />}
           sonHamle={<LastTurnBar
                 summary={summarizeTurnOutcome(visibleLastTurn?.outcome)}

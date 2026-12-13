@@ -857,3 +857,12 @@ test('Task 5: a monk strike, a cleave and the blows after a reaction or a declin
   assert.match(html, /data-testid="combat-entry-m1-2-0-enemy-damage-dice"[^>]*>3 = 3</);
   assert.match(html, /data-testid="combat-entry-m1-3-0-enemy-damage-dice"[^>]*>1 = 1</);
 });
+
+test('Task 4b: the initiative strip names a fallen enemy that has left the people list, never its id', () => {
+  // The engine keeps a dead combatant in initiative_order and participant_records, and takes it out of state.npcs.
+  const state = makeState({ combat: activeCombat({ initiative_order: ['player', 'npc_kurt', 'npc_bandit'], participants: ['player', 'npc_kurt', 'npc_bandit'],
+    participant_records: [{ id: 'npc_kurt', kind: 'npc', name: 'Boz kurt', current_hp: 0, max_hp: 11, armor_class: 12, status: 'dead', primary_action_available: false }] }) });
+  const html = renderCombatPanel(state, []);
+  assert.match(html, /data-testid="combat-initiative-1"[^>]*>[\s\S]*?Boz kurt/);
+  assert.doesNotMatch(html.replace(/data-testid="[^"]*"/g, ''), /npc_kurt/);
+});

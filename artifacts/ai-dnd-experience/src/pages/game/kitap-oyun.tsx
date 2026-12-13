@@ -38,8 +38,9 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
       with two pages the story is on the left, so nothing moves. gecUyari: see `gecUyari` below. */
   karakter: (hikayeyeGec: () => void, gecUyari: (metin: string | null) => void) => ReactNode;
   canta: ReactNode;
-  /** hikayeyeDon: back to the story with the writing field focused (a drafted move from the Dünya page). */
-  dunya: (hikayeyeDon: () => void) => ReactNode;
+  /** hikayeyeDon: back to the story with the writing field focused (a drafted move from the Dünya page); hikayeyeGec: as
+      on Karakter, after a command that is sent at once. */
+  dunya: (hikayeyeDon: () => void, hikayeyeGec: () => void) => ReactNode;
   /** kabuleGit: opens the Karakter page on this offer's accept button. */
   gunluk: (kabuleGit: (questId: string) => void, gecUyari: (metin: string | null) => void) => ReactNode;
   /** The last turn's receipt and undo row, a quiet row under the writing field. */
@@ -142,7 +143,7 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
   // page's bottom margin, beside the slot that clips the content, so nothing scrolls under it.
   const sayfaNo = <p className="kitap-sayfa-no">{state.turn_index}</p>;
   const noSolda = darEkran && ayrac === 'hikaye';
-  const paneller: ReadonlyArray<[string, ReactNode]> = [['karakter', karakter(hikayeyeGec, setGecUyari)], ['canta', canta], ['dunya', dunya(hikayeyeDon)], ['gunluk', gunluk(kabuleGit, setGecUyari)]];
+  const paneller: ReadonlyArray<[string, ReactNode]> = [['karakter', karakter(hikayeyeGec, setGecUyari)], ['canta', canta], ['dunya', dunya(hikayeyeDon, hikayeyeGec)], ['gunluk', gunluk(kabuleGit, setGecUyari)]];
   const uyari = gecUyari ? (
     <div className="kitap-gec-uyari">
       <p role="alert" data-testid="late-quest-message">{gecUyari}</p>
