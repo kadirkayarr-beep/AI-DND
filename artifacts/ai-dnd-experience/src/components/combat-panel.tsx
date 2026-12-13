@@ -248,7 +248,7 @@ function concentrationText(check: NonNullable<AttackResult['concentration_check'
 const ROLL_MODE_LABELS: Record<string, string> = { advantage: 'Avantaj', disadvantage: 'Dezavantaj' };
 // The reasons the engine records for damage that is not the plain sum of its dice; a reason not listed here is never guessed.
 const DAMAGE_ADJUSTMENT_LABELS: Record<string, string> = {
-  flat_reduction: 'sabit azaltma', immunity: 'bağışıklık', resistance: 'direnç', vulnerability: 'zayıflık',
+  flat_reduction: 'hasar azaltma', immunity: 'bağışıklık', resistance: 'direnç', vulnerability: 'zayıflık',
 };
 
 function signed(value: number): string {
@@ -485,10 +485,13 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
         {undoneMark(entry)}
         {(result.economy_steps ?? []).map((step, index, steps) => {
           const kind = typeof step.kind === 'string' ? step.kind : 'hamle';
-          const rawAttack = kind === 'attack' ? step.result : kind === 'react' ? step.response : null;
+          const monkStrike = step.result !== null && typeof step.result === 'object' && 'attack' in step.result ? step.result.attack : null;
+          const rawAttack = kind === 'attack' ? step.result : kind === 'react' ? step.response : monkStrike;
           const attack = rawAttack !== null && typeof rawAttack === 'object' && 'action' in rawAttack && rawAttack.action === 'attack'
             ? rawAttack as AttackResult : null;
-          const npcAttacks = kind === 'end_turn' && Array.isArray(step.enemy_actions) ? step.enemy_actions : [];
+          const cleaveRaw = attack !== null ? (attack as { cleave_attack?: unknown }).cleave_attack : null;
+          const cleave = cleaveRaw !== null && typeof cleaveRaw === 'object' ? cleaveRaw as AttackResult : null;
+          const npcAttacks = Array.isArray(step.enemy_actions) ? step.enemy_actions : [];
           return <div key={index}>
             <div className="combat-event" title={kind === 'move' ? termTitle('feet') : kind === 'dash' ? [termTitle('dash'), termTitle(step.resource === 'bonus' ? 'bonus_action' : 'action'), termTitle('feet')].join(' / ') : kind === 'ready' ? termTitle('ready') + ' / ' + termTitle('action') : kind === 'react' ? termTitle('ready') + ' / ' + termTitle('reaction') : kind === 'decline_reaction' ? termTitle('reaction') : kind === 'end_turn' || kind === 'species' ? undefined : kind === 'attack' || kind === 'continue_attack' ? termTitle('attack') + ' / ' + termTitle('action') : isTermKey(kind) ? termTitle(kind) : undefined}>{kind === 'move' ? `Hareket · ${String(step.distance_ft)} fit · maliyet ${String(step.movement_cost_ft)} fit`
               : kind === 'dash' ? `${term('dash')} · ${step.resource === 'bonus' ? term('bonus_action') : term('action')} · +${String(step.movement_added_ft)} fit`
@@ -503,6 +506,7 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
               <DiceNotes result={result} prefix={`combat-entry-${entry.id}-${index}`} />
             )}
             {attack !== null && <AttackReadout result={attack} entryId={`${entry.id}-${index}`} heading="Saldırının sonucu" />}
+            {cleave !== null && <AttackReadout result={cleave} entryId={`${entry.id}-${index}-cleave`} heading="Biçme saldırısı" />}
             {npcAttacks.map((npcAttack, npcIndex) => <AttackReadout key={npcIndex}
               result={npcAttack as AttackResult} entryId={`${entry.id}-${index}-${npcIndex}`} heading="Rakibin saldırısı" enemy />)}
           </div>;

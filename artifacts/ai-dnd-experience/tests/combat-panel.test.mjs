@@ -779,8 +779,8 @@ test('Task 5: immunity, vulnerability and a flat reduction each name their reaso
   const line = (id, extra) => renderCombatPanel(makeState(), [{ id, turnIndex: 1, result: { ...hit, ...extra } }]);
   assert.match(line('i1', { damage: 0, damage_adjustments: ['immunity'] }), />4 \+ 5, \+3 = 12, bağışıklık: 0</);
   assert.match(line('i2', { damage: 24, damage_adjustments: ['vulnerability'] }), />4 \+ 5, \+3 = 12, zayıflık: 24</);
-  assert.match(line('i3', { damage: 10, damage_adjustments: ['flat_reduction'] }), />4 \+ 5, \+3 = 12, sabit azaltma: 10</);
-  assert.match(line('i4', { damage: 5, damage_adjustments: ['flat_reduction', 'resistance'] }), />4 \+ 5, \+3 = 12, sabit azaltma \+ direnç: 5</);
+  assert.match(line('i3', { damage: 10, damage_adjustments: ['flat_reduction'] }), />4 \+ 5, \+3 = 12, hasar azaltma: 10</);
+  assert.match(line('i4', { damage: 5, damage_adjustments: ['flat_reduction', 'resistance'] }), />4 \+ 5, \+3 = 12, hasar azaltma \+ direnç: 5</);
 });
 
 test('Task 5: dice that do not add up to the damage and name no reason are not shown', () => {
@@ -844,4 +844,23 @@ test('Task 5: the death save readout shows the d20 the engine rolled and invents
     death_save: { roll: 12, outcome: 'success', successes: 1, failures: 0, stable: false, dead: false, prone: false } } }]);
   assert.match(html, /Ölüm kurtarma zarı · d20: 12/);
   assert.doesNotMatch(html, /bitkinlik|undefined|NaN/);
+});
+
+test('Task 5: a monk strike, a cleave and the blows after a reaction or a declined one show their dice', () => {
+  const swing = (roll, die) => ({ action: 'attack', success: true, outcome: 'hit', target_name: 'Bandit', attack_roll: roll, attack_rolls: [roll],
+    attack_roll_mode: 'normal', attack_bonus: 5, attack_total: roll + 5, target_ac: 12, damage: die + 3, damage_rolls: [die], damage_modifier: 3 });
+  const blow = (die) => ({ action: 'enemy_attack', success: true, outcome: 'hit', actor_name: 'Bandit', attack_roll: 9, attack_rolls: [9],
+    attack_roll_mode: 'normal', attack_total: 12, damage: die, damage_rolls: [die], damage_modifier: 0 });
+  const html = renderCombatPanel(makeState(), [{ id: 'm1', turnIndex: 1, result: { action: 'action_economy', economy_steps: [
+    { kind: 'martial_arts_strike', result: { attack: swing(15, 4) } },
+    { kind: 'attack', result: { ...swing(12, 5), cleave_attack: swing(11, 6) } },
+    { kind: 'react', response: swing(10, 2), enemy_actions: [blow(3)] },
+    { kind: 'decline_reaction', enemy_actions: [blow(1)] },
+  ] } }]);
+  assert.match(html, /data-testid="combat-entry-m1-0-damage-dice"[^>]*>4, \+3 = 7</);
+  assert.match(html, /data-testid="combat-entry-m1-1-damage-dice"[^>]*>5, \+3 = 8</);
+  assert.match(html, /data-testid="combat-entry-m1-1-cleave-damage-dice"[^>]*>6, \+3 = 9</);
+  assert.match(html, /data-testid="combat-entry-m1-2-damage-dice"[^>]*>2, \+3 = 5</);
+  assert.match(html, /data-testid="combat-entry-m1-2-0-enemy-damage-dice"[^>]*>3 = 3</);
+  assert.match(html, /data-testid="combat-entry-m1-3-0-enemy-damage-dice"[^>]*>1 = 1</);
 });

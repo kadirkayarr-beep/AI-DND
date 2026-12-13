@@ -147,18 +147,31 @@ class EconomyStepDice(unittest.TestCase):
         blow = shown["economy_steps"][1]["enemy_actions"][0]
         self.assertEqual((blow["attack_roll_mode"], blow["damage_rolls"]), ("normal", [3]))
 
-    def test_a_cleave_a_reaction_blow_and_a_species_turn_blow_show_theirs_too(self):
+    def test_a_cleave_and_the_blows_after_a_reaction_or_a_declined_one_show_theirs_too(self):
         attack_resolution = {"resolution_type": "attack_roll", "advantage": True, "disadvantage": False}
         swing = {"resolution": attack_resolution, "raw_damage": 7, "damage_rolls": [{"source": "weapon", "rolls": [4]}]}
         steps = [{"kind": "attack", "result": {**swing, "cleave_attack": dict(swing)}},
-                 {"kind": "react", "response": dict(swing)},
-                 {"kind": "species", "enemy_actions": [dict(swing)]}]
+                 {"kind": "react", "response": dict(swing), "enemy_actions": [dict(swing)]},
+                 {"kind": "decline_reaction", "enemy_actions": [dict(swing)]}]
         shown = serialize_combat_result({"action": "action_economy", "economy_steps": steps}, None)["economy_steps"]
         self.assertEqual(shown[0]["result"]["attack_roll_mode"], "advantage")
         self.assertEqual(shown[0]["result"]["cleave_attack"]["damage_rolls"], [4])
         self.assertEqual(shown[0]["result"]["cleave_attack"]["damage_modifier"], 3)
         self.assertEqual(shown[1]["response"]["attack_roll_mode"], "advantage")
+        self.assertEqual(shown[1]["enemy_actions"][0]["damage_rolls"], [4])
         self.assertEqual(shown[2]["enemy_actions"][0]["damage_rolls"], [4])
+
+    def test_the_monks_button_strikes_show_their_dice(self):
+        import action_economy as economy
+        from api.tests.test_roadmap_c15_monk_features import bonus_strike, fight, flurry
+        for make in (bonus_strike, flurry):
+            with self.subTest(make.__name__):
+                s, n = fight(2)
+                with patch("game.roll_attack", return_value=15), patch.object(s.rng, "randint", return_value=3):
+                    turn = economy.execute(s, {"steps": [make(n)]})
+                shown = serialize_combat_result(turn["action_result"], s)["economy_steps"][0]["result"]["attack"]
+                self.assertEqual((shown["attack_roll_mode"], shown["damage_rolls"]), ("normal", [3]))
+                self.assertEqual(shown["damage_modifier"], shown["raw_damage"] - 3)
 
 
 class SpellSaveFromOneStep(unittest.TestCase):
@@ -208,6 +221,36 @@ class RecordedModifiers(unittest.TestCase):
         plain = {**check, "action": "skill_check", "outcome": check["resolution"]["outcome"].lower()}
         with self.assertRaises(SkillCheckResultSerializationError):
             serialize_skill_check_result(plain, session)
+
+    def test_an_experience_award_in_the_same_turn_that_raises_the_proficiency_bonus_does_not_abort_it(self):
+        import xp
+        import game
+        session = game.create_session(seed=20261351)
+        c = session.character
+        c["proficient_skills"] = [*c.get("proficient_skills", []), "Investigation"]
+        session._receive_xp_award(xp.apply_xp, c, session.world_state, 6490, "quest:setup-four")
+        session._xp_level_up = None
+        self.assertEqual((c["level"], c["proficiency_bonus"]), (4, 2))
+        with d20(14):
+            check = session.perform_skill_check("Investigation", 15, c["modifiers"], c["proficient_skills"], c["proficiency_bonus"])
+        session._receive_xp_award(xp.apply_xp, c, session.world_state, 45, "quest:clue")
+        self.assertEqual((c["level"], c["proficiency_bonus"]), (5, 3))  # the roll above was made with 2
+        shown = serialize_skill_check_result({"action": "adventure_check", "check_roll": check}, session)
+        self.assertEqual((shown["d20"], shown["proficiency_modifier"], shown["total"]),
+                         (14, 2, 14 + check["total_bonus"]))
+
+    def test_recorded_parts_that_do_not_add_up_are_refused(self):
+        session, check = self.roll()
+        parts = check["resolution"]["modifier_breakdown"]
+        for name, broken in (
+                ("ability", {**check, "modifier": check["modifier"] + 1}),
+                ("proficiency", {**check, "proficiency_bonus": check["proficiency_bonus"] + 1}),
+                ("breakdown", {**check, "resolution": {**check["resolution"],
+                                                       "modifier_breakdown": {**parts, "circumstantial_modifier": parts["circumstantial_modifier"] + 1}}}),
+                ("no breakdown", {**check, "resolution": {k: v for k, v in check["resolution"].items() if k != "modifier_breakdown"}})):
+            with self.subTest(name):
+                with self.assertRaises(SkillCheckResultSerializationError):
+                    serialize_skill_check_result({"action": "flee", "check_roll": broken}, session)
 
     def test_a_recorded_roll_that_does_not_add_up_is_refused(self):
         session, check = self.roll()

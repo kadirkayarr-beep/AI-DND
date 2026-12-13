@@ -362,6 +362,9 @@ def _overlay_step_rolls(shown_steps: Any, source_steps: Any) -> None:
         key = {"attack": "result", "react": "response"}.get(source.get("kind"))
         if key:
             _overlay_rolls(shown.get(key), source.get(key))
+        # The monk's button strikes (martial arts, flurry of blows) keep the attack one level down: `result.attack`.
+        if isinstance(shown.get("result"), dict) and isinstance(source.get("result"), Mapping):
+            _overlay_rolls(shown["result"].get("attack"), source["result"].get("attack"))
         if isinstance(shown.get("enemy_actions"), list) and isinstance(source.get("enemy_actions"), list):
             for shown_blow, blow in zip(shown["enemy_actions"], source["enemy_actions"]):
                 _overlay_rolls(shown_blow, blow)
@@ -625,11 +628,14 @@ def serialize_skill_check_result(
     expected_expertise = proficient and skill in expertise_skills
     character_proficiency_bonus = character.get("proficiency_bonus")
     modifiers = character.get("modifiers")
+    recorded_modifier = action_result.get("recorded_total_modifier")
     if (
         type(character_proficiency_bonus) is not int
         or character_proficiency_bonus < 0
         or not isinstance(modifiers, Mapping)
-        or modifiers.get(ability) != ability_modifier
+        # A roll the turn made is judged by the parts it recorded: an experience award inside the same turn can raise
+        # the proficiency bonus after the roll (level 5), so the character as it stands afterwards is not the witness.
+        or (recorded_modifier is None and modifiers.get(ability) != ability_modifier)
     ):
         raise SkillCheckResultSerializationError("Invalid skill-check result.")
 
@@ -647,11 +653,20 @@ def serialize_skill_check_result(
         if tool in character.get("proficient_tools", []) and not proficient:
             expected_proficiency_modifier = character_proficiency_bonus
     import weapon_attack
-    recorded_modifier = action_result.get("recorded_total_modifier")
     if recorded_modifier is not None:
         total_modifier = recorded_modifier
-        if isinstance(resolution, Mapping) and resolution.get("total_modifier") not in (None, recorded_modifier):
+        parts = resolution.get("modifier_breakdown") if isinstance(resolution, Mapping) else None
+        if (not isinstance(parts, Mapping)
+                or any(type(parts.get(name)) is not int
+                       for name in ("ability_modifier", "proficiency_modifier", "circumstantial_modifier"))
+                or parts["ability_modifier"] != ability_modifier
+                or parts["proficiency_modifier"] != proficiency_modifier
+                or sum(parts[name] for name in ("ability_modifier", "proficiency_modifier",
+                                                "circumstantial_modifier")) != recorded_modifier
+                or resolution.get("total_modifier") != recorded_modifier
+                or (proficiency_modifier != 0 and not proficient and tool is None)):
             raise SkillCheckResultSerializationError("Invalid skill-check result.")
+        expected_proficiency_modifier = proficiency_modifier
     else:
         total_modifier = (ability_modifier + proficiency_modifier - 2 * weapon_attack.exhaustion(character)
                           + annotation.get("tactical_mind_roll", 0))
