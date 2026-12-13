@@ -2,7 +2,7 @@
 // panels; the story's parts (action area, transcript, writing field) come from StoryColumn through `hikaye`, which
 // hands them back to `sayfala` so they land on the pages of this book.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { Clock, House, Moon, RefreshCw, Save, Sun } from 'lucide-react';
 import type { GameState } from '@workspace/api-client-react';
 import type { AkisBolumu } from '@/components/campaign-transcript';
@@ -34,11 +34,14 @@ export interface HikayeParcalari { islem: ReactNode; akis: (bolum: AkisBolumu, s
 export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHamle, kaydet, kaydediliyor, kayit, kayitKapat, anaEkran }: {
   state: GameState;
   hikaye: (sayfala: (parcalar: HikayeParcalari) => ReactNode) => ReactNode;
-  karakter: ReactNode;
+  /** hikayeyeGec: after a command from the Karakter page the phone shows the story (the writing field stays unfocused);
+      with two pages the story is on the left, so nothing moves. gecUyari: see `gecUyari` below. */
+  karakter: (hikayeyeGec: () => void, gecUyari: (metin: string | null) => void) => ReactNode;
   canta: ReactNode;
   /** hikayeyeDon: back to the story with the writing field focused (a drafted move from the Dünya page). */
   dunya: (hikayeyeDon: () => void) => ReactNode;
-  gunluk: ReactNode;
+  /** kabuleGit: opens the Karakter page on this offer's accept button. */
+  gunluk: (kabuleGit: (questId: string) => void, gecUyari: (metin: string | null) => void) => ReactNode;
   /** The last turn's receipt and undo row, a quiet row under the writing field. */
   sonHamle?: ReactNode;
   kaydet: () => void;
@@ -64,6 +67,13 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
     document.getElementById('player-message')?.focus({ preventScroll: true });
   }, [ayrac]);
   const hikayeyeDon = () => { yazmayaOdak.current = true; setAyrac('hikaye'); };
+  const hikayeyeGec = () => { if (darEkran) setAyrac('hikaye'); };
+  const kabuleGit = (questId: string) => {
+    flushSync(() => setAyrac('karakter')); // the button must be on the page before it can take the focus
+    document.querySelector<HTMLElement>(`[data-testid="button-accept-quest-${questId}"]`)?.focus();
+  };
+  // A quest command that fails after its page was left: the line stands at the foot of whatever page is open.
+  const [gecUyari, setGecUyari] = useState<string | null>(null);
   // The action area and the writing field keep one tree position each on every bookmark and layout: they render through
   // a portal into a box of their own, and each box moves to the slot the layout needs (the action area after the last
   // entry in the page flow, the writing field at the page foot). Moving a box moves the DOM only, so the cards keep
@@ -116,21 +126,29 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
   const { character } = state;
   const durumSeridi = (
     <span className="kitap-oyun-durum" data-testid="header-character-hp">
-      {/* In one flow the strip shares the line with the date: the seal alone; the candles are on the Karakter page. */}
+      {/* In one flow the strip shares the line with the date: the seal alone; the candles are on the Karakter page. With
+          that page open the strip is gone too: its head carries the seal. */}
       <DurumSeridi seviyeler={tekAkis ? [] : yuvaSeviyeleri(state.spellcasting).mumlar} can={character.current_hp} enCok={character.max_hp} basHarf={character.name.charAt(0)} />
     </span>
   );
   const tarih = <span data-testid="text-neutral-atmosphere"><CampaignDate state={state} /></span>;
   const solBaslik = (
-    <BolumBasligi yan={tekAkis ? <span className="kitap-bolum-yan-sira">{tarih}{durumSeridi}</span> : tarih}>
+    <BolumBasligi yan={tekAkis && ayrac !== 'karakter' ? <span className="kitap-bolum-yan-sira">{tarih}{durumSeridi}</span> : tarih}>
       <span data-testid="header-location">{state.locations[state.location]?.name ?? 'Konum ayrıntıları henüz görünmüyor.'}</span>
     </BolumBasligi>
   );
   const sagBaslik = <BolumBasligi yan={durumSeridi}><span className="kitap-kucuk-bas">{`${character.name}, ${character.level}. seviye`}</span></BolumBasligi>;
-  // The page number is the turn count, once: on the right page, or on the one page the phone shows.
+  // The page number is the turn count, once: on the right page, or on the one page the phone shows. It stands in the
+  // page's bottom margin, beside the slot that clips the content, so nothing scrolls under it.
   const sayfaNo = <p className="kitap-sayfa-no">{state.turn_index}</p>;
   const noSolda = darEkran && ayrac === 'hikaye';
-  const paneller: ReadonlyArray<[string, ReactNode]> = [['karakter', karakter], ['canta', canta], ['dunya', dunya(hikayeyeDon)], ['gunluk', gunluk]];
+  const paneller: ReadonlyArray<[string, ReactNode]> = [['karakter', karakter(hikayeyeGec, setGecUyari)], ['canta', canta], ['dunya', dunya(hikayeyeDon)], ['gunluk', gunluk(kabuleGit, setGecUyari)]];
+  const uyari = gecUyari ? (
+    <div className="kitap-gec-uyari">
+      <p role="alert" data-testid="late-quest-message">{gecUyari}</p>
+      <KitapDugme onClick={() => setGecUyari(null)} data-testid="button-close-late-quest-message">Kapat</KitapDugme>
+    </div>
+  ) : null;
 
   const sayfala = ({ islem, akis, yazma }: HikayeParcalari) => {
     const islemParcasi = <div className="kitap-islem-alani" data-testid="kitap-islem-alani">{islem}</div>;
@@ -138,14 +156,18 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
     // The left page keeps its transcript in both layouts (one flow: all of it; two pages: the lines before the right page),
     // so a bookmark change never rebuilds it (T5).
     const sol = (
+      <>
       <div className="kitap-oyun-sayfa" data-testid="kitap-sol-sayfa">
         {solBaslik}
         <div className="kitap-oyun-akis">{akis(tekAkis ? 'hepsi' : 'sol', tekAkis ? yuva('islem', islemParcasi) : null)}</div>
         {tekAkis ? yuva('yazma', yazmaParcasi) : null}
-        {noSolda ? sayfaNo : null}
+        {noSolda ? uyari : null}
       </div>
+      {noSolda ? sayfaNo : null}
+      </>
     );
     const sag = (
+      <>
       <div className="kitap-oyun-sayfa" data-testid="kitap-sag-sayfa">
         <TabsContent value="hikaye" className="kitap-ayrac-icerik" data-testid="kitap-ayrac-hikaye">
           {tekAkis ? null : <>{sagBaslik}<div className="kitap-oyun-akis">{akis('sag', yuva('islem', islemParcasi))}</div>{yuva('yazma', yazmaParcasi)}</>}
@@ -155,8 +177,10 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
             <div className="kitap-oyun-panel">{icerik}</div>
           </TabsContent>
         ))}
-        {noSolda ? null : sayfaNo}
+        {noSolda ? null : uyari}
       </div>
+      {noSolda ? null : sayfaNo}
+      </>
     );
     return (
       <>

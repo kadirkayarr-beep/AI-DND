@@ -64,7 +64,7 @@ async function kur(gen) {
         akis: (bolum, sonra) => React.createElement('div', { 'data-akis': bolum }, React.createElement('p', null, 'akis'), sonra),
         yazma: React.createElement(Prob, { ad: 'yazma' }),
       }),
-      karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
+      karakter: () => 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: () => 'gunluk-paneli',
       kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
     }));
   });

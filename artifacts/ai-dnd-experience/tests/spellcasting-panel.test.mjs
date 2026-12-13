@@ -70,7 +70,7 @@ test('panel has no local state, requests, legality calculation or resource consu
   const source = await readFile('src/components/spellcasting-panel.tsx', 'utf8');
   assert.doesNotMatch(source, /useState|useReducer|localStorage|fetch\(|\.mutate|slots\s*\[.*\]\s*=|CLASS_DEFINITIONS/);
   const page = readGameBrowserSource();
-  assert.match(page, /karakter=\{<KitapKarakter state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} catalog=\{characterCatalogQuery\.data\} decisionScope=\{decisionScope\} conversionBlocked=\{turnSending \|\| undoBusy \|\| Boolean\(blockingMutation\(\)\)\} onCommand=\{\(text, command\) => submitTurn\(text, command, 'do'\)\} onRest=\{\(text\) => submitTurn\(text, undefined, 'do'\)\} sending=\{turnSending\} \/>\}/);
+  assert.match(page, /karakter=\{\(hikayeyeGec, gecUyari\) => <KitapKarakter state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} catalog=\{characterCatalogQuery\.data\} decisionScope=\{decisionScope\} conversionBlocked=\{turnSending \|\| undoBusy \|\| Boolean\(blockingMutation\(\)\)\} onCommand=\{\(text, command\) => \{ submitTurn\(text, command, 'do'\); hikayeyeGec\(\); \}\} onRest=\{\(text\) => \{ submitTurn\(text, undefined, 'do'\); hikayeyeGec\(\); \}\} restBlocked=\{restBlocked\} onLateQuestFailure=\{gecUyari\} \/>\}/);
   assert.match(page, /<SpellcastingPanel spellcasting=\{state\.spellcasting\} \/>/);
   assert.doesNotMatch(page, /spellcasting=\{\{|spell_slots_remaining|CLASS_DEFINITIONS|slots\s*\[.*\]\s*=/);
 });

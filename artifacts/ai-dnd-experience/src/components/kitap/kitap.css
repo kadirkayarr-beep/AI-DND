@@ -122,7 +122,7 @@ html[data-kitap-tema] body { background: var(--masa-zemin); }
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-.kitap-sayfa-no { position: absolute; bottom: 11px; margin: 0; font-size: var(--sayfa-no-boy); color: var(--soluk); }
+.kitap-sayfa-no { position: absolute; bottom: 14px; margin: 0; font-size: var(--sayfa-no-boy); line-height: 1; color: var(--soluk); }
 .kitap-sayfa-sol .kitap-sayfa-no { left: 48px; }
 .kitap-sayfa-sag .kitap-sayfa-no { right: 48px; }
 
@@ -333,6 +333,7 @@ html[data-kitap-tema] body { background: var(--masa-zemin); }
 .kitap-secici-cizgi .kitap-secenek:hover { background: none; color: var(--murekkep); }
 .kitap-secici-cizgi .kitap-secenek[data-state='on'] { background: none; color: var(--murekkep); border-bottom-color: var(--murekkep); }
 .kitap-secenek:disabled { opacity: 1; color: var(--soluk); border-style: dashed; }
+.kitap-secici-cizgi .kitap-secenek:disabled { border-style: none none dashed; }
 .kitap-el-ornek { font-family: var(--el-aile); font-size: calc(var(--elb) * 0.9); }
 
 /* ---------- Settings window ---------- */

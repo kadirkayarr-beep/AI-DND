@@ -120,8 +120,9 @@ test('K26: the rest buttons are drawn in one place of the whole game screen', ()
   assert.equal(cizen.filter((ad) => ad === 'kitap-karakter.tsx').length, 1);
 });
 
-test('rest buttons: closed while a move is on its way, gone in combat and while down or dead', () => {
-  assert.equal((ciz(durum(), { sending: true }).match(/<button[^>]*disabled=""[^>]*data-testid="button-rest-/g) ?? []).length, 2);
+test('rest buttons: closed with the reason under them while a move is on its way, gone in combat and while down or dead', () => {
+  assert.match(ciz(durum(), { restBlocked: 'Hamlen işleniyor.' }), /data-testid="text-rest-blocked">Hamlen işleniyor\.</);
+  assert.equal((ciz(durum(), { restBlocked: 'Hamlen işleniyor.' }).match(/<button[^>]*disabled=""[^>]*data-testid="button-rest-/g) ?? []).length, 2);
   assert.equal((ciz().match(/<button[^>]*disabled=""[^>]*data-testid="button-rest-/g) ?? []).length, 0);
   const yarali = durum().character;
   for (const ek of [{ combat: { active: true } }, { character: { ...yarali, current_hp: 0 } }, { death_state: { status: 'dead' } }]) {
@@ -157,8 +158,9 @@ test('Açık işler: the accepted jobs first, then each offer with the margin no
   const satirlar = isler.split('<li').slice(1);
   const ad = (s) => /class="kitap-is-adi">([^<]+)</.exec(s)?.[1];
   assert.deepEqual(satirlar.map(ad), ['Orman yolu', 'Mektup teslimi', 'Kuyu temizliği', 'Peynir evinde paket ayırma']);
-  const teklif = satirlar.map((s) => [/kitap-kenar-simge[\s\S]*<span>Henüz kabul etmedin\.<\/span>/.test(s), /data-testid="button-accept-quest-([^"]+)"[^>]*>Kabul et</.exec(s)?.[1]]);
-  assert.deepEqual(teklif, [[false, undefined], [false, undefined], [true, 'q-teklif'], [true, 'dyn.yeni']]);
+  // The pay stands before the note when the API gives one (46 copper in the fixture); no pay, no figure.
+  const teklif = satirlar.map((s) => [/kitap-kenar-simge[\s\S]*?<span>([^<]+)<\/span>/.exec(s)?.[1], /data-testid="button-accept-quest-([^"]+)"[^>]*>Kabul et</.exec(s)?.[1]]);
+  assert.deepEqual(teklif, [[undefined, undefined], [undefined, undefined], ['Henüz kabul etmedin.', 'q-teklif'], ['0 altın 4 gümüş 6 bakır. Henüz kabul etmedin.', 'dyn.yeni']]);
   assert.doesNotMatch(isler, /Biten iş|Kapanan iş|button-cancel/);
 });
 
@@ -185,6 +187,15 @@ test('each fact stands once: the slots are the candles, the health the seal, the
   assert.doesNotMatch(html, /YOLCU|Yolcu kaydı|ZIRH|USTALIK|Notların/);
   const ayrinti = blok(html, 'karakter-ayrintilar');
   assert.doesNotMatch(ayrinti, /43 \/ 49|Can durumu|spell-slots|Kalan büyü yuvaları|KUV|Yetenekler/);
+});
+
+test('headings go down one level at a time, the housed panels included', () => {
+  const duzeyler = [...ciz().matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+  assert.equal(duzeyler[0], 2);
+  duzeyler.reduce((onceki, d) => { assert.ok(d <= onceki + 1, `h${onceki} is followed by h${d}: ${duzeyler}`); return d; });
+  const ayrinti = blok(ciz(), 'karakter-ayrintilar');
+  assert.match(ayrinti, /<h4[^>]*>Büyüler<\/h4>/);
+  assert.doesNotMatch(ayrinti, /<h2\b/);
 });
 
 // ---- the buttons do their work (real mount) ----

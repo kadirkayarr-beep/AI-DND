@@ -8,8 +8,9 @@ import { BolumBasligi, BosSatirlar, KitapDugme } from '@/components/kitap/kontro
 import { RestControls } from '@/components/rest-controls';
 import { SpellcastingPanel } from '@/components/spellcasting-panel';
 import { classLabel, currentSceneContext, speciesLabel } from '@/lib/campaign-presentation';
+import { coinText } from '@/lib/coins';
 import { yuvaSeviyeleri } from '@/lib/spell-slots';
-import { useQuestCommands } from '@/pages/game/use-quest-commands';
+import { QUEST_COMMAND_FAILED, useQuestCommands } from '@/pages/game/use-quest-commands';
 
 const NITELIKLER = [
   ['Kuvvet', 'strength'], ['Çeviklik', 'dexterity'], ['Dayanıklılık', 'constitution'],
@@ -49,17 +50,17 @@ function Yaninda({ state }: { state: GameState }) {
 }
 
 /** Accepted jobs, then the offers with their accept button; declining and cancelling stay on the Günlük page. */
-function AcikIsler({ state, sessionId, campaignId }: { state: GameState; sessionId: string; campaignId?: string }) {
-  const { accept, pending, hasError, notice } = useQuestCommands(sessionId, campaignId);
+function AcikIsler({ state, sessionId, campaignId, onLateQuestFailure }: { state: GameState; sessionId: string; campaignId?: string; onLateQuestFailure?: (message: string | null) => void }) {
+  const { accept, pending, hasError, notice } = useQuestCommands(sessionId, campaignId, onLateQuestFailure);
   const { quests, quest_offers: teklifler, quest_log: kayit } = state;
   // The log repeats the world quests (quest-journal-section.tsx draws the same split): each job is one line.
-  const kayitta = (satirlar: { quest_id: string; title: string }[] = []) => satirlar.filter((satir) => !quests.some((is) => is.quest_id === satir.quest_id));
+  const kayitta = (satirlar: { quest_id: string; title: string; promised_cp?: number | null }[] = []) => satirlar.filter((satir) => !quests.some((is) => is.quest_id === satir.quest_id));
   const alinanlar = [...quests.filter((is) => is.status === 'accepted'), ...kayitta(kayit?.active)];
-  const bekleyenler = [...teklifler, ...kayitta(kayit?.offered)];
+  const bekleyenler: { quest_id: string; title: string; promised_cp?: number | null }[] = [...teklifler, ...kayitta(kayit?.offered)];
   return (
     <section className="kitap-blok" data-testid="karakter-acik-isler">
       <BolumBasligi duzey={3}>Açık işler</BolumBasligi>
-      {hasError && <p className="kitap-is-hata" role="alert" data-testid="quest-command-error">Görev işlemi kaydedilemedi. Lütfen yeniden dene.</p>}
+      {hasError && <p className="kitap-is-hata" role="alert" data-testid="quest-command-error">{QUEST_COMMAND_FAILED}</p>}
       {notice && <p className="kitap-etiket" role="status" data-testid="quest-command-outcome">{notice}</p>}
       {alinanlar.length + bekleyenler.length ? (
         <ul className="kitap-liste-duz">
@@ -67,7 +68,7 @@ function AcikIsler({ state, sessionId, campaignId }: { state: GameState; session
           {bekleyenler.map((is) => (
             <li key={is.quest_id} className="kitap-is-teklif">
               <span className="kitap-is-adi">{is.title}</span>
-              <KenarNotu simge="is">Henüz kabul etmedin.</KenarNotu>
+              <KenarNotu simge="is">{`${is.promised_cp ? `${coinText(is.promised_cp)}. ` : ''}Henüz kabul etmedin.`}</KenarNotu>
               <KitapDugme disabled={pending} data-testid={`button-accept-quest-${is.quest_id}`} data-quest-id={is.quest_id}
                 aria-label={`Kabul et: ${is.title}`} onClick={() => accept(is.quest_id)}>Kabul et</KitapDugme>
             </li>
@@ -78,7 +79,7 @@ function AcikIsler({ state, sessionId, campaignId }: { state: GameState; session
   );
 }
 
-export function KitapKarakter({ state, sessionId, campaignId, catalog, decisionScope = '', conversionBlocked = true, onCommand, onRest, sending }: {
+export function KitapKarakter({ state, sessionId, campaignId, catalog, decisionScope = '', conversionBlocked = true, onCommand, onRest, restBlocked, onLateQuestFailure }: {
   state: GameState;
   sessionId: string;
   campaignId?: string;
@@ -87,7 +88,9 @@ export function KitapKarakter({ state, sessionId, campaignId, catalog, decisionS
   conversionBlocked?: boolean;
   onCommand?: (message: string, command: CombatActionInput) => void;
   onRest: (message: string) => void;
-  sending?: boolean;
+  /** Why no rest can go out now; absent when it can. */
+  restBlocked?: string;
+  onLateQuestFailure?: (message: string | null) => void;
 }) {
   const { character, combat } = state;
   return (
@@ -100,18 +103,18 @@ export function KitapKarakter({ state, sessionId, campaignId, catalog, decisionS
         <div data-testid="text-character-hp"><CanMuhru boy="buyuk" can={character.current_hp} enCok={character.max_hp} basHarf={character.name.charAt(0)} /></div>
       </header>
       <Yuvalar spellcasting={state.spellcasting} />
-      <RestControls state={state} onSend={onRest} sending={sending} />
+      <RestControls state={state} onSend={onRest} blocked={restBlocked} />
       <dl className="kitap-nitelikler" aria-label="Yetenekler" data-testid="karakter-nitelikler">
         {NITELIKLER.map(([ad, alan]) => <div key={alan}><dt className="kitap-etiket">{ad}</dt><dd className="kitap-el">{character[alan]}</dd></div>)}
       </dl>
       <div className="kitap-iki-sutun">
         <Yaninda state={state} />
-        <AcikIsler state={state} sessionId={sessionId} campaignId={campaignId} />
+        <AcikIsler state={state} sessionId={sessionId} campaignId={campaignId} onLateQuestFailure={onLateQuestFailure} />
       </div>
       <section className="kitap-ayrintilar" data-testid="karakter-ayrintilar">
         <BolumBasligi duzey={3}>Ayrıntılar</BolumBasligi>
         <CharacterPanel character={state.character} catalog={catalog} inventory={state.inventory} walletTotalCp={state.wallet?.total_cp ?? null} />
-        <SpellcastingPanel spellcasting={state.spellcasting} concentration={state.concentration} slotList={false}
+        <SpellcastingPanel spellcasting={state.spellcasting} concentration={state.concentration} slotList={false} headingLevel={4}
           decisionScope={JSON.stringify([decisionScope, combat?.combat_id, combat?.round, combat?.current_turn_index, combat?.current_actor_id, combat?.active])}
           conversionBlocked={conversionBlocked} onCommand={onCommand} />
       </section>

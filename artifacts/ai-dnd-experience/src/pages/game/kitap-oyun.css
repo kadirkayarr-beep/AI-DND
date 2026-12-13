@@ -1,5 +1,5 @@
 /* A2.6: the play screen in the book (kitap-oyun.tsx). Layout only: every colour, face and size is a token from
-   src/index.css. The housed panels still wear their --unw styles; Tasks 3 and 4 restyle them. */
+   src/index.css. The housed panels keep their markup and wear the page's look (below, "Housed panels"). */
 .kitap-oyun {
   box-sizing: border-box;
   /* The on-screen keyboard shrinks the screen (use-keyboard-inset.ts); the book scrolls inside it. */
@@ -25,11 +25,12 @@
 .kitap-kenar-yigin { display: flex; flex-direction: column; gap: var(--bosluk-2); min-width: 0; }
 .kitap-zar-notu { display: flex; flex-direction: column; gap: 4px; }
 .kitap-zar-notu-sira { display: flex; align-items: center; gap: var(--bosluk-2); padding-left: 23px; }
-.kitap-zar-notu-dugme {
+.kitap-baglanti, .kitap-zar-notu-dugme {
   min-height: var(--dokunma); padding: 0 var(--bosluk-2); border: none; background: none; cursor: pointer;
   font-family: var(--kitap-yazi); font-size: var(--etiket-boy); color: var(--hakem); text-decoration: underline dotted; text-underline-offset: 3px;
 }
-.kitap-zar-notu-dugme:focus-visible { outline: 2px solid var(--hakem); outline-offset: 2px; }
+.kitap-baglanti { align-self: flex-start; padding: 0; text-align: left; }
+:is(.kitap-baglanti, .kitap-zar-notu-dugme):focus-visible { outline: 2px solid var(--hakem); outline-offset: 2px; }
 /* The action area follows the last entry inside the page flow; the writing field and the undo row sit at the page foot. */
 .kitap-hikaye-yuva, .kitap-hikaye-parcalari { display: flex; flex-direction: column; min-height: 0; gap: var(--bosluk-3); }
 .kitap-hikaye-yuva[data-yuva="yazma"] { flex: 0 0 auto; }
@@ -47,10 +48,99 @@
   letter-spacing: var(--unw-read-letter-spacing);
   word-spacing: var(--unw-read-word-spacing);
 }
-/* The bottom margin keeps the scrolled page clear of the page number. */
-.kitap-oyun-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-top: var(--bosluk-3); margin-bottom: var(--bosluk-6); }
+.kitap-oyun-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-top: var(--bosluk-3); }
 /* The old play grid hid this column on narrow screens (index.css); in a bookmark it is the page itself, on every width. */
 .kitap-oyun .world-column { display: block; position: static; }
+
+/* ---------- Housed panels (Task 4, fix round 1) ----------
+   The action area's cards and the panels of the bookmarks keep their markup; these rules give all of them the page's
+   look at once. The old --unw names read the page's own paper and ink. Red belongs to the seal and the ribbon and gold
+   to the pen, so danger and accent are ink here: the words and the icon carry the meaning. */
+.kitap-oyun {
+  --unw-page: var(--sayfa);
+  --unw-surface: var(--sayfa);
+  --unw-surface-sunken: var(--sayfa);
+  --unw-text: var(--murekkep);
+  --unw-text-soft: var(--soluk);
+  --unw-accent-light: var(--murekkep);
+  --unw-border: var(--cizgi);
+  --unw-patina: var(--cizgi);
+  --unw-patina-text: var(--hakem);
+  --unw-danger: var(--cizgi);
+  --unw-danger-text: var(--murekkep);
+  --unw-font-display: var(--kitap-yazi);
+  --app-font-serif: var(--kitap-yazi);
+  --app-font-sans: var(--kitap-yazi);
+}
+:root:not([data-unw-font="dyslexia"]) .kitap-oyun { --unw-font-read: var(--kitap-yazi); }
+/* Okuma, high contrast: no quiet ink and no pale rules in the panels. */
+:root[data-unw-contrast="high"] .kitap-oyun { --unw-text-soft: var(--murekkep); --unw-border: var(--murekkep); }
+/* A card lies on the page itself; a thin rule above it keeps it apart. */
+.kitap-oyun :is(.dnd-card, .level-up-card, .death-card, .notice, .ambient-event-panel, .combat-transition-banner, .command-combat-turn-note, .active-interlocutor, .combat-status-strip, .combat-panel, .species-traits, .state-panel, [data-testid="action-economy-panel"]) {
+  margin: 0 0 var(--bosluk-4);
+  padding: var(--bosluk-3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--cizgi);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--murekkep);
+  font-size: var(--kenar-boy);
+  line-height: 1.45;
+}
+.kitap-oyun .combat-panel::before { content: none; }
+.kitap-oyun .notice:is(.error, .success) { border-color: var(--cizgi); background: none; color: var(--murekkep); }
+.kitap-oyun .active-interlocutor { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bosluk-2); }
+.kitap-oyun fieldset > .dnd-button { margin: var(--bosluk-2) var(--bosluk-2) 0 0; }
+/* A row inside a card ends in a thin rule instead of a box. */
+.kitap-oyun :is(.data-row, .key-value, .empty-line, .location-current, .spell-prep fieldset, .spell-prep-feedback, .combat-combatant, .combat-result-card, .combat-event, .combat-initiative-item, .combat-idle-state, .combat-ended-state, .species-trait-feedback, .cc-progression-notice) {
+  padding: var(--bosluk-2) 0;
+  border: 0;
+  border-bottom: 1px solid var(--cizgi);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.kitap-oyun :is(.dnd-kicker, .dnd-button, .story-meta, .transcript-undone-label, .identity-note-label, .location-current small, .status-pill, .reader-note, .journal-entry > span, .journal-chronicle-entry > span, .combat-overline, .combat-state-seal) {
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* Cinzel has capitals only. */
+.kitap-oyun :is(.combat-panel *, .state-panel h2, .character-badge) { font-family: inherit; }
+.kitap-oyun :is(.combat-panel, .combat-transition-banner, .ambient-event-panel, .spell-prep) * { letter-spacing: normal; }
+.kitap-oyun :is(.dnd-kicker, .story-meta, .combat-overline, .ambient-event-kicker, .combat-state-seal) { color: var(--soluk); font-size: var(--etiket-boy); font-weight: 400; }
+.kitap-oyun :is(.state-panel h2, .combat-panel h2, .combat-panel h3, .spell-prep-head h2, .death-card-title, .species-traits-heading h3) { color: var(--murekkep); font-family: inherit; font-size: var(--govde); font-weight: 600; letter-spacing: normal; }
+/* Small marks (whose turn, hit, natural 20) are words, not framed badges. */
+.kitap-oyun :is(.combat-small-metric, .combat-status-line) { padding: 0; border: 0; }
+.kitap-oyun :is(.combat-combatant-mark, .combat-state-seal, .combat-current-actor, .combat-outcome-marker, .combat-outcome-natural) { padding: 0; border: 0; background: none; color: var(--murekkep); font-weight: 600; }
+.kitap-oyun .combat-health-track { background: var(--cizgi); }
+.kitap-oyun .combat-panel .combat-health-fill { background: var(--murekkep); }
+/* The kit's button (kitap.css, .kitap-dugme): ruled; the one that commits is filled. The last turn's Undo stays a compact
+   key beside the outcome line on the desktop (Task 3; its 44px phone rule is at the end of this file). */
+.kitap-oyun :is(.dnd-button:not(.last-turn-undo), .action-suggestion, .species-trait-button) { min-height: var(--dokunma); min-width: var(--dokunma); padding: var(--bosluk-1) var(--bosluk-4); }
+.kitap-oyun :is(.dnd-button, .action-suggestion, .species-trait-button, .dnd-button.secondary) {
+  border: 1px solid var(--cizgi);
+  border-radius: var(--kose);
+  background: none;
+  color: var(--murekkep);
+  font-family: var(--kitap-yazi);
+  font-size: var(--dugme-boy);
+  font-weight: 400;
+}
+.kitap-oyun :is(.dnd-button, .action-suggestion, .species-trait-button, .dnd-button.secondary):hover:not(:disabled) { border-color: var(--soluk); background: none; color: var(--murekkep); transform: none; }
+.kitap-oyun .dnd-button:not(.secondary) { border-color: var(--murekkep); background: var(--murekkep); color: var(--sayfa); }
+.kitap-oyun .dnd-button:not(.secondary):hover:not(:disabled) { border-color: var(--soluk); background: var(--soluk); color: var(--sayfa); }
+/* A notice offers up to three ways on; none of them is the one to press. */
+.kitap-oyun .notice .dnd-button { border-color: var(--cizgi); background: none; color: var(--murekkep); text-decoration: none; }
+.kitap-oyun .notice .dnd-button:hover:not(:disabled) { border-color: var(--soluk); background: none; color: var(--murekkep); }
+.kitap-oyun :is(.dnd-button, .action-suggestion, .species-trait-button):is(:disabled, .secondary:disabled, :not(.secondary):disabled) { border: 1px dashed var(--soluk); background: none; color: var(--soluk); opacity: 1; }
+.kitap-oyun :is(.dnd-button, .action-suggestion, .species-trait-button):focus-visible { outline: 2px solid var(--murekkep); outline-offset: -2px; }
+.kitap-oyun .dnd-button:not(.secondary):focus-visible { outline-offset: 2px; }
+
+/* A quest command that failed after its page was left: at the foot of the open page. */
+.kitap-gec-uyari { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bosluk-2); padding-top: var(--bosluk-2); border-top: 1px solid var(--cizgi); }
+.kitap-gec-uyari > p { flex: 1 1 14rem; margin: 0; font-size: var(--kenar-boy); font-weight: 600; line-height: 1.4; }
 
 /* Karakter and Çanta (A2.10, target images 03, 04, 12). Their heads stand on the line of the left page's head. */
 .kitap-oyun-panel:has(> .kitap-karakter, > .kitap-canta) { padding-top: 0; }
@@ -65,6 +155,7 @@
 .kitap-blok { display: flex; flex-direction: column; gap: var(--bosluk-2); min-width: 0; }
 .kitap-yuva-sayi { display: flex; flex-direction: column; }
 .rest-controls { display: flex; flex-wrap: wrap; gap: var(--bosluk-2); }
+.kitap-tam-satir { flex: 1 0 100%; margin: 0; }
 /* The score is written on a short rule with its name under it; the name comes first for a screen reader. */
 .kitap-nitelikler { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--bosluk-3); margin: 0; }
 .kitap-nitelikler > div { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 5px; }
@@ -85,7 +176,7 @@
 /* Ayrıntılar (row 6-I): the housed panels lose their boxes and capitals; body text is ink, labels are the quiet ink. */
 .kitap-ayrintilar { border-top: 1px solid var(--cizgi); padding-top: var(--bosluk-4); font-size: var(--kenar-boy); line-height: 1.45; }
 .kitap-ayrintilar .state-panel { margin: 0; padding: var(--bosluk-3) 0 0; border: 0; background: none; }
-.kitap-ayrintilar .state-panel h2 { margin: 0; color: var(--murekkep); font-family: inherit; font-size: var(--govde); font-weight: 600; letter-spacing: normal; }
+.kitap-ayrintilar .state-panel h4 { margin: 0; color: var(--murekkep); font-family: inherit; font-size: var(--govde); font-weight: 600; letter-spacing: normal; }
 .kitap-ayrintilar :is(.dnd-kicker, .identity-note-label) { color: var(--soluk); font-family: inherit; font-size: var(--etiket-boy); font-weight: 400; letter-spacing: normal; text-transform: none; }
 .kitap-ayrintilar :is(.story-meta, .status-pill, .subtle-text, .health-row, .data-row, .key-value, .identity-note[data-state] .identity-note-text) {
   color: var(--murekkep); font-family: inherit; font-size: inherit; letter-spacing: normal; line-height: 1.45; text-transform: none;
@@ -97,7 +188,7 @@
 .kitap-ayrintilar .state-panel > .border-t { border-top: 0; padding-top: 0; }
 .kitap-ayrintilar .health-track { background: var(--cizgi); }
 .kitap-ayrintilar .health-fill { background: var(--murekkep); }
-.kitap-ayrintilar .identity-notes { max-height: none; border-top-color: var(--cizgi); }
+.kitap-ayrintilar .identity-notes { border-top-color: var(--cizgi); }
 .kitap-oyun-durum { display: inline-flex; }
 
 /* Settings: with Okuma under Arayüz the window is long, so it scrolls inside the room the popover has. */

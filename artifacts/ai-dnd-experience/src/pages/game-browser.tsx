@@ -663,6 +663,12 @@ export default function GameBrowser() {
   );
   if (!sessionId || phase === 'opening') return <OpeningScreen onCreate={handleCreate} onContinue={handleContinue} creating={createCampaign.isPending} notice={notice} loadingCampaigns={campaignsQuery.isLoading} hasCampaigns={Boolean(campaignsQuery.data?.length)} showNoCampaigns={!campaignsQuery.isLoading && !campaignsQuery.error} />;
   if (phase === 'reveal' && state) return <CharacterReveal state={state} catalog={characterCatalogQuery.data} onContinue={handleRevealContinue} onBack={() => { setPhase('opening'); setSessionId(''); }} />;
+  // Why a rest cannot go out now: submitTurn would drop the press (a move or an Undo on its way) or refuse it (an unresolved action).
+  const engel = blockingMutation();
+  const restBlocked = turnSending ? 'Hamlen işleniyor.'
+    : undoBusy ? 'Son hamle geri alınıyor.'
+      : engel ? `${engel.title}. ${engel.retry || engel.recover || engel.recheck ? 'Sonucunu Hikâye sayfasından doğrula.' : engel.detail}`
+        : undoRequestsRef.current.has(sessionId) ? 'Geri almanın sonucu belirsiz. Hikâye sayfasından yeniden dene.' : undefined;
   const decisionScope = JSON.stringify([currentAccountOwner() ?? LOCAL_OWNER, campaignId, sessionId]);
   return (
     <EnvironmentThemeProvider state={state}>
@@ -733,10 +739,10 @@ export default function GameBrowser() {
                 onRetryAmbientAction={retryAmbientAction}
               />
           )}
-          karakter={<KitapKarakter state={state} sessionId={sessionId} campaignId={campaignId} catalog={characterCatalogQuery.data} decisionScope={decisionScope} conversionBlocked={turnSending || undoBusy || Boolean(blockingMutation())} onCommand={(text, command) => submitTurn(text, command, 'do')} onRest={(text) => submitTurn(text, undefined, 'do')} sending={turnSending} />}
+          karakter={(hikayeyeGec, gecUyari) => <KitapKarakter state={state} sessionId={sessionId} campaignId={campaignId} catalog={characterCatalogQuery.data} decisionScope={decisionScope} conversionBlocked={turnSending || undoBusy || Boolean(blockingMutation())} onCommand={(text, command) => { submitTurn(text, command, 'do'); hikayeyeGec(); }} onRest={(text) => { submitTurn(text, undefined, 'do'); hikayeyeGec(); }} restBlocked={restBlocked} onLateQuestFailure={gecUyari} />}
           canta={<KitapCanta state={state} />}
           dunya={(hikayeyeDon) => <WorldTabs state={state} activeTab={activeTab} setActiveTab={setActiveTab} combatEntries={combatEntries} sessionId={sessionId} campaignId={campaignId} sending={turnSending} onExplorationCommand={(text) => submitTurn(text, undefined, 'do')} onSetCombatTarget={setCombatTargetId} onDraft={(text, mode = 'do', targetId) => { setInteractionMode(mode); setConversationTargetId(mode === 'say' ? targetId ?? '' : ''); if (state.combat.active && targetId) setCombatTargetId(targetId); setMessage(text); hikayeyeDon(); }} />}
-          gunluk={<JournalPanel state={state} sessionId={sessionId} campaignId={campaignId} />}
+          gunluk={(kabuleGit, gecUyari) => <JournalPanel state={state} sessionId={sessionId} campaignId={campaignId} onGoToAccept={kabuleGit} onLateQuestFailure={gecUyari} />}
           sonHamle={<LastTurnBar
                 summary={summarizeTurnOutcome(visibleLastTurn?.outcome)}
                 canUndo={undoOffered(state, Boolean(visibleLastTurn))}

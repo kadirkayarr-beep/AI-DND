@@ -69,7 +69,7 @@ test('action economy displays server resources without creating rolls or budgets
   assert.match(html, /Bonus eylem: uygun yetenek yok/);
   assert.match(html, /Hareket: 17 fit/);
   assert.match(html, /tetikleyici gerekir/);
-  assert.doesNotMatch(html, /d20|İSABET|ISKA/);
+  assert.doesNotMatch(html, /d20|İsabet|Iska/);
 });
 
 test('economy combat history restores nested server attack results once', () => {
@@ -82,8 +82,8 @@ test('economy combat history restores nested server attack results once', () => 
   const entries = mergeCombatHistory([event, event], []);
   assert.equal(entries.length, 1);
   const html = renderCombatPanel(makeState(), entries);
-  assert.match(html, /ISKA/);
-  assert.match(html, /DOĞAL 1/);
+  assert.match(html, /Iska/);
+  assert.match(html, /Doğal 1/);
 });
 
 function makeState(overrides = {}) {
@@ -476,9 +476,9 @@ test('structured critical and multi-enemy results show returned rolls, modifiers
   assert.match(html, /data-testid="combat-entry-6-bonus">[\s\S]*?<strong>4<\/strong>/);
   assert.match(html, /data-testid="combat-entry-6-total">[\s\S]*?<strong>24<\/strong>/);
   assert.match(html, /data-testid="combat-entry-6-target-ac">[\s\S]*?<strong>13<\/strong>/);
-  assert.match(html, /KRİTİK/);
-  assert.match(html, /İSABET/);
-  assert.match(html, /DOĞAL 20/);
+  assert.match(html, /Kritik/);
+  assert.match(html, /İsabet/);
+  assert.match(html, /Doğal 20/);
   assert.match(html, /data-testid="combat-entry-6-damage"[^>]*>[\s\S]*?7/);
   assert.match(html, /data-testid="combat-entry-6-enemy-0-enemy-roll">[\s\S]*?<strong>1<\/strong>/);
   assert.match(html, /data-testid="combat-entry-6-enemy-0-enemy-total">[\s\S]*?<strong>3<\/strong>/);
@@ -486,8 +486,8 @@ test('structured critical and multi-enemy results show returned rolls, modifiers
   assert.match(html, /data-testid="combat-entry-6-enemy-1-enemy-total">[\s\S]*?<strong>18<\/strong>/);
   assert.match(html, /Bandit/);
   assert.match(html, /Wolf/);
-  assert.match(html, /ISKA/);
-  assert.match(html, /DOĞAL 1/);
+  assert.match(html, /Iska/);
+  assert.match(html, /Doğal 1/);
   assert.match(html, /data-testid="combat-entry-6-enemy-1-enemy-damage"[^>]*>[\s\S]*?4/);
   assert.match(html, /data-testid="combat-log-entry-6-started"/);
   assert.doesNotMatch(html, /critical_hit/);
@@ -611,6 +611,7 @@ test('quest offers render server-owned giver, objectives and the decline command
   assert.match(html, /Visit the forest twice/);
   assert.doesNotMatch(html, /visit_location/);
   assert.doesNotMatch(html, /button-accept-quest-|Kabul et/, 'one accept button on screen: kitap-karakter.test.mjs');
+  assert.match(html, /<button[^>]*data-testid="button-goto-accept-quest\.forest"[^>]*>Karakter sayfasında kabul et<\/button>/);
   assert.match(html, /data-testid="button-cancel-quest-quest\.forest"/);
   assert.equal((html.match(/data-quest-id="quest\.forest"/g) ?? []).length, 1);
 });

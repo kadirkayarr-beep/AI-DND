@@ -22,6 +22,8 @@ type QuestJournalSectionProps = {
   adventures?: GameState['campaign_adventures'];
   questLog?: GameState['quest_log'];
   onCancel: (questId: string) => void;
+  /** Opens the Karakter page on the offer's accept button; the only accept button stands there. */
+  onGoToAccept: (questId: string) => void;
   cancelPending: boolean;
   hasError: boolean;
   commandNotice?: string | null;
@@ -34,6 +36,7 @@ export function QuestJournalSection({
   adventures,
   questLog,
   onCancel,
+  onGoToAccept,
   cancelPending,
   hasError,
   commandNotice,
@@ -54,6 +57,10 @@ export function QuestJournalSection({
   const letGoRows = notInQuestList(questLog?.let_go ?? []);
   const rumorRows = questLog ? questLog.rumors : adventures?.rumors ?? [];
   const trails = questLog?.trails ?? [];
+  const goToAccept = (offer: { quest_id: string; title: string }) => (
+    <button type="button" className="kitap-baglanti" aria-label={`Karakter sayfasında kabul et: ${offer.title}`}
+      data-testid={`button-goto-accept-${offer.quest_id}`} onClick={() => onGoToAccept(offer.quest_id)}>Karakter sayfasında kabul et</button>
+  );
 
   return (
     <section className="journal-section" data-testid="section-journal-quests">
@@ -99,7 +106,8 @@ export function QuestJournalSection({
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {goToAccept(quest)}
                 <button
                   className="dnd-button secondary"
                   type="button"
@@ -130,6 +138,7 @@ export function QuestJournalSection({
               <ul className="journal-objectives">
                 {item.objectives.map((line) => <li key={line}><span>{line}</span></li>)}
               </ul>
+              {goToAccept(item)}
             </article>
           ))}
           {quests.map((quest) => (

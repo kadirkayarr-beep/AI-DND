@@ -112,7 +112,7 @@ test('a 2 500-character narration stays inside the right page: the flow scrolls,
       islem: 'islem', yazma: 'yazma',
       akis: (bolum, sonra) => React.createElement(Transcript, { entries, ...akisProps, bolum, sonra }),
     }),
-    karakter: 'k', canta: 'c', dunya: () => 'd', gunluk: 'g', kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
+    karakter: () => 'k', canta: 'c', dunya: () => 'd', gunluk: () => 'g', kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
   }));
   const sag = html.slice(html.indexOf('data-testid="kitap-sag-sayfa"'));
   const sol = html.slice(html.indexOf('data-testid="kitap-sol-sayfa"'), html.indexOf('data-testid="kitap-sag-sayfa"'));

@@ -172,8 +172,8 @@ const JOURNAL_ENVIRONMENT_LABELS: Record<string, string> = {
   unknown: 'Türü bilinmiyor',
 };
 
-export function JournalPanel({ state, sessionId, campaignId }: { state: GameState; sessionId: string; campaignId?: string }) {
-  const { cancel, pending, hasError, notice } = useQuestCommands(sessionId, campaignId);
+export function JournalPanel({ state, sessionId, campaignId, onGoToAccept, onLateQuestFailure }: { state: GameState; sessionId: string; campaignId?: string; onGoToAccept: (questId: string) => void; onLateQuestFailure?: (message: string | null) => void }) {
+  const { cancel, pending, hasError, notice } = useQuestCommands(sessionId, campaignId, onLateQuestFailure);
   const { journal } = state;
   const events = [...journal.notable_events].sort(
     (left, right) => left.turn_index - right.turn_index || left.created_at.localeCompare(right.created_at),
@@ -294,6 +294,7 @@ export function JournalPanel({ state, sessionId, campaignId }: { state: GameStat
         offers={state.quest_offers ?? []}
         knownNpcs={journal.known_npcs}
         onCancel={cancel}
+        onGoToAccept={onGoToAccept}
         cancelPending={pending}
         hasError={hasError}
         commandNotice={notice}

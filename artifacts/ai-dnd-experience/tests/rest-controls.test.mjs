@@ -20,9 +20,9 @@ test('rest controls are hidden in combat and while down or dead', () => {
   assert.match(controls, /state\.combat\.active/);
   assert.match(controls, /current_hp\s*(<=|===)\s*0|current_hp\s*!==\s*0|death_state/);
 });
-test('the Karakter page offers rest (K26: only there, no longer in the story column) and disables it while sending', () => {
+test('the Karakter page offers rest (K26: only there, no longer in the story column) and disables it, with the reason, while no move can go out', () => {
   assert.match(karakter, /import \{ RestControls \} from '@\/components\/rest-controls'/);
-  assert.match(karakter, /<RestControls state=\{state\} onSend=\{onRest\} sending=\{sending\} \/>/);
+  assert.match(karakter, /<RestControls state=\{state\} onSend=\{onRest\} blocked=\{restBlocked\} \/>/);
   assert.doesNotMatch(column, /RestControls|button-rest-/);
-  assert.match(controls, /disabled=\{sending\}/);
+  assert.equal((controls.match(/disabled=\{Boolean\(blocked\)\} aria-describedby=\{blocked \? neden : undefined\}/g) ?? []).length, 2);
 });

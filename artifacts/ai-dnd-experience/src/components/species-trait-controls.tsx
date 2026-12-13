@@ -263,7 +263,7 @@ export function SpeciesTraitControls({
     <section className="species-traits" aria-labelledby="species-traits-heading" data-testid="panel-species-traits">
       <div className="species-traits-heading">
         <div>
-          <span className="combat-overline">KARAKTERİNİN KÖKENİ</span>
+          <span className="combat-overline">Karakterinin kökeni</span>
           <h3 id="species-traits-heading">Tür yetenekleri</h3>
         </div>
         <span className="species-traits-species">{speciesLabel(species)}</span>

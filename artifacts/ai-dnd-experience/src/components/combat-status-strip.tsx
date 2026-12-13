@@ -21,6 +21,6 @@ export function CombatStatusStrip({ combat }: { combat: GameState['combat'] }) {
 export function CombatTransitionBanner({ kind, text }: { kind: 'start' | 'end'; text: string }) {
   return <div className="combat-transition-banner" role="status" data-testid={kind === 'start' ? 'status-combat-started' : 'status-combat-ended'}>
     <Swords size={14} aria-hidden="true" />
-    <div><strong>{kind === 'start' ? 'ÇATIŞMA BAŞLADI' : 'ÇATIŞMA SONA ERDİ'}</strong>{!(kind === 'end' && text === 'Çatışma sona erdi.') && <span>{text}</span>}</div>
+    <div><strong>{kind === 'start' ? 'Çatışma başladı' : 'Çatışma sona erdi'}</strong>{!(kind === 'end' && text === 'Çatışma sona erdi.') && <span>{text}</span>}</div>
   </div>;
 }

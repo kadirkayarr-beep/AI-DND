@@ -86,7 +86,7 @@ test('desktop: Hikâye, Karakter, Hikâye keeps the left entries and an opened d
     await React.act(async () => {
       kok.render(React.createElement(KitapOyun, {
         state: durum, hikaye: (sayfala) => React.createElement(Hikaye, { sayfala, kayitlar }),
-        karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
+        karakter: () => 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: () => 'gunluk-paneli',
         kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
       }));
     });
@@ -152,7 +152,7 @@ test('desktop: a dice note opened on the right page stays open in the left flow 
   const ciz = (liste) => React.act(async () => {
     kok.render(React.createElement(KitapOyun, {
       state: durum, hikaye: (sayfala) => React.createElement(Hikaye, { sayfala, kayitlar: liste }),
-      karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
+      karakter: () => 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: () => 'gunluk-paneli',
       kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
     }));
   });
@@ -211,7 +211,7 @@ test('desktop: open notes stay open when the entries are rebuilt; a different tu
   const ciz = (liste) => React.act(async () => {
     kok.render(React.createElement(KitapOyun, {
       state: durum, hikaye: (sayfala) => React.createElement(Hikaye, { sayfala, kayitlar: liste }),
-      karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
+      karakter: () => 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: () => 'gunluk-paneli',
       kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
     }));
   });

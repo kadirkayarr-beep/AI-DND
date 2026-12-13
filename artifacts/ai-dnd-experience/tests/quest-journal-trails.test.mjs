@@ -45,13 +45,15 @@ test('no trails shows the empty state under the heading', () => {
   assert.match(html, /Henüz bir iz yok\./);
 });
 // Task 4: the accept button of this row moved to the Karakter page ("Açık işler"); kitap-karakter.test.mjs presses it.
-test('D-136: an offered dynamic job keeps its journal row, without an accept or a cancel button', () => {
+test('D-136: an offered dynamic job keeps its journal row, with the way to its accept button and without an accept or a cancel button', () => {
   const offered = row('İskele teslimatı', { quest_id: 'dyn.q1', status: 'offered', raw_status: 'DISCOVERED', objectives: ['Paketi al'] });
   const html = render(React.createElement(ui.QuestJournalSection, { ...base, questLog: { ...log([]), offered: [offered] } }));
   assert.match(html, /data-testid="journal-quest-offered-dyn\.q1"/);
   assert.match(html, /İskele teslimatı/);
   assert.match(html, /Paketi al/);
-  assert.doesNotMatch(html, /<button/);         // cancel waits for ORTA-29 (D-134) to merge
+  // The only button leads to the Karakter page; cancel waits for ORTA-29 (D-134) to merge.
+  assert.deepEqual([...html.matchAll(/<button[^>]*data-testid="([^"]+)"/g)].map((m) => m[1]), ['button-goto-accept-dyn.q1']);
+  assert.equal((html.match(/<button/g) ?? []).length, 1);
 });
 test('D-136: an offered dynamic job alone is not the empty journal', () => {
   const offered = row('Tek teklif', { quest_id: 'dyn.q2', status: 'offered', raw_status: 'DISCOVERED' });

@@ -247,7 +247,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .state-column { min-width: 0; }
 .state-panel { margin-bottom: 15px; border: 1px solid var(--unw-border); background: color-mix(in srgb, var(--unw-surface-sunken) 84%, transparent); padding: 18px; }
 .state-panel h2 { margin: 5px 0 0; color: var(--unw-text); font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: .08em; }
-.identity-notes { max-height: 9rem; margin-top: 16px; overflow: auto; border-top: 1px solid var(--unw-border); padding-top: 12px; }
+.identity-notes { margin-top: 16px; border-top: 1px solid var(--unw-border); padding-top: 12px; }
 .identity-note { margin-top: 10px; }
 .identity-note-label { color: var(--unw-accent-light); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .identity-note-text { margin: 4px 0 0; color: var(--unw-text); font-family: var(--app-font-serif); font-size: 1rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -317,13 +317,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   background:
     radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--unw-surface) 11%, transparent), transparent 42rem),
     transparent;
-}
-.combat-panel.combat-panel-active {
-  border-color: color-mix(in srgb, var(--unw-border) 96%, transparent);
-  box-shadow: inset 0 1px rgba(203, 146, 92, .14), 0 0 28px rgba(119, 63, 40, .12);
-}
-.combat-panel.combat-panel-active .combat-state-active {
-  box-shadow: 0 0 15px rgba(174, 95, 64, .12);
 }
 .workspace-grid { grid-template-columns: 245px minmax(0, 1fr) 280px; align-items: start; gap: 24px; max-width: 1600px; }
 .workspace-story { max-width: none; }

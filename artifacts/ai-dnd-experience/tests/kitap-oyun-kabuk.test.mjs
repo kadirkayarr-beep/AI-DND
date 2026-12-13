@@ -44,7 +44,7 @@ const ciz = (state = durum()) => render(React.createElement(KitapOyun, {
     akis: (bolum, sonra) => React.createElement(React.Fragment, null, React.createElement('p', null, `akis-${bolum}`), sonra),
     yazma: React.createElement('p', null, 'yazma-parcasi'),
   }),
-  karakter: 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: 'gunluk-paneli',
+  karakter: () => 'karakter-paneli', canta: 'canta-paneli', dunya: () => 'dunya-paneli', gunluk: () => 'gunluk-paneli',
   sonHamle: React.createElement('p', null, 'son-hamle'),
   kaydet() {}, kaydediliyor: false, kayit: { kimlik: 0 }, kayitKapat() {}, anaEkran() {},
 }));
@@ -109,6 +109,81 @@ test('the turn count is the page number, once', () => {
   const numaralar = [...html.matchAll(/class="kitap-sayfa-no"[^>]*>([^<]*)</g)].map((m) => m[1]);
   assert.deepEqual(numaralar, ['18']);
   assert.match(sayfa(html, 'kitap-sag-sayfa'), /class="kitap-sayfa-no"/);
+});
+
+test('the page number stands in the page\'s bottom margin, below all content: outside the clipped slot, and the margin is taller than the number', () => {
+  // The slot (.kitap-oyun-sayfa) ends where the page margin begins; the number is its next sibling on the page.
+  const html = ciz();
+  const acilan = (html.slice(html.indexOf('data-testid="kitap-sag-sayfa"'), html.indexOf('class="kitap-sayfa-no"')).match(/<div\b/g) ?? []).length;
+  const kapanan = (html.slice(html.indexOf('data-testid="kitap-sag-sayfa"'), html.indexOf('class="kitap-sayfa-no"')).match(/<\/div>/g) ?? []).length;
+  assert.equal(kapanan, acilan + 1, 'the slot is closed before the number');
+  const oku = (ad) => readFileSync(new URL(`../src/${ad}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const no = /\.kitap-sayfa-no \{([^}]*)\}/.exec(oku('components/kitap/kitap.css'))[1];
+  const alt = Number(/bottom:\s*(\d+)px/.exec(no)[1]);
+  assert.match(no, /line-height:\s*1;/);
+  const simge = oku('index.css');
+  const boylar = [...simge.matchAll(/--sayfa-no-boy:\s*(\d+)px/g)].map((m) => Number(m[1]));
+  const paylar = [...simge.matchAll(/--sayfa-ic(?:-sag|-tek)?:\s*\d+px \d+px (\d+)px/g)].map((m) => Number(m[1]));
+  assert.ok(paylar.length >= 5 && boylar.length === 2, `${paylar} / ${boylar}`);
+  assert.ok(Math.min(...paylar) >= alt + Math.max(...boylar), `bottom margins ${paylar} hold ${alt}px + ${boylar}px`);
+});
+
+// ---- C: the housed cards and buttons wear the page's look ----
+const yorumsuz = (ad) => readFileSync(new URL(`../src/${ad}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const kitapKurali = (kalip) => { const m = new RegExp(`(^|\\n)\\s*(\\.kitap-oyun ${kalip}[^{]*)\\{([^}]*)\\}`).exec(yorumsuz('pages/game/kitap-oyun.css')); assert.ok(m, `.kitap-oyun ${kalip} rule`); return { secici: m[2], govde: m[3] }; };
+
+test('no capital label inside the book: every rule that capitalises a label of the play screen is undone there', () => {
+  // The opening and creation screens are not in the book; every other capitalising rule must be named in the book's rule.
+  const disarida = /^\.(brand-subtitle|tavern-note|header-location|drawer-trigger|text-button)\b/;
+  const buyukler = ['index.css', 'components/combat-panel.css'].flatMap((ad) => [...yorumsuz(ad).matchAll(/([^{}]+)\{[^{}]*text-transform:\s*uppercase/g)].map((m) => m[1].trim()))
+    .filter((secici) => !disarida.test(secici));
+  assert.ok(buyukler.includes('.dnd-button') && buyukler.includes('.combat-overline'), buyukler.join(' | '));
+  const { secici, govde } = kitapKurali(':is\\(\\.dnd-kicker');
+  assert.match(govde, /text-transform:\s*none/);
+  assert.match(govde, /letter-spacing:\s*normal/);
+  for (const b of buyukler) assert.ok(secici.includes(b), `${b} is undone in the book`);
+});
+
+test('the capitals-only face (Cinzel) stays out of the book', () => {
+  const disarida = /^\.(brand-name|opening-meta|tavern-title|story-divider|reveal-|stat-value|dnd-display|preview-brand)/;
+  const kullanan = ['index.css', 'components/combat-panel.css', 'components/unwritten-play.css'].flatMap((ad) => [...yorumsuz(ad).matchAll(/([^{}]+)\{[^{}]*Cinzel[^{}]*\}/g)].map((m) => m[1].trim()))
+    .filter((secici) => !disarida.test(secici));
+  assert.ok(kullanan.includes('.combat-panel h2') && kullanan.includes('.character-badge'), kullanan.join(' | '));
+  const { secici, govde } = kitapKurali(':is\\(\\.combat-panel \\*');
+  assert.match(govde, /font-family:\s*inherit/);
+  for (const k of kullanan) assert.ok(k.startsWith('.combat-') || secici.includes(k), `${k} wears the book's face`);
+});
+
+test('a closed choice of the line group is dashed under the word, not boxed', () => {
+  assert.match(yorumsuz('components/kitap/kitap.css'), /\.kitap-secici-cizgi \.kitap-secenek:disabled \{ border-style: none none dashed; \}/);
+});
+
+test('no label is typed in capitals in the panels of the book', () => {
+  for (const ad of ['combat-panel', 'combat-status-strip', 'ambient-event-actions', 'species-trait-controls']) {
+    const kaynak = yorumsuz(`components/${ad}.tsx`);
+    const yazilar = [...kaynak.matchAll(/>([^<>{}]+)<|'([^'\n]+)'|"([^"\n]+)"/g)].map((m) => (m[1] ?? m[2] ?? m[3]).trim());
+    // Codes of the engine (BLUE, NO_EFFECT, HIT…) are plain ASCII; a Turkish label, or a word between two tags, is text.
+    assert.deepEqual(yazilar.filter((y) => /^[A-ZÇĞİÖŞÜ0-9 ·']{4,}$/.test(y) && /[ÇĞİÖŞÜ ]/.test(y)), [], ad);
+  }
+  assert.doesNotMatch(yorumsuz('components/combat-panel.tsx'), />HASAR<|>ZIRH<|'YOLCU'|'CAN'|'ISKA'|"BONUS"|"TOPLAM"/);
+});
+
+test('cards lie on the page: no surface, box or shadow, a thin rule above; buttons are the kit\'s quiet or filled button; the old names read the page\'s ink', () => {
+  const kart = kitapKurali(':is\\(\\.dnd-card');
+  for (const ad of ['.dnd-card', '.level-up-card', '.death-card', '.notice', '.ambient-event-panel', '.combat-transition-banner', '.command-combat-turn-note', '.active-interlocutor', '.combat-status-strip', '.combat-panel', '.state-panel']) {
+    assert.ok(kart.secici.includes(ad), `${ad} is a card`);
+  }
+  assert.match(kart.govde, /border:\s*0;\s*border-top:\s*1px solid var\(--cizgi\)/);
+  assert.match(kart.govde, /background:\s*none/);
+  assert.match(kart.govde, /box-shadow:\s*none/);
+  const dugme = kitapKurali(':is\\(\\.dnd-button, \\.action-suggestion');
+  // The last turn's Undo alone keeps its compact desktop size (kitap-hikaye.test.mjs pins it).
+  assert.match(kitapKurali(':is\\(\\.dnd-button:not\\(\\.last-turn-undo\\), \\.action-suggestion').govde, /min-height:\s*var\(--dokunma\)/);
+  assert.match(dugme.govde, /border:\s*1px solid var\(--cizgi\)/);
+  const ad = /\.kitap-oyun \{([^}]*--unw-text:[^}]*)\}/.exec(yorumsuz('pages/game/kitap-oyun.css'))?.[1] ?? '';
+  for (const [eski, yeni] of [['text', 'murekkep'], ['text-soft', 'soluk'], ['accent-light', 'murekkep'], ['border', 'cizgi'], ['surface', 'sayfa'], ['surface-sunken', 'sayfa'], ['danger-text', 'murekkep']]) {
+    assert.match(ad, new RegExp(`--unw-${eski}:\\s*var\\(--${yeni}\\);`));
+  }
 });
 
 test('the old chrome is gone: no notebook number, no "GERÇEK KAMPANYA", no "YANINDA"', () => {

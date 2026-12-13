@@ -231,7 +231,7 @@ test('the quest section never says no quests while an adventure runs', () => {
 });
 test('the Günlük page counts running quests from the same count', async () => {
   const source = readGameBrowserSource();
-  assert.match(source, /gunluk=\{<JournalPanel state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} \/>\}/);
+  assert.match(source, /gunluk=\{\(kabuleGit, gecUyari\) => <JournalPanel state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} onGoToAccept=\{kabuleGit\} onLateQuestFailure=\{gecUyari\} \/>\}/);
   assert.match(source, /<QuestJournalSection[\s\S]*?questLog=\{state\.quest_log\}/);
   const section = await readFile('src/components/quest-journal-section.tsx', 'utf8');
   assert.match(section, /questLog \? questLog\.active_count : /);
@@ -274,9 +274,9 @@ test('the start notice comes from combat_started and the generic end is said onc
   assert.match(source, /<CombatTransitionBanner kind="end"/);
   const start = render(strip.CombatTransitionBanner, { kind: 'start', text: 'Sıra: Haydut' });
   assert.match(start, /data-testid="status-combat-started"/); assert.match(start, /role="status"/);
-  assert.match(start, /<strong>ÇATIŞMA BAŞLADI<\/strong><span>Sıra: Haydut<\/span>/);
+  assert.match(start, /<strong>Çatışma başladı<\/strong><span>Sıra: Haydut<\/span>/);
   const generic = render(strip.CombatTransitionBanner, { kind: 'end', text: 'Çatışma sona erdi.' });
-  assert.match(generic, /data-testid="status-combat-ended"/); assert.match(generic, /<strong>ÇATIŞMA SONA ERDİ<\/strong>/);
+  assert.match(generic, /data-testid="status-combat-ended"/); assert.match(generic, /<strong>Çatışma sona erdi<\/strong>/);
   assert.doesNotMatch(generic, /Çatışma sona erdi\./);
   const won = render(strip.CombatTransitionBanner, { kind: 'end', text: 'Rakip etkisiz hale getirildi.' });
   assert.match(won, /<span>Rakip etkisiz hale getirildi\.<\/span>/);
