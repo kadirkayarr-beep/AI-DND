@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 // Plan part L (decision 16): Dinlen is a button pair (short/long) that sends the same words a player may type.
 const controls = await readFile('src/components/rest-controls.tsx', 'utf8');
 const column = await readFile('src/pages/game/story-column.tsx', 'utf8');
+const karakter = await readFile('src/pages/game/kitap-karakter.tsx', 'utf8');
 
 test('rest controls send the spoken rest phrases through the normal move path', () => {
   // The engine's timed owner reads a rest only when the line names how long it lasts (probed against
@@ -19,8 +20,9 @@ test('rest controls are hidden in combat and while down or dead', () => {
   assert.match(controls, /state\.combat\.active/);
   assert.match(controls, /current_hp\s*(<=|===)\s*0|current_hp\s*!==\s*0|death_state/);
 });
-test('the story column offers rest next to the death controls and disables it while sending', () => {
-  assert.match(column, /import \{ RestControls \} from '@\/components\/rest-controls'/);
-  assert.match(column, /<RestControls state=\{state\} onSend=\{onDeathMove\} sending=\{sending\} \/>/);
+test('the Karakter page offers rest (K26: only there, no longer in the story column) and disables it while sending', () => {
+  assert.match(karakter, /import \{ RestControls \} from '@\/components\/rest-controls'/);
+  assert.match(karakter, /<RestControls state=\{state\} onSend=\{onRest\} sending=\{sending\} \/>/);
+  assert.doesNotMatch(column, /RestControls|button-rest-/);
   assert.match(controls, /disabled=\{sending\}/);
 });

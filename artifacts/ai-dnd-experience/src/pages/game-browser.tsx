@@ -75,10 +75,11 @@ import type { CombatActionInput } from '@workspace/api-client-react';
 import { getTurnInteractionMetadata, type InteractionMode } from '@/lib/action-suggestions';
 import { KitapOyun } from '@/pages/game/kitap-oyun';
 import type { KayitDurumu } from '@/components/kitap/gostergeler';
-import { InventoryPanel } from '@/components/character-panel';
 import { LOCAL_OWNER, statusCode, friendlyError, OpeningScreen, StateSkeleton } from '@/pages/game/shell-parts';
 import { StoryColumn } from '@/pages/game/story-column';
-import { type WorldTab, JournalPanel, LeftColumn, WorldTabs } from '@/pages/game/world-panels';
+import { KitapCanta } from '@/pages/game/kitap-canta';
+import { KitapKarakter } from '@/pages/game/kitap-karakter';
+import { type WorldTab, JournalPanel, WorldTabs } from '@/pages/game/world-panels';
 import { CharacterReveal } from '@/pages/game/character-reveal';
 
 export { DetailsPanel } from '@/pages/game/world-panels';
@@ -732,8 +733,8 @@ export default function GameBrowser() {
                 onRetryAmbientAction={retryAmbientAction}
               />
           )}
-          karakter={<LeftColumn state={state} catalog={characterCatalogQuery.data} decisionScope={decisionScope} conversionBlocked={turnSending || undoBusy || Boolean(blockingMutation())} onCommand={(text, command) => submitTurn(text, command, 'do')} />}
-          canta={<InventoryPanel items={state.inventory} />}
+          karakter={<KitapKarakter state={state} sessionId={sessionId} campaignId={campaignId} catalog={characterCatalogQuery.data} decisionScope={decisionScope} conversionBlocked={turnSending || undoBusy || Boolean(blockingMutation())} onCommand={(text, command) => submitTurn(text, command, 'do')} onRest={(text) => submitTurn(text, undefined, 'do')} sending={turnSending} />}
+          canta={<KitapCanta state={state} />}
           dunya={(hikayeyeDon) => <WorldTabs state={state} activeTab={activeTab} setActiveTab={setActiveTab} combatEntries={combatEntries} sessionId={sessionId} campaignId={campaignId} sending={turnSending} onExplorationCommand={(text) => submitTurn(text, undefined, 'do')} onSetCombatTarget={setCombatTargetId} onDraft={(text, mode = 'do', targetId) => { setInteractionMode(mode); setConversationTargetId(mode === 'say' ? targetId ?? '' : ''); if (state.combat.active && targetId) setCombatTargetId(targetId); setMessage(text); hikayeyeDon(); }} />}
           gunluk={<JournalPanel state={state} sessionId={sessionId} campaignId={campaignId} />}
           sonHamle={<LastTurnBar

@@ -1,4 +1,5 @@
 import type { GameState } from '@workspace/api-client-react';
+import { KitapDugme } from '@/components/kitap/kontroller';
 
 const SHORT_REST = 'Bir saat kısa dinleniyorum.';
 const LONG_REST = '8 saat uyuyarak uzun dinlenme yapıyorum.';
@@ -15,8 +16,8 @@ export function RestControls({ state, onSend, sending }: {
   if (state.combat.active || state.character.current_hp <= 0 || state.death_state?.status === 'dead') return null;
   return (
     <div className="rest-controls" role="group" aria-label="Dinlenme" data-testid="rest-controls">
-      <button type="button" className="action-suggestion" disabled={sending} data-testid="button-rest-short" onClick={() => onSend(SHORT_REST)}>Kısa dinlenme</button>
-      <button type="button" className="action-suggestion" disabled={sending} data-testid="button-rest-long" onClick={() => onSend(LONG_REST)}>Uzun dinlenme</button>
+      <KitapDugme disabled={sending} data-testid="button-rest-short" onClick={() => onSend(SHORT_REST)}>Kısa dinlenme</KitapDugme>
+      <KitapDugme disabled={sending} data-testid="button-rest-long" onClick={() => onSend(LONG_REST)}>Uzun dinlenme</KitapDugme>
     </div>
   );
 }

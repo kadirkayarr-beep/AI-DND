@@ -94,6 +94,16 @@ test('right page head on Hikâye: "<name>, <level>. seviye" with the status stri
     'the writing field at the page foot, the undo row under it');
 });
 
+test('the status strip shows the slot candles once the engine sends their maximums (Task 5), and none without them', () => {
+  const state = durum();
+  state.spellcasting.slot_maximums = { 1: 3 };
+  const sag = sayfa(ciz(state), 'kitap-sag-sayfa');
+  assert.match(sag, /aria-label="Durum: can 12 \/ 12; 1\. seviye: kalan yuva 2 \/ 3"/);
+  assert.equal((sag.match(/data-mum="yanan"/g) ?? []).length, 2);
+  assert.equal((sag.match(/data-mum="sonuk"/g) ?? []).length, 1);
+  assert.doesNotMatch(ciz(), /data-mum/);
+});
+
 test('the turn count is the page number, once', () => {
   const html = ciz();
   const numaralar = [...html.matchAll(/class="kitap-sayfa-no"[^>]*>([^<]*)</g)].map((m) => m[1]);

@@ -1,8 +1,4 @@
-import { CharacterPanel } from '@/components/character-panel';
-import { unresolvedElsewhere } from '@/lib/pending-action';
-import { unresolvedActionMessage } from '@/lib/action-recovery';
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { CombatPanel, type CombatLogEntry } from '@/components/combat-panel';
 import { ExplorationControls } from '@/components/exploration-controls';
 import { CourtyardHelp } from '@/components/courtyard-help';
@@ -15,22 +11,14 @@ import {
   ScrollText,
   Users,
 } from 'lucide-react';
-import {
-  getGetCampaignsQueryKey,
-  useAcceptGameQuest,
-  useCancelGameQuest,
-} from '@workspace/api-client-react';
-import { currentAccountOwner } from '@/lib/account-session';
-import { applyGameState, nextRevision } from '@/lib/game-state-gate';
 import { QuestJournalSection } from '@/components/quest-journal-section';
 import { AdventureJournalSection } from '@/components/adventure-journal-section';
 import type { GameDoor, GameState } from '@workspace/api-client-react';
-import { SpellcastingPanel } from '@/components/spellcasting-panel';
 import { CampaignContextPanel } from '@/components/campaign-context-panel';
 import { currentSceneContext } from '@/lib/campaign-presentation';
-import type { CombatActionInput } from '@workspace/api-client-react';
 import { getContextualActionSuggestions, type InteractionMode } from '@/lib/action-suggestions';
-import { LOCAL_OWNER, Kicker, Rule } from '@/pages/game/shell-parts';
+import { Kicker, Rule } from '@/pages/game/shell-parts';
+import { useQuestCommands } from '@/pages/game/use-quest-commands';
 
 export type WorldTab = 'world' | 'npcs' | 'combat';
 
@@ -169,10 +157,6 @@ export function DetailsPanel({ state }: { state: GameState }) {
   </section>;
 }
 
-export function LeftColumn({ state, catalog, decisionScope = '', conversionBlocked = true, onCommand }: { state: GameState; catalog?: unknown; decisionScope?: string; conversionBlocked?: boolean; onCommand?: (message: string, command: CombatActionInput) => void }) {
-  return <aside className="state-column workspace-left" data-testid="panel-character-column"><CharacterPanel character={state.character} catalog={catalog} inventory={state.inventory} walletTotalCp={state.wallet?.total_cp ?? null} /><SpellcastingPanel spellcasting={state.spellcasting} concentration={state.concentration} decisionScope={JSON.stringify([decisionScope, state.combat?.combat_id, state.combat?.round, state.combat?.current_turn_index, state.combat?.current_actor_id, state.combat?.active])} conversionBlocked={conversionBlocked} onCommand={onCommand} /></aside>;
-}
-
 const JOURNAL_ENVIRONMENT_LABELS: Record<string, string> = {
   tavern: 'Taverna',
   forest: 'Orman',
@@ -189,38 +173,7 @@ const JOURNAL_ENVIRONMENT_LABELS: Record<string, string> = {
 };
 
 export function JournalPanel({ state, sessionId, campaignId }: { state: GameState; sessionId: string; campaignId?: string }) {
-  const queryClient = useQueryClient();
-  const [commandNotice, setCommandNotice] = useState<string | null>(null);
-  // Quest commands change the world too: they wait behind an unresolved play move or species action of this campaign.
-  const questBlocked = () => {
-    const reason = unresolvedElsewhere(currentAccountOwner() ?? LOCAL_OWNER, campaignId || sessionId);
-    if (reason) setCommandNotice('Önceki işlem henüz doğrulanamadı. Önce onun sonucunu doğrula; görev komutu bundan sonra gönderilir.');
-    return Boolean(reason);
-  };
-  const acceptQuest = useAcceptGameQuest({
-    mutation: {
-      // A reply is only as new as the moment its command was issued: a later turn or read must not be overwritten by it.
-      onMutate: () => ({ issued: nextRevision() }),
-      onSuccess: (result, _variables, context) => {
-        applyGameState(queryClient, sessionId, result.state, { revision: context?.issued });
-        setCommandNotice(result.outcome ? 'Görev kabul edildi.' : 'Görev durumu değişmedi.');
-        void queryClient.invalidateQueries({ queryKey: getGetCampaignsQueryKey() });
-      },
-      onError: (error) => { const blocked = unresolvedActionMessage(error); if (blocked) setCommandNotice(blocked); },
-    },
-  });
-  const cancelQuest = useCancelGameQuest({
-    mutation: {
-      // A reply is only as new as the moment its command was issued: a later turn or read must not be overwritten by it.
-      onMutate: () => ({ issued: nextRevision() }),
-      onSuccess: (result, _variables, context) => {
-        applyGameState(queryClient, sessionId, result.state, { revision: context?.issued });
-        setCommandNotice(result.outcome ? 'Görev iptal edildi.' : 'Görev durumu değişmedi.');
-        void queryClient.invalidateQueries({ queryKey: getGetCampaignsQueryKey() });
-      },
-      onError: (error) => { const blocked = unresolvedActionMessage(error); if (blocked) setCommandNotice(blocked); },
-    },
-  });
+  const { cancel, pending, hasError, notice } = useQuestCommands(sessionId, campaignId);
   const { journal } = state;
   const events = [...journal.notable_events].sort(
     (left, right) => left.turn_index - right.turn_index || left.created_at.localeCompare(right.created_at),
@@ -340,12 +293,10 @@ export function JournalPanel({ state, sessionId, campaignId }: { state: GameStat
         quests={state.quests ?? []}
         offers={state.quest_offers ?? []}
         knownNpcs={journal.known_npcs}
-        onAccept={(questId) => { if (!questBlocked()) acceptQuest.mutate({ sessionId, questId }); }}
-        onCancel={(questId) => { if (!questBlocked()) cancelQuest.mutate({ sessionId, questId }); }}
-        acceptPending={acceptQuest.isPending}
-        cancelPending={cancelQuest.isPending}
-        hasError={(acceptQuest.isError && !unresolvedActionMessage(acceptQuest.error)) || (cancelQuest.isError && !unresolvedActionMessage(cancelQuest.error))}
-        commandNotice={commandNotice}
+        onCancel={cancel}
+        cancelPending={pending}
+        hasError={hasError}
+        commandNotice={notice}
         adventures={state.campaign_adventures}
         questLog={state.quest_log}
       />

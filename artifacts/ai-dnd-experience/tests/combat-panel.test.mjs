@@ -573,9 +573,7 @@ test('quest journal remains empty and shows no commands without server offers', 
     quests: [],
     offers: [],
     knownNpcs: [],
-    onAccept() {},
     onCancel() {},
-    acceptPending: false,
     cancelPending: false,
     hasError: false,
   });
@@ -585,7 +583,7 @@ test('quest journal remains empty and shows no commands without server offers', 
   assert.doesNotMatch(html, /button-cancel-quest-/);
 });
 
-test('quest offers render server-owned giver, objectives, and both quest-ID commands', () => {
+test('quest offers render server-owned giver, objectives and the decline command; the accept command stands on the Karakter page', () => {
   const html = renderQuestJournalSection({
     quests: [],
     offers: [{
@@ -602,9 +600,7 @@ test('quest offers render server-owned giver, objectives, and both quest-ID comm
       }],
     }],
     knownNpcs: [{ npc_id: 'npc_mira', name: 'Mira' }],
-    onAccept() {},
     onCancel() {},
-    acceptPending: false,
     cancelPending: false,
     hasError: false,
   });
@@ -614,9 +610,9 @@ test('quest offers render server-owned giver, objectives, and both quest-ID comm
   assert.match(html, /Görevi veren: Mira/);
   assert.match(html, /Visit the forest twice/);
   assert.doesNotMatch(html, /visit_location/);
-  assert.match(html, /data-testid="button-accept-quest-quest\.forest"/);
+  assert.doesNotMatch(html, /button-accept-quest-|Kabul et/, 'one accept button on screen: kitap-karakter.test.mjs');
   assert.match(html, /data-testid="button-cancel-quest-quest\.forest"/);
-  assert.equal((html.match(/data-quest-id="quest\.forest"/g) ?? []).length, 2);
+  assert.equal((html.match(/data-quest-id="quest\.forest"/g) ?? []).length, 1);
 });
 
 test('accepted quest progress and cancellation use canonical returned state', () => {
@@ -637,9 +633,7 @@ test('accepted quest progress and cancellation use canonical returned state', ()
     }],
     offers: [],
     knownNpcs: [{ npc_id: 'npc_mira', name: 'Mira' }],
-    onAccept() {},
     onCancel() {},
-    acceptPending: false,
     cancelPending: false,
     hasError: false,
     commandNotice: 'Görev kabul edildi.',
@@ -659,9 +653,7 @@ test('campaign adventures show rumor, clue, and outcome labels without internal 
     quests: [],
     offers: [],
     knownNpcs: [],
-    onAccept() {},
     onCancel() {},
-    acceptPending: false,
     cancelPending: false,
     hasError: false,
     adventures: {

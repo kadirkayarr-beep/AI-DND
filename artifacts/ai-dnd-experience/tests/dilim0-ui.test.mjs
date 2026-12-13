@@ -459,11 +459,12 @@ test('inventory hides the item id and shows equipped as a tag', async () => {
 });
 test('the character panel has no LVL, no ids and no developer notes', () => {
   const html = render(panel.CharacterPanel, { character: { ...fighter, proficient_skills: ['Athletics'], progression_effects_pending: ['Rogue equipment packages are pending'] } });
-  assert.match(html, /Atletizm/); assert.match(html, /Sv\. 1/);
-  assert.doesNotMatch(html, /LVL|Sunucunun|Rogue equipment|\[item_/);
+  assert.match(html, /Atletizm/);
+  assert.doesNotMatch(html, /LVL|Sv\.|Seviye 1\b|Sunucunun|Rogue equipment|\[item_/, 'the level stands once, in the page head (kitap-karakter)');
 });
-test('the inventory panel shows names and an equipped tag, never the id', () => {
-  const html = render(panel.InventoryPanel, { items: ['Deri Zırh [item_000001] (kuşanılmış)', 'Bira [item_000006]'] });
+test('the inventory page shows names and an equipped tag, never the id', async () => {
+  const { KitapCanta } = await vite.ssrLoadModule('/src/pages/game/kitap-canta.tsx');
+  const html = render(KitapCanta, { state: { inventory: ['Deri Zırh [item_000001] (kuşanılmış)', 'Bira [item_000006]'] } });
   assert.match(html, /Deri Zırh/); assert.match(html, /kuşanılmış/); assert.match(html, /Bira/);
   assert.doesNotMatch(html, /\[item_/);
 });
@@ -615,7 +616,7 @@ test('the live character bookmark forwards the real catalog at every production 
     ts.forEachChild(node, visit);
   }
   visit(ast);
-  for (const tag of ['LeftColumn', 'CharacterPanel']) {
+  for (const tag of ['KitapKarakter', 'CharacterPanel']) {
     const nodes = openings.filter(node => node.tagName.getText(ast) === tag);
     assert.equal(nodes.length, 1, `one production ${tag} call`);
     const attribute = nodes[0].attributes.properties.find(item => ts.isJsxAttribute(item) && item.name.text === 'catalog');

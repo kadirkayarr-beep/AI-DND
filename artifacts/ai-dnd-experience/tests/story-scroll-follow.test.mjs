@@ -173,7 +173,7 @@ test('unresolved409ShowsRecovery: spell preparation, species action, quest and a
   const prep = await vite.ssrLoadModule('/src/lib/spell-preparation.ts');
   assert.equal(prep.prepareRefusalText(refusal), recovery.unresolvedActionMessage(refusal));
   const read = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
-  for (const file of ['components/species-trait-controls.tsx', 'pages/game/world-panels.tsx']) {
+  for (const file of ['components/species-trait-controls.tsx', 'pages/game/use-quest-commands.ts']) {
     assert.match(read(file), /unresolvedActionMessage\(/, `${file} maps the refusal through action-recovery`);
   }
 });

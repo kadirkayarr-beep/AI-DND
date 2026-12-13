@@ -57,6 +57,6 @@ def render_cards(cards):
     result=[]
     for c in cards:
         label='İş teklifi' if c['status']=='DISCOVERED' else 'Devam eden iş'
-        suffix=' Görev günlüğünden kabul edebilirsin.' if c['status']=='DISCOVERED' else ''
+        suffix=' Karakter sayfandaki açık işlerden kabul edebilirsin.' if c['status']=='DISCOVERED' else ''
         result.append(f"\n{label}: {c['title']}. {c['objective']} Ödül: {c['reward']['gold']} altın, {c['reward']['xp']} XP.{suffix}")
     return ''.join(result)

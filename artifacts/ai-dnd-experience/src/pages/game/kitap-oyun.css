@@ -47,10 +47,57 @@
   letter-spacing: var(--unw-read-letter-spacing);
   word-spacing: var(--unw-read-word-spacing);
 }
-.kitap-oyun-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-top: var(--bosluk-3); }
-/* The old play grid hid these columns on narrow screens and kept the character one sticky (index.css); in a bookmark
-   they are the page itself, on every width. */
-.kitap-oyun .workspace-left, .kitap-oyun .world-column { display: block; position: static; }
+/* The bottom margin keeps the scrolled page clear of the page number. */
+.kitap-oyun-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-top: var(--bosluk-3); margin-bottom: var(--bosluk-6); }
+/* The old play grid hid this column on narrow screens (index.css); in a bookmark it is the page itself, on every width. */
+.kitap-oyun .world-column { display: block; position: static; }
+
+/* Karakter and Çanta (A2.10, target images 03, 04, 12). Their heads stand on the line of the left page's head. */
+.kitap-oyun-panel:has(> .kitap-karakter, > .kitap-canta) { padding-top: 0; }
+.kitap-karakter, .kitap-canta { display: flex; flex-direction: column; gap: var(--bosluk-5); min-height: 100%; color: var(--murekkep); font-size: var(--govde); }
+.kitap-karakter-bas { display: flex; justify-content: space-between; align-items: center; gap: var(--bosluk-4); border-bottom: 3px double var(--cizgi); padding-bottom: var(--bosluk-3); }
+.kitap-karakter-bas > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.kitap-karakter-bas > :last-child { flex: 0 0 auto; }
+.kitap-karakter-ad { margin: 0; font-size: calc(var(--baslik-boy) * 1.2); font-weight: 600; line-height: 1.2; }
+.kitap-karakter-alt { margin: 0; font-size: var(--kenar-boy); line-height: 1.4; color: var(--soluk); }
+/* The page clips at the text edge, so the focus ring of a control on that edge is drawn inside it. */
+.kitap-karakter :is(.kitap-dugme, .kitap-yuva):is(:focus-visible, .kitap-odak-goster) { outline-offset: -2px; }
+.kitap-blok { display: flex; flex-direction: column; gap: var(--bosluk-2); min-width: 0; }
+.kitap-yuva-sayi { display: flex; flex-direction: column; }
+.rest-controls { display: flex; flex-wrap: wrap; gap: var(--bosluk-2); }
+/* The score is written on a short rule with its name under it; the name comes first for a screen reader. */
+.kitap-nitelikler { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--bosluk-3); margin: 0; }
+.kitap-nitelikler > div { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 5px; }
+.kitap-nitelikler dd { min-width: 32px; margin: 0; padding: 0 2px; border-bottom: 1px solid var(--murekkep); font-size: calc(var(--el) * 1.2); }
+.kitap-iki-sutun { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bosluk-5) var(--bosluk-6); }
+.kitap-liste-duz { display: flex; flex-direction: column; gap: var(--bosluk-2); margin: 0; padding: 0; list-style: none; line-height: 1.4; overflow-wrap: anywhere; }
+.kitap-is-teklif { display: flex; flex-direction: column; align-items: flex-start; gap: var(--bosluk-1); }
+.kitap-is-hata { margin: 0; font-size: var(--kenar-boy); font-weight: 600; }
+.kitap-esya { display: flex; align-items: baseline; gap: var(--bosluk-2); }
+.kitap-esya-adi { min-width: 0; }
+.kitap-noktali { flex: 1 1 24px; border-bottom: 1px dotted var(--soluk); }
+.kitap-esya-durum { flex: 0 0 auto; }
+.kitap-canta .kitap-liste-duz { gap: var(--bosluk-1); }
+.kitap-kese { margin: 0; font-size: calc(var(--el) * 1.35); }
+/* The rest of the page is ruled, as in target 04. */
+.kitap-canta > .kitap-cizgili { flex: 1 1 0; height: auto; min-height: 36px; }
+
+/* Ayrıntılar (row 6-I): the housed panels lose their boxes and capitals; body text is ink, labels are the quiet ink. */
+.kitap-ayrintilar { border-top: 1px solid var(--cizgi); padding-top: var(--bosluk-4); font-size: var(--kenar-boy); line-height: 1.45; }
+.kitap-ayrintilar .state-panel { margin: 0; padding: var(--bosluk-3) 0 0; border: 0; background: none; }
+.kitap-ayrintilar .state-panel h2 { margin: 0; color: var(--murekkep); font-family: inherit; font-size: var(--govde); font-weight: 600; letter-spacing: normal; }
+.kitap-ayrintilar :is(.dnd-kicker, .identity-note-label) { color: var(--soluk); font-family: inherit; font-size: var(--etiket-boy); font-weight: 400; letter-spacing: normal; text-transform: none; }
+.kitap-ayrintilar :is(.story-meta, .status-pill, .subtle-text, .health-row, .data-row, .key-value, .identity-note[data-state] .identity-note-text) {
+  color: var(--murekkep); font-family: inherit; font-size: inherit; letter-spacing: normal; line-height: 1.45; text-transform: none;
+}
+.kitap-ayrintilar :is(.data-row, .key-value) { padding: var(--bosluk-1) 0; border: 0; border-bottom: 1px solid var(--cizgi); background: none; }
+.kitap-ayrintilar .key-values { gap: 0 var(--bosluk-6); }
+.kitap-ayrintilar .status-pill { padding: 0; border: 0; }
+.kitap-ayrintilar .status-pill + .status-pill::before { content: '· ' / ''; }
+.kitap-ayrintilar .state-panel > .border-t { border-top: 0; padding-top: 0; }
+.kitap-ayrintilar .health-track { background: var(--cizgi); }
+.kitap-ayrintilar .health-fill { background: var(--murekkep); }
+.kitap-ayrintilar .identity-notes { max-height: none; border-top-color: var(--cizgi); }
 .kitap-oyun-durum { display: inline-flex; }
 
 /* Settings: with Okuma under Arayüz the window is long, so it scrolls inside the room the popover has. */
@@ -81,5 +128,8 @@
   .kitap-oyun .kitap-cilt { min-height: 0; }
   /* The last turn's Undo under the writing field: a full 44px tap target here (32px on the desktop, index.css). */
   .kitap-oyun .last-turn-undo { min-height: 44px; min-width: 44px; }
+  /* Target 12: two rows of three abilities, and the people over the jobs. */
+  .kitap-nitelikler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kitap-iki-sutun { grid-template-columns: minmax(0, 1fr); }
   .kitap-pencere.kitap-pencere-alt { top: auto; bottom: 0; left: 0; transform: none; width: 100%; border-radius: var(--kose) var(--kose) 0 0; }
 }

@@ -109,10 +109,13 @@ test('identity scroll stays inside the panel and the command box keeps its place
   const book = await readFile('src/pages/game/kitap-oyun.css', 'utf8');
   assert.match(book, /\.kitap-hikaye-yuva\[data-yuva="yazma"\] \{ flex: 0 0 auto; \}/);
   assert.doesNotMatch(book, /\.kitap-(hikaye-yuva|yazma)[^{]*\{[^}]*position:\s*(fixed|absolute|sticky)/);
-  assert.match(book, /\.kitap-oyun \.workspace-left, \.kitap-oyun \.world-column \{ display: block; position: static; \}/);
+  assert.match(book, /\.kitap-oyun \.world-column \{ display: block; position: static; \}/);
+  // Task 4: the Karakter page has no old play-grid column class left that a narrow-screen rule could hide or pin.
+  const karakter = await readFile('src/pages/game/kitap-karakter.tsx', 'utf8');
+  assert.doesNotMatch(karakter + css + book, /workspace-left/);
   assert.match(panel, /<CharacterIdentityNotes character=\{character\} \/>/);
   assert.match(page, /import \{ CharacterPanel \} from '@\/components\/character-panel';/);
   assert.match(page, /<CharacterPanel character=\{state\.character\} catalog=\{catalog\} inventory=\{state\.inventory\} walletTotalCp=\{state\.wallet\?\.total_cp \?\? null\} \/>/);
-  assert.match(page, /karakter=\{<LeftColumn state=\{state\} catalog=\{characterCatalogQuery\.data\} decisionScope=\{decisionScope\} conversionBlocked=\{turnSending \|\| undoBusy \|\| Boolean\(blockingMutation\(\)\)\} onCommand=\{\(text, command\) => submitTurn\(text, command, 'do'\)\} \/>\}/);
+  assert.match(page, /karakter=\{<KitapKarakter state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} catalog=\{characterCatalogQuery\.data\} decisionScope=\{decisionScope\} conversionBlocked=\{turnSending \|\| undoBusy \|\| Boolean\(blockingMutation\(\)\)\} onCommand=\{\(text, command\) => submitTurn\(text, command, 'do'\)\} onRest=\{\(text\) => submitTurn\(text, undefined, 'do'\)\} sending=\{turnSending\} \/>\}/);
   assert.doesNotMatch(page, /command-input[\s\S]{0,200}character-identity-notes|character-identity-notes[\s\S]{0,200}command-input/);
 });

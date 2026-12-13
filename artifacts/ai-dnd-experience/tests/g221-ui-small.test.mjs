@@ -72,11 +72,12 @@ test('the character panel shows the main hand and the off hand, shield included'
   assert.match(html, /data-testid="text-character-off-hand"[^>]*>.*?İkinci el<\/div><span>Kalkan</);
   assert.doesNotMatch(html, /\[item_|Ip</);
 });
-test('an empty hand reads as empty and the inventory panel still hides the hand marker', () => {
+test('an empty hand reads as empty and the inventory page still hides the hand marker', async () => {
   const html = render(panel.CharacterPanel, { character: fighter, inventory: ['Ip [item_3]'] });
   assert.match(html, /Ana el<\/div><span>boş</);
   assert.match(html, /İkinci el<\/div><span>boş</);
-  const inv = render(panel.InventoryPanel, { items: ['Kalkan [item_2] (kuşanılmış) (ikinci el)'] });
+  const { KitapCanta } = await vite.ssrLoadModule('/src/pages/game/kitap-canta.tsx');
+  const inv = render(KitapCanta, { state: { inventory: ['Kalkan [item_2] (kuşanılmış) (ikinci el)'] } });
   assert.match(inv, /Kalkan/); assert.match(inv, /kuşanılmış/);
   assert.doesNotMatch(inv, /ikinci el|\[item_/);
 });

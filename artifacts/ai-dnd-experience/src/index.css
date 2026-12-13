@@ -252,7 +252,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .identity-note-label { color: var(--unw-accent-light); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .identity-note-text { margin: 4px 0 0; color: var(--unw-text); font-family: var(--app-font-serif); font-size: 1rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .identity-note[data-state="missing"] .identity-note-text { color: var(--unw-text-soft); }
-.character-top { display: flex; justify-content: space-between; gap: 15px; }
 .character-badge { border: 1px solid color-mix(in srgb, var(--unw-border) 72%, transparent); padding: 5px 8px; color: var(--unw-accent-light); font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: .1em; white-space: nowrap; }
 .character-sub { margin-top: 5px; color: var(--unw-accent-light); font-family: var(--app-font-serif); font-size: 17px; }
 .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 17px; }
@@ -263,10 +262,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .health-fill { height: 100%; background: linear-gradient(90deg,var(--unw-surface),color-mix(in srgb, var(--unw-accent-light) 28%, var(--unw-surface))); transition: width .35s ease; }
 .key-values { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 7px; }
 .key-value { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--unw-border); padding: 8px; color: var(--unw-accent-light); }
-.list-stack { display: grid; gap: 9px; margin-top: 13px; }
-.list-row { display: flex; align-items: flex-start; gap: 9px; border-bottom: 1px solid var(--unw-border); padding-bottom: 9px; color: var(--unw-accent-light); font-family: var(--app-font-serif); font-size: 16px; }
-.list-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.list-icon { color: var(--unw-accent-light); margin-top: 3px; flex: none; }
 .empty-line { border: 1px dashed color-mix(in srgb, var(--unw-accent-light) 45%, var(--unw-border)); padding: 12px; color: var(--unw-text-soft); font-family: var(--app-font-serif); font-size: 16px; font-style: italic; }
 .location-current { margin-top: 14px; border-left: 2px solid color-mix(in srgb, var(--unw-accent-light) 55%, var(--unw-border)); background: color-mix(in srgb, var(--unw-surface) 12%, transparent); padding: 11px 12px; color: var(--unw-accent-light); font-family: var(--app-font-serif); font-size: 18px; }
 .location-current small { display: block; margin-bottom: 4px; color: var(--unw-text-soft); font-family: var(--app-font-sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
@@ -331,7 +326,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   box-shadow: 0 0 15px rgba(174, 95, 64, .12);
 }
 .workspace-grid { grid-template-columns: 245px minmax(0, 1fr) 280px; align-items: start; gap: 24px; max-width: 1600px; }
-.workspace-left { position: sticky; top: 20px; }
 .workspace-story { max-width: none; }
 .world-column { min-width: 0; }
 .world-tabs { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 12px; border-bottom: 1px solid var(--unw-border); }
@@ -424,7 +418,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 @media (max-width: 760px) {
   .dnd-shell, .app-main { width: calc(100% - 28px); }
   .workspace-grid { display: block; padding-top: 20px; }
-  .workspace-left, .world-column { display: none; }
+  .world-column { display: none; }
   .drawer-sheet .world-column { display: block; grid-column: auto; }
   .header-location { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; margin-left: 0; order: 3; width: 100%; border-top: 1px solid color-mix(in srgb, var(--unw-border) 62%, transparent); padding-top: 8px; font-size: 15px; }
   .header-location > svg { grid-column: 1; grid-row: 1 / 3; }
@@ -678,8 +672,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 /* Part A: one themed thin scrollbar everywhere (setup, character sheet, dialogs); no white browser default. */
 * { scrollbar-width: thin; scrollbar-color: var(--unw-border) transparent; }
 
-.rest-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.rest-controls .action-suggestion { min-height: 44px; }
 
 .level-up-card { display: grid; gap: 6px; margin: 8px 0; padding: 12px 14px; border: 1px solid var(--unw-accent-light); background: var(--unw-surface); color: var(--unw-text); }
 .level-up-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }

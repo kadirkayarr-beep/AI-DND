@@ -18,8 +18,8 @@ export function SpellStatusRows({ view, combatActive, label }: { view: SpellPrep
   </dl>;
 }
 
-/** Read-only character information; preparation, resources and legality stay in Python. */
-export function SpellcastingPanel({ spellcasting, concentration, decisionScope = '', conversionBlocked = true, onCommand }: { spellcasting: GameState['spellcasting']; concentration?: GameState['concentration']; decisionScope?: string; conversionBlocked?: boolean; onCommand?: (message: string, command: CombatActionInput) => void }) {
+/** Read-only character information; preparation, resources and legality stay in Python. slotList: off where the candles show the slots. */
+export function SpellcastingPanel({ spellcasting, concentration, slotList = true, decisionScope = '', conversionBlocked = true, onCommand }: { spellcasting: GameState['spellcasting']; slotList?: boolean; concentration?: GameState['concentration']; decisionScope?: string; conversionBlocked?: boolean; onCommand?: (message: string, command: CombatActionInput) => void }) {
   if (!spellcasting) return null;
   return (
     <section className="state-panel spellcasting-panel" aria-label="Büyüler ve büyü yuvaları" data-testid="panel-spellcasting">
@@ -37,14 +37,14 @@ export function SpellcastingPanel({ spellcasting, concentration, decisionScope =
           {spellcasting.prepared.map((spell) => <li className="status-pill" lang={nameLang(spell, 'spells')} key={spell}>{trName(spell, 'spells')}</li>)}
         </ul> : <p className="subtle-text mt-2" data-testid="spell-prepared-empty">Hazırlanmış büyü yok.</p>}
       </div>
-      <div className="mt-4">
+      {slotList && <div className="mt-4">
         <h3 className="dnd-kicker">Kalan büyü yuvaları</h3>
         <dl className="mt-2" data-testid="spell-slots">
           {Object.entries(spellcasting.slots).map(([level, remaining]) => <div className="data-row flex items-center justify-between gap-3" key={level}>
             <dt>{level}. seviye</dt><dd className="font-mono" data-testid={`spell-slots-${level}`}>{remaining}</dd>
           </div>)}
         </dl>
-      </div>
+      </div>}
       {concentration !== undefined && <dl className="mt-3" data-testid="spell-concentration">
         {/* D-065: the held Concentration read only (D-073); an Undo response's null shows "Yok". */}
         <div className="data-row flex items-center justify-between gap-3"><dt>Konsantrasyon</dt>

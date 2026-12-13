@@ -497,8 +497,10 @@ test('unresolvedElsewhere names the blocking mutation and ignores other campaign
 
 test('the quest commands call the shared gate before mutating', () => {
   assert.match(gameSource, /const questBlocked = \(\) => \{[\s\S]*unresolvedElsewhere\(currentAccountOwner\(\) \?\? LOCAL_OWNER, campaignId \|\| sessionId\)/);
-  assert.match(gameSource, /onAccept=\{\(questId\) => \{ if \(!questBlocked\(\)\) acceptQuest\.mutate/);
-  assert.match(gameSource, /onCancel=\{\(questId\) => \{ if \(!questBlocked\(\)\) cancelQuest\.mutate/);
+  // Task 4: both commands live in one hook (use-quest-commands.ts); the Karakter page accepts, the journal cancels.
+  assert.match(gameSource, /accept: \(questId: string\) => \{ if \(!questBlocked\(\)\) acceptQuest\.mutate/);
+  assert.match(gameSource, /cancel: \(questId: string\) => \{ if \(!questBlocked\(\)\) cancelQuest\.mutate/);
+  assert.equal((gameSource.match(/(acceptQuest|cancelQuest)\.mutate\b/g) ?? []).length, 2, 'no other way to either command');
 });
 
 // ---- death-wait uses the same durable pending slot as every other mutation of the campaign ----

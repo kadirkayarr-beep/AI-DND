@@ -15,6 +15,7 @@ import { OkumaAyarlari } from '@/components/appearance-settings-panel';
 import { useAppearance } from '@/components/appearance-provider';
 import { CampaignDate } from '@/components/campaign-context-panel';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { yuvaSeviyeleri } from '@/lib/spell-slots';
 import { hikayeSaati, kokNitelikleri, useKitapAyar, useKitapKok } from '@/lib/kitap-ayar';
 import { hikayeTekAkista, kitapTemasi } from '@/lib/kitap-tema';
 import './kitap-oyun.css';
@@ -115,8 +116,8 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
   const { character } = state;
   const durumSeridi = (
     <span className="kitap-oyun-durum" data-testid="header-character-hp">
-      {/* Slot candles need the slot maximum, which the engine does not send (only the slots left): none are drawn. */}
-      <DurumSeridi seviyeler={[]} can={character.current_hp} enCok={character.max_hp} basHarf={character.name.charAt(0)} />
+      {/* In one flow the strip shares the line with the date: the seal alone; the candles are on the Karakter page. */}
+      <DurumSeridi seviyeler={tekAkis ? [] : yuvaSeviyeleri(state.spellcasting).mumlar} can={character.current_hp} enCok={character.max_hp} basHarf={character.name.charAt(0)} />
     </span>
   );
   const tarih = <span data-testid="text-neutral-atmosphere"><CampaignDate state={state} /></span>;

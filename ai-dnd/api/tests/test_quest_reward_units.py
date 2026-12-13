@@ -57,6 +57,12 @@ class QuestRewardUnitTests(unittest.TestCase):
         self.assertEqual(world["currency"]["player"], 7 + 2500)
         self.assertNotIn("adventure-pool:job:d104", world["currency"])
 
+    def test_offer_card_names_the_page_with_the_accept_button(self):
+        # The accept button stands under "Açık işler" on the Karakter page of the book, no longer in the journal.
+        shown = dialogue_commitments.render_cards(dialogue_commitments.job_cards(_world(0), [_quest("DELIVERY", "dialogue-job:")]))
+        self.assertIn("Karakter sayfandaki açık işlerden kabul edebilirsin.", shown)
+        self.assertNotIn("günlüğünden", shown)
+
     def test_investigation_card_gold_is_paid_as_gold(self):
         world = _world(0)
         quest = _quest("URBAN_INVESTIGATION", "dialogue-job:")
