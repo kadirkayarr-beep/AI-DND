@@ -476,6 +476,8 @@ class CombatAttackResult(BaseModel):
     attack_roll_mode: Literal["normal", "advantage", "disadvantage"] | None = Field(default=None, exclude_if=lambda value: value is None)
     damage_rolls: list[int] | None = Field(default=None, exclude_if=lambda value: value is None)
     damage_modifier: int | None = Field(default=None, exclude_if=lambda value: value is None)
+    damage_adjustments: list[Literal["flat_reduction", "immunity", "resistance", "vulnerability"]] | None = Field(
+        default=None, exclude_if=lambda value: value is None)
     save_roll: int | None = None
     save_total: int | None = Field(default=None, exclude_if=lambda value: value is None)
     save_dc: int | None = None

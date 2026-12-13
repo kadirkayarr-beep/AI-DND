@@ -3025,6 +3025,16 @@ export const CombatTurnResultAttackRollMode = {
   disadvantage: 'disadvantage',
 } as const;
 
+export type CombatTurnResultDamageAdjustmentsItem = typeof CombatTurnResultDamageAdjustmentsItem[keyof typeof CombatTurnResultDamageAdjustmentsItem];
+
+
+export const CombatTurnResultDamageAdjustmentsItem = {
+  flat_reduction: 'flat_reduction',
+  immunity: 'immunity',
+  resistance: 'resistance',
+  vulnerability: 'vulnerability',
+} as const;
+
 /**
  * @nullable
  */
@@ -3085,6 +3095,16 @@ export const CombatAttackResultAttackRollMode = {
   normal: 'normal',
   advantage: 'advantage',
   disadvantage: 'disadvantage',
+} as const;
+
+export type CombatAttackResultDamageAdjustmentsItem = typeof CombatAttackResultDamageAdjustmentsItem[keyof typeof CombatAttackResultDamageAdjustmentsItem];
+
+
+export const CombatAttackResultDamageAdjustmentsItem = {
+  flat_reduction: 'flat_reduction',
+  immunity: 'immunity',
+  resistance: 'resistance',
+  vulnerability: 'vulnerability',
 } as const;
 
 export type CombatAttackResultSpeciesEffectsItem = { [key: string]: unknown };
@@ -3174,6 +3194,8 @@ export interface CombatAttackResult {
   damage_rolls?: number[] | null;
   /** @nullable */
   damage_modifier?: number | null;
+  /** @nullable */
+  damage_adjustments?: CombatAttackResultDamageAdjustmentsItem[] | null;
   /** @nullable */
   save_roll?: number | null;
   /** @nullable */
@@ -3284,6 +3306,8 @@ export interface CombatTurnResult {
   damage_rolls?: number[] | null;
   /** @nullable */
   damage_modifier?: number | null;
+  /** @nullable */
+  damage_adjustments?: CombatTurnResultDamageAdjustmentsItem[] | null;
   /** @nullable */
   save_roll?: number | null;
   /** @nullable */

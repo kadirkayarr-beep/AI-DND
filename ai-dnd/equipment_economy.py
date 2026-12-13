@@ -450,7 +450,8 @@ def forage(session):
         return {"success": False, "time_result": advancement, "direct_response": "Erzak araman kesildi."}
     player = session.character
     check = session.perform_skill_check("Survival", 15, player["modifiers"],
-                                       player["proficient_skills"], player["proficiency_bonus"])
+                                       player["proficient_skills"], player["proficiency_bonus"],
+                                       expertise_skills=player.get("expertise_skills") or ())
     if check["resolution"]["outcome"] == "SUCCESS":
         for item in candidates:
             move(world, item, ground, world["inventory"], "ground")

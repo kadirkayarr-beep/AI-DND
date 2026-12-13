@@ -7,6 +7,7 @@
  */
 import type { CombatAttackResult } from './combatAttackResult';
 import type { CombatTurnResultAttackRollMode } from './combatTurnResultAttackRollMode';
+import type { CombatTurnResultDamageAdjustmentsItem } from './combatTurnResultDamageAdjustmentsItem';
 import type { CombatTurnResultEconomyStepsItem } from './combatTurnResultEconomyStepsItem';
 import type { CombatTurnResultHealSource } from './combatTurnResultHealSource';
 import type { CombatTurnResultResolution } from './combatTurnResultResolution';
@@ -108,6 +109,8 @@ export interface CombatTurnResult {
   damage_rolls?: number[] | null;
   /** @nullable */
   damage_modifier?: number | null;
+  /** @nullable */
+  damage_adjustments?: CombatTurnResultDamageAdjustmentsItem[] | null;
   /** @nullable */
   save_roll?: number | null;
   /** @nullable */

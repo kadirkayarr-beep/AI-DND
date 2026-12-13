@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import unittest
 
+import character_progression
 import spell_scope
 from api.serializers import serialize_session_state
+from api.tests.test_roadmap_c06 import created_sorcerer, level_two_choices
 from api.tests.test_spell_scope import caster
 from api.tests.test_death_system import make_session
 
@@ -47,6 +49,26 @@ class SlotMaximums(unittest.TestCase):
         spell_scope.restore_slots(s)  # the call the long rest makes (species_trait_actions._long_rest)
         spellcasting = shown(s)
         self.assertEqual(spellcasting["slots"], spellcasting["slot_maximums"])
+
+    def test_the_engines_own_long_rest_brings_the_slots_back_to_the_maximums(self):
+        s = created_sorcerer()
+        s.commit_location_change("tavern")  # a rest needs the first scene's clock
+        s.world_state["spellcasting_v1"]["slots"]["1"] = 0
+        s.resolve_species_trait_action("long_rest")
+        spellcasting = shown(s)
+        self.assertEqual(spellcasting["slots"], {"1": 2})
+        self.assertEqual(spellcasting["slots"], spellcasting["slot_maximums"])
+
+    def test_the_engines_own_level_up_raises_the_maximums(self):
+        s = created_sorcerer()
+        self.assertEqual(shown(s)["slot_maximums"], {"1": 2})
+        delta = character_progression.apply_level_choices(
+            s, character_progression.preview_level_up(s, 2), level_two_choices(s))
+        self.assertEqual(delta["status"], "applied")
+        spellcasting = shown(s)
+        self.assertEqual(spellcasting["slot_maximums"], {"1": 3})
+        self.assertEqual(spellcasting["slots"], {"1": 3})
+        self.assert_within(spellcasting)
 
     def test_a_non_caster_has_none(self):
         s = make_session()

@@ -747,7 +747,8 @@ test('Task 5: advantage and disadvantage show both d20s with the kept one marked
   const advantage = renderCombatPanel(makeState(), [{ id: 'a1', turnIndex: 1, result: swing('advantage', [4, 15], 15) }]);
   assert.match(advantage, /data-testid="combat-entry-a1-d20s"[^>]*>Avantaj:/);
   assert.match(advantage, /<span>d20 4<\/span>/);
-  assert.match(advantage, /<strong class="combat-d20-kept" data-kept="true">d20 15<\/strong>/);
+  assert.match(advantage, /<strong class="combat-d20-kept" data-kept="true">d20 15<span class="sr-only"> \(tutulan\)<\/span><\/strong>/);
+  assert.doesNotMatch(advantage, /d20 4<span class="sr-only">/);
   assert.doesNotMatch(advantage, /data-kept="true">d20 4</);
   const disadvantage = renderCombatPanel(makeState(), [{ id: 'a2', turnIndex: 2, result: swing('disadvantage', [15, 4], 4) }]);
   assert.match(disadvantage, /data-testid="combat-entry-a2-d20s"[^>]*>Dezavantaj:/);
@@ -767,10 +768,42 @@ test('Task 5: damage shows its dice and modifier, and a critical says the dice w
   assert.match(critical, /4 \+ 5 \+ 2 \+ 3, \+3 = 17 · Kritik: zarlar iki katına çıktı/);
   const negative = renderCombatPanel(makeState(), [{ id: 'd3', turnIndex: 3, result: { ...hit, damage: 5, damage_rolls: [6], damage_modifier: -1 } }]);
   assert.match(negative, />6, −1 = 5</);
-  // The total is the engine's own damage; when the dice and modifier do not add up to it (resistance) no "=" is claimed.
-  const resisted = renderCombatPanel(makeState(), [{ id: 'd4', turnIndex: 4, result: { ...hit, damage: 6 } }]);
-  assert.match(resisted, /data-testid="combat-entry-d4-damage-dice"[^>]*>4 \+ 5, \+3</);
-  assert.doesNotMatch(resisted, /\+3 = /);
+  // Reduced damage shows the full sum and the reason the engine recorded; the reason is never worked out here.
+  const resisted = renderCombatPanel(makeState(), [{ id: 'd4', turnIndex: 4, result: { ...hit, damage: 6, damage_adjustments: ['resistance'] } }]);
+  assert.match(resisted, /data-testid="combat-entry-d4-damage-dice"[^>]*>4 \+ 5, \+3 = 12, direnç: 6</);
+});
+
+test('Task 5: immunity, vulnerability and a flat reduction each name their reason beside the full sum', () => {
+  const hit = { action: 'attack', success: true, outcome: 'hit', target_name: 'Bandit', attack_roll: 15, attack_bonus: 5,
+    attack_total: 20, target_ac: 12, critical: false, damage_rolls: [4, 5], damage_modifier: 3 };
+  const line = (id, extra) => renderCombatPanel(makeState(), [{ id, turnIndex: 1, result: { ...hit, ...extra } }]);
+  assert.match(line('i1', { damage: 0, damage_adjustments: ['immunity'] }), />4 \+ 5, \+3 = 12, bağışıklık: 0</);
+  assert.match(line('i2', { damage: 24, damage_adjustments: ['vulnerability'] }), />4 \+ 5, \+3 = 12, zayıflık: 24</);
+  assert.match(line('i3', { damage: 10, damage_adjustments: ['flat_reduction'] }), />4 \+ 5, \+3 = 12, sabit azaltma: 10</);
+  assert.match(line('i4', { damage: 5, damage_adjustments: ['flat_reduction', 'resistance'] }), />4 \+ 5, \+3 = 12, sabit azaltma \+ direnç: 5</);
+});
+
+test('Task 5: dice that do not add up to the damage and name no reason are not shown', () => {
+  const hit = { action: 'attack', success: true, outcome: 'hit', target_name: 'Bandit', attack_roll: 15, attack_bonus: 5,
+    attack_total: 20, target_ac: 12, damage: 6, damage_rolls: [4, 5], damage_modifier: 3 };
+  for (const [id, extra] of [['h1', {}], ['h2', { damage_adjustments: [] }], ['h3', { damage_adjustments: ['moonlight'] }]]) {
+    const html = renderCombatPanel(makeState(), [{ id, turnIndex: 1, result: { ...hit, ...extra } }]);
+    assert.doesNotMatch(html, new RegExp(`combat-entry-${id}-damage-dice`));
+    assert.doesNotMatch(html, /4 \+ 5|undefined|NaN/);
+  }
+});
+
+test('Task 5: an economy attack step and the enemy blow after it show their dice', () => {
+  const swing = { action: 'attack', success: true, outcome: 'hit', target_name: 'Bandit', attack_roll: 15, attack_rolls: [4, 15],
+    attack_roll_mode: 'advantage', attack_bonus: 5, attack_total: 20, target_ac: 12, damage: 12, damage_rolls: [4, 5], damage_modifier: 3 };
+  const blow = { action: 'enemy_attack', success: true, outcome: 'hit', actor_name: 'Bandit', attack_roll: 3, attack_rolls: [3, 11],
+    attack_roll_mode: 'disadvantage', attack_total: 8, damage: 4, damage_rolls: [3], damage_modifier: 1 };
+  const html = renderCombatPanel(makeState(), [{ id: 'e1', turnIndex: 1, result: { action: 'action_economy',
+    economy_steps: [{ kind: 'attack', result: swing }, { kind: 'end_turn', enemy_actions: [blow] }] } }]);
+  assert.match(html, /data-testid="combat-entry-e1-0-d20s"[^>]*>Avantaj:/);
+  assert.match(html, /data-testid="combat-entry-e1-0-damage-dice"[^>]*>4 \+ 5, \+3 = 12</);
+  assert.match(html, /data-testid="combat-entry-e1-1-0-enemy-d20s"[^>]*>Dezavantaj:/);
+  assert.match(html, /data-testid="combat-entry-e1-1-0-enemy-damage-dice"[^>]*>3, \+1 = 4</);
 });
 
 test('Task 5: a grapple, a shove or a spell save shows the save the engine rolled', () => {

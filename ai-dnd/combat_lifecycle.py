@@ -242,8 +242,10 @@ def flee(session, action_id=None, session_id=None):
         left = (world.get("locations") or {}).get(world.get("location")) or {}
         road_seconds = int(left.get("walk_seconds") or 0)
         if not session.commit_location_change(way_out):
-            return _flight_cut_off(session, action_id, session_id, "exit_blocked",
-                                   "Boşluğu buluyorsun ama çıkış yolun kapalı; kavga sürüyor.")
+            blocked = _flight_cut_off(session, action_id, session_id, "exit_blocked",
+                                      "Boşluğu buluyorsun ama çıkış yolun kapalı; kavga sürüyor.")
+            blocked["action_result"]["check_roll"] = check  # the roll was made, so it is shown
+            return blocked
         session.end_combat("player_fled")  # commit already closed it on leaving; this keeps the fight's own reason
         world["combat"]["end_reason"] = "player_fled"
         narration = "Bir boşluk yakalayıp sıyrılıyorsun; ardından gelen bağırışlar geride kalıyor."

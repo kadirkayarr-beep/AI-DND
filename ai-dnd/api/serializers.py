@@ -166,7 +166,7 @@ _COMBAT_COPIED_FIELDS = (
     "save_dc",
 )
 # Read off the roll the engine made (`_roll_fields`), never copied raw: the engine's damage entries are dicts.
-_COMBAT_DERIVED_FIELDS = ("attack_roll_mode", "damage_rolls", "damage_modifier", "save_total")
+_COMBAT_DERIVED_FIELDS = ("attack_roll_mode", "damage_rolls", "damage_modifier", "damage_adjustments", "save_total")
 _COMBAT_ATTACK_FIELDS = (*_COMBAT_COPIED_FIELDS, *_COMBAT_DERIVED_FIELDS)
 _COMBAT_TURN_EXTRA_FIELDS = (
     "combat_id",
@@ -334,17 +334,53 @@ def _roll_fields(source: Mapping[str, Any]) -> dict[str, Any]:
         fields["damage_rolls"] = dice
         if type(source.get("raw_damage")) is int:
             fields["damage_modifier"] = source["raw_damage"] - sum(dice)
+        # Why the dice add up to more or less than the damage: the reasons the engine itself recorded per damage type.
+        instances = [i for i in source.get("damage_instances") or [] if isinstance(i, Mapping)]
+        reasons = [name for name, flag in (("flat_reduction", "flat_reduction"), ("immunity", "immunity_applied"),
+                                           ("resistance", "resistance_applied"), ("vulnerability", "vulnerability_applied"))
+                   if any(i.get(flag) for i in instances)]
+        if reasons:
+            fields["damage_adjustments"] = reasons
     return fields
 
 
+def _overlay_rolls(shown: Any, source: Any) -> None:
+    """Put the dice of one engine attack onto the detached copy of it (the engine's own result is never touched)."""
+    if isinstance(shown, dict) and isinstance(source, Mapping):
+        shown.update(_roll_fields(source))
+        _overlay_rolls(shown.get("cleave_attack"), source.get("cleave_attack"))
+
+
+def _overlay_step_rolls(shown_steps: Any, source_steps: Any) -> None:
+    """A turn made of action-economy steps carries its attacks inside the steps: the player's own, a readied
+    reaction's, and the blows that land when the turn ends."""
+    if not isinstance(shown_steps, list) or not isinstance(source_steps, list):
+        return
+    for shown, source in zip(shown_steps, source_steps):
+        if not isinstance(shown, dict) or not isinstance(source, Mapping):
+            continue
+        key = {"attack": "result", "react": "response"}.get(source.get("kind"))
+        if key:
+            _overlay_rolls(shown.get(key), source.get(key))
+        if isinstance(shown.get("enemy_actions"), list) and isinstance(source.get("enemy_actions"), list):
+            for shown_blow, blow in zip(shown["enemy_actions"], source["enemy_actions"]):
+                _overlay_rolls(shown_blow, blow)
+
+
 def _spell_save_total(action_result: Mapping[str, Any]) -> dict[str, Any]:
-    """A saving-throw spell shows the total of the save its step rolled (the roll and DC already ride on the turn)."""
-    for step in action_result.get("economy_steps") or []:
-        result = step.get("result") if isinstance(step, Mapping) and step.get("kind") == "magic" else None
-        resolution = result.get("resolution") if isinstance(result, Mapping) else None
-        if (isinstance(resolution, Mapping) and resolution.get("resolution_type") == "saving_throw"
-                and type(resolution.get("total")) is int):
-            return {"save_total": resolution["total"]}
+    """A saving-throw spell shows the total of the save its step rolled (the roll and DC already ride on the turn).
+
+    The turn's own roll and DC come from the first spell step (`action_economy.event_fields`), so the total is read from
+    that same step, and only when it belongs to the roll and DC the turn shows.
+    """
+    magic = next((step.get("result") for step in action_result.get("economy_steps") or []
+                  if isinstance(step, Mapping) and step.get("kind") == "magic"), None)
+    resolution = magic.get("resolution") if isinstance(magic, Mapping) else None
+    if (isinstance(resolution, Mapping) and magic.get("attack_or_save") == "save"
+            and resolution.get("resolution_type") == "saving_throw" and type(resolution.get("total")) is int
+            and resolution.get("selected_roll") == magic.get("save_roll")
+            and resolution.get("dc") == magic.get("spell_save_dc")):
+        return {"save_total": resolution["total"]}
     return {}
 
 
@@ -369,6 +405,7 @@ def serialize_combat_result(action_result: Any, session: Any = None) -> dict[str
     )
     projected.update(_roll_fields(action_result))
     projected.update(_spell_save_total(action_result))
+    _overlay_step_rolls(projected.get("economy_steps"), action_result.get("economy_steps"))
     enemy_action = action_result.get("enemy_action")
     if isinstance(enemy_action, Mapping):
         projected["enemy_action"] = _sanitize_combat_names(
@@ -497,7 +534,12 @@ def _rolled_view(action_result: Any) -> Any:
     outcome = resolution.get("outcome") if isinstance(resolution, Mapping) else None
     if not isinstance(outcome, str):
         return action_result
-    return {**source, "action": "skill_check", "outcome": outcome.lower()}
+    view = {**source, "action": "skill_check", "outcome": outcome.lower()}
+    if type(source.get("total_bonus")) is int:
+        # The turn may have moved on since the roll (a road walked past midnight can add exhaustion), so this roll is
+        # judged by the modifiers it recorded, not by the character as it stands afterwards.
+        view["recorded_total_modifier"] = source["total_bonus"]
+    return view
 
 
 def serialize_skill_check_result(
@@ -605,8 +647,14 @@ def serialize_skill_check_result(
         if tool in character.get("proficient_tools", []) and not proficient:
             expected_proficiency_modifier = character_proficiency_bonus
     import weapon_attack
-    total_modifier = (ability_modifier + proficiency_modifier - 2 * weapon_attack.exhaustion(character)
-                      + annotation.get("tactical_mind_roll", 0))
+    recorded_modifier = action_result.get("recorded_total_modifier")
+    if recorded_modifier is not None:
+        total_modifier = recorded_modifier
+        if isinstance(resolution, Mapping) and resolution.get("total_modifier") not in (None, recorded_modifier):
+            raise SkillCheckResultSerializationError("Invalid skill-check result.")
+    else:
+        total_modifier = (ability_modifier + proficiency_modifier - 2 * weapon_attack.exhaustion(character)
+                          + annotation.get("tactical_mind_roll", 0))
     if (
         d20 < 1
         or d20 > 20

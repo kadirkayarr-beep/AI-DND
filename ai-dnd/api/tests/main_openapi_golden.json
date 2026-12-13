@@ -1712,6 +1712,26 @@
       ],
       "title": "Damage"
      },
+     "damage_adjustments": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "flat_reduction",
+          "immunity",
+          "resistance",
+          "vulnerability"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Damage Adjustments"
+     },
      "damage_modifier": {
       "anyOf": [
        {
@@ -2295,6 +2315,26 @@
        }
       ],
       "title": "Damage"
+     },
+     "damage_adjustments": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "flat_reduction",
+          "immunity",
+          "resistance",
+          "vulnerability"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Damage Adjustments"
      },
      "damage_modifier": {
       "anyOf": [

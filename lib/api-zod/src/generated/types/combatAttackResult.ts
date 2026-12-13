@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CombatAttackResultAttackRollMode } from './combatAttackResultAttackRollMode';
+import type { CombatAttackResultDamageAdjustmentsItem } from './combatAttackResultDamageAdjustmentsItem';
 import type { CombatAttackResultResolution } from './combatAttackResultResolution';
 import type { CombatAttackResultSpeciesEffectsItem } from './combatAttackResultSpeciesEffectsItem';
 import type { ConcentrationCheckResult } from './concentrationCheckResult';
@@ -95,6 +96,8 @@ export interface CombatAttackResult {
   damage_rolls?: number[] | null;
   /** @nullable */
   damage_modifier?: number | null;
+  /** @nullable */
+  damage_adjustments?: CombatAttackResultDamageAdjustmentsItem[] | null;
   /** @nullable */
   save_roll?: number | null;
   /** @nullable */

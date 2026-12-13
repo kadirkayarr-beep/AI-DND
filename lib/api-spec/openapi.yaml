@@ -3638,6 +3638,17 @@ components:
           type:
           - integer
           - 'null'
+        damage_adjustments:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+            enum:
+            - flat_reduction
+            - immunity
+            - resistance
+            - vulnerability
         save_roll:
           type:
           - integer
@@ -3844,6 +3855,17 @@ components:
           type:
           - integer
           - 'null'
+        damage_adjustments:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+            enum:
+            - flat_reduction
+            - immunity
+            - resistance
+            - vulnerability
         save_roll:
           type:
           - integer

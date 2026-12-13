@@ -246,6 +246,10 @@ function concentrationText(check: NonNullable<AttackResult['concentration_check'
 }
 
 const ROLL_MODE_LABELS: Record<string, string> = { advantage: 'Avantaj', disadvantage: 'Dezavantaj' };
+// The reasons the engine records for damage that is not the plain sum of its dice; a reason not listed here is never guessed.
+const DAMAGE_ADJUSTMENT_LABELS: Record<string, string> = {
+  flat_reduction: 'sabit azaltma', immunity: 'bağışıklık', resistance: 'direnç', vulnerability: 'zayıflık',
+};
 
 function signed(value: number): string {
   return value < 0 ? `−${Math.abs(value)}` : `+${value}`;
@@ -259,6 +263,11 @@ function DiceNotes({ result, prefix }: { result: AttackResult; prefix: string })
   const dice = (result.damage_rolls ?? []).filter((roll) => typeof roll === 'number');
   const modifier = typeof result.damage_modifier === 'number' ? result.damage_modifier : undefined;
   const sum = dice.reduce((total, roll) => total + roll, 0) + (modifier ?? 0);
+  const reasons = (result.damage_adjustments ?? []).map((reason) => DAMAGE_ADJUSTMENT_LABELS[reason]);
+  const reasonsKnown = reasons.length > 0 && reasons.every((label) => label !== undefined);
+  const damageEnd = typeof result.damage !== 'number' ? ''
+    : sum === result.damage ? ` = ${result.damage}`
+    : reasonsKnown ? ` = ${sum}, ${reasons.join(' + ')}: ${result.damage}` : undefined;
   const saved = typeof result.save_roll === 'number';
   const saveParts = saved ? [
     `d20 ${result.save_roll}`,
@@ -274,14 +283,14 @@ function DiceNotes({ result, prefix }: { result: AttackResult; prefix: string })
           {rolls.map((roll, index) => (
             <span key={index}>
               {index > 0 && ' · '}
-              {index === keptAt ? <strong className="combat-d20-kept" data-kept="true">d20 {roll}</strong> : <span>d20 {roll}</span>}
+              {index === keptAt ? <strong className="combat-d20-kept" data-kept="true">d20 {roll}<span className="sr-only"> (tutulan)</span></strong> : <span>d20 {roll}</span>}
             </span>
           ))}
         </div>
       )}
-      {dice.length > 0 && (
+      {dice.length > 0 && damageEnd !== undefined && (
         <div className="combat-dice-note" data-testid={`${prefix}-damage-dice`}>
-          {dice.join(' + ')}{modifier ? `, ${signed(modifier)}` : ''}{typeof result.damage === 'number' && sum === result.damage ? ` = ${result.damage}` : ''}
+          {dice.join(' + ')}{modifier ? `, ${signed(modifier)}` : ''}{damageEnd}
           {result.critical === true ? ' · Kritik: zarlar iki katına çıktı' : ''}
         </div>
       )}
@@ -428,15 +437,18 @@ function InitiativeStrip({ state }: { state: GameState }) {
         <span className="combat-section-note">Önce davranan en üstte</span>
       </div>
       <ol className="combat-initiative-list" data-testid="combat-initiative">
-        {order.map((participant, index) => (
+        {order.map((participant, index) => {
+          const counted = records.find((record) => record.id === participant)?.initiative;
+          return (
           <li className={`combat-initiative-item ${state.combat.current_actor_id === participant ? 'combat-initiative-current' : ''}`} key={`${participant}-${index}`} data-testid={`combat-initiative-${index}`} aria-current={state.combat.current_actor_id === participant ? 'step' : undefined}>
             <span className="combat-initiative-index">{String(index + 1).padStart(2, '0')}</span>
             <span>{participantName(participant, state)}</span>
-            {typeof records.find((record) => record.id === participant)?.initiative === 'number' && (
-              <span className="combat-initiative-total" data-testid={`combat-initiative-total-${index}`}>{records.find((record) => record.id === participant)?.initiative}</span>
+            {typeof counted === 'number' && (
+              <span className="combat-initiative-total" data-testid={`combat-initiative-total-${index}`}>{counted}</span>
             )}
           </li>
-        ))}
+          );
+        })}
       </ol>
     </section>
   );
