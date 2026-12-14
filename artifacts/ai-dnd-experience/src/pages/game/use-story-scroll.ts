@@ -39,6 +39,8 @@ export function useStoryScroll({ entries, phase, sessionId, setResultCue, setNew
   // Where a reader who was reading back left each kind of story box (the right page, the one flow): a box rebuilt by a
   // bookmark round trip starts at its top and gets the place back.
   const savedTops = useRef<Record<string, number>>({});
+  // A new campaign opens at its end, not at the place the last one was left.
+  useEffect(() => { savedTops.current = {}; wasAtBottom.current = true; }, [sessionId]);
   const seenEntryCount = useRef(0);
   const isStoryNearBottom = (node: HTMLDivElement) => {
     const hasOwnScroll = node.scrollHeight > node.clientHeight + 2

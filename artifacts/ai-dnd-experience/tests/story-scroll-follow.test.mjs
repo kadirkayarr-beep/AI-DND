@@ -153,6 +153,16 @@ test('rightPageKeepsThePlaceOnABookmarkRoundTrip: each box role keeps its own pl
   assert.equal(back.scrollTop, 200, 'a reader at the end is back at the end');
 });
 
+// Task 8 fix round 2 (F3): the hook outlives a campaign change; the next campaign opens at its end.
+test('aNewCampaignOpensAtItsEnd: the places and the reading-back flag of the last campaign are dropped', async () => {
+  const h = await storyFollowHarness({ following: false });
+  h.readerInput('wheel'); h.userScroll(100);
+  h.newSession();
+  assert.equal(h.context.wasAtBottom.current, true, 'following again');
+  const next = h.remount(0, 'sag');
+  assert.equal(next.scrollTop, 200, 'the new campaign opens at its end, not at 100');
+});
+
 // D-180: the server's 409 unresolved_action has one message, on every route.
 const refusal = { status: 409, data: { detail: { code: 'unresolved_action', unresolved_action_id: 'open-1' } } };
 const other409 = { status: 409, data: { detail: { code: 'something_else' } } };

@@ -129,10 +129,11 @@ export function Transcript({
 
   // The left page of two opens on its last lines and follows its end (sol-sayfa-takip.ts).
   const solKutu = useRef<HTMLDivElement>(null);
+  const solYer = useRef<number | null>(null);
   useLayoutEffect(() => {
     const kutu = solKutu.current;
     if (bolum !== 'sol' || !kutu) return;
-    return solSayfayiTakipEt(kutu);
+    return solSayfayiTakipEt(kutu, solYer);
   }, [bolum]);
   // Every branch keeps the same children in the same slots (cue, lines, action area): a bookmark that turns the left page
   // into the one flow (and back) keeps every entry mounted, so an opened dice note stays open and no ink is rebuilt.

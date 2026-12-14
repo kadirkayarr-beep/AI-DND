@@ -122,12 +122,12 @@ async function mousePressAt(page, { x, y }) {
   await page.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
 }
 
-// A control that was scrolled into view may still be moving; its point is taken once two reads 20 ms apart agree.
-// Two animation frames: what the page changed by script is laid out and painted.
+// Animation frames: what the page changed by script is laid out and painted.
 function frames(page, count = 2) {
   return page.evaluate(`new Promise((done) => { let left = ${count}; const next = () => (--left <= 0 ? done(true) : requestAnimationFrame(next)); requestAnimationFrame(next); })`);
 }
 
+// A control that was scrolled into view may still be moving; its point is taken once two reads 20 ms apart agree.
 async function settled(read) {
   let before = null;
   for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -212,7 +212,9 @@ async function tabTo(page, selector, maxTabs = 60) {
   assert.fail(`Keyboard Tab did not reach ${selector}`);
 }
 
+// Pictures are for people to look at: only taken when a folder was asked for (CI sets none and collects none).
 async function saveScreenshot(page, name) {
+  if (!process.env.UI_TEST_OUTPUT) return;
   const result = await page.send("Page.captureScreenshot", { format: "jpeg", quality: 86, captureBeyondViewport: false });
   await writeFile(path.join(outputDir, name), Buffer.from(result.data, "base64"));
 }
@@ -226,10 +228,11 @@ async function stopChild(child) {
   ]);
 }
 
-async function createPage(browserPort, url, width, height, loadAttempts = 400) {
+async function createPage(browserPort, url, width, height, loadAttempts = 400, onTarget = () => {}) {
   // The tab gets its screen size before the page loads, as on a real device, and the checks start once the page
   // and its fonts have finished loading; a page opened first and resized later is still moving under the checks.
   const target = await fetch(`http://127.0.0.1:${browserPort}/json/new?about:blank`, { method: "PUT" }).then((response) => response.json());
+  onTarget(target.id); // registered at once, so a page that never loads is still closed when its test ends
   const page = new CdpPage(target.webSocketDebuggerUrl);
   await page.send("Page.enable");
   await page.send("Runtime.enable");
@@ -643,7 +646,7 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
       assert.equal(await play.page.evaluate("getComputedStyle(document.querySelector('.pending-turn-mark .ouroboros')).animationName"), "none", "reduced motion should show the mark without animation");
       // Looser than the old file, which took the position before the switch and held it through it (marked on the approval list): under reduced motion the story is typeset as plain text, each entry runs one line longer (79 to 105 px) and nine entries above the view push it down 233 px; Chrome's scroll anchoring does not carry that. So the position is taken once the preference is back to normal and the response must not move it.
       await play.page.send("Emulation.setEmulatedMedia", { features: [] });
-      await delay(200);
+      await frames(play.page, 3);
       const mobileReadingPosition = await play.page.evaluate("({scrollY, transcriptTop:document.querySelector('[data-testid=\"transcript-scroll\"]').scrollTop})");
       assert.equal(await play.page.evaluate(`[...document.querySelectorAll(${JSON.stringify(KIP)})].every((mode) => mode.disabled)`), true, "the writing modes are locked while a move is on its way");
       assert.equal(await play.page.evaluate("document.querySelector('[data-testid=\"input-player-message\"]').disabled"), true);
@@ -772,19 +775,20 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
   await writeFile(path.join(outputDir, "measurements.json"), JSON.stringify({ fixture: "fixed mock responses; not signed in and not a real campaign", metrics }, null, 2));
 });
 
-// ---- S4: rendered checks (own server and browser, same disposable fixtures) ----
+// ---- S4: rendered checks (one server and one browser for the file, same disposable fixtures) ----
 // One dev server and one browser for the whole file (started by the first test, stopped when the file ends). Every test
 // opens its own tabs, with empty storage and its own emulation, and closes them when it ends, even when it fails.
 let sharedEnv = null;
+// The children and the profile are kept here from the moment they exist, so a setup that fails half way is still cleaned up.
+const started = { vite: null, browser: null, tempProfile: null };
 after(async () => {
-  if (!sharedEnv) return;
-  const { vite, browser, tempProfile } = await sharedEnv.catch(() => ({}));
-  await Promise.all([vite && stopChild(vite), browser && stopChild(browser)]);
-  if (tempProfile) await rm(tempProfile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+  await Promise.all([started.vite && stopChild(started.vite), started.browser && stopChild(started.browser)]);
+  if (started.tempProfile) await rm(started.tempProfile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 });
 
 async function startShared() {
   const tempProfile = await mkdtemp(path.join(os.tmpdir(), "ai-dnd-chromium-"));
+  started.tempProfile = tempProfile;
   const vitePort = await freePort();
   const browserPort = await freePort();
   const require = createRequire(import.meta.url);
@@ -794,11 +798,13 @@ async function startShared() {
     env: { ...process.env, PORT: String(vitePort), BASE_PATH: "/", REPL_ID: undefined, AI_DND_API_ORIGIN: `http://127.0.0.1:${await freePort()}` },
     stdio: "ignore",
   });
+  started.vite = vite;
   const browser = spawn(chromiumPath, [
     "--headless=new", "--disable-gpu", "--disable-dev-shm-usage",
     `--remote-debugging-port=${browserPort}`, `--user-data-dir=${tempProfile}`,
     "about:blank",
   ], { stdio: "ignore" });
+  started.browser = browser;
   const baseUrl = `http://127.0.0.1:${vitePort}`;
   // A fresh dev server compiles the page on its first request, which can take well over 10 s on a busy machine.
   await waitFor(`${baseUrl}${fixturePath}`, false, 600);
@@ -818,9 +824,7 @@ async function startFixtureEnv(t) {
     // Only the first page after the server start may wait for the dev server's first compile.
     const attempts = shared.firstPage ? 2400 : 400;
     shared.firstPage = false;
-    const made = await createPage(shared.browserPort, `${shared.baseUrl}${route}`, width, height, attempts);
-    opened.add(made.targetId);
-    return made;
+    return createPage(shared.browserPort, `${shared.baseUrl}${route}`, width, height, attempts, (targetId) => opened.add(targetId));
   };
   const open = async (route, width, height) => {
     const { page, targetId } = await pageAt(route, width, height);
@@ -887,6 +891,8 @@ async function sweepBookStates(page, screenName, bookmarks = ["Hikâye"], { viaW
     }
     for (const ad of bookmarks) {
       await ayracAc(page, ad);
+      // The root's attributes are written again from the stored setting on each bookmark change; the tested state is put back on it.
+      if (!viaWindow) await setBookStateByAttributes(page, theme, contrast);
       await sweepNow(page, `${screenName} ${theme}/${contrast} ${ad}`);
       if (ad === "Dünya" && await page.evaluate("Boolean(document.querySelector('[data-testid=\"tab-combat\"].combat-live'))")) {
         await mouseClick(page, '[data-testid="tab-combat"]');
@@ -950,18 +956,19 @@ test("rendered contrast: visible text holds 4.5:1 (story text 7:1) on opening, c
 
   const creation = await env.open("/tests/character-creation-fixture/", 1280, 900);
   await waitForSelector(creation.page, '[data-testid="screen-character-creation"]');
-  await delay(500);
+  await frames(creation.page, 3);
   await sweepAllStates(creation.page, "creation");
   assert.deepEqual(creation.page.exceptions, []);
   await creation.close();
 
   for (const query of ["?screen=play", "?screen=play&combat=1"]) {
-    const play = await env.open(`${fixturePath}${query}`, 1280, 900);
+    // 1920 is the widest page, where the lamp's shade falls farthest into the text (the real-pixel check below).
+    const play = await env.open(`${fixturePath}${query}`, query === "?screen=play" ? 1920 : 1280, query === "?screen=play" ? 1080 : 900);
     await waitForSelector(play.page, '[data-testid="kitap-ayrac-hikaye"]');
     // The settings window is the same window in both fixtures, so it is swept once (the plain play screen); the combat screen sets the states directly.
     await sweepBookStates(play.page, `play${query}`, ["Hikâye", "Karakter", "Çanta", "Dünya", "Günlük"], { viaWindow: query === "?screen=play" });
     if (query === "?screen=play") {
-      // Real pixels behind the story's last lines, in each theme: the sweep above reads the paper as one flat colour.
+      // Real pixels behind the story's last lines at 1920, in each theme: the sweep above reads the paper as one flat colour.
       for (const theme of ["gunduz", "gece", "karanlik"]) {
         await setBookState(play.page, theme, "normal");
         await ayarlariKapat(play.page);
@@ -989,7 +996,7 @@ test("375px play screen: the bookmarks, the desk row and the status strip each s
   for (const [theme, contrast] of BOOK_STATES) {
     await setBookState(play.page, theme, contrast);
     await ayarlariKapat(play.page);
-    await delay(150);
+    await frames(play.page, 3);
     const row = await play.page.evaluate(`(() => {
       const lineCount = (el) => { const tops = new Set(); const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { if (!n.nodeValue.trim()) continue; const range = document.createRange(); range.selectNodeContents(n); for (const r of range.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top / 4)); } return tops.size; };
       const item = (el) => { const r = el.getBoundingClientRect(); const svg = el instanceof SVGElement; return { label: svg ? 'seal' : (el.textContent.trim() || el.getAttribute('aria-label') || el.className), left: r.left, right: r.right, top: r.top, lines: svg ? 1 : lineCount(el), clipped: el.scrollWidth > el.clientWidth + 1 }; };

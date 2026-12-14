@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import { solSayfayiTakipEt } from '../src/pages/game/sol-sayfa-takip.ts';
 
-function kutuYap({ yukseklik = 300, genislik = 600, icerik = 1000 } = {}) {
+function kutuYap({ yukseklik = 300, genislik = 600, icerik = 1000, yer } = {}) {
   const dinleyiciler = {}; const bekleyen = [];
   let ust = 0; let gozcu = null;
   const sirala = () => { if (!bekleyen.length) bekleyen.push(1); }; // one scroll event per frame, as in the browser
@@ -17,7 +17,7 @@ function kutuYap({ yukseklik = 300, genislik = 600, icerik = 1000 } = {}) {
     addEventListener(tur, geriCagri) { dinleyiciler[tur] = geriCagri; }, removeEventListener() {},
   };
   globalThis.ResizeObserver = class { constructor(geriCagri) { gozcu = geriCagri; } observe() {} disconnect() {} };
-  const durdur = solSayfayiTakipEt(kutu);
+  const durdur = solSayfayiTakipEt(kutu, yer);
   return {
     kutu, durdur,
     // Layout changed by script; the browser clamps the position (which queues a scroll event) but runs no observer yet.
@@ -55,6 +55,29 @@ test('openedNoteKeepsThePlace: a reader who scrolled up stays where they are whe
   k.okuyucu(300);
   k.boyut(300, 600, 1250); k.kare();
   assert.equal(k.kutu.scrollTop, 300);
+});
+
+// Task 8 fix round 2 (F1): one ArrowUp (about 40 px) is a reader; a note or a turn must not move them.
+test('aReaderOneKeyPressUpKeepsThePlace: 40 px above the end, a note opens and a new turn arrives', () => {
+  const k = kutuYap();
+  k.okuyucu(660); // 40 px above the end of 1000
+  k.boyut(300, 600, 1150); k.kare(); // a dice note opens: the page grows 150 px
+  assert.equal(k.kutu.scrollTop, 660, 'the opened note does not move the reader');
+  k.boyut(300, 600, 1330); k.kare(); // a new turn moves lines onto the page
+  assert.equal(k.kutu.scrollTop, 660, 'the new turn does not move the reader');
+});
+
+// Task 8 fix round 2 (F4): the left page is rebuilt by a bookmark round trip; a reader who had scrolled up keeps the place.
+test('leftPageKeepsThePlaceOnABookmarkRoundTrip: a reader returns to their place, one at the end to the end', () => {
+  const yer = { current: null };
+  const a = kutuYap({ yer });
+  a.okuyucu(300); a.durdur();
+  const b = kutuYap({ yer });
+  assert.equal(b.kutu.scrollTop, 300, 'the place is kept');
+  b.okuyucu(700); // back at the end
+  b.durdur();
+  const c = kutuYap({ yer });
+  assert.equal(c.sonda(), true, 'a reader who finished reading returns to the end');
 });
 
 test('typeSizeChangeKeepsTheEnd: a bigger type size at the end stays at the end', () => {
