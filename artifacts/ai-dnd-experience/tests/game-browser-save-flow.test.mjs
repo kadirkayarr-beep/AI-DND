@@ -22,8 +22,10 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 
 function harness({ campaignId = 'campaign-a', isPending = false } = {}) {
   const calls = { mutate: [], notices: [], invalidated: [] };
+  const openCampaign = { current: campaignId };
   const env = {
     campaignId,
+    openCampaign,
     saveCampaign: { isPending, mutate(variables, options) { calls.mutate.push({ variables, options }); } },
     setNotice(value) { calls.notices.push(value); },
     queryClient: { invalidateQueries(query) { calls.invalidated.push(query); return Promise.resolve(); } },
@@ -31,7 +33,7 @@ function harness({ campaignId = 'campaign-a', isPending = false } = {}) {
     friendlyError: (error, fallback) => `${fallback}|${error.message}`,
   };
   vm.runInNewContext(code, env);
-  return { calls, save: env.save };
+  return { calls, save: env.save, openCampaign };
 }
 
 test('save does nothing without a campaign or while a save is already running', () => {
@@ -62,10 +64,25 @@ test('a failed save shows the friendly error and refreshes nothing', () => {
   assert.deepEqual(h.calls.invalidated, []);
 });
 
+test('a save answer that comes after another campaign was opened, or none, says nothing there', () => {
+  for (const now of ['campaign-b', '']) {
+    for (const answer of ['onSuccess', 'onError']) {
+      const h = harness();
+      h.save();
+      h.openCampaign.current = now;
+      h.calls.mutate[0].options[answer](new Error('boom'));
+      assert.deepEqual(h.calls.notices, [], `${answer} with ${now || 'no campaign'} open`);
+      // The save itself is real, so the campaign list is still read again.
+      assert.equal(h.calls.invalidated.length, answer === 'onSuccess' ? 1 : 0);
+    }
+  }
+});
+
 test('the save flow lives in its own hook and GameBrowser keeps no save mutation of its own', async () => {
   const hook = await readFile(new URL('../src/pages/game/use-save-campaign.ts', import.meta.url), 'utf8');
   assert.match(hook, /export function useSaveCampaignAction\(/);
   assert.match(hook, /saveCampaign\.mutate\(/);
+  assert.match(hook, /openCampaign\.current = campaignId;/, 'the open campaign is followed on every render');
   const page = await readFile(new URL('../src/pages/game-browser.tsx', import.meta.url), 'utf8');
   assert.match(page, /useSaveCampaignAction\(/);
   assert.doesNotMatch(page, /saveCampaign\.mutate\(|useSaveCampaign\(\)/);

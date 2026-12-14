@@ -5,6 +5,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { bul, hepsi, kurBelge } from './helpers/mini-belge.mjs';
+import { kitapPencereSeam } from './helpers/kitap-pencere-seam.mjs';
 
 globalThis.Audio = class { play() { return Promise.resolve(); } pause() {} addEventListener() {} removeEventListener() {} };
 process.env.PORT ||= '4203';
@@ -20,7 +21,7 @@ let vite, React, createRoot, GameBrowser, AppearanceProvider, QueryClient, Query
 before(async () => {
   const { createServer } = await import('vite');
   vite = await createServer({ configFile: path.join(process.cwd(), 'vite.config.ts'),
-    server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent' });
+    server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', plugins: [kitapPencereSeam] });
   GameBrowser = (await vite.ssrLoadModule('/src/pages/game-browser.tsx')).default;
   ({ AppearanceProvider } = await vite.ssrLoadModule('/src/components/appearance-provider.tsx'));
   const { setAuthTokenGetter } = await vite.ssrLoadModule('@workspace/api-client-react/custom-fetch');
@@ -83,7 +84,7 @@ async function oyna(gen, ek = {}, kampanya = 'macera') {
     if (yol === '/api/game/campaigns' && yontem === 'GET') return json([{ campaign_id: kampanya, name: 'Deneme', created_at: '2026-10-17T08:00:00Z', updated_at: '2026-10-17T08:00:00Z',
       last_played_at: '2026-10-17T08:00:00Z', save_version: 1, character_name: 'Riven', character_race: 'human', character_class: 'rogue', character_level: 1, location: 'avlu' }]);
     if (yol === `/api/game/campaigns/${kampanya}/resume` || yol === `/api/game/campaigns/${kampanya}`) return json(oturum());
-    if (yol === '/api/game/sessions/oturum/state') return json(durum(gecmis.length));
+    if (yol === '/api/game/sessions/oturum/state') return yanit.state ? yanit.state() : json(durum(gecmis.length));
     const son = yol.split('/').at(-1);
     if (yontem === 'POST' && yanit[son]) return yanit[son](JSON.parse(String(ayar.body ?? '{}')), yol);
     return json({ detail: { code: 'campaign_error', message: yol } }, 404);
@@ -114,7 +115,9 @@ async function oyna(gen, ek = {}, kampanya = 'macera') {
   // What the player can see: on the phone the other page is hidden (kitap-darda-gizli).
   const gorunen = () => hepsi(kap, (n) => n.className.split(' ').includes('kitap-sayfa') && !(gen < 768 && n.className.includes('kitap-darda-gizli'))).map((n) => n.textContent).join('\n');
   const kaldir = async () => { await React.act(async () => kok.unmount()); belge.body.removeChild(kap); globalThis.fetch = onceki; istemci.clear(); };
-  return { kap, oge, tikla, sayfada, dur, ayrac, acik, gorunen, istekler, yanit, kaldir };
+  // The page reads the server's state again, as it does after a move; the answer is `yanit.state`.
+  const durumuOku = () => React.act(async () => { await istemci.refetchQueries({ queryKey: ['/api/game/sessions/oturum/state'] }); await bekle(); });
+  return { kap, oge, tikla, sayfada, dur, ayrac, acik, gorunen, istekler, yanit, durumuOku, kaldir };
 }
 
 
@@ -633,5 +636,70 @@ test('a good save ends the reason of the failed one; a new failure says it again
     k.yanit.save = hata500;
     await k.tikla('button-save-campaign'); await k.dur(40);
     assert.equal((sol().match(/Kayıt tamamlanamadı/g) ?? []).length, 1);
+  } finally { await k.kaldir(); }
+});
+
+// ---- A failed state read: the error card keeps Save and the way home ----
+test('a failed state read leaves the player Kaydet and Ana ekrana dön beside Tekrar dene', async () => {
+  const k = await oyna(1280);
+  try {
+    k.yanit.state = hata500;
+    await k.durumuOku();
+    const kart = k.oge('error-session-state');
+    assert.ok(kart, 'the error card is up');
+    const kartta = (kimlik) => bul(kart, (n) => n.getAttribute('data-testid') === kimlik);
+    for (const [kimlik, etiket] of [['button-retry-session-state', 'Tekrar dene'], ['button-save-campaign', 'Kaydet'], ['button-new-session', 'Ana ekrana dön']]) {
+      assert.equal(kartta(kimlik)?.textContent.trim(), etiket, kimlik);
+      assert.equal(kartta(kimlik).getAttribute('type'), 'button', kimlik);
+    }
+    k.yanit.save = hata500;
+    await k.tikla('button-save-campaign'); await k.dur(40);
+    assert.ok(k.istekler.includes('POST /api/game/campaigns/macera/save'));
+    assert.match(k.oge('error-session-state').textContent, /Kayıt tamamlanamadı/);
+    k.yanit.save = () => json({ campaign_id: 'macera', saved: true });
+    await k.tikla('button-save-campaign'); await k.dur(40);
+    assert.match(k.oge('error-session-state').textContent, /Kaydedildi/);
+    assert.doesNotMatch(k.oge('error-session-state').textContent, /Kayıt tamamlanamadı/);
+    // The state comes back: the book is open again and does not repeat the save it already told.
+    k.yanit.state = undefined;
+    await k.tikla('button-retry-session-state'); await k.dur(40);
+    assert.ok(k.oge('kitap-sol-sayfa'), 'the book is open again');
+    assert.doesNotMatch(k.kap.textContent, /Kaydedildi/);
+    k.yanit.state = hata500;
+    await k.durumuOku();
+    await k.tikla('button-new-session');
+    assert.ok(!k.oge('error-session-state'));
+    assert.ok(k.oge('button-continue-session'), 'the home screen is open');
+  } finally { await k.kaldir(); }
+});
+
+// ---- The phone's save result in the settings sheet ----
+test('phone: "Kaydedildi" told in the settings sheet is not told again when the sheet is opened later; an error stays', async () => {
+  const k = await oyna(390);
+  try {
+    const ac = async () => { const d = bul(k.kap, (n) => n.tagName === 'BUTTON' && n.textContent === 'Ayarlar'); assert.ok(d, 'Ayarlar is drawn'); await React.act(async () => { d.click(); await bekle(); }); };
+    const sayfa = () => bul(k.kap, (n) => n.getAttribute('role') === 'dialog')?.textContent;
+    k.yanit.save = () => json({ campaign_id: 'macera', saved: true });
+    await ac(); await k.tikla('button-save-campaign'); await k.dur(40);
+    assert.match(sayfa(), /Kaydedildi/);
+    await k.tikla('pencere-kapat');
+    assert.equal(sayfa(), undefined, 'the sheet is closed');
+    await ac();
+    assert.match(sayfa(), /Ana ekrana dön/, 'the sheet is open again');
+    assert.doesNotMatch(sayfa(), /Kaydedildi/);
+    k.yanit.save = hata500;
+    await k.tikla('button-save-campaign'); await k.dur(40);
+    assert.match(sayfa(), /Kaydedilemedi/);
+    await k.tikla('pencere-kapat'); await ac();
+    assert.match(sayfa(), /Kaydedilemedi/, 'a failed save waits until the player closes it or tries again');
+  } finally { await k.kaldir(); }
+});
+
+test('Dünya: the closed row of the optional tools reads as two parts, not as one run-on word', async () => {
+  const k = await oyna(1280);
+  try {
+    await k.ayrac('Dünya');
+    const satir = bul(k.oge('world-experimental'), (n) => n.tagName === 'SUMMARY');
+    assert.equal(satir.textContent, 'Keşif ve yolculuk · isteğe bağlı araçlar');
   } finally { await k.kaldir(); }
 });

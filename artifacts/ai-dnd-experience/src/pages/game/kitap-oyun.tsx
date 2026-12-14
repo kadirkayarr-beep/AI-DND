@@ -110,12 +110,14 @@ export function KitapOyun({ state, hikaye, karakter, canta, dunya, gunluk, sonHa
     </>
   );
   // On the phone the tabs fill the desk row: Kaydet and Ana ekrana dön move into the settings sheet, and the save
-  // result shows there beside them, not on the desk behind the sheet.
+  // result shows there beside them, not on the desk behind the sheet. A good save told there is over when the sheet
+  // closes; an error waits in the sheet until the player closes it or tries again.
   const kayitBildirimi = <KayitBildirimi durum={kayit.durum} kimlik={kayit.kimlik} kapat={kayitKapat} tekrar={kaydet} />;
+  const ayarKapaninca = () => { if (kayit.durum === 'kaydedildi') kayitKapat(); };
   const masa = (
     <>
       {saatDugmesi}
-      <AyarCarki deger={ayar} degisince={ayarDegis} dokuAnahtari={false} alttan={darEkran}>
+      <AyarCarki deger={ayar} degisince={ayarDegis} dokuAnahtari={false} alttan={darEkran} kapaninca={ayarKapaninca}>
         <OkumaAyarlari />
         {darEkran ? <div className="kitap-oyun-sayfa-dugmeleri">{kayitDugmeleri('ikinci')}{kayitBildirimi}</div> : null}
       </AyarCarki>

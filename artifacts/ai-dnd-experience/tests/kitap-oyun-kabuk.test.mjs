@@ -134,7 +134,7 @@ const kitapKurali = (kalip) => { const m = new RegExp(`(^|\\n)\\s*(\\.kitap-oyun
 
 test('no capital label inside the book: every rule that capitalises a label of the play screen is undone there', () => {
   // The opening and creation screens are not in the book; every other capitalising rule must be named in the book's rule.
-  const disarida = /^\.(brand-subtitle|tavern-note|header-location|drawer-trigger|text-button)\b/;
+  const disarida = /^\.(brand-subtitle|tavern-note|text-button)\b/;
   const buyukler = ['index.css', 'components/combat-panel.css'].flatMap((ad) => [...yorumsuz(ad).matchAll(/([^{}]+)\{[^{}]*text-transform:\s*uppercase/g)].map((m) => m[1].trim()))
     .filter((secici) => !disarida.test(secici));
   assert.ok(buyukler.includes('.dnd-button') && buyukler.includes('.combat-overline'), buyukler.join(' | '));
@@ -145,7 +145,7 @@ test('no capital label inside the book: every rule that capitalises a label of t
 });
 
 test('the capitals-only face (Cinzel) stays out of the book', () => {
-  const disarida = /^\.(brand-name|opening-meta|tavern-title|story-divider|reveal-|stat-value|dnd-display|preview-brand)/;
+  const disarida = /^\.(brand-name|opening-meta|tavern-title|story-divider|reveal-|stat-value|dnd-display)/;
   const kullanan = ['index.css', 'components/combat-panel.css', 'components/unwritten-play.css'].flatMap((ad) => [...yorumsuz(ad).matchAll(/([^{}]+)\{[^{}]*Cinzel[^{}]*\}/g)].map((m) => m[1].trim()))
     .filter((secici) => !disarida.test(secici));
   assert.ok(kullanan.includes('.combat-panel h2') && kullanan.includes('.character-badge'), kullanan.join(' | '));
@@ -310,4 +310,12 @@ test('two pages, Çanta, Dünya and Günlük: place, date and life stand in one 
   assert.match(genis, /\.kitap-bolum-2:has\(\.kitap-bolum-yan-sira\) > \.kitap-bolum-yan \{[^}]*flex:\s*0 0 auto/);
   assert.match(genis, /\.kitap-bolum-2:has\(\.kitap-bolum-yan-sira\) \.kitap-bolum-baslik \{[^}]*font-size:\s*clamp\(20px,[^;]*var\(--baslik-boy\)\)/);
   for (const parca of ['header-location', 'text-neutral-atmosphere', 'header-character-hp']) assert.match(ciz(), new RegExp(`data-testid="${parca}"`));
+});
+
+// Outside the open book the --bosluk tokens do not exist (they sit under [data-kitap-tema]); the padding needs the root's.
+test('the waiting and error screen has its padding from the root spacing tokens, and its buttons are 44px targets', () => {
+  const govde = kuralGovdesi('pages/game/kitap-oyun.css', '.kitap-oyun-bekle');
+  assert.match(govde, /padding:\s*var\(--unw-space-\d\)/);
+  assert.doesNotMatch(govde, /--bosluk/);
+  assert.match(kuralGovdesi('pages/game/kitap-oyun.css', '.kitap-oyun-bekle .dnd-button'), /min-height:\s*44px/);
 });

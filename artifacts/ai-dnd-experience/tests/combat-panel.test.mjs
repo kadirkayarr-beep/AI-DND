@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 
@@ -696,7 +696,7 @@ test('D-147: a spell step is not logged as an attack, and a fight a spell ended 
   const ended = renderCombatPanel(makeState({ combat: { combat_id: 'combat-d147', end_reason: 'target_defeated' } }), entries);
   assert.ok(!ended.includes(`${'Saldırı'} Eylem çözüldü`), 'no attack label on a non-attack step');
   assert.ok(!ended.includes('title="Attack / Action"'), 'no attack hover on a non-attack step');
-  assert.match(ended, /Büyü · Cure Wounds · \+7 can/);
+  assert.match(ended, /Büyü · Yara İyileştirme \(Cure Wounds\) · \+7 can/);
   assert.match(ended, /data-testid="combat-status"[^>]*>(?:<[^>]+>)*Sona erdi/);
   assert.match(ended, /data-testid="combat-end-reason">Rakip etkisiz hale getirildi/);
 
@@ -707,6 +707,47 @@ test('D-147: a spell step is not logged as an attack, and a fight a spell ended 
     action: 'action_economy', economy_steps: [{ kind: 'attack', result: { action: 'attack', outcome: 'miss', target_name: 'Gromm' } }],
   } }], []));
   assert.ok(attack.includes('Saldırı Eylem çözüldü'), 'an attack step keeps its label');
+});
+
+// Every reason the engine closes a fight with, read from its source, so a new one without a Turkish line fails here.
+test('a fight names why it ended in Turkish for every reason the engine has, and never prints a raw id', async () => {
+  const root = process.env.AI_DND_SERVER_ROOT || path.resolve('../../ai-dnd');
+  const files = ['combat_lifecycle.py', 'monster_combat.py', ...(await readdir(path.join(root, 'game_parts'))).filter((name) => name.endsWith('.py')).map((name) => `game_parts/${name}`)];
+  const reasons = new Set();
+  for (const file of files) {
+    const source = await readFile(path.join(root, file), 'utf8');
+    for (const m of source.matchAll(/end_combat\((?:reason=)?"([a-z_]+)"|end_reason(?:"\])?\s*=\s*"([a-z_]+)"/g)) reasons.add(m[1] ?? m[2]);
+    for (const line of source.matchAll(/^ *reason = "[a-z_]+" if .*$/gm)) {
+      if (line[0].includes('"target_defeated"')) for (const m of line[0].matchAll(/"([a-z_]+)"/g)) reasons.add(m[1]);
+    }
+  }
+  for (const known of ['player_fled', 'stood_down', 'location_changed', 'parley_accepted', 'opponents_relocated', 'participants_left', 'player_dead', 'player_stable', 'target_defeated', 'combat_ended']) {
+    assert.ok(reasons.has(known), `${known} was read from the engine`);
+  }
+  const draw = (reason) => renderCombatPanel(makeState({ combat: { combat_id: 'combat-r', end_reason: reason } }), mergeCombatHistory([
+    { event_id: 'r-1', turn_index: 3, result: { action: 'attack', outcome: 'hit', combat_id: 'combat-r', combat_ended: true, end_reason: reason } }], []));
+  const said = new Map();
+  for (const reason of reasons) {
+    const html = draw(reason);
+    const label = html.match(/data-testid="combat-end-reason">([^<]*)</)?.[1];
+    assert.ok(label && !label.includes('_'), `${reason}: ${label}`);
+    assert.ok(!html.includes(reason), `${reason} shows raw`);
+    assert.ok(html.includes(`<strong>${label}</strong>`), `${reason}: the log line says the same`);
+    said.set(label, reason);
+  }
+  assert.equal(said.size, reasons.size, 'each reason has its own line');
+  const unknown = draw('some_new_reason');
+  assert.ok(!unknown.includes('some_new_reason'));
+  assert.ok(!unknown.includes('combat-end-reason') && !unknown.includes('<strong></strong>'), 'no empty line either');
+  assert.match(unknown, /Çatışma sona erdi/);
+});
+
+test('a spell names itself in Turkish in the log, with the kind of roll it made', () => {
+  const cast = (fields) => renderCombatPanel(makeState(), [{ id: 'b1', turnIndex: 2, result: { action: 'cast', outcome: 'hit', ...fields } }])
+    .match(/data-testid="combat-entry-b1-spell">([\s\S]*?)<\/div>/)?.[1].replace(/<!-- -->/g, '');
+  assert.equal(cast({ spell: 'Sacred Flame', attack_or_save: 'save', slot_spent: false }), 'Kutsal Alev (Sacred Flame) · kurtarma zarı · yuva harcanmadı');
+  assert.equal(cast({ spell: 'Fire Bolt', attack_or_save: 'attack' }), 'Ateş Oku (Fire Bolt) · büyü saldırısı');
+  assert.equal(cast({ spell: 'Fire Bolt', attack_or_save: 'some_new_kind' }), 'Ateş Oku (Fire Bolt)');
 });
 
 // D-065 (D-052's event line): the enemy hit's `concentration_check` (the engine's own save) is shown on its card.

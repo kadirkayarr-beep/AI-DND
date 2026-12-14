@@ -27,7 +27,9 @@ import {
 } from '@/components/ambient-event-actions';
 import {
   AlertTriangle,
+  House,
   RefreshCw,
+  Save,
 } from 'lucide-react';
 import {
   getGetCampaignsQueryKey,
@@ -164,6 +166,7 @@ export default function GameBrowser() {
   const turnSending = inFlightSessions.has(sessionId);
   // A move that goes out ends the reason of an earlier failed save, as it ends the notices.
   useEffect(() => { if (turnSending) setKayit((k) => (k.neden ? { ...k, neden: undefined } : k)); }, [turnSending]);
+  const kayitKapat = () => setKayit((k) => ({ kimlik: k.kimlik }));
   // The species card keeps and settles its action itself: redraw when that changes, so what blockingMutation closes opens again.
   useSyncExternalStore(onSpeciesActionChange, () => speciesActionUnresolved(campaignId || sessionId), () => false);
   // LR00-P5/P7: the last completed turn's receipt summary and undo target.
@@ -764,7 +767,7 @@ export default function GameBrowser() {
           kaydet={handleSave}
           kaydediliyor={saveBusy}
           kayit={kayit}
-          kayitKapat={() => setKayit((k) => ({ kimlik: k.kimlik }))}
+          kayitKapat={kayitKapat}
           anaEkran={reset}
         />
       ) : (
@@ -784,9 +787,23 @@ export default function GameBrowser() {
                 <AlertTriangle size={16} /> {statusCode(stateQuery.error) === 503 ? 'Dünya şu an sessiz.' : 'Yolculuğun izleri görünmüyor.'}
               </div>
               <p className="dnd-serif mt-3 text-lg text-(color:--unw-text-soft)">{friendlyError(stateQuery.error, 'Dünya şu an görünmüyor.')}</p>
-              <button className="dnd-button secondary mt-5" type="button" data-testid="button-retry-session-state" onClick={() => void stateQuery.refetch()}>
-                <RefreshCw size={14} /> Tekrar dene
-              </button>
+              {/* The book is closed here, and its desk row with it: saving and the way home stand on the card. */}
+              <div className="kitap-oyun-bekle-dugmeler">
+                <button className="dnd-button secondary" type="button" data-testid="button-retry-session-state" onClick={() => { if (kayit.durum === 'kaydedildi') kayitKapat(); void stateQuery.refetch(); }}>
+                  <RefreshCw size={14} /> Tekrar dene
+                </button>
+                {campaignId ? (
+                  <button className="dnd-button secondary" type="button" data-testid="button-save-campaign" onClick={handleSave} disabled={saveBusy}>
+                    {saveBusy ? <RefreshCw className="animate-spin" size={14} /> : <Save size={14} />} Kaydet
+                  </button>
+                ) : null}
+                <button className="dnd-button secondary" type="button" data-testid="button-new-session" onClick={reset}>
+                  <House size={14} /> Ana ekrana dön
+                </button>
+              </div>
+              <p className="mt-3" role="status" data-testid="error-session-save">
+                {kayit.durum === 'kaydedildi' ? 'Kaydedildi' : kayit.neden ? `${kayit.neden.title}. ${kayit.neden.detail}` : ''}
+              </p>
             </div>
           ) : <div className="empty-line" data-testid="empty-session-state">Bu günlük henüz bir durum döndürmedi.</div>}
         </main>

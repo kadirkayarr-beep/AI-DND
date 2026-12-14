@@ -127,6 +127,25 @@ function frames(page, count = 2) {
   return page.evaluate(`new Promise((done) => { let left = ${count}; const next = () => (--left <= 0 ? done(true) : requestAnimationFrame(next)); requestAnimationFrame(next); })`);
 }
 
+// A switch that typesets the story again is over when `ready` holds and the box has the same height and place in two
+// frames that follow each other; a fixed number of frames can end in the middle of it.
+async function steadyBox(page, selector, ready, limit = 10000) {
+  const steady = await page.evaluate(`new Promise((done) => {
+    const end = performance.now() + ${limit};
+    let before = null;
+    const look = () => {
+      const box = document.querySelector(${JSON.stringify(selector)});
+      const now = box ? box.scrollHeight + "/" + box.scrollTop : null;
+      if (now !== null && now === before && (${ready})) { done(true); return; }
+      if (performance.now() > end) { done(false); return; }
+      before = now;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  })`);
+  assert.equal(steady, true, `${selector} did not come to rest within ${limit} ms`);
+}
+
 // A control that was scrolled into view may still be moving; its point is taken once two reads 20 ms apart agree.
 async function settled(read) {
   let before = null;
@@ -646,7 +665,7 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
       assert.equal(await play.page.evaluate("getComputedStyle(document.querySelector('.pending-turn-mark .ouroboros')).animationName"), "none", "reduced motion should show the mark without animation");
       // Looser than the old file, which took the position before the switch and held it through it (marked on the approval list): under reduced motion the story is typeset as plain text, each entry runs one line longer (79 to 105 px) and nine entries above the view push it down 233 px; Chrome's scroll anchoring does not carry that. So the position is taken once the preference is back to normal and the response must not move it.
       await play.page.send("Emulation.setEmulatedMedia", { features: [] });
-      await frames(play.page, 3);
+      await steadyBox(play.page, '[data-testid="transcript-scroll"]', "getComputedStyle(document.querySelector('.pending-turn-mark .ouroboros')).animationName === 'pending-turn-ouroboros'");
       const mobileReadingPosition = await play.page.evaluate("({scrollY, transcriptTop:document.querySelector('[data-testid=\"transcript-scroll\"]').scrollTop})");
       assert.equal(await play.page.evaluate(`[...document.querySelectorAll(${JSON.stringify(KIP)})].every((mode) => mode.disabled)`), true, "the writing modes are locked while a move is on its way");
       assert.equal(await play.page.evaluate("document.querySelector('[data-testid=\"input-player-message\"]').disabled"), true);

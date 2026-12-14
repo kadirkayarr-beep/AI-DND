@@ -212,13 +212,18 @@ test('every species action id the API accepts has a Turkish line in the story, a
   assert.ok(block, 'the accepted action list was not found in schemas.py');
   const ids = [...block[1].matchAll(/"([a-z][a-z0-9_]*)"/g)].map((m) => m[1]);
   assert.ok(ids.length >= 15 && ids.includes('spend_hit_die'), `read ${ids.length} ids`);
-  const { SPECIES_ACTION_LINES } = await vite.ssrLoadModule('/src/lib/species-action-lines.ts');
-  assert.deepEqual(Object.keys(SPECIES_ACTION_LINES).sort(), [...ids].sort(), 'a new id needs its Turkish line (and a removed one loses it)');
+  const { speciesActionLine } = await vite.ssrLoadModule('/src/lib/species-action-lines.ts');
+  // The list itself is private to its file: its keys are read from the source, its lines through the app's own function.
+  const kaynak = readFileSync(new URL('../src/lib/species-action-lines.ts', import.meta.url), 'utf8');
+  const anahtarlar = [...kaynak.matchAll(/^  ([a-z][a-z0-9_]*): '/gm)].map((m) => m[1]);
+  assert.deepEqual(anahtarlar.sort(), [...ids].sort(), 'a new id needs its Turkish line (and a removed one loses it)');
   for (const id of ids) {
+    const satir = speciesActionLine(id);
+    assert.equal(typeof satir, 'string', `${id} has a line`);
     const html = ciz([n('Açılış.'), p(id)]);
     assert.doesNotMatch(html, new RegExp(`>${id}<`), `${id} shows raw`);
-    assert.ok(html.includes(SPECIES_ACTION_LINES[id].replace(/'/g, '&#x27;')), `${id}: ${SPECIES_ACTION_LINES[id]}`);
-    assert.doesNotMatch(SPECIES_ACTION_LINES[id], /[a-z]+_[a-z_]+|Hit Point/, `${id}: no raw id or English die word in the line`);
+    assert.ok(html.includes(satir.replace(/'/g, '&#x27;')), `${id}: ${satir}`);
+    assert.doesNotMatch(satir, /[a-z]+_[a-z_]+|Hit Point/, `${id}: no raw id or English die word in the line`);
   }
   assert.match(ciz([n('Açılış.'), p('spend_hit_die')]), /Bir can zarı harcıyorum\./);
   assert.match(ciz([n('Açılış.'), p('short_rest likes tea')]), /short_rest likes tea/, 'only the exact id is translated');

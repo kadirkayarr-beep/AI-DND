@@ -82,13 +82,30 @@ function actionLabel(value: string | undefined): string | undefined {
   return value;
 }
 
-function endReasonLabel(value: string | undefined): string | undefined {
+/**
+ * Why a fight ended, for the engine's reasons (combat_lifecycle.py, monster_combat.py, game_parts). A reason without a
+ * line here says nothing, so no raw id reaches the player: "Çatışma sona erdi" already stands beside it.
+ */
+function endReasonLabel(value: string | null | undefined): string | undefined {
   if (value === 'target_defeated') return 'Rakip etkisiz hale getirildi';
   if (value === 'player_defeated') return 'Karakter bilinç kaybetti';
   if (value === 'player_dead') return 'Karakter öldü';
   if (value === 'player_stable') return 'Karakter sabit ve bilinçsiz';
   if (value === 'combat_ended') return 'Çatışma sonlandırıldı';
-  return value;
+  if (value === 'player_fled') return 'Karakter çatışmadan kaçtı';
+  if (value === 'stood_down') return 'Karakter kavgayı yatıştırdı';
+  if (value === 'location_changed') return 'Karakter çatışma yerinden ayrıldı';
+  if (value === 'parley_accepted') return 'Taraflar anlaştı';
+  if (value === 'opponents_relocated') return 'Rakipler çatışma yerinde değil';
+  if (value === 'participants_left') return 'Rakipler çatışmadan ayrıldı';
+  return undefined;
+}
+
+/** The roll a spell made; a kind without a line here is left out. */
+function spellRollLabel(value: string | null | undefined): string | undefined {
+  if (value === 'attack') return 'büyü saldırısı';
+  if (value === 'save') return 'kurtarma zarı';
+  return undefined;
 }
 
 function deathModeLabel(mode: GameState['death_state']['mode']): string {
@@ -333,6 +350,7 @@ function AttackReadout({
   const naturalRoll = result.attack_roll === 20 ? 'Doğal 20' : result.attack_roll === 1 ? 'Doğal 1' : undefined;
   const deathResolution = result.death_resolution ?? result.death_save?.death_resolution;
   const spell = 'spell' in result && typeof result.spell === 'string' ? result.spell : undefined;
+  const spellRoll = spellRollLabel(result.attack_or_save);
 
   return (
     <article className={`combat-result-card ${enemy ? 'combat-result-enemy' : ''} ${naturalRoll === 'Doğal 20' ? 'combat-result-critical' : ''} ${naturalRoll === 'Doğal 1' ? 'combat-result-fumble' : ''}`} data-testid={prefix}>
@@ -368,8 +386,8 @@ function AttackReadout({
 
       {spell && (
         <div className="combat-action" data-testid={`${prefix}-spell`}>
-          {spell}
-          {result.attack_or_save ? ` · ${result.attack_or_save}` : ''}
+          {spellLabel(spell)}
+          {spellRoll ? ` · ${spellRoll}` : ''}
           {result.slot_spent === true ? ' · yuva harcandı' : result.slot_spent === false ? ' · yuva harcanmadı' : ''}
         </div>
       )}
@@ -472,7 +490,7 @@ function isTermKey(value: string): value is TermKey {
 function otherStepText(kind: string, step: Record<string, unknown>): string {
   const result = step.result !== null && typeof step.result === 'object' ? step.result as Record<string, unknown> : {};
   if (kind === 'magic') {
-    const spell = typeof result.spell_id === 'string' ? ` · ${result.spell_id}` : '';
+    const spell = typeof result.spell_id === 'string' ? ` · ${spellLabel(result.spell_id)}` : '';
     const healing = typeof result.healing === 'number' && result.healing > 0 ? ` · +${result.healing} can` : '';
     return `Büyü${spell}${healing}`;
   }
@@ -531,6 +549,7 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
       : [];
   const target = result.target_name ? ` · ${result.target_name}` : '';
   const heading = result.action ? `${actionLabel(result.action)}${target}` : result.target_name ?? 'Yapılan hamle';
+  const endReason = endReasonLabel(result.end_reason);
 
   return (
     <div className={entryClass} data-testid={`combat-log-entry-${entry.id}`}>
@@ -551,7 +570,7 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
         {result.combat_ended && (
           <div className="combat-event combat-event-ended" data-testid={`combat-log-entry-${entry.id}-ended`}>
             <span>Çatışma sona erdi</span>
-            {result.end_reason && <strong>{endReasonLabel(result.end_reason)}</strong>}
+            {endReason && <strong>{endReason}</strong>}
           </div>
         )}
       </div>
@@ -581,7 +600,7 @@ export function CombatPanel({
     latest?.action === 'action_economy' && Boolean(latest.combat_id)
     && latest.combat_id === state.combat.combat_id && Boolean(state.combat.end_reason)
   ));
-  const endReason = latest?.end_reason ?? (ended ? state.combat.end_reason : null);
+  const endReason = endReasonLabel(latest?.end_reason ?? (ended ? state.combat.end_reason : null));
   const combatants = state.combat.participant_records ?? [];
   const currentActorName = combatants.find(
     (participant) => participant.id === state.combat.current_actor_id,
@@ -620,7 +639,7 @@ export function CombatPanel({
         <div className="combat-ended-state" data-testid="combat-ended-state">
           <span className="combat-overline">Son an</span>
           <strong>Çatışma sona erdi.</strong>
-            {endReason && <span data-testid="combat-end-reason">{endReasonLabel(endReason)}</span>}
+            {endReason && <span data-testid="combat-end-reason">{endReason}</span>}
         </div>
       ) : active ? (
         <>

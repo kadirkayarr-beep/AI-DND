@@ -2,7 +2,7 @@
  * The story shows a species action as a sentence, not as the id it was saved with. Display only; the saved line stays the id.
  * The keys are the ids the API accepts (`SpeciesTraitActionRequest.action`); a test keeps the two lists equal.
  */
-export const SPECIES_ACTION_LINES: Record<string, string> = {
+const SPECIES_ACTION_LINES: Record<string, string> = {
   healing_hands: 'Şifa Veren Eller ile iyileşiyorum.',
   celestial_revelation: 'Göksel Tecelli’yi açıyorum.',
   large_form: 'Büyük Biçim’e giriyorum.',

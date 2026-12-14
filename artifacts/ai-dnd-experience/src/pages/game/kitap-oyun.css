@@ -11,6 +11,12 @@
   font-family: var(--kitap-yazi);
 }
 
+/* The screen before the book opens (loading, a failed state read). The --bosluk tokens live in the book's theme, so this
+   one takes the root's spacing. */
+.kitap-oyun-bekle { padding: var(--unw-space-5); }
+.kitap-oyun-bekle .dnd-button { min-height: 44px; }
+.kitap-oyun-bekle-dugmeler { display: flex; flex-wrap: wrap; gap: var(--unw-space-3); margin-top: var(--unw-space-5); }
+
 /* A page slot fills its page as a column and clips: only its story flow scrolls, so a long text stays inside the page. */
 .kitap-oyun-sayfa { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--bosluk-3); overflow: hidden; }
 .kitap-oyun-akis { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; }

@@ -36,10 +36,11 @@ export function ArayuzAyarlari({ deger, degisince, dokuAnahtari = true }: { dege
 
 /**
  * Settings wheel on the desk: a small window under the button (popover.tsx; A0-5). alttan: on the phone the settings
- * open as a sheet from the bottom of the screen instead (A0-5). children: further sections under "Arayüz".
+ * open as a sheet from the bottom of the screen instead (A0-5); kapaninca runs when that sheet closes. children: further
+ * sections under "Arayüz".
  */
-export function AyarCarki({ deger, degisince, dokuAnahtari, alttan = false, children }: {
-  deger: ArayuzDegeri; degisince: (d: ArayuzDegeri) => void; dokuAnahtari?: boolean; alttan?: boolean; children?: ReactNode;
+export function AyarCarki({ deger, degisince, dokuAnahtari, alttan = false, kapaninca, children }: {
+  deger: ArayuzDegeri; degisince: (d: ArayuzDegeri) => void; dokuAnahtari?: boolean; alttan?: boolean; kapaninca?: () => void; children?: ReactNode;
 }) {
   const [acik, setAcik] = useState(false);
   // The sheet has no trigger of its own: it hands focus back to the button that opened it.
@@ -54,7 +55,7 @@ export function AyarCarki({ deger, degisince, dokuAnahtari, alttan = false, chil
     return (
       <>
         {dugme}
-        <Pencere acik={acik} degisince={setAcik} baslik="Ayarlar" className="kitap-pencere-alt" kapaninca={(olay) => { olay.preventDefault(); acanDugme.current?.focus(); }}>{icerik}</Pencere>
+        <Pencere acik={acik} degisince={(v) => { setAcik(v); if (!v) kapaninca?.(); }} baslik="Ayarlar" className="kitap-pencere-alt" kapaninca={(olay) => { olay.preventDefault(); acanDugme.current?.focus(); }}>{icerik}</Pencere>
       </>
     );
   }
