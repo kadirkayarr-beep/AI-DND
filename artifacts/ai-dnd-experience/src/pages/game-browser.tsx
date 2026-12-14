@@ -128,7 +128,7 @@ export default function GameBrowser() {
   // The save result shows in the desk row (KayitBildirimi); a failed save also gives its reason in the story, beside the
   // notice there and not in its place: that one may hold the only way out of an uncertain move (retry, recover).
   const [kayit, setKayit] = useState<{ durum?: KayitDurumu; kimlik: number; neden?: Notice }>({ kimlik: 0 });
-  const { handleSave, saving: saveBusy } = useSaveCampaignAction({ campaignId, setNotice: (next) => {
+  const { handleSave, saving: saveBusy } = useSaveCampaignAction({ campaignId, onLateFailure: (next) => setNotice((current) => (current?.retry || current?.recover || current?.recheck ? current : next)), setNotice: (next) => {
     setKayit((k) => (next.tone === 'success' ? { durum: 'kaydedildi', kimlik: k.kimlik + 1 } : { durum: 'hata', kimlik: k.kimlik + 1, neden: next }));
   } });
   const campaignsQuery = useGetCampaigns({
