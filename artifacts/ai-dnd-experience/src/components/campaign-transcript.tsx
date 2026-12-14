@@ -126,7 +126,8 @@ export function Transcript({
       : <NarrationEntry key={`${entry.kind}-${index}`} entry={entry} index={index} ilk={index === ilkAnlati} fresh={index === freshIndex} quill={index === lastIndex} still={still} level={effectsLevel === 'low' ? 'low' : 'full'} />;
   });
 
-  // The left page of two opens on its last lines: at its end whenever the split, the layout or the type size moves it.
+  // The left page of two opens on its last lines: at its end whenever the split, the layout or the type size moves it. A
+  // reader who has scrolled up stays where they are when their own page changes (an opened dice note grows it).
   const solKutu = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const kutu = solKutu.current;
@@ -134,10 +135,13 @@ export function Transcript({
     const sonaKaydir = () => { kutu.scrollTop = kutu.scrollHeight; };
     sonaKaydir();
     if (typeof ResizeObserver === 'undefined') return;
-    const gozcu = new ResizeObserver(sonaKaydir);
+    let sonda = true;
+    const konumuOku = () => { sonda = kutu.scrollTop + kutu.clientHeight >= kutu.scrollHeight - 2; };
+    kutu.addEventListener('scroll', konumuOku, { passive: true });
+    const gozcu = new ResizeObserver(() => { if (sonda) sonaKaydir(); });
     gozcu.observe(kutu);
     if (kutu.firstElementChild) gozcu.observe(kutu.firstElementChild);
-    return () => gozcu.disconnect();
+    return () => { gozcu.disconnect(); kutu.removeEventListener('scroll', konumuOku); };
   }, [bolum, son]);
   // Every branch keeps the same children in the same slots (cue, lines, action area): a bookmark that turns the left page
   // into the one flow (and back) keeps every entry mounted, so an opened dice note stays open and no ink is rebuilt.

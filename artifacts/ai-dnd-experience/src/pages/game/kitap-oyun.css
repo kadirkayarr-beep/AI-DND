@@ -37,6 +37,17 @@
 .kitap-yazma { display: flex; flex-direction: column; gap: var(--bosluk-2); }
 .kitap-yazma-ust { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--bosluk-3); }
 .kitap-yazma-ust:empty { display: none; }
+/* The line under the writing field while a move is on its way: the ouroboros turns once in 22 seconds, and not at all when the reader asks for less motion. */
+/* "Yeni yanıt": a small pill floating at the foot of the story box, over the lines (restyled from the old play shell with the book's tokens). */
+.kitap-oyun .new-response-button { position: absolute; z-index: 2; right: var(--bosluk-3); bottom: var(--bosluk-3); display: inline-flex; align-items: center; gap: 6px; min-height: var(--dokunma); padding: 0 14px; border: 1px solid var(--murekkep); border-radius: 999px; background: var(--sayfa); color: var(--murekkep); font-family: var(--kitap-yazi); font-size: var(--etiket-boy); cursor: pointer; box-shadow: var(--bildirim-golge); }
+.kitap-oyun .new-response-button:hover { background: var(--murekkep); color: var(--sayfa); }
+.kitap-oyun .new-response-button:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 3px; }
+.kitap-oyun .pending-turn-status { display: flex; align-items: center; gap: var(--bosluk-2); min-height: 30px; font-family: var(--kitap-yazi); font-size: var(--etiket-boy); color: var(--soluk); }
+.kitap-oyun .pending-turn-mark { display: inline-flex; flex: 0 0 22px; width: 22px; height: 22px; align-items: center; justify-content: center; color: var(--murekkep); }
+.kitap-oyun .pending-turn-mark .ouroboros { width: 22px; height: 22px; transform-origin: 50% 50%; animation: pending-turn-ouroboros 22s linear infinite; }
+.kitap-oyun .pending-turn-mark :is(.ouroboros-ring, .ouroboros-ring.inner, .ouroboros-body, .ouroboros-head) { stroke: var(--murekkep); }
+.kitap-oyun .pending-turn-mark .ouroboros-eye { fill: var(--murekkep); }
+@media (prefers-reduced-motion: reduce) { .kitap-oyun .pending-turn-mark .ouroboros { animation: none; } }
 .kitap-yazma-ust > [data-testid^="select-"] { flex: 0 1 14rem; min-width: 0; }
 /* Gönder and the microphone keep their width; the field gives way (it has min-width 0 in the kit). */
 .kitap-oyun .kitap-yaz-sira > .kitap-dugme, .kitap-oyun .kitap-yaz-sira > .kitap-mikrofon { flex: 0 0 auto; }

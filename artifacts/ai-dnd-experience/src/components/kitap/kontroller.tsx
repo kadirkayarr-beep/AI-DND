@@ -210,12 +210,12 @@ export function Ipucu({ metin, children }: { metin: string; children: ReactNode 
 }
 
 /** Window with a close button that stays in sight while the body scrolls (dialog.tsx, scroll-area.tsx); className adds a placement (the phone settings sheet). */
-export function Pencere({ acik, degisince, baslik, className = '', children }: { acik: boolean; degisince: (v: boolean) => void; baslik: string; className?: string; children: ReactNode }) {
+export function Pencere({ acik, degisince, baslik, className = '', kapaninca, children }: { acik: boolean; degisince: (v: boolean) => void; baslik: string; className?: string; kapaninca?: (olay: Event) => void; children: ReactNode }) {
   return (
     <Dialog open={acik} onOpenChange={degisince}>
       <DialogPortal>
         <DialogOverlay className="kitap-perde" />
-        <DialogPrimitive.Content className={`kitap-pencere ${className}`.trim()} aria-describedby={undefined}>
+        <DialogPrimitive.Content className={`kitap-pencere ${className}`.trim()} aria-describedby={undefined} onCloseAutoFocus={kapaninca}>
           <div className="kitap-pencere-bas">
             <DialogTitle className="kitap-pencere-baslik">{baslik}</DialogTitle>
             <DialogPrimitive.Close asChild>

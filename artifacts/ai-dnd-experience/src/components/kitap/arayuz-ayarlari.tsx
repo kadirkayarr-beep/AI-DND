@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Anahtar, KitapDugme, Pencere, SeciciGrup } from '@/components/kitap/kontroller';
@@ -42,8 +42,10 @@ export function AyarCarki({ deger, degisince, dokuAnahtari, alttan = false, chil
   deger: ArayuzDegeri; degisince: (d: ArayuzDegeri) => void; dokuAnahtari?: boolean; alttan?: boolean; children?: ReactNode;
 }) {
   const [acik, setAcik] = useState(false);
+  // The sheet has no trigger of its own: it hands focus back to the button that opened it.
+  const acanDugme = useRef<HTMLElement | null>(null);
   const dugme = (
-    <KitapDugme tur="masa" onClick={alttan ? () => setAcik(true) : undefined}>
+    <KitapDugme tur="masa" onClick={alttan ? (olay) => { acanDugme.current = olay.currentTarget; setAcik(true); } : undefined}>
       <SlidersHorizontal aria-hidden="true" /><span className="kitap-dar-gizli">Ayarlar</span>
     </KitapDugme>
   );
@@ -52,7 +54,7 @@ export function AyarCarki({ deger, degisince, dokuAnahtari, alttan = false, chil
     return (
       <>
         {dugme}
-        <Pencere acik={acik} degisince={setAcik} baslik="Ayarlar" className="kitap-pencere-alt">{icerik}</Pencere>
+        <Pencere acik={acik} degisince={setAcik} baslik="Ayarlar" className="kitap-pencere-alt" kapaninca={(olay) => { olay.preventDefault(); acanDugme.current?.focus(); }}>{icerik}</Pencere>
       </>
     );
   }
