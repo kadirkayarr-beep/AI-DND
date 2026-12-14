@@ -14,6 +14,16 @@ export interface DeathSaveResult {
      * @maximum 20
      */
   roll: number;
+  /**
+     * The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.
+     * @nullable
+     */
+  modifier?: number | null;
+  /**
+     * The d20 plus the penalty. Absent on a result saved before it existed.
+     * @nullable
+     */
+  total?: number | null;
   outcome: DeathSaveResultOutcome;
   /**
      * @minimum 0

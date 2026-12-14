@@ -409,6 +409,9 @@ function AttackReadout({
         <div className="combat-death-save" data-testid={`${prefix}-death-save`}>
           <strong>Ölüm kurtarma zarı · d20: {result.death_save.roll}</strong>
           <span>{outcomeLabel(result.death_save.outcome)}</span>
+          {typeof result.death_save.modifier === 'number' && result.death_save.modifier !== 0 && typeof result.death_save.total === 'number' && (
+            <small data-testid={`${prefix}-death-save-total`}>d20 {result.death_save.roll}, Tükenmişlik {signed(result.death_save.modifier)} · toplam {result.death_save.total}</small>
+          )}
           <small>
             Başarı {result.death_save.successes}/3 · Başarısızlık {result.death_save.failures}/3
           </small>

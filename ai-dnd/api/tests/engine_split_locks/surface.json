@@ -5803,7 +5803,7 @@
   "kind": "function",
   "module": "core_resolution",
   "session_bound": false,
-  "signature": "(*, roll_fn: 'Callable[[], int]', action_id: 'str | None' = None, resolution_id: 'str | None' = None) -> 'dict[str, Any]'"
+  "signature": "(*, roll_fn: 'Callable[[], int]', circumstantial_modifier: 'int' = 0, action_id: 'str | None' = None, resolution_id: 'str | None' = None) -> 'dict[str, Any]'"
  },
  "resolve_enemy_attack": {
   "kind": "function",

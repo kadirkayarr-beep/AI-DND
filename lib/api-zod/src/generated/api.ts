@@ -1874,6 +1874,8 @@ export const CreateGameSessionResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createGameSessionResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createGameSessionResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(createGameSessionResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createGameSessionResponseStateDeathStateLastDeathSaveOneFailuresMin).max(createGameSessionResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -2994,6 +2996,8 @@ export const GetGameSessionStateResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameSessionStateResponseDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getGameSessionStateResponseDeathStateLastDeathSaveOneSuccessesMin).max(getGameSessionStateResponseDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getGameSessionStateResponseDeathStateLastDeathSaveOneFailuresMin).max(getGameSessionStateResponseDeathStateLastDeathSaveOneFailuresMax),
@@ -4136,6 +4140,8 @@ export const ResolveSpeciesTraitActionResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resolveSpeciesTraitActionResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resolveSpeciesTraitActionResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(resolveSpeciesTraitActionResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resolveSpeciesTraitActionResponseStateDeathStateLastDeathSaveOneFailuresMin).max(resolveSpeciesTraitActionResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -5301,6 +5307,8 @@ export const PrepareGameSessionSpellsResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(prepareGameSessionSpellsResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(prepareGameSessionSpellsResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(prepareGameSessionSpellsResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(prepareGameSessionSpellsResponseStateDeathStateLastDeathSaveOneFailuresMin).max(prepareGameSessionSpellsResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -6747,6 +6755,8 @@ export const PlayGameTurnResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(playGameTurnResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(playGameTurnResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(playGameTurnResponseStateDeathStateLastDeathSaveOneFailuresMin).max(playGameTurnResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -7049,6 +7059,8 @@ export const PlayGameTurnResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatResultOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(playGameTurnResponseCombatResultOneDeathSaveOneSuccessesMin).max(playGameTurnResponseCombatResultOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(playGameTurnResponseCombatResultOneDeathSaveOneFailuresMin).max(playGameTurnResponseCombatResultOneDeathSaveOneFailuresMax),
@@ -7133,6 +7145,8 @@ export const PlayGameTurnResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatResultOneEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(playGameTurnResponseCombatResultOneEnemyActionOneDeathSaveOneSuccessesMin).max(playGameTurnResponseCombatResultOneEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(playGameTurnResponseCombatResultOneEnemyActionOneDeathSaveOneFailuresMin).max(playGameTurnResponseCombatResultOneEnemyActionOneDeathSaveOneFailuresMax),
@@ -7207,6 +7221,8 @@ export const PlayGameTurnResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatResultOneEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(playGameTurnResponseCombatResultOneEnemyActionsItemDeathSaveOneSuccessesMin).max(playGameTurnResponseCombatResultOneEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(playGameTurnResponseCombatResultOneEnemyActionsItemDeathSaveOneFailuresMin).max(playGameTurnResponseCombatResultOneEnemyActionsItemDeathSaveOneFailuresMax),
@@ -7290,6 +7306,8 @@ export const PlayGameTurnResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatHistoryEntryOneResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(playGameTurnResponseCombatHistoryEntryOneResultDeathSaveOneSuccessesMin).max(playGameTurnResponseCombatHistoryEntryOneResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(playGameTurnResponseCombatHistoryEntryOneResultDeathSaveOneFailuresMin).max(playGameTurnResponseCombatHistoryEntryOneResultDeathSaveOneFailuresMax),
@@ -7374,6 +7392,8 @@ export const PlayGameTurnResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneSuccessesMin).max(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneFailuresMin).max(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -7448,6 +7468,8 @@ export const PlayGameTurnResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneSuccessesMin).max(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneFailuresMin).max(playGameTurnResponseCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneFailuresMax),
@@ -8688,6 +8710,8 @@ export const GetGameActionStatusResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getGameActionStatusResponseResponseTwoStateDeathStateLastDeathSaveOneSuccessesMin).max(getGameActionStatusResponseResponseTwoStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getGameActionStatusResponseResponseTwoStateDeathStateLastDeathSaveOneFailuresMin).max(getGameActionStatusResponseResponseTwoStateDeathStateLastDeathSaveOneFailuresMax),
@@ -8990,6 +9014,8 @@ export const GetGameActionStatusResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatResultOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getGameActionStatusResponseResponseTwoCombatResultOneDeathSaveOneSuccessesMin).max(getGameActionStatusResponseResponseTwoCombatResultOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getGameActionStatusResponseResponseTwoCombatResultOneDeathSaveOneFailuresMin).max(getGameActionStatusResponseResponseTwoCombatResultOneDeathSaveOneFailuresMax),
@@ -9074,6 +9100,8 @@ export const GetGameActionStatusResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneSuccessesMin).max(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneFailuresMin).max(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneFailuresMax),
@@ -9148,6 +9176,8 @@ export const GetGameActionStatusResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneSuccessesMin).max(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneFailuresMin).max(getGameActionStatusResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneFailuresMax),
@@ -9231,6 +9261,8 @@ export const GetGameActionStatusResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneSuccessesMin).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneFailuresMin).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneFailuresMax),
@@ -9315,6 +9347,8 @@ export const GetGameActionStatusResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneSuccessesMin).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneFailuresMin).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -9389,6 +9423,8 @@ export const GetGameActionStatusResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneSuccessesMin).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneFailuresMin).max(getGameActionStatusResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneFailuresMax),
@@ -10555,6 +10591,8 @@ export const AbandonGameActionResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(abandonGameActionResponseResponseTwoStateDeathStateLastDeathSaveOneSuccessesMin).max(abandonGameActionResponseResponseTwoStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(abandonGameActionResponseResponseTwoStateDeathStateLastDeathSaveOneFailuresMin).max(abandonGameActionResponseResponseTwoStateDeathStateLastDeathSaveOneFailuresMax),
@@ -10857,6 +10895,8 @@ export const AbandonGameActionResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatResultOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(abandonGameActionResponseResponseTwoCombatResultOneDeathSaveOneSuccessesMin).max(abandonGameActionResponseResponseTwoCombatResultOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(abandonGameActionResponseResponseTwoCombatResultOneDeathSaveOneFailuresMin).max(abandonGameActionResponseResponseTwoCombatResultOneDeathSaveOneFailuresMax),
@@ -10941,6 +10981,8 @@ export const AbandonGameActionResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneSuccessesMin).max(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneFailuresMin).max(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionOneDeathSaveOneFailuresMax),
@@ -11015,6 +11057,8 @@ export const AbandonGameActionResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneSuccessesMin).max(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneFailuresMin).max(abandonGameActionResponseResponseTwoCombatResultOneEnemyActionsItemDeathSaveOneFailuresMax),
@@ -11098,6 +11142,8 @@ export const AbandonGameActionResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneSuccessesMin).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneFailuresMin).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultDeathSaveOneFailuresMax),
@@ -11182,6 +11228,8 @@ export const AbandonGameActionResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneSuccessesMin).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneFailuresMin).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -11256,6 +11304,8 @@ export const AbandonGameActionResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneSuccessesMin).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneFailuresMin).max(abandonGameActionResponseResponseTwoCombatHistoryEntryOneResultEnemyActionsItemDeathSaveOneFailuresMax),
@@ -12242,6 +12292,8 @@ export const UndoGameTurnResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(undoGameTurnResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(undoGameTurnResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(undoGameTurnResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(undoGameTurnResponseStateDeathStateLastDeathSaveOneFailuresMin).max(undoGameTurnResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -13395,6 +13447,8 @@ export const AcceptGameQuestResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(acceptGameQuestResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(acceptGameQuestResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(acceptGameQuestResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(acceptGameQuestResponseStateDeathStateLastDeathSaveOneFailuresMin).max(acceptGameQuestResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -14570,6 +14624,8 @@ export const CancelGameQuestResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(cancelGameQuestResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(cancelGameQuestResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(cancelGameQuestResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(cancelGameQuestResponseStateDeathStateLastDeathSaveOneFailuresMin).max(cancelGameQuestResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -15736,6 +15792,8 @@ export const ResolveAmbientEventActionResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resolveAmbientEventActionResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resolveAmbientEventActionResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(resolveAmbientEventActionResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resolveAmbientEventActionResponseStateDeathStateLastDeathSaveOneFailuresMin).max(resolveAmbientEventActionResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -19760,6 +19818,8 @@ export const CreateCampaignResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createCampaignResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(createCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createCampaignResponseStateDeathStateLastDeathSaveOneFailuresMin).max(createCampaignResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -20096,6 +20156,8 @@ export const CreateCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMin).max(createCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMin).max(createCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMax),
@@ -20180,6 +20242,8 @@ export const CreateCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMin).max(createCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMin).max(createCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -20254,6 +20318,8 @@ export const CreateCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMin).max(createCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMin).max(createCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMax),
@@ -21268,6 +21334,8 @@ export const GetCampaignResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getCampaignResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(getCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getCampaignResponseStateDeathStateLastDeathSaveOneFailuresMin).max(getCampaignResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -21604,6 +21672,8 @@ export const GetCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMin).max(getCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMin).max(getCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMax),
@@ -21688,6 +21758,8 @@ export const GetCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMin).max(getCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMin).max(getCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -21762,6 +21834,8 @@ export const GetCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMin).max(getCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMin).max(getCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMax),
@@ -22753,6 +22827,8 @@ export const ResumeCampaignResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeCampaignResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resumeCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(resumeCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resumeCampaignResponseStateDeathStateLastDeathSaveOneFailuresMin).max(resumeCampaignResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -23089,6 +23165,8 @@ export const ResumeCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resumeCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMin).max(resumeCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resumeCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMin).max(resumeCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMax),
@@ -23173,6 +23251,8 @@ export const ResumeCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resumeCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMin).max(resumeCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resumeCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMin).max(resumeCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -23247,6 +23327,8 @@ export const ResumeCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resumeCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMin).max(resumeCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resumeCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMin).max(resumeCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMax),
@@ -27076,6 +27158,8 @@ export const CreateLegacyCampaignResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createLegacyCampaignResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createLegacyCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(createLegacyCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createLegacyCampaignResponseStateDeathStateLastDeathSaveOneFailuresMin).max(createLegacyCampaignResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -27412,6 +27496,8 @@ export const CreateLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMin).max(createLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMin).max(createLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMax),
@@ -27496,6 +27582,8 @@ export const CreateLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMin).max(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMin).max(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -27570,6 +27658,8 @@ export const CreateLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMin).max(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMin).max(createLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMax),
@@ -28586,6 +28676,8 @@ export const GetLegacyCampaignResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getLegacyCampaignResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getLegacyCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(getLegacyCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getLegacyCampaignResponseStateDeathStateLastDeathSaveOneFailuresMin).max(getLegacyCampaignResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -28922,6 +29014,8 @@ export const GetLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMin).max(getLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMin).max(getLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMax),
@@ -29006,6 +29100,8 @@ export const GetLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMin).max(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMin).max(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -29080,6 +29176,8 @@ export const GetLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMin).max(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMin).max(getLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMax),
@@ -30072,6 +30170,8 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "last_call_open": zod.boolean(),
   "last_death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeLegacyCampaignResponseStateDeathStateLastDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resumeLegacyCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMin).max(resumeLegacyCampaignResponseStateDeathStateLastDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resumeLegacyCampaignResponseStateDeathStateLastDeathSaveOneFailuresMin).max(resumeLegacyCampaignResponseStateDeathStateLastDeathSaveOneFailuresMax),
@@ -30408,6 +30508,8 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resumeLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMin).max(resumeLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resumeLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMin).max(resumeLegacyCampaignResponseCombatHistoryItemResultDeathSaveOneFailuresMax),
@@ -30492,6 +30594,8 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMin).max(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMin).max(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionOneDeathSaveOneFailuresMax),
@@ -30566,6 +30670,8 @@ export const ResumeLegacyCampaignResponse = zod.object({
   "save_dc": zod.int().nullish(),
   "death_save": zod.union([zod.object({
   "roll": zod.int().min(1).max(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneRollMax),
+  "modifier": zod.int().nullish().describe('The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on a result saved before it existed.'),
+  "total": zod.int().nullish().describe('The d20 plus the penalty. Absent on a result saved before it existed.'),
   "outcome": zod.enum(['success', 'failure', 'natural_1', 'stable', 'revived', 'dead', 'rolled_back']),
   "successes": zod.int().min(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMin).max(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneSuccessesMax),
   "failures": zod.int().min(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMin).max(resumeLegacyCampaignResponseCombatHistoryItemResultEnemyActionsItemDeathSaveOneFailuresMax),

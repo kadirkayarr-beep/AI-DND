@@ -385,6 +385,10 @@ class DeathSaveResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     roll: int = Field(ge=1, le=20)
+    # The penalty on the roll (Exhaustion, -2 per level; zero without it) and the d20 plus that penalty. Absent on a
+    # result saved before they existed.
+    modifier: int | None = Field(default=None, exclude_if=lambda value: value is None)
+    total: int | None = Field(default=None, exclude_if=lambda value: value is None)
     outcome: Literal[
         "success",
         "failure",

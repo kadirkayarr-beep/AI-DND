@@ -948,9 +948,13 @@ def _resolve_player_death_turn(*, noncombat_key=None):
     ):
         return copy.deepcopy(death["last_death_save_result"])
 
-    resolution = resolve_death_save(roll_fn=game.roll_d20)
+    # Guide 6.2 and 6.0: a death save is a D20 Test, so Exhaustion lowers it by 2 per level; the natural 1 and 20 keep their results.
+    resolution = resolve_death_save(
+        roll_fn=game.roll_d20,
+        circumstantial_modifier=-2 * weapon_attack.exhaustion(game._session().character),
+    )
     roll = resolution["selected_roll"]
-    outcome = "success" if roll >= 10 else "failure"
+    outcome = "success" if resolution["total"] >= 10 else "failure"
     if roll == 1:
         death["failures"] = min(3, death["failures"] + 2)
         outcome = "natural_1"
@@ -958,7 +962,7 @@ def _resolve_player_death_turn(*, noncombat_key=None):
         game.heal_player(1)
         death["prone"] = True
         outcome = "revived"
-    elif roll >= 10:
+    elif resolution["total"] >= 10:
         death["successes"] += 1
         if death["successes"] >= 3:
             game.stabilize_player()
@@ -969,6 +973,8 @@ def _resolve_player_death_turn(*, noncombat_key=None):
     dead = death["failures"] >= 3
     death_save = {
         "roll": roll,
+        "modifier": resolution["total_modifier"],
+        "total": resolution["total"],
         "outcome": "dead" if dead else outcome,
         "successes": death["successes"],
         "failures": death["failures"],
@@ -1677,7 +1683,10 @@ def _death_closing():
 def _death_save_line(save_result, enemy_actions=(), resolution=None):
     """One breath of the fight for your life, in the fiction, with the count that matters."""
     death = game.ensure_death_state()
-    parts = [f"Ölüm kurtarma zarın: {save_result['roll']}."]
+    # An older saved result has no penalty fields; a zero penalty reads as before.
+    penalty = save_result.get("modifier") or 0
+    parts = [f"Ölüm kurtarma zarın: {save_result['roll']}"
+             + (f", Tükenmişlik −{-penalty}, toplam {save_result['total']}." if penalty else ".")]
     blows = game._enemy_exchange_text([a for a in enemy_actions if a.get("outcome") != "dodge"]).strip()
     if (resolution or {}).get("rolled_back"):
         parts += [blows, game._REWOUND_LINE]

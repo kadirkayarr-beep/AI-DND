@@ -3993,6 +3993,13 @@ components:
           type: integer
           minimum: 1
           maximum: 20
+        modifier:
+          type: [integer, 'null']
+          description: The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on
+            a result saved before it existed.
+        total:
+          type: [integer, 'null']
+          description: The d20 plus the penalty. Absent on a result saved before it existed.
         outcome:
           type: string
           enum:

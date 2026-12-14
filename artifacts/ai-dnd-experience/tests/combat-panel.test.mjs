@@ -839,6 +839,17 @@ test('Task 5: the death save readout shows the d20 the engine rolled and invents
   assert.doesNotMatch(html, /bitkinlik|undefined|NaN/);
 });
 
+test('Task 6: a death save under exhaustion shows the d20, the penalty and the total; with no penalty, or on an old result, nothing is added', () => {
+  const entry = (extra) => [{ id: 'x1', turnIndex: 1, result: { action: 'death_save',
+    death_save: { roll: 11, outcome: 'failure', successes: 0, failures: 1, stable: false, dead: false, prone: false, ...extra } } }];
+  const html = renderCombatPanel(makeState(), entry({ modifier: -2, total: 9 }));
+  assert.match(html, /data-testid="combat-entry-x1-death-save-total"[^>]*>d20 11, Tükenmişlik −2 · toplam 9</);
+  assert.match(html, /Ölüm kurtarma zarı · d20: 11/);
+  for (const extra of [{ modifier: 0, total: 11 }, {}, { modifier: -2 }, { total: 9 }]) {
+    assert.doesNotMatch(renderCombatPanel(makeState(), entry(extra)), /death-save-total|Tükenmişlik|undefined|NaN/, JSON.stringify(extra));
+  }
+});
+
 test('Task 5: a monk strike, a cleave and the blows after a reaction or a declined one show their dice', () => {
   const swing = (roll, die) => ({ action: 'attack', success: true, outcome: 'hit', target_name: 'Bandit', attack_roll: roll, attack_rolls: [roll],
     attack_roll_mode: 'normal', attack_bonus: 5, attack_total: roll + 5, target_ac: 12, damage: die + 3, damage_rolls: [die], damage_modifier: 3 });
