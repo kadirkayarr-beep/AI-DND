@@ -1,6 +1,10 @@
 // A minimal in-memory document, enough for react-dom/client and the Radix tabs: no browser, no extra package.
 // Shared by the real-mount tests (kitap-oyun-tasima, kitap-akis-kalici, use-dikte). `kurBelge` installs it as the
 // global window/document; `olcu` lets a test give elements a layout (scroll box sizes) and a computed style.
+// The CI gate runs every script with NODE_ENV=production, and React's production build has no `act`. Every test that
+// mounts for real imports this file before it loads React, so the development build is chosen here.
+process.env.NODE_ENV = 'test';
+
 class Dugum {
   constructor(nodeType, nodeName, ownerDocument) {
     this.nodeType = nodeType; this.nodeName = nodeName; this.ownerDocument = ownerDocument;
