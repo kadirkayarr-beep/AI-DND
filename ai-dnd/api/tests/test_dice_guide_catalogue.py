@@ -11,8 +11,12 @@ import unittest
 from unittest.mock import patch
 
 import game
+import local_adventure_catalog as catalog
 import weapon_attack as attack
 from api.serializers import serialize_session_state
+from api.tests import test_exploration_package as baseline
+from api.tests.test_bounded_encounter import NativeBase
+from api.tests import test_d200_leaving_reach_opportunity_attack as d200
 from api.tests.test_death_system import make_session, start_test_combat
 from api.tests.test_initiative import actors, battle
 from api.tests.test_spell_scope import caster
@@ -76,6 +80,14 @@ class DeathSaveTests(unittest.TestCase):
                 self.assertEqual(result["outcome"], "revived")
                 self.assertEqual(session.character["current_hp"], 1)
                 self.assertEqual((result["successes"], result["failures"]), (0, 0))
+
+    def test_X00_a_negative_total_prints_the_same_minus_as_the_modifier(self):
+        session = dying(exhaustion=5)
+        result = death_save(session, 2)
+        self.assertEqual((result["modifier"], result["total"]), (-10, -8))
+        line = game._death_save_line(result, session=session)
+        self.assertIn("Tükenmişlik −10, toplam −8.", line)
+        self.assertNotIn("toplam -8", line)
 
     def test_X00_a_result_saved_before_the_two_fields_still_serializes_without_them(self):
         session = dying()
@@ -188,6 +200,52 @@ class ConditionRuleTests(unittest.TestCase):
         result = resolve(session, enemy, "Shortbow", rolls=(10, 10))
         self.assertTrue(result["hit"])
         self.assertFalse(result["critical"])
+
+
+class ExplorationRollTests(NativeBase):
+    """A01 and P02 through the real exploration commands (stone ruin); the town is pinned by seeded_manager."""
+    canonical = baseline.ExplorationPackageTests.canonical
+    arrive = baseline.ExplorationPackageTests.arrive
+    enter = baseline.ExplorationPackageTests.enter
+    check = baseline.ExplorationPackageTests.check
+
+    def test_A01_an_unlocked_door_opens_without_a_d20(self):
+        self.enter()
+        self.check("/explore door stone_oak_door unlock")
+        with patch("game.roll_d20", side_effect=AssertionError("An unlocked door needs no roll")):
+            _, answer = self.call("/explore door stone_oak_door open")
+        door = next(d for d in self.session.world_state["doors"] if d["id"] == "stone_oak_door")
+        self.assertTrue(door["open"])
+        self.assertFalse(door["locked"])
+        self.assertFalse(answer.get("skill_check_result"))
+
+    def test_P02_an_active_perception_total_below_the_dc_fails_although_the_passive_score_meets_it(self):
+        self.enter()
+        player = self.session.character
+        player["proficient_skills"] = [s for s in player["proficient_skills"] if s != "Perception"]
+        player["expertise_skills"] = []
+        player["modifiers"]["wisdom"] = 5  # passive 10 + 5 = 15, the room's search DC
+        self.assertEqual(catalog.SEARCH_POLICIES[catalog.ENTRY]["dc"], 15)
+        answer = self.check("/explore search", 1)
+        result = answer["skill_check_result"]
+        self.assertEqual((result["skill"], result["total"]), ("Perception", 6))
+        self.assertEqual(result["outcome"], "failure")
+        self.assertEqual(self.session.world_state[catalog.KEY]["discoveries"], [])
+
+
+class TeleportDrawsNoOpportunityAttackTests(unittest.TestCase):
+    """C08 (guide 5.6): a teleport spends no movement, so leaving the enemy's reach draws no Opportunity Attack."""
+
+    def test_C08_cloud_jaunt_out_of_reach_costs_no_hit_points_and_no_enemy_reaction(self):
+        walk = d200.LeavingTheYolcusReachTests("test_leaving_reach_draws_one_opportunity_attack_with_the_reaction")
+        walk.setUp()  # a fight with the Yolcu 5 feet away; its reaction is free and any swing would hit
+        session = walk.session
+        session.character.update(species="Goliath", race="Goliath", giant_ancestry="cloud", level=5)
+        hp = session.character["current_hp"]
+        answer = session.resolve_species_trait_action("cloud_jaunt")
+        self.assertEqual(answer["effects"]["teleport_distance_ft"], 30)
+        self.assertEqual(session.character["current_hp"], hp)
+        self.assertFalse(walk.yolcu_budget["reaction_spent"])
 
 
 if __name__ == "__main__":

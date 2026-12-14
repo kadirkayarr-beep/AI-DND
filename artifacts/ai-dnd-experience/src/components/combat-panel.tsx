@@ -257,6 +257,11 @@ function signed(value: number): string {
   return value < 0 ? `−${Math.abs(value)}` : `+${value}`;
 }
 
+// A plain number with the same typographic minus as signed(), so a negative total reads like its modifier.
+function minusSign(value: number): string {
+  return value < 0 ? `−${Math.abs(value)}` : String(value);
+}
+
 /** The d20s the engine rolled (two with Avantaj / Dezavantaj, the kept one marked), its damage dice and its save. */
 function DiceNotes({ result, prefix }: { result: AttackResult; prefix: string }) {
   const mode = result.attack_roll_mode === 'advantage' || result.attack_roll_mode === 'disadvantage' ? result.attack_roll_mode : undefined;
@@ -410,7 +415,7 @@ function AttackReadout({
           <strong>Ölüm kurtarma zarı · d20: {result.death_save.roll}</strong>
           <span>{outcomeLabel(result.death_save.outcome)}</span>
           {typeof result.death_save.modifier === 'number' && result.death_save.modifier !== 0 && typeof result.death_save.total === 'number' && (
-            <small data-testid={`${prefix}-death-save-total`}>d20 {result.death_save.roll}, Tükenmişlik {signed(result.death_save.modifier)} · toplam {result.death_save.total}</small>
+            <small data-testid={`${prefix}-death-save-total`}>d20 {result.death_save.roll}, Tükenmişlik {signed(result.death_save.modifier)} · toplam {minusSign(result.death_save.total)}</small>
           )}
           <small>
             Başarı {result.death_save.successes}/3 · Başarısızlık {result.death_save.failures}/3

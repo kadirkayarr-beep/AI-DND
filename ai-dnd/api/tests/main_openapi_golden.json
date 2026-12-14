@@ -2935,6 +2935,17 @@
       "title": "Failures",
       "type": "integer"
      },
+     "modifier": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modifier"
+     },
      "outcome": {
       "enum": [
        "success",
@@ -2978,6 +2989,17 @@
       "minimum": 0.0,
       "title": "Successes",
       "type": "integer"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "required": [

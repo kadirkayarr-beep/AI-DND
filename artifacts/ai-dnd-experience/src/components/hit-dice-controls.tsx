@@ -8,8 +8,9 @@ import type { SpeciesAction } from '@/lib/use-species-action';
 
 /**
  * Spending Hit Dice, under the rest buttons. The offer is the engine's own (`character.hit_dice.open`), so it is there after
- * any rest, a reload or a loaded save, and goes when the window closes. The roll, a refusal and a stuck spend stay here until
- * the next turn. `blocked`: no action can go out now; the rest buttons above say why.
+ * any rest, a reload or a loaded save, and goes when the window closes. The roll (the receipt) stays until the next turn, also
+ * across a bookmark change. A refusal and a stuck spend show only while this page is open; a stuck spend is also kept by
+ * `pending-action` and named on the other pages (`game-browser`). `blocked`: no action can go out now; the rest buttons above say why.
  */
 export function HitDiceControls({ state, action, blocked }: { state: GameState; action: SpeciesAction; blocked: boolean }) {
   const { sending, retryInput, feedback, failure, send, forget } = action;

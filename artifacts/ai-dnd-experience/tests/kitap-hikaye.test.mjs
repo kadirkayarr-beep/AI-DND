@@ -210,7 +210,7 @@ test('every species action id the API accepts has a Turkish line in the story, a
   const schemas = readFileSync(path.join(process.env.AI_DND_SERVER_ROOT || path.resolve('../../ai-dnd'), 'api/schemas.py'), 'utf8');
   const block = schemas.match(/class SpeciesTraitActionRequest\(BaseModel\):[\s\S]*?action: Literal\[([\s\S]*?)\]/);
   assert.ok(block, 'the accepted action list was not found in schemas.py');
-  const ids = [...block[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
+  const ids = [...block[1].matchAll(/"([a-z][a-z0-9_]*)"/g)].map((m) => m[1]);
   assert.ok(ids.length >= 15 && ids.includes('spend_hit_die'), `read ${ids.length} ids`);
   const { SPECIES_ACTION_LINES } = await vite.ssrLoadModule('/src/lib/species-action-lines.ts');
   assert.deepEqual(Object.keys(SPECIES_ACTION_LINES).sort(), [...ids].sort(), 'a new id needs its Turkish line (and a removed one loses it)');

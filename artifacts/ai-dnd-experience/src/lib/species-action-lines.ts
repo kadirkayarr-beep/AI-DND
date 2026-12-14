@@ -15,8 +15,8 @@ export const SPECIES_ACTION_LINES: Record<string, string> = {
   short_rest: 'Kısa dinleniyorum.',
   long_rest: 'Uzun dinleniyorum.',
   spend_hit_die: 'Bir can zarı harcıyorum.',
-  second_wind: 'Second Wind’i kullanıyorum.',
-  lay_on_hands: 'Lay On Hands’i kullanıyorum.',
+  second_wind: 'İkinci Nefes’i kullanıyorum.',
+  lay_on_hands: 'Şifa Eli’ni kullanıyorum.',
   divine_sense: 'Divine Sense’i açıyorum.',
 };
 

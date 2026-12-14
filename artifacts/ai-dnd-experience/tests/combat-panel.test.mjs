@@ -845,6 +845,10 @@ test('Task 6: a death save under exhaustion shows the d20, the penalty and the t
   const html = renderCombatPanel(makeState(), entry({ modifier: -2, total: 9 }));
   assert.match(html, /data-testid="combat-entry-x1-death-save-total"[^>]*>d20 11, Tükenmişlik −2 · toplam 9</);
   assert.match(html, /Ölüm kurtarma zarı · d20: 11/);
+  // A negative total uses the same typographic minus as the modifier, never an ASCII hyphen.
+  const low = renderCombatPanel(makeState(), entry({ roll: 2, modifier: -10, total: -8 }));
+  assert.match(low, /d20 2, Tükenmişlik −10 · toplam −8</);
+  assert.doesNotMatch(low, /toplam -8/);
   for (const extra of [{ modifier: 0, total: 11 }, {}, { modifier: -2 }, { total: 9 }]) {
     assert.doesNotMatch(renderCombatPanel(makeState(), entry(extra)), /death-save-total|Tükenmişlik|undefined|NaN/, JSON.stringify(extra));
   }

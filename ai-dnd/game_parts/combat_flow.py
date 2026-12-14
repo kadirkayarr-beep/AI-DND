@@ -1686,7 +1686,7 @@ def _death_save_line(save_result, enemy_actions=(), resolution=None):
     # An older saved result has no penalty fields; a zero penalty reads as before.
     penalty = save_result.get("modifier") or 0
     parts = [f"Ölüm kurtarma zarın: {save_result['roll']}"
-             + (f", Tükenmişlik −{-penalty}, toplam {save_result['total']}." if penalty else ".")]
+             + (f", Tükenmişlik −{-penalty}, toplam {'−' if save_result['total'] < 0 else ''}{abs(save_result['total'])}." if penalty else ".")]
     blows = game._enemy_exchange_text([a for a in enemy_actions if a.get("outcome") != "dodge"]).strip()
     if (resolution or {}).get("rolled_back"):
         parts += [blows, game._REWOUND_LINE]

@@ -61,13 +61,13 @@ const json = (govde, status = 200) => new Response(JSON.stringify(govde), { stat
 const bekle = (ms = 25) => new Promise((r) => setTimeout(r, ms));
 
 /** The play screen at this width, opened from the campaign list, with the scripted server's answers in `yanit`. */
-async function oyna(gen, ek = {}) {
+async function oyna(gen, ek = {}, kampanya = 'macera') {
   genislik = gen;
   ekDurum = ek;
   sessionStorage.clear();
   const gecmis = [{ player_message: 'Avluya bakıyorum.', narration: 'Kapı kilitli.', created_at: '2026-10-17T08:00:00Z' }];
   const istekler = [];
-  const oturum = () => ({ campaign_id: 'macera', session_id: 'oturum', name: 'Deneme', state: durum(gecmis.length), history: gecmis, combat_history: [] });
+  const oturum = () => ({ campaign_id: kampanya, session_id: 'oturum', name: 'Deneme', state: durum(gecmis.length), history: gecmis, combat_history: [] });
   const yanit = {
     turn: (govde) => {
       gecmis.push({ player_message: govde.message, narration: `Yankı: ${govde.message}`, created_at: '2026-10-17T08:05:00Z' });
@@ -80,9 +80,9 @@ async function oyna(gen, ek = {}) {
     const yol = new URL(String(adres?.url ?? adres), 'http://x').pathname;
     const yontem = ayar?.method ?? 'GET';
     if (yontem !== 'GET') istekler.push(`${yontem} ${yol}`);
-    if (yol === '/api/game/campaigns' && yontem === 'GET') return json([{ campaign_id: 'macera', name: 'Deneme', created_at: '2026-10-17T08:00:00Z', updated_at: '2026-10-17T08:00:00Z',
+    if (yol === '/api/game/campaigns' && yontem === 'GET') return json([{ campaign_id: kampanya, name: 'Deneme', created_at: '2026-10-17T08:00:00Z', updated_at: '2026-10-17T08:00:00Z',
       last_played_at: '2026-10-17T08:00:00Z', save_version: 1, character_name: 'Riven', character_race: 'human', character_class: 'rogue', character_level: 1, location: 'avlu' }]);
-    if (yol === '/api/game/campaigns/macera/resume' || yol === '/api/game/campaigns/macera') return json(oturum());
+    if (yol === `/api/game/campaigns/${kampanya}/resume` || yol === `/api/game/campaigns/${kampanya}`) return json(oturum());
     if (yol === '/api/game/sessions/oturum/state') return json(durum(gecmis.length));
     const son = yol.split('/').at(-1);
     if (yontem === 'POST' && yanit[son]) return yanit[son](JSON.parse(String(ayar.body ?? '{}')), yol);
@@ -102,7 +102,7 @@ async function oyna(gen, ek = {}) {
     await bekle();
   });
   await gelene('button-continue-session'); await tikla('button-continue-session');
-  await gelene('button-resume-macera'); await tikla('button-resume-macera');
+  await gelene(`button-resume-${kampanya}`); await tikla(`button-resume-${kampanya}`);
   await gelene('kitap-sol-sayfa');
   const sekmeler = () => hepsi(kap, (n) => n.getAttribute('role') === 'tab' && /kitap-ayrac/.test(n.className));
   const ayrac = async (etiket) => {
@@ -540,6 +540,27 @@ test('the spend receipt and the undo line stay when the player leaves Karakter a
     await k.ayrac('Karakter');
     assert.ok(!k.oge('hit-dice-controls'), 'the next turn takes the receipt and the line away');
   } finally { await k.kaldir(); }
+});
+
+test('the spend receipt belongs to its campaign: another campaign at the same turn shows none, the first shows it again', async () => {
+  const makbuz = 'd8 zarı: 4, Dayanıklılık +1 · 5 can yenilendi · 0 / 3 zar kaldı';
+  const ilk = await oyna(390, zarDurumu(1, true, 3), 'macera-a');
+  try {
+    ilk.yanit['species-actions'] = (govde) => zarYaniti(govde, zarDurumu(0, false, 8), [4, 5]);
+    await ilk.ayrac('Karakter'); await ilk.tikla(ZAR_DUGME); await ilk.dur(60);
+    assert.equal(yazi(ilk, 'species-action-hit-dice-receipt'), makbuz);
+  } finally { await ilk.kaldir(); }
+  const baska = await oyna(390, zarDurumu(0, false, 8), 'macera-b');
+  try {
+    await baska.ayrac('Karakter');
+    assert.ok(!baska.oge('species-action-hit-dice-receipt'), 'no receipt from another campaign');
+    assert.ok(!baska.oge('hit-dice-undo-note'), 'no undo line from another campaign');
+  } finally { await baska.kaldir(); }
+  const yine = await oyna(390, zarDurumu(0, false, 8), 'macera-a');
+  try {
+    await yine.ayrac('Karakter');
+    assert.equal(yazi(yine, 'species-action-hit-dice-receipt'), makbuz, 'the first campaign still has its receipt');
+  } finally { await yine.kaldir(); }
 });
 
 test('phone: a stuck Hit Die spend is named on Hikâye and points at Karakter, where its way out is', async () => {
