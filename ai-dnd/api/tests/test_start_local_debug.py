@@ -37,5 +37,13 @@ class LocalPlaySpeechTrail(unittest.TestCase):
         self.assertNotIn("New-Item", guard)
 
 
+class ScreenStart(unittest.TestCase):
+    def test_the_screen_starts_without_corepack(self):
+        """Node 25 and later ship no corepack, so the screen starts from the package's own vite."""
+        text = SCRIPT.read_text(encoding="utf-8")
+        self.assertNotIn("corepack", text)
+        self.assertRegex(text, r'Start-Process -FilePath "node" -ArgumentList @\(\s*"node_modules/vite/bin/vite\.js", "--config", "vite\.config\.ts"\s*\) -WorkingDirectory \(Join-Path \$root "artifacts/ai-dnd-experience"\)')
+
+
 if __name__ == "__main__":
     unittest.main()
