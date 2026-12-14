@@ -89,7 +89,7 @@ function Dinlenme({ state, sessionId, campaignId, onRest, restBlocked }: {
   onRest: (message: string) => void;
   restBlocked?: string;
 }) {
-  const canZari = useSpeciesAction(sessionId, campaignId);
+  const canZari = useSpeciesAction(sessionId, campaignId, true);
   const engel = canZari.sending ? 'Can zarın atılıyor.'
     : canZari.retryInput?.action === 'spend_hit_die' ? 'Can zarının sonucu henüz doğrulanmadı.' : restBlocked;
   return (

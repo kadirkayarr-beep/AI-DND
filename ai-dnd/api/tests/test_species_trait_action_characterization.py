@@ -277,7 +277,7 @@ EXPECTED = json.loads(r'''
   8
  ],
  "combat_Orc_spend_hit_die": {
-  "error": "Çatışma sırasında Hit Point Dice harcanamaz."
+  "error": "Çatışma sırasında can zarı harcanamaz."
  },
  "combat_Orc_spend_hit_die_state": [
   {

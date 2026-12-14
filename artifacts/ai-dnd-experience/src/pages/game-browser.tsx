@@ -10,7 +10,7 @@ import { useSaveCampaignAction } from '@/pages/game/use-save-campaign';
 import { useUndoLastTurn, type LastTurn } from '@/pages/game/use-undo-last-turn';
 import { useTurnSend } from '@/pages/game/use-turn-send';
 import { reconcileState, useActionLifetime, RETRY_MESSAGE, ReconciliationError } from '@/lib/action-reconciliation';
-import { closePending, createIntentKey, onSpeciesActionChange, readPending, resumePending, speciesActionUnresolved } from '@/lib/pending-action';
+import { closePending, createIntentKey, onSpeciesActionChange, readPending, resumePending, speciesActionUnresolved, storedSpeciesAction } from '@/lib/pending-action';
 import { findUnresolvedOnServer, RecoveryTimeoutError, settlePending, handleAmbientActionError, type RecoveryApi } from '@/lib/action-recovery';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useStoryScroll } from '@/pages/game/use-story-scroll';
@@ -210,6 +210,10 @@ export default function GameBrowser() {
     // still locks this campaign until a later check or an explicit abandon settles it.
     if (notice?.recovery && !notice.recovery.mutationAllowed && notice.recovery.scope === scope) return notice;
     if (speciesActionUnresolved(scope)) {
+      // A spent Hit Die has its way out on Karakter, where the three buttons are; the card's own text would send the player to the wrong page.
+      if (storedSpeciesAction(scope) === 'spend_hit_die') {
+        return { tone: 'warning', title: 'Can zarının sonucu henüz doğrulanamadı', detail: 'Karakter sayfasında sonucu sunucudan kontrol et ya da işlemden vazgeç; başka bir işlem ondan sonra gönderilir.' };
+      }
       return { tone: 'warning', title: 'Tür yeteneği henüz doğrulanamadı', detail: 'Önce tür yeteneğinin sonucunu doğrula; başka bir işlem göndermeden önce aynı kimlikle yeniden denenmesi gerekiyor.' };
     }
     if (!ignoreAmbient && pendingAmbientActionRef.current) {

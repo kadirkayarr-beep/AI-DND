@@ -206,7 +206,7 @@ function harness({ sessionStorage = memoryStorage(), localStorage = memoryStorag
   const env = { ...combatStartInjection(),
     reconcileState, RETRY_MESSAGE, ReconciliationError, turnLifetime: life,
     closePending: pending.closePending, createIntentKey: pending.createIntentKey, readPending: pending.readPending, resumePending: pending.resumePending,
-    speciesActionUnresolved: pending.speciesActionUnresolved, pendingAmbientActionRef: { current: null }, notice: null,
+    speciesActionUnresolved: pending.speciesActionUnresolved, storedSpeciesAction: pending.storedSpeciesAction, pendingAmbientActionRef: { current: null }, notice: null,
     currentAccountOwner: account.currentAccountOwner, LOCAL_OWNER: 'local',
     PENDING_TURN_NOTICE: { tone: 'warning', title: 'pending', detail: 'pending' }, retryPendingTurn() {}, messageRef: { current: '' },
     pendingTurnNotice: () => ({ tone: 'warning', title: 'pending', detail: 'pending', retry() {}, recover: { check() {}, abandon() {} } }),

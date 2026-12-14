@@ -63,11 +63,11 @@ def spend_refusal(session: Any) -> str | None:
     character, world = session.character, session.world_state
     if (character["current_hp"] <= 0 or world.get("player_combat_status") in ("dead", "unconscious")
             or (world.get("death_state") or {}).get("dead")):
-        return "Ölü ya da bilinçsiz karakter Hit Point Dice harcayamaz."
+        return "Ölü ya da bilinçsiz karakter can zarı harcayamaz."
     if not window_open(session):
         return "Zar harcamak için kısa dinlenmeyi yeni bitirmiş olmalısın."
     if remaining(character) <= 0:
-        return "Harcanabilecek Hit Point Dice kalmadı."
+        return "Harcanabilecek can zarı kalmadı."
     if character["current_hp"] >= character["max_hp"]:
         return "Can puanın zaten en yüksek düzeyde."
     return None
@@ -114,11 +114,11 @@ def validate_saved(player: dict[str, Any]) -> None:
         return
     state = player["hit_dice"]
     if not isinstance(state, dict) or set(state) != _KEYS:
-        raise ValueError("Kayıt Hit Point Dice alanı geçersiz.")
+        raise ValueError("Kayıt can zarı alanı geçersiz.")
     count, window, hp = state["spent"], state["window_second"], state["hp"]
     if type(count) is not int or not 0 <= count <= total(player):
-        raise ValueError("Kayıt harcanmış Hit Point Dice sayısı geçersiz.")
+        raise ValueError("Kayıt harcanmış can zarı sayısı geçersiz.")
     if window is not None and (type(window) is not int or window < 0):
-        raise ValueError("Kayıt Hit Point Dice penceresi geçersiz.")
+        raise ValueError("Kayıt can zarı penceresi geçersiz.")
     if (window is None) != (hp is None) or (hp is not None and (type(hp) is not int or hp < 0)):
-        raise ValueError("Kayıt Hit Point Dice penceresi geçersiz.")
+        raise ValueError("Kayıt can zarı penceresi geçersiz.")

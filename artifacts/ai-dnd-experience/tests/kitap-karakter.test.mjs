@@ -283,3 +283,13 @@ test('source contract: no hand-written colour, no raw select, checkbox or radio 
     assert.doesNotMatch(kaynak, /<select|type="(checkbox|radio)"/, `${ad} has no raw control`);
   }
 });
+
+test('Part A of Task 6: the Hit Dice answer is kept per campaign scope and is read back only for the same scope', () => {
+  const kaynak = readFileSync(new URL('../src/lib/use-species-action.ts', import.meta.url), 'utf8');
+  assert.match(kaynak, /const scope = `species:\$\{campaignId \|\| sessionId\}`;/);
+  assert.match(kaynak, /lastAnswers\.get\(scope\)/, 'a new page starts from the answer of its own scope');
+  assert.match(kaynak, /const feedback = held\?\.scope === scope \? held\.answer : null;/, 'an answer held for another campaign is never shown');
+  assert.match(readFileSync(new URL('../src/pages/game/kitap-karakter.tsx', import.meta.url), 'utf8'), /useSpeciesAction\(sessionId, campaignId, true\)/, 'only the Hit Dice remember; the species card keeps its old behaviour');
+  const pending = readFileSync(new URL('../src/lib/pending-action.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(pending, /species-trait-controls\.tsx/, 'the owner of the stored action is use-species-action.ts');
+});

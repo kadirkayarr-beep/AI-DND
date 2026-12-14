@@ -411,9 +411,9 @@ def _long_rest(req):
 def _spend_hit_die(req):
     import hit_dice
     if req.combat["active"]:
-        raise ValueError("Çatışma sırasında Hit Point Dice harcanamaz.")
+        raise ValueError("Çatışma sırasında can zarı harcanamaz.")
     effects = hit_dice.spend(_session(), game.heal_player)
-    return f"Bir Hit Point Die harcandı; {effects['healing']} can puanı yenilendi.", effects
+    return f"Bir can zarı harcandı; {effects['healing']} can puanı yenilendi.", effects
 
 
 def _second_wind(req):

@@ -15,20 +15,32 @@ import { stableTurnActionId, clearPendingTurnAction, reconcileState, useActionLi
 import { applyGameState, nextRevision } from '@/lib/game-state-gate';
 import { readPending, speciesActionChanged } from '@/lib/pending-action';
 
+// The last answer of a remembered hook (the Hit Dice) outlives the page that drew it: a bookmark change unmounts the page, the
+// receipt stays. It is per campaign scope and says which one it belongs to, so another campaign never shows it.
+const lastAnswers = new Map<string, SpeciesTraitCommandResult>();
+
 /**
  * The one way a species action goes out: the species card (Dünya, Çatışma) and the Hit Dice on Karakter both use it. The
  * action is stored before it is sent, and only the server's answer takes it off; a page opened later finds it here again.
  */
-export function useSpeciesAction(sessionId: string, campaignId?: string) {
+export function useSpeciesAction(sessionId: string, campaignId?: string, remember = false) {
   const queryClient = useQueryClient();
   const lifetime = useActionLifetime(sessionId);
   const busy = useRef(false);
   const pendingRequest = useRef<SpeciesTraitActionInput | null>(null);
   const [sending, setSending] = useState(false);
-  const [feedback, setFeedback] = useState<SpeciesTraitCommandResult | null>(null);
+  const scope = `species:${campaignId || sessionId}`;
+  const [held, setHeld] = useState<{ scope: string; answer: SpeciesTraitCommandResult } | null>(() => {
+    const answer = remember ? lastAnswers.get(scope) : undefined;
+    return answer ? { scope, answer } : null;
+  });
+  const feedback = held?.scope === scope ? held.answer : null;
+  const setFeedback = (answer: SpeciesTraitCommandResult | null) => {
+    if (remember) { if (answer) lastAnswers.set(scope, answer); else lastAnswers.delete(scope); }
+    setHeld(answer ? { scope, answer } : null);
+  };
   const [failure, setFailure] = useState<string | null>(null);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
-  const scope = `species:${campaignId || sessionId}`;
   const retryKey = `ai-dnd-turn-context:${scope}:retry`;
   const [retryInput, setRetryInput] = useState<SpeciesTraitActionInput | null>(() => {
     try { return JSON.parse(window.sessionStorage.getItem(retryKey) ?? 'null'); } catch { return null; }
@@ -130,7 +142,7 @@ export function useSpeciesAction(sessionId: string, campaignId?: string) {
     }
   };
 
-  return { sending, retryInput, feedback, failure, storageUnavailable, send, settleWithServer };
+  return { sending, retryInput, feedback, failure, storageUnavailable, send, settleWithServer, forget: () => setFeedback(null) };
 }
 
 export type SpeciesAction = ReturnType<typeof useSpeciesAction>;

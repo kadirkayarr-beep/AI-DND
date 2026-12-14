@@ -20,6 +20,7 @@ from api.tests.test_campaign_time import scene
 from api.tests.test_campaign_time_edges import event
 from api.tests.test_death_system import start_test_combat
 from api.tests.test_roadmap_k07_hit_dice import fighter, sorcerer, spend
+import hit_dice
 
 SHORT_REST = "Bir saat kısa dinleniyorum."  # the Karakter page's button sends these words (rest-controls.tsx)
 
@@ -244,6 +245,35 @@ class OfferOverHttp(unittest.IsolatedAsyncioTestCase):
         await self.turn(SHORT_REST)
         _, after_wait = await self.turn("1 saat bekliyorum")
         self.assertEqual(after_wait, {"die": 10, "remaining": 1, "total": 1, "open": False})
+
+
+class PlayerSentencesSayCanZari(unittest.TestCase):
+    """The page calls the die "can zarı"; the engine's own sentences the player reads say the same, not "Hit Point Dice"."""
+
+    def test_the_receipt_message_and_every_refusal_use_the_pages_word(self):
+        s = rested(fighter())
+        message = spend(s, 5)["message"]
+        self.assertIn("can zarı", message)
+        self.assertNotIn("Hit Point", message)
+        refusals = []
+        s.character["current_hp"] = s.character["max_hp"]
+        refusals.append(hit_dice.spend_refusal(s))
+        spent = rested(fighter())
+        spend(spent, 1)
+        refusals.append(hit_dice.spend_refusal(spent))
+        dead = rested(fighter())
+        dead.character["current_hp"] = 0
+        refusals.append(hit_dice.spend_refusal(dead))
+        start_test_combat(spent)
+        with self.assertRaises(ValueError) as in_combat:
+            spend(spent, 2)
+        refusals.append(str(in_combat.exception))
+        self.assertTrue(all(refusals), refusals)
+        for text in refusals:
+            self.assertNotIn("Hit Point", text, text)
+        self.assertIn("Ölü ya da bilinçsiz karakter can zarı harcayamaz.", refusals)
+        self.assertIn("Harcanabilecek can zarı kalmadı.", refusals)
+        self.assertIn("Çatışma sırasında can zarı harcanamaz.", refusals)
 
 
 if __name__ == "__main__":

@@ -92,7 +92,7 @@ export function readPending(ownerId: string, campaignId: string): StoredPending 
 
 /** `request` is the original body (without the action id); a retry must send exactly this. */
 // A species action keeps its own retry input here until the server result is reconciled (see
-// species-trait-controls.tsx). It is a second pending owner, so other mutations must see it.
+// use-species-action.ts). It is a second pending owner, so other mutations must see it.
 const SPECIES_RETRY_PREFIX = "ai-dnd-turn-context:species:";
 
 /** True while a species action for this campaign was sent but not yet confirmed. */
@@ -101,7 +101,18 @@ export function speciesActionUnresolved(campaignScope: string): boolean {
   return read(`${SPECIES_RETRY_PREFIX}${campaignScope}:retry`) !== null;
 }
 
-// The species card stores and settles its action without its parents; they redraw what it blocks through this.
+/** The id of the stored species action ('' when the stored text cannot be read), or null when none is stored. */
+export function storedSpeciesAction(campaignScope: string): string | null {
+  if (!campaignScope) return null;
+  const stored = read(`${SPECIES_RETRY_PREFIX}${campaignScope}:retry`);
+  if (stored === null) return null;
+  try {
+    const action = (JSON.parse(stored) as { action?: unknown } | null)?.action;
+    return typeof action === "string" ? action : "";
+  } catch { return ""; }
+}
+
+// The species action stores and settles itself without its parents (use-species-action.ts); they redraw what it blocks through this.
 const speciesListeners = new Set<() => void>();
 export function onSpeciesActionChange(listener: () => void): () => void {
   speciesListeners.add(listener);

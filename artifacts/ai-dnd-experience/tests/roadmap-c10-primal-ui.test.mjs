@@ -9,7 +9,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { QueryClient } from '@tanstack/react-query';
 import { createActionLifetime, reconcileState, ReconciliationError, RETRY_MESSAGE } from '../src/lib/action-reconciliation.ts';
-import { closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved } from '../src/lib/pending-action.ts';
+import { closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved, storedSpeciesAction } from '../src/lib/pending-action.ts';
 import { askServer, settlePending, unresolvedActionFrom } from '../src/lib/action-recovery.ts';
 import { transcriptFollowsBottom } from '../src/lib/play-viewport.ts';
 import { historyToEntries } from '../src/lib/transcript-history.ts';
@@ -48,7 +48,7 @@ function harness({ sessionStorage = storage(), transport, refresh } = {}) {
   const intent = controls.createPrimalKnowledgeIntent();
   intent.sync({ key: JSON.stringify(['owner', 'campaign', 'session', 'do']), available: true });
   const env = { ...combatStartInjection(),
-    ...gateInjection(), reconcileState, ReconciliationError, RETRY_MESSAGE, closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved, askServer, settlePending, unresolvedActionFrom, transcriptFollowsBottom, getTurnInteractionMetadata,
+    ...gateInjection(), reconcileState, ReconciliationError, RETRY_MESSAGE, closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved, storedSpeciesAction, askServer, settlePending, unresolvedActionFrom, transcriptFollowsBottom, getTurnInteractionMetadata,
     ...controls, primalKnowledgeIntent: intent, redrawPrimalKnowledge() {}, tacticalMindIntent: controls.createPrimalKnowledgeIntent(), tacticalMindAvailable: () => false,
     currentAccountOwner: () => 'owner', LOCAL_OWNER: 'local', campaignId: 'campaign', sessionId: 'session', interactionMode: 'do', conversationTargetId: '', combatTargetId: '', state: structuredClone(state),
     pendingAmbientActionRef: { current: null }, notice: null, setPanelEpoch() {}, turnLifetime: createActionLifetime(), undoPendingRef: { current: new Set() }, undoRequestsRef: { current: new Map() }, inFlightSessionsRef: { current: new Set() }, activeSessionRef: { current: 'session' },

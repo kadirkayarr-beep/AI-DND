@@ -204,3 +204,22 @@ test('the length note: shown near and over the cap; a screen reader hears it onc
   assert.match(kolon, /<p className="kitap-kenar-metin" data-testid="text-message-count">\{uzunluk\.gorunen\}<\/p>/, 'the visible note is not a live region');
   assert.match(kolon, /<span className="sr-only" role="status" data-testid="status-message-length">\{uzunluk\.duyuru\}<\/span>/);
 });
+
+// Part A of Task 6: a species action is saved with its id as the player's line; the page shows a Turkish sentence for it.
+test('every species action id the API accepts has a Turkish line in the story, and the raw id never shows', async () => {
+  const schemas = readFileSync(path.join(process.env.AI_DND_SERVER_ROOT || path.resolve('../../ai-dnd'), 'api/schemas.py'), 'utf8');
+  const block = schemas.match(/class SpeciesTraitActionRequest\(BaseModel\):[\s\S]*?action: Literal\[([\s\S]*?)\]/);
+  assert.ok(block, 'the accepted action list was not found in schemas.py');
+  const ids = [...block[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
+  assert.ok(ids.length >= 15 && ids.includes('spend_hit_die'), `read ${ids.length} ids`);
+  const { SPECIES_ACTION_LINES } = await vite.ssrLoadModule('/src/lib/species-action-lines.ts');
+  assert.deepEqual(Object.keys(SPECIES_ACTION_LINES).sort(), [...ids].sort(), 'a new id needs its Turkish line (and a removed one loses it)');
+  for (const id of ids) {
+    const html = ciz([n('Açılış.'), p(id)]);
+    assert.doesNotMatch(html, new RegExp(`>${id}<`), `${id} shows raw`);
+    assert.ok(html.includes(SPECIES_ACTION_LINES[id].replace(/'/g, '&#x27;')), `${id}: ${SPECIES_ACTION_LINES[id]}`);
+    assert.doesNotMatch(SPECIES_ACTION_LINES[id], /[a-z]+_[a-z_]+|Hit Point/, `${id}: no raw id or English die word in the line`);
+  }
+  assert.match(ciz([n('Açılış.'), p('spend_hit_die')]), /Bir can zarı harcıyorum\./);
+  assert.match(ciz([n('Açılış.'), p('short_rest likes tea')]), /short_rest likes tea/, 'only the exact id is translated');
+});

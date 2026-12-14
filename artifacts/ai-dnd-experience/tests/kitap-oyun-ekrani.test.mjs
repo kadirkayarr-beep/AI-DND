@@ -521,6 +521,41 @@ test('a spend without an answer is stuck on Karakter with its ways out; the retr
   } finally { await k.kaldir(); }
 });
 
+// ---- Part A of Task 6: the receipt outlives a bookmark change, the undo line stays with it, a stuck spend is named ----
+test('the spend receipt and the undo line stay when the player leaves Karakter and comes back, and go with the next turn', async () => {
+  const k = await oyna(390, zarDurumu(1, true, 3));
+  try {
+    const asil = k.yanit.turn;
+    k.yanit['species-actions'] = (govde) => zarYaniti(govde, zarDurumu(0, false, 8), [4, 5]);
+    await k.ayrac('Karakter'); await k.tikla(ZAR_DUGME); await k.dur(60);
+    const makbuz = 'd8 zarı: 4, Dayanıklılık +1 · 5 can yenilendi · 0 / 3 zar kaldı';
+    assert.equal(yazi(k, 'species-action-hit-dice-receipt'), makbuz);
+    assert.ok(!k.oge(ZAR_DUGME), 'the last die is spent');
+    assert.equal(yazi(k, 'hit-dice-undo-note'), 'Harcanan zar geri alınamaz; önceki turun Geri Al hakkı da kapanır.', 'the server still refuses Geri Al, so the line stays with the receipt');
+    await k.ayrac('Hikâye'); await k.ayrac('Karakter');
+    assert.equal(yazi(k, 'species-action-hit-dice-receipt'), makbuz, 'the receipt survives a bookmark change');
+    assert.ok(k.oge('hit-dice-undo-note'));
+    k.yanit.turn = (govde) => { ekDurum = zarDurumu(0, false, 8); return asil(govde); };
+    await k.tikla('button-rest-short'); await k.dur(80);
+    await k.ayrac('Karakter');
+    assert.ok(!k.oge('hit-dice-controls'), 'the next turn takes the receipt and the line away');
+  } finally { await k.kaldir(); }
+});
+
+test('phone: a stuck Hit Die spend is named on Hikâye and points at Karakter, where its way out is', async () => {
+  const k = await oyna(390);
+  try {
+    await k.ayrac('Karakter');
+    sessionStorage.setItem(YEDEK, JSON.stringify({ action: 'spend_hit_die', action_id: 'a-1' }));
+    await k.tikla('button-rest-short');
+    assert.equal(k.acik(), 'Hikâye');
+    assert.match(k.gorunen(), /Can zarının sonucu henüz doğrulanamadı/);
+    assert.match(k.gorunen(), /Karakter sayfasında/);
+    assert.doesNotMatch(k.gorunen(), /Tür yeteneği/);
+    assert.ok(!k.istekler.includes(TUR));
+  } finally { await k.kaldir(); }
+});
+
 test('two pages: the rest turn brings the offer, and the next turn takes the roll and the offer away', async () => {
   const k = await oyna(1280, zarDurumu(3, false, 3));
   try {

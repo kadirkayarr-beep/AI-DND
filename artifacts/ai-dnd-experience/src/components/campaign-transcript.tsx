@@ -4,6 +4,7 @@ import { KenarNotu } from '@/components/kitap/gostergeler';
 import { ZarNotu, zarNotuAnahtari } from '@/components/kitap/zar-notu';
 import { explorationInputLabel } from '@/lib/exploration-input';
 import { hikayeBol } from '@/lib/kitap-hikaye';
+import { speciesActionLine } from '@/lib/species-action-lines';
 import { useAppearance } from '@/components/appearance-provider';
 import { InkText } from '@/components/ink-text';
 import { freshInkIndex } from '@/lib/ink-reveal';
@@ -28,6 +29,8 @@ export type AkisBolumu = 'hepsi' | 'sol' | 'sag';
 /** Display only: the stored text stays the command; the player sees a sentence, not the raw slash line. */
 function playerDisplayText(text: string): string {
   if (/^\/(?:explore|travel)\b/.test(text)) return explorationInputLabel(text);
+  const tur = speciesActionLine(text);
+  if (tur) return tur;
   return /^\/item\s+shop_buy\s/.test(text) ? 'Tezgâhtan satın alıyorum.' : text;
 }
 
