@@ -37,6 +37,7 @@ Kural: önce bu dizine bak. Güncel belgeler depo kökünde durur (çalışan aj
 | docs/design/MOTOR_HAKEM_MODEL_YAZAR_TASARIM_20261113.md (depoda) | "motor hakem, model yazar" tasarımı (dilimler, öneri şeritleri), onaylı (Kadir, 2026-11-13) |
 | PROTOTIP_ENVANTERI_20261113.md | onaylı prototipin 33 öğesi ve gerçek arayüzdeki durumu |
 | ARAYUZ_KALITE_KURALLARI_20261113.md | arayüz kalite kuralları ve hazır istemler; bölüm 1 `CLAUDE.md` "Arayüz işi" bölümüdür |
+| docs/superpowers/plans/2026-12-06-defter-gorunumu-ve-zar.md (depoda) | defter görünümü ve 2024 zar kuralları dilimi: plan; onay listesi `2026-12-06-defter-onay-listesi.md`; ekran görüntüleri `docs/design/ekran-goruntuleri/defter-20261206/`; oynayış bekliyor |
 
 ## Arşiv (`arsiv/`)
 ADIM0-4, DILIM0-3 plan/tasarım/devir, Jarvis devirleri, yol haritaları, ölçüm ve inceleme raporları, canlı oyun notları. Hepsi bitmiş ya da değiştirilmiş işlerin kaydıdır.

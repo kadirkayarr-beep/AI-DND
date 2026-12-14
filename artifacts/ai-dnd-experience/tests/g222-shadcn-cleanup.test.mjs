@@ -98,9 +98,10 @@ test('the shop controllers live in src/lib and shop-panel exports no helper only
 test('D-566: species, action-economy and spell-slot components export nothing only tests reach', () => {
   const components = path.join(src, 'components');
   const species = read(path.join(components, 'species-trait-controls.tsx'));
-  for (const name of ['breathTargets', 'breathAttackLeft', 'readHitDiceOffer', 'hitDiceWindowStillOpen', 'hitDiceReceiptText']) {
-    assert.doesNotMatch(species, new RegExp(`export (function|type) ${name}\\b`), `${name} still exported by species-trait-controls`);
-    assert.match(species, new RegExp(`\\b${name}\\b`), `${name} no longer used by species-trait-controls`);
+  const dice = read(path.join(components, 'hit-dice-controls.tsx')); // the Hit Dice offer moved to the Karakter page
+  for (const [name, user] of [['breathTargets', species], ['breathAttackLeft', species], ['readHitDiceOffer', dice], ['hitDiceReceiptText', species], ['hitDiceReceiptText', dice]]) {
+    assert.doesNotMatch(user, new RegExp(`export (function|type) ${name}\\b`), `${name} still exported by a component`);
+    assert.match(user, new RegExp(`\\b${name}\\b`), `${name} no longer used by its component`);
     assert.match(read(path.join(src, 'lib', 'species-trait-state.ts')), new RegExp(`export function ${name}\\b`), name);
   }
   const economy = read(path.join(components, 'action-economy-panel.tsx'));

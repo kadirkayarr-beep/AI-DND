@@ -70,8 +70,7 @@ export function LastTurnBar({
       {canUndo && !confirming && !recoveringUndo && (
         <button
           type="button"
-          className="dnd-button secondary"
-          style={{ minHeight: 32, minWidth: 32, padding: '0 10px', gap: 6 }}
+          className="dnd-button secondary last-turn-undo"
           aria-label="Son turu geri al"
           title="Son turu geri al"
           disabled={busy}

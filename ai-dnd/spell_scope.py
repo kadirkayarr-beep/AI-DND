@@ -255,13 +255,18 @@ def _validate_v2(state, character):
         raise ValueError("Invalid saved spell preparation window.")
 
 
+def slot_maximums(character, state):
+    """The full slot count per level: the table row of the applied level, or the class's legacy level-1 slots."""
+    import character_progression
+    table = character_progression.slot_capacity(character) if isinstance(character, dict) else None
+    return table or copy.deepcopy(CLASS_DEFINITIONS[state["class"]]["spell_slots"])
+
+
 def restore_slots(session):
     state = session.world_state.get("spellcasting_v1")
     validate(state, session.character)
     if state is not None:
-        import character_progression
-        state["slots"] = (character_progression.slot_capacity(session.character)
-                          or copy.deepcopy(CLASS_DEFINITIONS[state["class"]]["spell_slots"]))
+        state["slots"] = slot_maximums(session.character, state)
         # A rest does not authorize a second slot in the same combat turn.
 
 

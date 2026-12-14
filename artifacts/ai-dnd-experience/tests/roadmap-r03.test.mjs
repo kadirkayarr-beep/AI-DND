@@ -102,7 +102,7 @@ test('the query cache path (structural sharing) refuses an older fetch result an
 
 // Every writer of the visible state goes through the gate: no component may call setQueryData on a state key.
 test('no mutation path writes the game state cache without the gate', () => {
-  for (const file of ['../src/pages/game-browser.tsx', '../src/components/species-trait-controls.tsx', '../src/components/death-recovery-controls.tsx']) {
+  for (const file of ['../src/pages/game-browser.tsx', '../src/lib/use-species-action.ts', '../src/components/death-recovery-controls.tsx']) {
     const source = file === '../src/pages/game-browser.tsx' ? readGameBrowserSource() : readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.ok(!/queryClient\.setQueryData\(/.test(source), `${file} still writes the cache directly`);
   }
@@ -110,7 +110,7 @@ test('no mutation path writes the game state cache without the gate', () => {
   const uses = browser.match(/applyGameState\(/g) ?? [];
   assert.ok(uses.length >= 8, `expected the quest, ambient, turn, undo, create and resume paths to use the gate, found ${uses.length}`);
   assert.match(browser, /stateStructuralSharing\(/);
-  const species = readFileSync(new URL('../src/components/species-trait-controls.tsx', import.meta.url), 'utf8');
+  const species = readFileSync(new URL('../src/lib/use-species-action.ts', import.meta.url), 'utf8');
   assert.match(species, /applyGameState\(/);
   // The death wait only invalidates; that refetch lands through the gated state query asserted above.
 });

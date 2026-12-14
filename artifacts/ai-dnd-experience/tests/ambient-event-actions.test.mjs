@@ -72,7 +72,7 @@ test('only a presented BLUE ambient event exposes immersive Interact and Observe
   const html = renderPanel(basePanelProps);
 
   assert.match(html, /data-testid="panel-ambient-event"/);
-  assert.match(html, /DİKKATİNİ ÇEKEN/);
+  assert.match(html, /Dikkatini çeken/);
   assert.match(html, /A temporary visitor/);
   assert.doesNotMatch(html, /Mavi olay/);
   assert.match(html, /data-testid="button-ambient-action-interact"/);

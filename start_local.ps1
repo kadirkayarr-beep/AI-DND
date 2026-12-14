@@ -132,9 +132,9 @@ if (-not $uiListening) {
     Write-Host "Starting experience UI on :$UiPort"
     $env:PORT = "$UiPort"
     $env:BASE_PATH = "/ai-dnd-experience/"
-    Start-Process -FilePath "corepack" -ArgumentList @(
-        "pnpm", "--filter", "@workspace/ai-dnd-experience", "run", "dev"
-    ) -WorkingDirectory $root -WindowStyle Minimized
+    Start-Process -FilePath "node" -ArgumentList @(
+        "node_modules/vite/bin/vite.js", "--config", "vite.config.ts"
+    ) -WorkingDirectory (Join-Path $root "artifacts/ai-dnd-experience") -WindowStyle Minimized
 }
 
 $deadline = (Get-Date).AddSeconds($WaitSeconds)

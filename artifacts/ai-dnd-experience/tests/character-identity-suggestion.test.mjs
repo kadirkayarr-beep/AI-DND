@@ -214,8 +214,10 @@ test('suggestion controls keep a 44px target and stack at 390px', async () => {
   const layout = await readFile(new URL('../src/index.css', import.meta.url), 'utf8');
   assert.match(account, /className="player-account"/);
   assert.match(layout, /@media \(max-width: 390px\) \{[^}]*--player-account-lane: 72px;/);
-  assert.match(layout, /\.play-shell \{\s*height: calc\(100dvh - var\(--player-account-lane\) - var\(--keyboard-inset, 0px\)\);/);
-  assert.match(layout, /\.play-shell \.drawer-sheet \{ max-height: calc\(86dvh - var\(--player-account-lane\)\); \}/);
+  // Task 3: the play screen is the book (the .play-shell rules matched nothing); it ends above the account lane too.
+  // The drawer sheet is gone by decision (Task 2 bookmarks); the phone settings sheet is a kit window.
+  const book = await readFile(new URL('../src/pages/game/kitap-oyun.css', import.meta.url), 'utf8');
+  assert.match(book, /@media \(max-width: 390px\) \{\s*\.kitap-oyun \{ height: calc\(100dvh - var\(--player-account-lane\) - var\(--keyboard-inset, 0px\)\); \}/);
   assert.match(css, /height: calc\(100dvh - var\(--player-account-lane, 72px\)\)/);
   assert.match(css, /\.character-creation-screen\.cinematic-create \.cc-wizard-footer \{\s*bottom: 0;/);
 });

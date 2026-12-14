@@ -171,7 +171,8 @@ def resolve_dungeon_turn(session, text, check):
     if choice is None:
         return None
     before = copy.deepcopy(session.world_state)
-    outcome = _commit_dungeon(session, choice, check)
+    rolls: list = []
+    outcome = _commit_dungeon(session, choice, lambda skill, dc: check(skill, dc, rolls))
     flags = session.world_state.setdefault("flags", {})
     turn_close.advance(session.world_state)
     action_result = {
@@ -179,6 +180,7 @@ def resolve_dungeon_turn(session, text, check):
         "status": "resolved" if outcome["success"] else "no_effect",
         "success": outcome["success"],
         "state_changes": outcome["changes"],
+        **({"check_roll": rolls[-1]} if rolls else {}),
     }
     evidence_result = dict(action_result)
     if outcome.get("skill") and outcome["success"] and isinstance(outcome.get("target"), str):

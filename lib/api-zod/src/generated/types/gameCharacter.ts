@@ -9,6 +9,7 @@ import type { FighterState } from './fighterState';
 import type { GameCharacterDraconicAncestry } from './gameCharacterDraconicAncestry';
 import type { GameCharacterGiantAncestry } from './gameCharacterGiantAncestry';
 import type { GameCharacterSpellSlotsRemaining } from './gameCharacterSpellSlotsRemaining';
+import type { HitDiceOffer } from './hitDiceOffer';
 import type { MonkState } from './monkState';
 import type { PaladinState } from './paladinState';
 import type { PrimalKnowledgeCheck } from './primalKnowledgeCheck';
@@ -18,6 +19,7 @@ import type { SpeciesTraitState } from './speciesTraitState';
 
 export interface GameCharacter {
   primal_knowledge_check?: PrimalKnowledgeCheck;
+  hit_dice?: HitDiceOffer;
   rage?: RageState;
   fighter?: FighterState;
   paladin?: PaladinState;

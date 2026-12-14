@@ -206,7 +206,7 @@ function harness({ sessionStorage = memoryStorage(), localStorage = memoryStorag
   const env = { ...combatStartInjection(),
     reconcileState, RETRY_MESSAGE, ReconciliationError, turnLifetime: life,
     closePending: pending.closePending, createIntentKey: pending.createIntentKey, readPending: pending.readPending, resumePending: pending.resumePending,
-    speciesActionUnresolved: pending.speciesActionUnresolved, pendingAmbientActionRef: { current: null }, notice: null,
+    speciesActionUnresolved: pending.speciesActionUnresolved, storedSpeciesAction: pending.storedSpeciesAction, pendingAmbientActionRef: { current: null }, notice: null,
     currentAccountOwner: account.currentAccountOwner, LOCAL_OWNER: 'local',
     PENDING_TURN_NOTICE: { tone: 'warning', title: 'pending', detail: 'pending' }, retryPendingTurn() {}, messageRef: { current: '' },
     pendingTurnNotice: () => ({ tone: 'warning', title: 'pending', detail: 'pending', retry() {}, recover: { check() {}, abandon() {} } }),
@@ -497,8 +497,10 @@ test('unresolvedElsewhere names the blocking mutation and ignores other campaign
 
 test('the quest commands call the shared gate before mutating', () => {
   assert.match(gameSource, /const questBlocked = \(\) => \{[\s\S]*unresolvedElsewhere\(currentAccountOwner\(\) \?\? LOCAL_OWNER, campaignId \|\| sessionId\)/);
-  assert.match(gameSource, /onAccept=\{\(questId\) => \{ if \(!questBlocked\(\)\) acceptQuest\.mutate/);
-  assert.match(gameSource, /onCancel=\{\(questId\) => \{ if \(!questBlocked\(\)\) cancelQuest\.mutate/);
+  // Task 4: both commands live in one hook (use-quest-commands.ts); the Karakter page accepts, the journal cancels.
+  assert.match(gameSource, /accept: \(questId: string\) => \{ if \(!questBlocked\(\)\) acceptQuest\.mutate/);
+  assert.match(gameSource, /cancel: \(questId: string\) => \{ if \(!questBlocked\(\)\) cancelQuest\.mutate/);
+  assert.equal((gameSource.match(/(acceptQuest|cancelQuest)\.mutate\b/g) ?? []).length, 2, 'no other way to either command');
 });
 
 // ---- death-wait uses the same durable pending slot as every other mutation of the campaign ----

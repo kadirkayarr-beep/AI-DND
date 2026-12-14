@@ -5,6 +5,7 @@
  * AI-DND API contract. Prefer the /game/... route family for new clients. The matching /... paths are retained as legacy compatibility aliases.
  * OpenAPI spec version: 0.1.0
  */
+import type { GameSpellcastingSlotMaximums } from './gameSpellcastingSlotMaximums';
 import type { GameSpellcastingSlots } from './gameSpellcastingSlots';
 import type { SorceryPoints } from './sorceryPoints';
 import type { SpellSlotConversion } from './spellSlotConversion';
@@ -18,6 +19,8 @@ export interface GameSpellcasting {
   cantrips: string[];
   prepared: string[];
   slots: GameSpellcastingSlots;
+  /** The full slot count per level (what a long rest restores to), from the engine's own class and level table; same keys as slots. */
+  slot_maximums: GameSpellcastingSlotMaximums;
   /** Existing marker [combat_id, round, turn_index], or null; not evidence that a cast is currently legal. */
   slot_turn: (string | number)[] | null;
 }

@@ -134,7 +134,7 @@ export function AmbientEventActionPanel({
     <section className="ambient-event-panel" aria-label="Yakındaki dikkat çekici hareket" data-testid="panel-ambient-event">
       <div className="ambient-event-heading">
         <div>
-          <span className="ambient-event-kicker">DİKKATİNİ ÇEKEN</span>
+          <span className="ambient-event-kicker">Dikkatini çeken</span>
           <strong>{eventReferent?.description ?? 'Yakındaki hareketlilik'}</strong>
         </div>
         {active && !retryForEvent && (

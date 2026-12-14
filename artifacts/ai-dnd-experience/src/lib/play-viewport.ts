@@ -3,10 +3,6 @@ export function keyboardInset(innerHeight: number, viewportHeight: number, offse
   return Math.max(0, Math.round(innerHeight - viewportHeight - offsetTop));
 }
 
-export function focusReturnTarget(openerConnected: boolean): 'opener' | 'draft' {
-  return openerConnected ? 'opener' : 'draft';
-}
-
 export function transcriptFollowsBottom(wasAtBottom: boolean) {
   return wasAtBottom;
 }

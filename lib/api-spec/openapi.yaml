@@ -3620,6 +3620,47 @@ components:
           - type: object
             additionalProperties: true
           - type: 'null'
+        attack_roll_mode:
+          anyOf:
+          - type: string
+            enum:
+            - normal
+            - advantage
+            - disadvantage
+          - type: 'null'
+        damage_rolls:
+          type:
+          - array
+          - 'null'
+          items:
+            type: integer
+        damage_modifier:
+          type:
+          - integer
+          - 'null'
+        damage_adjustments:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+            enum:
+            - flat_reduction
+            - immunity
+            - resistance
+            - vulnerability
+        save_roll:
+          type:
+          - integer
+          - 'null'
+        save_total:
+          type:
+          - integer
+          - 'null'
+        save_dc:
+          type:
+          - integer
+          - 'null'
         death_save:
           anyOf:
           - $ref: '#/components/schemas/DeathSaveResult'
@@ -3796,6 +3837,47 @@ components:
           - type: object
             additionalProperties: true
           - type: 'null'
+        attack_roll_mode:
+          anyOf:
+          - type: string
+            enum:
+            - normal
+            - advantage
+            - disadvantage
+          - type: 'null'
+        damage_rolls:
+          type:
+          - array
+          - 'null'
+          items:
+            type: integer
+        damage_modifier:
+          type:
+          - integer
+          - 'null'
+        damage_adjustments:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+            enum:
+            - flat_reduction
+            - immunity
+            - resistance
+            - vulnerability
+        save_roll:
+          type:
+          - integer
+          - 'null'
+        save_total:
+          type:
+          - integer
+          - 'null'
+        save_dc:
+          type:
+          - integer
+          - 'null'
         death_save:
           anyOf:
           - $ref: '#/components/schemas/DeathSaveResult'
@@ -3819,14 +3901,6 @@ components:
         attack_or_save:
           type:
           - string
-          - 'null'
-        save_roll:
-          type:
-          - integer
-          - 'null'
-        save_dc:
-          type:
-          - integer
           - 'null'
         healing:
           type:
@@ -3919,6 +3993,13 @@ components:
           type: integer
           minimum: 1
           maximum: 20
+        modifier:
+          type: [integer, 'null']
+          description: The penalty on the roll (Exhaustion, -2 per level; 0 without it). Absent on
+            a result saved before it existed.
+        total:
+          type: [integer, 'null']
+          description: The d20 plus the penalty. Absent on a result saved before it existed.
         outcome:
           type: string
           enum:
@@ -5528,6 +5609,13 @@ components:
           additionalProperties:
             type: integer
             minimum: 0
+        slot_maximums:
+          type: object
+          description: The full slot count per level (what a long rest restores to),
+            from the engine's own class and level table; same keys as slots.
+          additionalProperties:
+            type: integer
+            minimum: 0
         slot_turn:
           description: Existing marker [combat_id, round, turn_index], or null; not
             evidence that a cast is currently legal.
@@ -5545,6 +5633,7 @@ components:
       - cantrips
       - prepared
       - slots
+      - slot_maximums
       - slot_turn
     GameConcentration:
       type: object
@@ -5970,12 +6059,31 @@ components:
             type: string
             enum: [Acrobatics, Intimidation, Perception, Stealth, Survival]
       required: [available, reason, skills]
+    HitDiceOffer:
+      type: object
+      additionalProperties: false
+      description: The character's Hit Point Dice. `open` is true only while the engine would accept spending one.
+      properties:
+        die:
+          type: integer
+          enum: [6, 8, 10, 12]
+        remaining:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 1
+        open:
+          type: boolean
+      required: [die, remaining, total, open]
     GameCharacter:
       type: object
       additionalProperties: false
       properties:
         primal_knowledge_check:
           $ref: '#/components/schemas/PrimalKnowledgeCheck'
+        hit_dice:
+          $ref: '#/components/schemas/HitDiceOffer'
         rage:
           $ref: '#/components/schemas/RageState'
         fighter:
@@ -6592,6 +6700,10 @@ components:
           type: boolean
         is_current_actor:
           type: boolean
+        initiative:
+          type: integer
+          description: The initiative count the engine rolled and ordered by; absent
+            when none is stored.
       required:
       - id
       - kind

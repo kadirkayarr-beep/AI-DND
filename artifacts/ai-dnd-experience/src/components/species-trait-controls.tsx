@@ -1,28 +1,15 @@
 import { speciesLabel } from '@/lib/campaign-presentation';
 import { term, termTitle } from '@/lib/tr-terms';
-import { applyGameState, nextRevision } from '@/lib/game-state-gate';
-import { stableTurnActionId, clearPendingTurnAction, reconcileState, useActionLifetime, RETRY_MESSAGE } from '@/lib/action-reconciliation';
-import { currentAccountOwner } from '@/lib/account-session';
-import { readPending } from '@/lib/pending-action';
-import { breathAttackLeft, breathTargets, hitDiceReceiptText, hitDiceWindowStillOpen, readHitDiceOffer } from '@/lib/species-trait-state';
-import { askServer, unresolvedActionMessage } from '@/lib/action-recovery';
-import { useRef, useState } from 'react';
+import { breathAttackLeft, breathTargets, hitDiceReceiptText } from '@/lib/species-trait-state';
+import { useSpeciesAction } from '@/lib/use-species-action';
+import { SpeciesActionStatus } from '@/components/species-action-status';
+import { useState } from 'react';
 import { readFighterProjection } from '@/components/fighter-controls';
 import { readPaladinProjection } from '@/components/paladin-controls';
 import { playerAbilityMessage } from '@/lib/campaign-presentation';
-import { useQueryClient } from '@tanstack/react-query';
-import {
-  getGetGameSessionStateQueryKey,
-  resolveSpeciesTraitAction,
-  getGameSessionState,
-  getGameActionStatus,
-  abandonGameAction,
-  getUnresolvedGameAction,
-} from '@workspace/api-client-react';
 import type {
   GameState,
   SpeciesTraitActionInput,
-  SpeciesTraitCommandResult,
 } from '@workspace/api-client-react';
 
 const ANCESTRIES = [
@@ -119,7 +106,6 @@ export function SpeciesTraitControls({
   sessionId: string;
   campaignId?: string;
 }) {
-  const queryClient = useQueryClient();
   const [selectedForm, setSelectedForm] =
     useState<SpeciesTraitActionInput['form']>('heavenly_wings');
   const [selectedAncestry, setSelectedAncestry] =
@@ -129,18 +115,8 @@ export function SpeciesTraitControls({
   const [selectedShape, setSelectedShape] =
     useState<SpeciesTraitActionInput['shape']>('cone');
   const [selectedBreathTarget, setSelectedBreathTarget] = useState<string>('');
-  const lifetime = useActionLifetime(sessionId);
-  const busy = useRef(false);
-  const pendingRequest = useRef<SpeciesTraitActionInput | null>(null);
-  const [sending, setSending] = useState(false);
-  const [feedback, setFeedback] = useState<SpeciesTraitCommandResult | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [storageUnavailable, setStorageUnavailable] = useState(false);
-  const scope = `species:${campaignId || sessionId}`;
-  const retryKey = `ai-dnd-turn-context:${scope}:retry`;
-  const [retryInput, setRetryInput] = useState<SpeciesTraitActionInput | null>(() => {
-    try { return JSON.parse(window.sessionStorage.getItem(retryKey) ?? 'null'); } catch { return null; }
-  });
+  const action = useSpeciesAction(sessionId, campaignId);
+  const { sending, retryInput, feedback, send } = action;
 
   const character = state.character;
   const traits = character.species_trait_state;
@@ -155,99 +131,6 @@ export function SpeciesTraitControls({
       ?.primary_action_available === true
   );
   const notBusy = !sending && !retryInput;
-  const hitDiceOffer = !inCombat && hitDiceWindowStillOpen(feedback?.state, state) ? readHitDiceOffer(feedback?.result.effects) : null;
-  const send = (data: Omit<SpeciesTraitActionInput, 'action_id'> & { action_id?: string }) => {
-    if (busy.current) return;
-    // An unresolved play move in this campaign must be settled first; this path never overtakes it.
-    if (readPending(currentAccountOwner() ?? 'local', campaignId || sessionId)) {
-      setFailure('Önceki hamle henüz doğrulanamadı. Önce o hamleyi aynı kimlikle yeniden dene; tür yeteneği bundan sonra gönderilir.');
-      return;
-    }
-    const operation = lifetime.begin();
-    if (!operation) return;
-    const request = pendingRequest.current ?? { ...data, action_id: data.action_id ?? stableTurnActionId(scope, JSON.stringify(data)) };
-    pendingRequest.current = request;
-    try { window.sessionStorage.setItem(retryKey, JSON.stringify(request)); }
-    catch { setStorageUnavailable(true); }
-    setRetryInput(request);
-    busy.current = true;
-    setSending(true);
-    setFeedback(null);
-    setFailure(null);
-    let receiptReceived = false;
-    void resolveSpeciesTraitAction(sessionId, request, { signal: operation.signal }).then(async result => {
-      if (!operation.isCurrent()) return;
-      receiptReceived = true;
-      const stateKey = getGetGameSessionStateQueryKey(sessionId);
-      const readRevision = nextRevision();
-      const fresh = await reconcileState(queryClient, stateKey, operation, signal => getGameSessionState(sessionId, { signal }));
-      if (!operation.isCurrent()) return;
-      applyGameState(queryClient, sessionId, fresh, { revision: readRevision, isCurrent: operation.isCurrent });
-      clearPendingTurnAction(scope, request.action_id!);
-      try { window.sessionStorage.removeItem(retryKey); } catch { /* storage may be unavailable */ }
-      pendingRequest.current = null;
-      setRetryInput(null);
-      setFeedback({ ...result, state: fresh });
-    }).catch((error: unknown) => {
-      if (!operation.isCurrent()) return;
-      const status = error && typeof error === 'object' ? (error as { status?: number }).status : undefined;
-      if (!receiptReceived && status !== undefined && [400, 409, 422].includes(status)) {
-        clearPendingTurnAction(scope, request.action_id!);
-        try { window.sessionStorage.removeItem(retryKey); } catch { /* no persisted retry */ }
-        pendingRequest.current = null;
-        setRetryInput(null);
-        setFailure(unresolvedActionMessage(error) ?? 'Bu seçim uygulanmadı. Durumunu kontrol edip başka bir seçim yapabilirsin.');
-      } else {
-        setFailure(RETRY_MESSAGE);
-      }
-    }).finally(() => {
-      busy.current = false;
-      if (operation.isCurrent()) setSending(false);
-      operation.close();
-    });
-  };
-  // A stuck stored action (404/500/network left the retry key behind) is settled by the server's stored receipt or durable
-  // refusal only: applied -> reconcile state and clear; not_applied -> clear; anything else keeps the identity.
-  const settleWithServer = async (mode: 'check' | 'abandon', actionId: string) => {
-    if (busy.current) return;
-    const operation = lifetime.begin();
-    if (!operation) return;
-    busy.current = true;
-    setSending(true);
-    setFailure(null);
-    try {
-      const verdict = await askServer(
-        { status: getGameActionStatus, abandon: abandonGameAction, unresolved: getUnresolvedGameAction }, mode, sessionId, actionId,
-      );
-      if (!operation.isCurrent()) return;
-      if (verdict.kind === 'unresolved') {
-        setFailure(verdict.processing
-          ? 'Sunucu bu işlemi hâlâ işliyor; biraz sonra yeniden kontrol et. İşlem kimliği korunuyor.'
-          : 'Sunucuda bu işlem için henüz sonuç yok; bu, işlemin hiç uygulanmayacağı anlamına gelmez. Yeniden deneyebilir ya da vazgeçebilirsin.');
-        return;
-      }
-      if (verdict.kind === 'applied') {
-        const stateKey = getGetGameSessionStateQueryKey(sessionId);
-        const readRevision = nextRevision();
-        const fresh = await reconcileState(queryClient, stateKey, operation, signal => getGameSessionState(sessionId, { signal }));
-        if (!operation.isCurrent()) return;
-        applyGameState(queryClient, sessionId, fresh, { revision: readRevision, isCurrent: operation.isCurrent });
-        setFailure('Sunucu bu işlemin uygulandığını doğruladı; durum güncellendi.');
-      } else {
-        setFailure('Sunucu bu işlemin hiç uygulanmadığını ve sonradan da uygulanamayacağını doğruladı. Başka bir seçim yapabilirsin.');
-      }
-      clearPendingTurnAction(scope, actionId);
-      try { window.sessionStorage.removeItem(retryKey); } catch { /* no persisted retry */ }
-      pendingRequest.current = null;
-      setRetryInput(null);
-    } catch (error) {
-      if (operation.isCurrent()) setFailure(error instanceof Error && error.message === RETRY_MESSAGE ? RETRY_MESSAGE : 'Sunucudan yanıt alınamadı; bu bir iptal kanıtı değildir, işlem kimliği korunuyor.');
-    } finally {
-      busy.current = false;
-      if (operation.isCurrent()) setSending(false);
-      operation.close();
-    }
-  };
   const ancestryLabel = ANCESTRIES.find(
     (ancestry) => ancestry.id === character.giant_ancestry,
   )?.label;
@@ -263,7 +146,7 @@ export function SpeciesTraitControls({
     <section className="species-traits" aria-labelledby="species-traits-heading" data-testid="panel-species-traits">
       <div className="species-traits-heading">
         <div>
-          <span className="combat-overline">KARAKTERİNİN KÖKENİ</span>
+          <span className="combat-overline">Karakterinin kökeni</span>
           <h3 id="species-traits-heading">Tür yetenekleri</h3>
         </div>
         <span className="species-traits-species">{speciesLabel(species)}</span>
@@ -525,44 +408,7 @@ export function SpeciesTraitControls({
         </button>
       )}
 
-      <div className="species-trait-rests">
-        <button
-          type="button"
-          className="species-trait-button species-trait-button-secondary"
-          data-testid="species-action-short-rest"
-          disabled={!notBusy || inCombat}
-          onClick={() => send({ action: 'short_rest' })}
-        >
-          Kısa dinlen · 1 saat
-        </button>
-        {hitDiceOffer && (
-          <button
-            type="button"
-            className="species-trait-button species-trait-button-secondary"
-            data-testid="species-action-spend-hit-die"
-            disabled={!notBusy || character.current_hp >= character.max_hp}
-            onClick={() => send({ action: 'spend_hit_die' })}
-          >
-            Can zarı harca · d{hitDiceOffer.die} · {hitDiceOffer.remaining} / {hitDiceOffer.total} zar
-          </button>
-        )}
-        <button
-          type="button"
-          className="species-trait-button species-trait-button-secondary"
-          data-testid="species-action-long-rest"
-          disabled={!notBusy || inCombat}
-          onClick={() => send({ action: 'long_rest' })}
-        >
-          Uzun dinlen · 8 saat
-        </button>
-      </div>
-
-      {sending && <p className="species-trait-feedback" role="status">Yeteneğinin etkisi belirleniyor…</p>}
-      {failure && <p className="species-trait-feedback species-trait-feedback-error" role="alert">{failure}</p>}
-      {storageUnavailable && <p role="status">Tarayıcı kaydı kullanılamıyor. Aynı işlem kimliği yalnız bu ekran açıkken korunur. Sonuç doğrulanana kadar sayfayı yenileme veya paneli kapatma; yeniden açılışta güvenli tekrar garanti edilemez.</p>}
-      {retryInput && <button type="button" disabled={sending} onClick={() => send(retryInput)} data-testid="species-action-retry">Kaydedilen işlemi yeniden dene</button>}
-      {retryInput?.action_id && <button type="button" disabled={sending} onClick={() => void settleWithServer('check', retryInput.action_id!)} data-testid="species-action-check">Durumu sunucudan kontrol et</button>}
-      {retryInput?.action_id && <button type="button" disabled={sending} onClick={() => void settleWithServer('abandon', retryInput.action_id!)} data-testid="species-action-abandon">Bu işlemden vazgeç (sunucu doğrular)</button>}
+      <SpeciesActionStatus action={action} sendingText="Yeteneğinin etkisi belirleniyor…" />
       {feedback && (
         <div className="species-trait-feedback" data-testid="species-action-result" aria-live="polite">
           <strong>{playerAbilityMessage(feedback.result.message)}</strong>

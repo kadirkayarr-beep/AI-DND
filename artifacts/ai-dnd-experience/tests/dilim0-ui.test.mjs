@@ -127,11 +127,13 @@ test('history becomes entries with the undo flags', () => {
 test('an undone turn is faded and labelled, the undo row reads as a sentence', () => {
   const html = render(transcript.Transcript, { entries: history.historyToEntries(undoHistory),
     scrollRef: { current: null }, onScroll() {}, newResponseEntryIndex: null, onJumpToNewResponse() {} });
-  assert.equal((html.match(/class="(player-entry|story-entry) transcript-undone"/g) ?? []).length, 2);
-  assert.match(html, /data-testid="transcript-undone-0">Geri alındı</);
-  assert.match(html, /data-testid="transcript-undone-1">Geri alındı</);
+  // Task 3 (book): an undone line is struck through, never deleted, with the margin note "Geri alındı."
+  assert.equal((html.match(/class="[^"]*kitap-soz-silik[^"]*"/g) ?? []).length, 2);
+  assert.match(html, /data-testid="transcript-undone-0">Geri alındı\.</);
+  assert.match(html, /data-testid="transcript-undone-1">Geri alındı\.</);
   assert.doesNotMatch(html, /transcript-undone-2/);
-  assert.match(html, /Geri aldın/); assert.match(html, /Son turu geri aldın\./);
+  // The undo row is a margin note (the "Geri aldın" label row is gone by decision: no label rows).
+  assert.match(html, /data-testid="transcript-player-2"[^>]*><p class="kitap-kenar-metin kitap-kenar">[\s\S]*?Son turu geri aldın\./);
   assert.doesNotMatch(html, /↶/);
 });
 test('an unverifiable undo says so and a typed marker stays the player\'s words', () => {
@@ -227,9 +229,12 @@ test('the quest section never says no quests while an adventure runs', () => {
   assert.match(empty, /data-testid="empty-journal-quests"[^>]*>\s*Henüz kayıtlı görev yok\./);
   assert.match(empty, /<span class="character-badge">00<\/span>/);
 });
-test('the rail summary says Süren görevler from the same count', async () => {
+test('the Günlük page counts running quests from the same count', async () => {
   const source = readGameBrowserSource();
-  assert.match(source, /Süren görevler \{state\.quest_log\?\.active_count \?\? 0\}/);
+  assert.match(source, /gunluk=\{\(kabuleGit, gecUyari\) => <JournalPanel state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} onGoToAccept=\{kabuleGit\} onLateQuestFailure=\{gecUyari\} \/>\}/);
+  assert.match(source, /<QuestJournalSection[\s\S]*?questLog=\{state\.quest_log\}/);
+  const section = await readFile('src/components/quest-journal-section.tsx', 'utf8');
+  assert.match(section, /questLog \? questLog\.active_count : /);
   assert.doesNotMatch(source, /Görevler \{state\.quests\?\.length/);
 });
 
@@ -269,9 +274,9 @@ test('the start notice comes from combat_started and the generic end is said onc
   assert.match(source, /<CombatTransitionBanner kind="end"/);
   const start = render(strip.CombatTransitionBanner, { kind: 'start', text: 'Sıra: Haydut' });
   assert.match(start, /data-testid="status-combat-started"/); assert.match(start, /role="status"/);
-  assert.match(start, /<strong>ÇATIŞMA BAŞLADI<\/strong><span>Sıra: Haydut<\/span>/);
+  assert.match(start, /<strong>Çatışma başladı<\/strong><span>Sıra: Haydut<\/span>/);
   const generic = render(strip.CombatTransitionBanner, { kind: 'end', text: 'Çatışma sona erdi.' });
-  assert.match(generic, /data-testid="status-combat-ended"/); assert.match(generic, /<strong>ÇATIŞMA SONA ERDİ<\/strong>/);
+  assert.match(generic, /data-testid="status-combat-ended"/); assert.match(generic, /<strong>Çatışma sona erdi<\/strong>/);
   assert.doesNotMatch(generic, /Çatışma sona erdi\./);
   const won = render(strip.CombatTransitionBanner, { kind: 'end', text: 'Rakip etkisiz hale getirildi.' });
   assert.match(won, /<span>Rakip etkisiz hale getirildi\.<\/span>/);
@@ -347,10 +352,16 @@ test('accepted current server recovery clears an old combat start banner without
   }
 });
 
-test('the play shell never caps the story below a readable height', async () => {
-  const css = await readFile('src/index.css', 'utf8') + await readFile('src/components/unwritten-play.css', 'utf8');
-  assert.doesNotMatch(css, /\.play-shell \.transcript-scroll \{[^}]*max-height:\s*(18|30)dvh/);
-  assert.match(css, /\.play-shell \.transcript-scroll \{[^}]*min-height:\s*max\(220px,\s*38dvh\)/);
+test('the book never caps the story below a readable height', async () => {
+  // Task 3: the old .play-shell rule matched nothing after the book; the story box fills its page flow instead.
+  const css = await readFile('src/pages/game/kitap-oyun.css', 'utf8');
+  assert.doesNotMatch(css, /\.transcript-scroll \{[^}]*max-height:\s*(18|30)dvh/);
+  assert.match(css, /\.kitap-oyun \.transcript-scroll \{ flex: 1 1 0; min-height: 0; max-height: none;/);
+  assert.match(css, /\.kitap-oyun-akis \{ flex: 1 1 0; min-height: 120px;/);
+  // The book itself keeps a readable height: never under 560px (600px on a phone), so the flow is never squeezed away.
+  const kit = await readFile('src/components/kitap/kitap.css', 'utf8');
+  assert.match(kit, /\.kitap-cilt \{[^}]*height: clamp\(560px, calc\(100dvh - 94px\), 1120px\);/);
+  assert.match(kit, /@media \(max-width: 767px\) \{[\s\S]*?\.kitap-cilt \{ height: calc\(100dvh - var\(--masa-ust-bosluk\) - 5px\); min-height: 600px;/);
 });
 test('long combat rows fold without hiding primary actions or changing availability', async () => {
   const economy = await vite.ssrLoadModule('/src/components/action-economy-panel.tsx');
@@ -448,11 +459,12 @@ test('inventory hides the item id and shows equipped as a tag', async () => {
 });
 test('the character panel has no LVL, no ids and no developer notes', () => {
   const html = render(panel.CharacterPanel, { character: { ...fighter, proficient_skills: ['Athletics'], progression_effects_pending: ['Rogue equipment packages are pending'] } });
-  assert.match(html, /Atletizm/); assert.match(html, /Sv\. 1/);
-  assert.doesNotMatch(html, /LVL|Sunucunun|Rogue equipment|\[item_/);
+  assert.match(html, /Atletizm/);
+  assert.doesNotMatch(html, /LVL|Sv\.|Seviye 1\b|Sunucunun|Rogue equipment|\[item_/, 'the level stands once, in the page head (kitap-karakter)');
 });
-test('the inventory panel shows names and an equipped tag, never the id', () => {
-  const html = render(panel.InventoryPanel, { items: ['Deri Zırh [item_000001] (kuşanılmış)', 'Bira [item_000006]'] });
+test('the inventory page shows names and an equipped tag, never the id', async () => {
+  const { KitapCanta } = await vite.ssrLoadModule('/src/pages/game/kitap-canta.tsx');
+  const html = render(KitapCanta, { state: { inventory: ['Deri Zırh [item_000001] (kuşanılmış)', 'Bira [item_000006]'] } });
   assert.match(html, /Deri Zırh/); assert.match(html, /kuşanılmış/); assert.match(html, /Bira/);
   assert.doesNotMatch(html, /\[item_/);
 });
@@ -595,7 +607,7 @@ test('subclass display uses only the matching class catalog and hides missing or
   }
 });
 
-test('the live character drawer forwards the real catalog at every production boundary', async () => {
+test('the live character bookmark forwards the real catalog at every production boundary', async () => {
   const source = readGameBrowserSource();
   const ast = ts.createSourceFile('game-browser.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const openings = [];
@@ -604,7 +616,7 @@ test('the live character drawer forwards the real catalog at every production bo
     ts.forEachChild(node, visit);
   }
   visit(ast);
-  for (const tag of ['DrawerSheet', 'LeftColumn', 'CharacterPanel']) {
+  for (const tag of ['KitapKarakter', 'CharacterPanel']) {
     const nodes = openings.filter(node => node.tagName.getText(ast) === tag);
     assert.equal(nodes.length, 1, `one production ${tag} call`);
     const attribute = nodes[0].attributes.properties.find(item => ts.isJsxAttribute(item) && item.name.text === 'catalog');

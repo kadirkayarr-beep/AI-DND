@@ -3,6 +3,7 @@ import copy
 import unittest
 from uuid import uuid4
 from unittest.mock import patch
+import weapon_attack
 import xp
 from api.tests import test_roadmap_c10_rage_http as helpers
 from api.tests.test_roadmap_c06_barbarian_creation_http import request as creation_request
@@ -164,11 +165,15 @@ class BerserkerHttpTests(unittest.IsolatedAsyncioTestCase):
         activate={'message':'Rage','action_id':str(uuid4()),'combat_action':{'steps':[{'kind':'activate_rage','resource':'bonus'}]}}
         response=await self.http.post(url,json=activate);self.assertEqual(response.status_code,200,response.text)
         attack={'message':'Hamle.','action_id':str(uuid4()),'combat_action':{'steps':[{'kind':'attack','target_id':npc['id'],'reckless_attack':True}]}}
-        with patch.object(s,'roll_attack',return_value=10):response=await self.http.post(url,json=attack)
-        self.assertEqual(response.status_code,200,response.text)
-        result=response.json()['combat_result']['economy_steps'][0]['result']
+        # The answer carries the dice as plain numbers; which die came from where is read from the engine's own result.
+        engine=[];resolve=weapon_attack.resolve
+        def kept(*args,**kwargs):out=resolve(*args,**kwargs);engine.append(copy.deepcopy(out));return out
+        with patch.object(s,'roll_attack',return_value=10),patch('weapon_attack.resolve',side_effect=kept):response=await self.http.post(url,json=attack)
+        self.assertEqual(response.status_code,200,response.text);self.assertEqual(len(engine),1)
+        result=response.json()['combat_result']['economy_steps'][0]['result'];parts=engine[0]['damage_rolls']
+        self.assertEqual(result['damage_rolls'],[roll for part in parts for roll in part['rolls']])
         self.assertTrue(result['hit']);self.assertFalse(result['critical'])
-        frenzy=[part for part in result['damage_rolls'] if part['source']=='frenzy']
+        frenzy=[part for part in parts if part['source']=='frenzy']
         self.assertEqual(len(frenzy),1);self.assertEqual((frenzy[0]['die'],frenzy[0]['count']),(6,2))
         self.assertEqual(s.world_state['rage_v1']['remaining'],2)
         sequence=s.world_state['combat']['turn_resources']['player']['weapon_sequence']

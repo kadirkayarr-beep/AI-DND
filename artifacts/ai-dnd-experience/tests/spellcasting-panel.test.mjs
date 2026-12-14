@@ -14,18 +14,17 @@ before(async () => {
     server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent',
     plugins: [{ name: 'test-only-spell-surfaces', enforce: 'pre', transform(code, id) {
       if (id.replaceAll('\\', '/').endsWith('/src/pages/game-browser.tsx')) {
-        return code + '\nexport { LeftColumn as TestLeftColumn, DrawerSheet as TestDrawerSheet, CharacterReveal as TestCharacterReveal };';
+        return code + '\nexport { KitapKarakter as TestKitapKarakter, CharacterReveal as TestCharacterReveal };';
       }
     } }] });
   const { SpellcastingPanel } = await vite.ssrLoadModule('/src/components/spellcasting-panel.tsx');
-  const { TestDrawerSheet, TestCharacterReveal } = await vite.ssrLoadModule('/src/pages/game-browser.tsx');
+  const { TestKitapKarakter, TestCharacterReveal } = await vite.ssrLoadModule('/src/pages/game-browser.tsx');
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   render = (spellcasting) => renderToStaticMarkup(React.createElement(SpellcastingPanel, { spellcasting }));
-  renderCharacterPanel = (state) => renderToStaticMarkup(React.createElement(TestDrawerSheet, {
-    drawer: 'character', state, onClose() {}, returnFocus: null, activeTab: 'world', setActiveTab() {},
-    combatEntries: [], sessionId: 'spell-surface', campaignId: 'spell-surface',
-  }));
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+  renderCharacterPanel = (state) => renderToStaticMarkup(React.createElement(QueryClientProvider, { client: new QueryClient() },
+    React.createElement(TestKitapKarakter, { state, sessionId: 's', campaignId: 'c', onRest() {} })));
   renderReveal = (state) => renderToStaticMarkup(React.createElement(TestCharacterReveal, {
     state, onContinue() {}, onBack() {},
   }));
@@ -71,7 +70,7 @@ test('panel has no local state, requests, legality calculation or resource consu
   const source = await readFile('src/components/spellcasting-panel.tsx', 'utf8');
   assert.doesNotMatch(source, /useState|useReducer|localStorage|fetch\(|\.mutate|slots\s*\[.*\]\s*=|CLASS_DEFINITIONS/);
   const page = readGameBrowserSource();
-  assert.match(page, /drawer === 'character' \? <LeftColumn state=\{state\} catalog=\{catalog\} decisionScope=\{decisionScope\} conversionBlocked=\{conversionBlocked\} onCommand=\{onEconomyCommand\} \/>/);
+  assert.match(page, /karakter=\{\(hikayeyeGec, gecUyari\) => <KitapKarakter state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} catalog=\{characterCatalogQuery\.data\} decisionScope=\{decisionScope\} conversionBlocked=\{turnSending \|\| undoBusy \|\| Boolean\(blockingMutation\(\)\)\} onCommand=\{\(text, command\) => \{ submitTurn\(text, command, 'do'\); hikayeyeGec\(\); \}\} onRest=\{\(text\) => \{ submitTurn\(text, undefined, 'do'\); hikayeyeGec\(\); \}\} restBlocked=\{restBlocked\} onLateQuestFailure=\{gecUyari\} \/>\}/);
   assert.match(page, /<SpellcastingPanel spellcasting=\{state\.spellcasting\} \/>/);
   assert.doesNotMatch(page, /spellcasting=\{\{|spell_slots_remaining|CLASS_DEFINITIONS|slots\s*\[.*\]\s*=/);
 });
@@ -92,6 +91,7 @@ function surfaceState(spellcasting) {
     },
     spellcasting,
     inventory: ['Kısa kılıç'],
+    location: 'han', locations: {}, scene: null, npcs: [], features: [], doors: [], quests: [], quest_offers: [], combat: { active: false },
   };
 }
 
@@ -102,6 +102,7 @@ function spellPanels(html) {
 test('open character panel and reveal each show one supplied spell panel', () => {
   const spells = supplied();
   spells.slots = { '1': 2 };
+  spells.slot_maximums = { '1': 2 };
   const state = surfaceState(spells);
   const before = JSON.stringify(state);
   const panel = renderCharacterPanel(state);
@@ -113,20 +114,24 @@ test('open character panel and reveal each show one supplied spell panel', () =>
     assert.match(html, /Ateş Oku/);
     assert.match(html, /Sihirli Füze/);
     assert.doesNotMatch(html, /Fire Bolt|Magic Missile/);
-    assert.match(html, /data-testid="spell-slots-1">2</);
     assert.match(html, /Raunt 3 · Sıra 2/);
     assert.doesNotMatch(html, /hidden-combat-id/);
     const section = html.slice(html.indexOf('data-testid="panel-spellcasting"'), html.indexOf('</section>', html.indexOf('data-testid="panel-spellcasting"')));
     assert.doesNotMatch(section, /<button|<input|<select/);
   }
-  assert.match(panel, /aria-label="Karakter paneli"/);
+  // Task 4: the open panel shows the slots left once, as candles (here 2 lit of 2); the reveal keeps the number list.
+  assert.match(reveal, /data-testid="spell-slots-1">2</);
+  assert.equal((panel.match(/1\. seviye: kalan yuva 2 \/ 2/g) ?? []).length, 1);
+  assert.equal((panel.match(/data-mum="yanan"/g) ?? []).length, 2);
+  assert.doesNotMatch(panel, /data-testid="spell-slots/);
+  assert.match(panel, /data-testid="panel-character-column"/);
   assert.match(reveal, /data-testid="screen-character-reveal"/);
   assert.equal(state.character.cantrips.length, 0);
   const emptyPanel = renderCharacterPanel(surfaceState(null));
   const emptyReveal = renderReveal(surfaceState(null));
   assert.equal(spellPanels(emptyPanel).length, 0);
   assert.equal(spellPanels(emptyReveal).length, 0);
-  assert.match(emptyPanel, /aria-label="Karakter paneli"/);
+  assert.match(emptyPanel, /data-testid="panel-character-column"/);
 });
 // D-065: the held Concentration (`GameState.concentration`, D-073) is a read-only row of the open character panel.
 const BLESS = { spell_id: 'Bless', slot_level: 1, started_round: 2, targets: ['player'] };

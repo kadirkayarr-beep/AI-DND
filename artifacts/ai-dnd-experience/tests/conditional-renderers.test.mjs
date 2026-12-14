@@ -94,6 +94,7 @@ test('Orc temporary HP and spent endurance, and Half-Orc endurance-only, preserv
 test('retry copy has exact Turkish Unicode and real failure consumers retain the shared text',async()=>{
  const expected='Güncel durum doğrulanamadı. Aynı işlemi yeniden dene; kayıtlı işlem kimliği korunuyor.';
  assert.equal(RETRY_MESSAGE,expected);assert.equal(new ReconciliationError().message,expected);
- const source=await readFile('src/components/species-trait-controls.tsx','utf8');
- assert.match(source,/setFailure\(RETRY_MESSAGE\)/);assert.match(source,/role="alert">\{failure\}/);
+ assert.match(await readFile('src/lib/use-species-action.ts','utf8'),/setFailure\(RETRY_MESSAGE\)/);
+ assert.match(await readFile('src/components/species-action-status.tsx','utf8'),/role="alert">\{failure\}/);
+ for(const card of ['species-trait-controls','hit-dice-controls'])assert.match(await readFile(`src/components/${card}.tsx`,'utf8'),/<SpeciesActionStatus action=\{action\}/);
 });

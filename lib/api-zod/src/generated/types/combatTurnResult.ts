@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CombatAttackResult } from './combatAttackResult';
+import type { CombatTurnResultAttackRollMode } from './combatTurnResultAttackRollMode';
+import type { CombatTurnResultDamageAdjustmentsItem } from './combatTurnResultDamageAdjustmentsItem';
 import type { CombatTurnResultEconomyStepsItem } from './combatTurnResultEconomyStepsItem';
 import type { CombatTurnResultHealSource } from './combatTurnResultHealSource';
 import type { CombatTurnResultResolution } from './combatTurnResultResolution';
@@ -102,6 +104,19 @@ export interface CombatTurnResult {
   /** @nullable */
   critical_state?: string | null;
   resolution?: CombatTurnResultResolution;
+  attack_roll_mode?: CombatTurnResultAttackRollMode;
+  /** @nullable */
+  damage_rolls?: number[] | null;
+  /** @nullable */
+  damage_modifier?: number | null;
+  /** @nullable */
+  damage_adjustments?: CombatTurnResultDamageAdjustmentsItem[] | null;
+  /** @nullable */
+  save_roll?: number | null;
+  /** @nullable */
+  save_total?: number | null;
+  /** @nullable */
+  save_dc?: number | null;
   death_save?: DeathSaveResult | null;
   death_resolution?: DeathResolutionResult | null;
   concentration_check?: ConcentrationCheckResult | null;
@@ -111,10 +126,6 @@ export interface CombatTurnResult {
   casting_ability?: string | null;
   /** @nullable */
   attack_or_save?: string | null;
-  /** @nullable */
-  save_roll?: number | null;
-  /** @nullable */
-  save_dc?: number | null;
   /** @nullable */
   healing?: number | null;
   /** Where a healing event came from; potion is reserved (no engine path yet). */

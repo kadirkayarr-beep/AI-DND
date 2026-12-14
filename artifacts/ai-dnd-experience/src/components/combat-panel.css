@@ -421,6 +421,25 @@
   font-size: 15px;
 }
 
+.combat-dice-note {
+  margin-top: 9px;
+  color: var(--unw-accent-light);
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+}
+
+.combat-d20-kept {
+  color: var(--unw-text);
+  text-decoration: underline;
+}
+
+.combat-initiative-total {
+  margin-left: auto;
+  color: var(--unw-accent-light);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+}
+
 .combat-roll-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -696,8 +715,7 @@
 }
 
 .species-traits-heading,
-.species-trait-control-row,
-.species-trait-rests {
+.species-trait-control-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -769,18 +787,6 @@
   cursor: not-allowed;
 }
 
-.species-trait-button-secondary {
-  border-color: color-mix(in srgb, var(--unw-border) 39%, transparent);
-  background: color-mix(in srgb, var(--unw-surface) 25%, transparent);
-  color: var(--unw-text-soft);
-}
-
-.species-trait-rests {
-  justify-content: flex-start;
-  padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--unw-accent-light) 14%, transparent);
-}
-
 .species-trait-feedback {
   margin: 0;
   padding: 9px 10px;
@@ -826,8 +832,7 @@
 }
 
 @media (max-width: 480px) {
-  .species-trait-control-row,
-  .species-trait-rests {
+  .species-trait-control-row {
     align-items: stretch;
     flex-direction: column;
   }

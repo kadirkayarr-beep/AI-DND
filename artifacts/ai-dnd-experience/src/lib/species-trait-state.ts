@@ -21,25 +21,22 @@ export function breathAttackLeft(state: Pick<GameState, 'combat'>): boolean {
 
 type HitDiceOffer = { die: number; remaining: number; total: number };
 
-// D-154: the server opens a Hit Dice window when a Short Rest finishes and reports it in effects.hit_dice.
-export function readHitDiceOffer(effects: Record<string, unknown> | undefined): HitDiceOffer | null {
-  const raw = effects?.hit_dice as Record<string, unknown> | undefined;
+// D-154: the offer is the engine's word in the state (character.hit_dice): `open` is true only while it would take a die.
+export function readHitDiceOffer(raw: Partial<GameState['character']['hit_dice']> | null): HitDiceOffer | null {
   if (!raw || typeof raw !== 'object') return null;
-  const { die, remaining, total, can_spend: canSpend } = raw;
-  if (canSpend !== true || typeof die !== 'number' || typeof remaining !== 'number' || typeof total !== 'number' || remaining <= 0) return null;
+  const { die, remaining, total, open } = raw;
+  if (open !== true || typeof die !== 'number' || typeof remaining !== 'number' || typeof total !== 'number' || remaining <= 0) return null;
   return { die, remaining, total };
-}
-
-// The server keeps the window open only in the second the rest finished, out of combat, with the same Hit Points; mirror that against the live state.
-export function hitDiceWindowStillOpen(offered: GameState | undefined, now: GameState): boolean {
-  if (!offered || now.combat.active || offered.combat.active) return false;
-  return offered.character.current_hp === now.character.current_hp
-    && JSON.stringify(offered.campaign_time) === JSON.stringify(now.campaign_time);
 }
 
 export function hitDiceReceiptText(effects: Record<string, unknown> | undefined): string | null {
   const hitDice = effects?.hit_dice as Record<string, unknown> | undefined;
   const roll = Array.isArray(effects?.dice) ? effects.dice[0] : undefined;
   if (!hitDice || typeof roll !== 'number' || typeof effects?.healing !== 'number') return null;
-  return `d${hitDice.die} zarı: ${roll} · ${effects.healing} can yenilendi · ${hitDice.remaining} / ${hitDice.total} zar kaldı`;
+  const { modifier, healing } = effects;
+  const named = typeof modifier === 'number';
+  // The engine's two limits, said only when they changed the sum: a die heals at least 1, and never past full health.
+  const limit = !named || healing === roll + modifier ? '' : healing > roll + modifier ? ' (en az 1)' : ' (canın doldu)';
+  return `d${hitDice.die} zarı: ${roll}${named ? `, Dayanıklılık ${modifier < 0 ? `−${-modifier}` : `+${modifier}`}` : ''}`
+    + ` · ${healing} can yenilendi${limit} · ${hitDice.remaining} / ${hitDice.total} zar kaldı`;
 }

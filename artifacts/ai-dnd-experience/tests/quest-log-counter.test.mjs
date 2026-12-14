@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const browser = readGameBrowserSource();
 const journal = readFileSync(new URL("../src/components/quest-journal-section.tsx", import.meta.url), "utf8");
-test("the top bar counts quest_log.active_count", () => {
-  assert.match(browser, /quest_log\?\.active_count/);
+// The old top bar is gone (A2.6): the running count is the Görevler badge on the Günlük page, from the same field.
+test("the Günlük page counts quest_log.active_count", () => {
+  assert.match(journal, /questLog \? questLog\.active_count : /);
   assert.doesNotMatch(browser, /quests\?\.length|quests\.length/);
 });
 test("the page hands the journal the quest_log view", () => {

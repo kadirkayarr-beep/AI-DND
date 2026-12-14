@@ -21,9 +21,9 @@ type QuestJournalSectionProps = {
   knownNpcs: GameState['journal']['known_npcs'];
   adventures?: GameState['campaign_adventures'];
   questLog?: GameState['quest_log'];
-  onAccept: (questId: string) => void;
   onCancel: (questId: string) => void;
-  acceptPending: boolean;
+  /** Opens the Karakter page on the offer's accept button; the only accept button stands there. */
+  onGoToAccept: (questId: string) => void;
   cancelPending: boolean;
   hasError: boolean;
   commandNotice?: string | null;
@@ -35,9 +35,8 @@ export function QuestJournalSection({
   knownNpcs,
   adventures,
   questLog,
-  onAccept,
   onCancel,
-  acceptPending,
+  onGoToAccept,
   cancelPending,
   hasError,
   commandNotice,
@@ -58,6 +57,10 @@ export function QuestJournalSection({
   const letGoRows = notInQuestList(questLog?.let_go ?? []);
   const rumorRows = questLog ? questLog.rumors : adventures?.rumors ?? [];
   const trails = questLog?.trails ?? [];
+  const goToAccept = (offer: { quest_id: string; title: string }) => (
+    <button type="button" className="kitap-baglanti" aria-label={`Karakter sayfasında kabul et: ${offer.title}`}
+      data-testid={`button-goto-accept-${offer.quest_id}`} onClick={() => onGoToAccept(offer.quest_id)}>Karakter sayfasında kabul et</button>
+  );
 
   return (
     <section className="journal-section" data-testid="section-journal-quests">
@@ -103,21 +106,12 @@ export function QuestJournalSection({
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex gap-2">
-                <button
-                  className="dnd-button"
-                  type="button"
-                  disabled={acceptPending || cancelPending}
-                  data-testid={`button-accept-quest-${quest.quest_id}`}
-                  data-quest-id={quest.quest_id}
-                  onClick={() => onAccept(quest.quest_id)}
-                >
-                  Kabul et
-                </button>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {goToAccept(quest)}
                 <button
                   className="dnd-button secondary"
                   type="button"
-                  disabled={acceptPending || cancelPending}
+                  disabled={cancelPending}
                   data-testid={`button-cancel-quest-${quest.quest_id}`}
                   data-quest-id={quest.quest_id}
                   onClick={() => onCancel(quest.quest_id)}
@@ -127,7 +121,7 @@ export function QuestJournalSection({
               </div>
             </article>
           ))}
-          {/* a job offered in conversation (the engine's line points here); its cancel button waits for ORTA-29 (D-134) */}
+          {/* a job offered in conversation; it is accepted on the Karakter page, its cancel button waits for ORTA-29 (D-134) */}
           {offeredRows.map((item) => (
             <article
               className="data-row journal-record"
@@ -144,18 +138,7 @@ export function QuestJournalSection({
               <ul className="journal-objectives">
                 {item.objectives.map((line) => <li key={line}><span>{line}</span></li>)}
               </ul>
-              <div className="mt-3 flex gap-2">
-                <button
-                  className="dnd-button"
-                  type="button"
-                  disabled={acceptPending || cancelPending}
-                  data-testid={`button-accept-quest-${item.quest_id}`}
-                  data-quest-id={item.quest_id}
-                  onClick={() => onAccept(item.quest_id)}
-                >
-                  Kabul et
-                </button>
-              </div>
+              {goToAccept(item)}
             </article>
           ))}
           {quests.map((quest) => (
@@ -190,7 +173,7 @@ export function QuestJournalSection({
                   <button
                     className="dnd-button secondary"
                     type="button"
-                    disabled={acceptPending || cancelPending}
+                    disabled={cancelPending}
                     data-testid={`button-cancel-accepted-quest-${quest.quest_id}`}
                     data-quest-id={quest.quest_id}
                     onClick={() => onCancel(quest.quest_id)}

@@ -73,12 +73,23 @@ test('the wizard heading carries no level label or header caption', async () => 
 
 test('the input is simply there: open at the start and still open after a turn', async () => {
   const source = readGameBrowserSource();
-  assert.match(source, /const \[composerOpen, setComposerOpen\] = useState\(true\);/);
-  const afterTurn = source.slice(source.indexOf('if (stillVisible && (!stored'), source.indexOf('if (stillVisible) setLastTurn'));
-  assert.doesNotMatch(afterTurn, /setComposerOpen\(false\)/);
+  // Task 3: there is no open/close state any more; only death closes the writing field.
+  assert.doesNotMatch(source, /composerOpen|setComposerOpen|button-open-composer|button-close-composer/);
+  assert.match(source, /const yazma = writingClosed \? null : \(/);
+  // The turn result path (use-turn-send.ts): the old anchors here no longer existed, so the slice was empty; it is the real one now.
+  const start = source.indexOf('const stillVisible = activeSessionRef.current === sessionId;');
+  const end = source.indexOf('if (stillVisible) setLevelUpCard(', start);
+  assert.ok(start >= 0 && end > start, 'the turn result path is found');
+  assert.doesNotMatch(source.slice(start, end), /writingClosed|blur\(\)/, 'a turn result never closes or blurs the writing field');
 });
 
 test('the composer does not grab focus when the page loads, so a phone keyboard stays down', async () => {
   const source = readGameBrowserSource();
-  assert.match(source, /if \(composerOpen && !wasComposerOpen\.current\) messageInputRef\.current\?\.focus\(\);/);
+  // Task 3: the field takes focus only from a drafted move or after a send on a keyboard device, never on mount.
+  const column = source.slice(source.indexOf('export function StoryColumn'));
+  const focusCalls = column.match(/messageInputRef\.current\?\.focus\([^)]*\)/g) ?? [];
+  assert.deepEqual(focusCalls, ['messageInputRef.current?.focus({ preventScroll: true })', 'messageInputRef.current?.focus()']);
+  assert.match(column, /if \(wasSending\.current && !sending && desktopEnterSupported && document\.activeElement === document\.body\) \{\s*messageInputRef\.current\?\.focus\(\{ preventScroll: true \}\);/);
+  assert.match(column, /setMessage\(text\);\s*messageInputRef\.current\?\.focus\(\);/);
+  assert.doesNotMatch(source, /autoFocus/);
 });

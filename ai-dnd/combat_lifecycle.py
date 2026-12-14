@@ -242,8 +242,10 @@ def flee(session, action_id=None, session_id=None):
         left = (world.get("locations") or {}).get(world.get("location")) or {}
         road_seconds = int(left.get("walk_seconds") or 0)
         if not session.commit_location_change(way_out):
-            return _flight_cut_off(session, action_id, session_id, "exit_blocked",
-                                   "Boşluğu buluyorsun ama çıkış yolun kapalı; kavga sürüyor.")
+            blocked = _flight_cut_off(session, action_id, session_id, "exit_blocked",
+                                      "Boşluğu buluyorsun ama çıkış yolun kapalı; kavga sürüyor.")
+            blocked["action_result"]["check_roll"] = check  # the roll was made, so it is shown
+            return blocked
         session.end_combat("player_fled")  # commit already closed it on leaving; this keeps the fight's own reason
         world["combat"]["end_reason"] = "player_fled"
         narration = "Bir boşluk yakalayıp sıyrılıyorsun; ardından gelen bağırışlar geride kalıyor."
@@ -255,9 +257,10 @@ def flee(session, action_id=None, session_id=None):
             narration = f"{narration} {known}".strip()
         return {"messages": session.messages, "narration": narration, "model_calls": 0,
                 "action_result": {"action": "flee", "status": "resolved", "success": True,
-                                  "state_changes": changes, "direct_response": narration}}
+                                  "state_changes": changes, "direct_response": narration, "check_roll": check}}
     result = action_economy.execute(session, {"steps": [{"kind": "end_turn"}]}, action_id, session_id)
     result["narration"] = f"Kaçacak bir açık bulamıyorsun; yolun kesiliyor. {result.get('narration', '')}".strip()
+    result["action_result"]["check_roll"] = check  # the roll the flight made, shown like any other check
     return result
 
 
@@ -307,10 +310,12 @@ def stand_down(session, action_id=None, session_id=None):
                      "üstüne de gelmiyor. Kavga bitti; bu iş unutulmuş değil.")
         return {"messages": session.messages, "narration": narration, "model_calls": 0,
                 "action_result": {"action": "stand_down", "status": "resolved", "success": True,
-                                  "state_changes": ["combat", "relationships"], "direct_response": narration}}
+                                  "state_changes": ["combat", "relationships"], "direct_response": narration,
+                                  "check_roll": check}}
     import action_economy
     result = action_economy.execute(session, {"steps": [{"kind": "end_turn"}]}, action_id, session_id)
     result["narration"] = f"Seni dinleyecek halde değil; üstüne gelmeyi bırakmıyor. {result.get('narration', '')}".strip()
+    result["action_result"]["check_roll"] = check  # the roll the plea made, shown like any other check
     return result
 
 

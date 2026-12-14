@@ -181,9 +181,11 @@ test('system theme helpers read and follow prefers-color-scheme: dark and tolera
   assert.equal(readPrefersDark({}), false);
 });
 
-test('Transcript and the story column use the one reading-size control that already exists (Aa); fontScale has no second control', () => {
+test('the story text size has one control, Arayüz\'s Yazı boyu in the book settings; fontScale has no second control', () => {
   const source = readGameBrowserSource();
-  assert.match(source, /<ReadingSettings value=\{readingPreferences\} onChange=\{setReadingPreferences\} \/>/);
+  assert.doesNotMatch(source, /ReadingSettings|readingPreferences/);
+  assert.match(source, /<KitapKabugu [^>]*boy=\{ayar\.boy\}/);
+  assert.equal((read('../src/components/kitap/arayuz-ayarlari.tsx').match(/etiket="Yazı boyu"/g) ?? []).length, 1);
   const panel = read('../src/components/appearance-settings-panel.tsx');
   assert.doesNotMatch(panel, /fontScale|diceSet|hpGauge|spellSlots/);
 });
@@ -214,7 +216,10 @@ test('the story text is never produced or altered by the atmosphere: the layer a
 });
 
 test('reading faces and dyslexia setting reach the story text, the player lines and the composer input', () => {
-  assert.match(readingCss, /\.story-text,[\s\S]*?\.player-text,[\s\S]*?\.command-input \{\s*font-family: var\(--unw-font-read\);\s*letter-spacing: var\(--unw-read-letter-spacing\);\s*word-spacing: var\(--unw-read-word-spacing\);/);
+  // Task 3: the story is the book (the .play-shell rule matched nothing); the dyslexia face wins over the book's hand.
+  const book = read('../src/pages/game/kitap-oyun.css');
+  assert.match(book, /:root\[data-unw-font="dyslexia"\] \.kitap-oyun \.story-text,\s*:root\[data-unw-font="dyslexia"\] \.kitap-oyun \.kitap-soz,\s*:root\[data-unw-font="dyslexia"\] \.kitap-oyun \.kitap-yaz-girdi \{\s*font-family: var\(--unw-font-read\);\s*letter-spacing: var\(--unw-read-letter-spacing\);\s*word-spacing: var\(--unw-read-word-spacing\);/);
+  assert.match(read('../src/index.css'), /:root\[data-unw-font="dyslexia"\] \{\s*--unw-font-read: 'Atkinson Hyperlegible'/);
 });
 
 /* ---------- S4: arrivals, Az level, bounded tip ---------- */
@@ -254,7 +259,8 @@ test('InkText: level low renders a shorter step and tip delay than full, same wo
 
 test('Transcript: a live opening renders as a fresh ink reveal on the very first render, a loaded one-entry history does not', () => {
   const live = renderTranscript([{ kind: 'narration', text: 'Açılış cümlesi burada.', live: true }]);
-  assert.match(live, /class="story-text ink-fresh"/);
+  // Task 3: book classes follow (kitap-p, kitap-ilk); the reveal classes still lead.
+  assert.match(live, /class="story-text ink-fresh(?: [a-z-]+)*"/);
   assert.equal(textOf(live).includes('Açılış cümlesi burada.'), true, 'the full text is in the first paint');
   assert.doesNotMatch(renderTranscript([{ kind: 'narration', text: 'Açılış cümlesi burada.' }]), /ink-fresh/);
 });

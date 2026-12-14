@@ -28,4 +28,6 @@ export interface CombatParticipantState {
   status: string;
   primary_action_available: boolean;
   is_current_actor: boolean;
+  /** The initiative count the engine rolled and ordered by; absent when none is stored. */
+  initiative?: number;
 }

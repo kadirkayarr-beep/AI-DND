@@ -5,7 +5,7 @@ Tek kaynak: sıra ve durum için bu dosya esastır. Ayrıntı ana planda (`YENID
 Güncelleme: her dilim sonunda aynı PR'da; dilim başlarken tahmin sütunu dolar. Durum değerleri: `bekliyor / koşuyor / oynayış bekliyor / bitti`.
 Önden planlama: bir dilim koşarken sonrakinin planı ayrı worktree'de yazılır ve incelenir; koşan dilimin dosyalarına dokunmaz.
 Telefon sayfası: bu tablonun yalnız işler, tarihler ve durumlar içeren özel kopyası; her dilim sonunda aynı adreste yenilenir.
-Son güncelleme: 2026-11-23 (kalite kapısı satırları).
+Son güncelleme: 2026-12-14 (5. satır).
 
 ## Sıra
 
@@ -18,7 +18,7 @@ Son güncelleme: 2026-11-23 (kalite kapısı satırları).
 | 4 | Tur bölmenin tamamı (Kadir 2026-11-23: tam yol, Opus; Fable yok); yanında: BS, sonra BA (tek ek yazıcı, ayrı dosyalar) | Donmuş büyük işlevleri bölmeden B2 ve sonrası temiz yazılamaz. | Tur bölme: yok. BS/BA: düşman canı sayı olarak, Türkçe tür/sınıf/özellik adları | dilimden önce verilecek (plan ve tahmin Kadir'in onayına gider) | — | Ortasında ve sonunda | bekliyor |
 | 4b | Kalite kapısı (yalnız CI ve test; ayrıntı `docs/superpowers/specs/2026-11-23-kalite-kapisi-design.md`) | Yeni ölü kod, kullanılmayan import, sızan anahtar ve dev dosya bir daha sessizce girmesin. | Yok (CI yeni çöpü kırmızı yapar) | dilimden önce verilecek | — | Gerekmez (S9) | bitti: #154 main'de (bfef2795), CI yeşil; gerçek harcama ~5,4M token, 2,1 saat. Sahip işi: işleri GitHub'da required check yap |
 | 4c | Bir kerelik kalite taraması (salt-okunur; bulgular borç defterine; temizlik küçük PR'larla) | Bugünkü ölü kodu, kopya mantığı ve terk edilmiş dosyaları bulmak. | Yok; temizlik PR'ları oyun koduna dokunursa oynayış ister | 1-2 milyon token [T], önce küçük alanda ölçülür | — | Temizlik PR'larında | tarama bitti: 81 bulgu (D-499..D-579), temizlik bekliyor |
-| 5 | Arayüz 1. tur (A2.2 A taslağıyla sürer; v0 B taslağı bırakıldı, Kadir 2026-11-22) | Hikâye önde, kitap sayfası görünümü. | Kitap sayfası arayüzü ilk ekranlar | dilimden önce verilecek | — | Tur sonunda | bekliyor |
+| 5 | Arayüz 1. tur (A2.2 A taslağıyla; v0 B taslağı bırakıldı, Kadir 2026-11-22): defter görünümü, Ayarlar, Karakter sayfası, zarların hikâyede görünmesi, Can zarı harcama | Hikâye önde, kitap sayfası görünümü. | Oyun ekranı açık bir defter; her d20 zarı hikâyede; dinlenmede kaç Can zarı harcanacağını oyuncu seçer | verilmedi | 2026-12-06 – 2026-12-14 (arada bekleme var), dal `task/arayuz-defter-zar-20261206`; token: ölçülmedi | Birleştirmeden önce, en az 10 dakika | oynayış bekliyor |
 | 6 | Kalan BM hataları; B1a/B1b/B3a testleri; motor ara kapısı | BM oynayışında çıkan kalan hataları ve ara kapıyı kapatmak. | BM oynayışındaki kalan hatalar | dilimden önce verilecek | — | 10 dakika (ara kapı) | bekliyor |
 | 7 | B2 (anlatıcı), B3b, B3c; arayüz 2. tur | Varış, kimler var, arama ve savaş sonucu model tarafından anlatılsın. | Varış, kimler var, arama, savaş sonucu model anlatır | dilimden önce verilecek | — | Dilim sonları | bekliyor |
 | 8 | Kapı 1 | Oyunun oynanabilir ve güzel olduğunu Kadir'in eliyle sınamak. | — | dilimden önce verilecek | — | 30 dakika | bekliyor |

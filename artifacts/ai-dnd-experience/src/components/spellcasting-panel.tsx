@@ -18,33 +18,35 @@ export function SpellStatusRows({ view, combatActive, label }: { view: SpellPrep
   </dl>;
 }
 
-/** Read-only character information; preparation, resources and legality stay in Python. */
-export function SpellcastingPanel({ spellcasting, concentration, decisionScope = '', conversionBlocked = true, onCommand }: { spellcasting: GameState['spellcasting']; concentration?: GameState['concentration']; decisionScope?: string; conversionBlocked?: boolean; onCommand?: (message: string, command: CombatActionInput) => void }) {
+/** Read-only character information; preparation, resources and legality stay in Python. slotList: off where the candles show the slots. headingLevel: the panel title's level, its parts one below. */
+export function SpellcastingPanel({ spellcasting, concentration, slotList = true, headingLevel = 2, decisionScope = '', conversionBlocked = true, onCommand }: { spellcasting: GameState['spellcasting']; slotList?: boolean; headingLevel?: 2 | 4; concentration?: GameState['concentration']; decisionScope?: string; conversionBlocked?: boolean; onCommand?: (message: string, command: CombatActionInput) => void }) {
   if (!spellcasting) return null;
+  const Title = `h${headingLevel}` as 'h2' | 'h4';
+  const Part = headingLevel === 2 ? 'h3' : 'h5';
   return (
     <section className="state-panel spellcasting-panel" aria-label="Büyüler ve büyü yuvaları" data-testid="panel-spellcasting">
       <div className="dnd-kicker">Büyü bilgisi</div>
-      <h2>Büyüler</h2>
+      <Title>Büyüler</Title>
       <div className="mt-4">
-        <h3 className="dnd-kicker">Hileler</h3>
+        <Part className="dnd-kicker">Hileler</Part>
         {spellcasting.cantrips.length ? <ul className="mt-2 flex flex-wrap gap-2" data-testid="spell-cantrips">
           {spellcasting.cantrips.map((spell) => <li className="status-pill" lang={nameLang(spell, 'spells')} key={spell}>{trName(spell, 'spells')}</li>)}
         </ul> : <p className="subtle-text mt-2">Bilinen hile yok.</p>}
       </div>
       <div className="mt-4">
-        <h3 className="dnd-kicker">Hazırlanmış büyüler</h3>
+        <Part className="dnd-kicker">Hazırlanmış büyüler</Part>
         {spellcasting.prepared.length ? <ul className="mt-2 flex flex-wrap gap-2" data-testid="spell-prepared">
           {spellcasting.prepared.map((spell) => <li className="status-pill" lang={nameLang(spell, 'spells')} key={spell}>{trName(spell, 'spells')}</li>)}
         </ul> : <p className="subtle-text mt-2" data-testid="spell-prepared-empty">Hazırlanmış büyü yok.</p>}
       </div>
-      <div className="mt-4">
-        <h3 className="dnd-kicker">Kalan büyü yuvaları</h3>
+      {slotList && <div className="mt-4">
+        <Part className="dnd-kicker">Kalan büyü yuvaları</Part>
         <dl className="mt-2" data-testid="spell-slots">
           {Object.entries(spellcasting.slots).map(([level, remaining]) => <div className="data-row flex items-center justify-between gap-3" key={level}>
             <dt>{level}. seviye</dt><dd className="font-mono" data-testid={`spell-slots-${level}`}>{remaining}</dd>
           </div>)}
         </dl>
-      </div>
+      </div>}
       {concentration !== undefined && <dl className="mt-3" data-testid="spell-concentration">
         {/* D-065: the held Concentration read only (D-073); an Undo response's null shows "Yok". */}
         <div className="data-row flex items-center justify-between gap-3"><dt>Konsantrasyon</dt>

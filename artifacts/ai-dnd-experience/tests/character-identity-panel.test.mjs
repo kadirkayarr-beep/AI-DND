@@ -98,17 +98,26 @@ test('missing and null fields stay unlabeled fiction and an empty string stays e
   assert.doesNotMatch(empty.slice(appearanceAt, personalityAt), /Kayıtta yok/);
 });
 
-test('identity scroll stays inside the panel and the command box keeps its place', async () => {
+test('identity notes run at full length on the Karakter page, which scrolls as one, and the command box keeps its place', async () => {
   const css = await readFile('src/index.css', 'utf8');
   const page = readGameBrowserSource();
   const panel = await readFile('src/components/character-panel.tsx', 'utf8');
-  assert.match(css, /\.identity-notes \{[^}]*max-height: 9rem;[^}]*overflow: auto/);
   assert.match(css, /\.identity-note-text \{[^}]*white-space: pre-wrap/);
-  assert.match(css, /\.play-shell \.command-box \{ position: static; flex: 0 0 auto;/);
-  assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*?\.workspace-left, \.world-column \{ display: none; \}/);
+  // Task 3: the old .play-shell rule matched nothing after the book. The writing field keeps its place at the page foot
+  // (its own height, never laid over the story); the character column is a bookmark page shown on every width.
+  const book = await readFile('src/pages/game/kitap-oyun.css', 'utf8');
+  // The only place that draws the notes is the Karakter page: no box of their own there, the page is the scroll box.
+  for (const rule of (css + book).match(/[^{}]*\.identity-notes \{[^}]*\}/g) ?? []) assert.doesNotMatch(rule, /max-height|overflow/);
+  assert.match(book, /\.kitap-oyun-panel \{[^}]*overflow-y: auto/);
+  assert.match(book, /\.kitap-hikaye-yuva\[data-yuva="yazma"\] \{ flex: 0 0 auto; \}/);
+  assert.doesNotMatch(book, /\.kitap-(hikaye-yuva|yazma)[^{]*\{[^}]*position:\s*(fixed|absolute|sticky)/);
+  assert.match(book, /\.kitap-oyun \.world-column \{ display: block; position: static; \}/);
+  // Task 4: the Karakter page has no old play-grid column class left that a narrow-screen rule could hide or pin.
+  const karakter = await readFile('src/pages/game/kitap-karakter.tsx', 'utf8');
+  assert.doesNotMatch(karakter + css + book, /workspace-left/);
   assert.match(panel, /<CharacterIdentityNotes character=\{character\} \/>/);
-  assert.match(page, /import \{ CharacterPanel, [^}]*\} from '@\/components\/character-panel';/);
+  assert.match(page, /import \{ CharacterPanel \} from '@\/components\/character-panel';/);
   assert.match(page, /<CharacterPanel character=\{state\.character\} catalog=\{catalog\} inventory=\{state\.inventory\} walletTotalCp=\{state\.wallet\?\.total_cp \?\? null\} \/>/);
-  assert.match(page, /drawer === 'character' \? <LeftColumn state=\{state\} catalog=\{catalog\} decisionScope=\{decisionScope\} conversionBlocked=\{conversionBlocked\} onCommand=\{onEconomyCommand\} \/>/);
+  assert.match(page, /karakter=\{\(hikayeyeGec, gecUyari\) => <KitapKarakter state=\{state\} sessionId=\{sessionId\} campaignId=\{campaignId\} catalog=\{characterCatalogQuery\.data\} decisionScope=\{decisionScope\} conversionBlocked=\{turnSending \|\| undoBusy \|\| Boolean\(blockingMutation\(\)\)\} onCommand=\{\(text, command\) => \{ submitTurn\(text, command, 'do'\); hikayeyeGec\(\); \}\} onRest=\{\(text\) => \{ submitTurn\(text, undefined, 'do'\); hikayeyeGec\(\); \}\} restBlocked=\{restBlocked\} onLateQuestFailure=\{gecUyari\} \/>\}/);
   assert.doesNotMatch(page, /command-input[\s\S]{0,200}character-identity-notes|character-identity-notes[\s\S]{0,200}command-input/);
 });

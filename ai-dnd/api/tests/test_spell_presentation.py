@@ -24,10 +24,12 @@ class SpellProjectionTests(unittest.TestCase):
         owned["slot_turn"] = ["combat-existing", 2, 3]
         before = copy.deepcopy(owned)
         actual = serialize_session_state(session)["spellcasting"]
-        self.assertEqual(actual, {k: owned[k] for k in ("cantrips", "prepared", "slots", "slot_turn")})
+        self.assertEqual(actual, {**{k: owned[k] for k in ("cantrips", "prepared", "slots", "slot_turn")},
+                                  "slot_maximums": {"1": 2}})  # the full count per level; the spent slot does not lower it
         actual["cantrips"].append("not a grant")
         actual["prepared"].clear()
         actual["slots"]["1"] = 999
+        actual["slot_maximums"]["1"] = 999
         actual["slot_turn"][1] = 99
         self.assertEqual(owned, before)
 

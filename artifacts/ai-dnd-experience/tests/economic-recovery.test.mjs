@@ -94,7 +94,7 @@ function render({ status, abandon, unresolved, campaign, lifetime = createAction
     submitTurnRef: { current: (...args) => { sends.push({ kind: 'submitTurnRef', args }); } },
     submitLevelUpRef: { current: (...args) => { sends.push({ kind: 'submitLevelUpRef', args }); } },
     setPanelEpoch: (v) => { panelEpochs.push(typeof v === 'function' ? v(panelEpochs.at(-1) ?? 0) : v); },
-    readPending: pending.readPending, speciesActionUnresolved: pending.speciesActionUnresolved, currentAccountOwner: () => OWNER, LOCAL_OWNER: 'local',
+    readPending: pending.readPending, speciesActionUnresolved: pending.speciesActionUnresolved, storedSpeciesAction: pending.storedSpeciesAction, currentAccountOwner: () => OWNER, LOCAL_OWNER: 'local',
     PENDING_TURN_NOTICE: { tone: 'warning', title: 'Önceki hamle doğrulanmadı', detail: 'pending' }, pendingAmbientActionRef: { current: null },
     inFlightSessionsRef: { current: new Set() }, setInFlightSessions() {}, turnLifetime: lifetime,
     getGetGameSessionStateQueryKey: (id) => ['state', id], ...gateInjection(), reconcileState, ReconciliationError, RETRY_MESSAGE,

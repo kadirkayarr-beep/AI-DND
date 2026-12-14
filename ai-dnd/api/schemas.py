@@ -348,6 +348,8 @@ class CombatParticipantState(BaseModel):
     status: str
     primary_action_available: bool
     is_current_actor: bool
+    # The initiative count the engine rolled and ordered by (copied, never rolled again); left out when none is stored.
+    initiative: int | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class CombatStateProjection(BaseModel):
@@ -383,6 +385,10 @@ class DeathSaveResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     roll: int = Field(ge=1, le=20)
+    # The penalty on the roll (Exhaustion, -2 per level; zero without it) and the d20 plus that penalty. Absent on a
+    # result saved before they existed.
+    modifier: int | None = Field(default=None, exclude_if=lambda value: value is None)
+    total: int | None = Field(default=None, exclude_if=lambda value: value is None)
     outcome: Literal[
         "success",
         "failure",
@@ -470,6 +476,15 @@ class CombatAttackResult(BaseModel):
     resolution_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
     critical_state: str | None = Field(default=None, exclude_if=lambda value: value is None)
     resolution: dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
+    # Roll visibility (Task 5): copied from the roll the engine made, left out when the roll did not happen.
+    attack_roll_mode: Literal["normal", "advantage", "disadvantage"] | None = Field(default=None, exclude_if=lambda value: value is None)
+    damage_rolls: list[int] | None = Field(default=None, exclude_if=lambda value: value is None)
+    damage_modifier: int | None = Field(default=None, exclude_if=lambda value: value is None)
+    damage_adjustments: list[Literal["flat_reduction", "immunity", "resistance", "vulnerability"]] | None = Field(
+        default=None, exclude_if=lambda value: value is None)
+    save_roll: int | None = None
+    save_total: int | None = Field(default=None, exclude_if=lambda value: value is None)
+    save_dc: int | None = None
     death_save: DeathSaveResult | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -494,8 +509,6 @@ class CombatTurnResult(CombatAttackResult):
     spell: str | None = None
     casting_ability: str | None = None
     attack_or_save: str | None = None
-    save_roll: int | None = None
-    save_dc: int | None = None
     healing: int | None = None
     # Left out when absent, so a receipt stored before 4C.1 replays byte for byte.
     heal_source: HealSource | None = Field(default=None, exclude_if=lambda value: value is None)

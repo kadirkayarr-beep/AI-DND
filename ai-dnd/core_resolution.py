@@ -299,10 +299,16 @@ def resolve_saving_throw(
 def resolve_death_save(
     *,
     roll_fn: Callable[[], int],
+    circumstantial_modifier: int = 0,
     action_id: str | None = None,
     resolution_id: str | None = None,
 ) -> dict[str, Any]:
-    """Resolve a standard DC 10 death save using the shared d20 machinery."""
+    """Resolve a standard DC 10 death save using the shared d20 machinery.
+
+    A death save adds no ability modifier (guide 6.2); a penalty that applies to every D20 Test, Exhaustion, is passed in
+    as `circumstantial_modifier`. The natural 1 and natural 20 results belong to the caller, who reads `selected_roll`.
+    """
+    circumstantial_modifier = _int_value("Circumstantial modifier", circumstantial_modifier)
     action_id, resolution_id, session_id = resolution_identity(
         "death_save",
         action_id=action_id,
@@ -319,13 +325,13 @@ def resolve_death_save(
         "modifier_breakdown": {
             "ability_modifier": 0,
             "proficiency_modifier": 0,
-            "circumstantial_modifier": 0,
+            "circumstantial_modifier": circumstantial_modifier,
         },
-        "total_modifier": 0,
-        "total": selected,
+        "total_modifier": circumstantial_modifier,
+        "total": selected + circumstantial_modifier,
         "target_value": 10,
         "dc": 10,
-        "outcome": "SUCCESS" if selected >= 10 else "FAILURE",
+        "outcome": "SUCCESS" if selected + circumstantial_modifier >= 10 else "FAILURE",
         "critical_state": None,
     }
 

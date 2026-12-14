@@ -14,8 +14,8 @@ before(async () => {
   render = (await import('react-dom/server')).renderToStaticMarkup;
 });
 after(async () => { await vite?.close(); });
-const base = { quests: [], offers: [], knownNpcs: [], adventures: undefined, onAccept() {}, onCancel() {},
-               acceptPending: false, cancelPending: false, hasError: false, commandNotice: null };
+const base = { quests: [], offers: [], knownNpcs: [], adventures: undefined, onCancel() {},
+               cancelPending: false, hasError: false, commandNotice: null };
 const row = (title, extra = {}) => ({ quest_id: title, title, summary: 's', giver: null, recipient: null, place: null,
                                       status: 'active', objectives: [], result: null, promised_cp: null, record_kind: 'dynamic', raw_status: 'ACTIVE', ...extra });
 const log = (trails) => ({ active_count: 1, active: [row('Teslimat: Revomar İskelesi')], offered: [], let_go: [], rumors: [],
@@ -44,36 +44,23 @@ test('no trails shows the empty state under the heading', () => {
   assert.match(html, /İzler/);
   assert.match(html, /Henüz bir iz yok\./);
 });
-test('D-136: an offered dynamic job has an accept button in its row and no cancel button yet', () => {
+// Task 4: the accept button of this row moved to the Karakter page ("Açık işler"); kitap-karakter.test.mjs presses it.
+test('D-136: an offered dynamic job keeps its journal row, with the way to its accept button and without an accept or a cancel button', () => {
   const offered = row('İskele teslimatı', { quest_id: 'dyn.q1', status: 'offered', raw_status: 'DISCOVERED', objectives: ['Paketi al'] });
-  const accepted = [];
-  const tree = React.createElement(ui.QuestJournalSection, { ...base, onAccept: (id) => accepted.push(id),
-    questLog: { ...log([]), offered: [offered] } });
-  const html = render(tree);
+  const html = render(React.createElement(ui.QuestJournalSection, { ...base, questLog: { ...log([]), offered: [offered] } }));
   assert.match(html, /data-testid="journal-quest-offered-dyn\.q1"/);
   assert.match(html, /İskele teslimatı/);
   assert.match(html, /Paketi al/);
-  assert.match(html, /data-testid="button-accept-quest-dyn\.q1"[^>]*>Kabul et</);
-  assert.doesNotMatch(html, /button-cancel-quest-dyn\.q1/);         // cancel waits for ORTA-29 (D-134) to merge
-  // the row's button calls onAccept with the job id: find the element and press it
-  const find = (node) => {
-    if (!node || typeof node !== 'object') return null;
-    if (Array.isArray(node)) { for (const child of node) { const hit = find(child); if (hit) return hit; } return null; }
-    if (typeof node.type === 'function') return find(node.type(node.props));
-    if (node.props?.['data-testid'] === 'button-accept-quest-dyn.q1') return node;
-    return find(node.props?.children);
-  };
-  const button = find(tree);
-  assert.ok(button, 'accept button element');
-  button.props.onClick();
-  assert.deepEqual(accepted, ['dyn.q1']);
+  // The only button leads to the Karakter page; cancel waits for ORTA-29 (D-134) to merge.
+  assert.deepEqual([...html.matchAll(/<button[^>]*data-testid="([^"]+)"/g)].map((m) => m[1]), ['button-goto-accept-dyn.q1']);
+  assert.equal((html.match(/<button/g) ?? []).length, 1);
 });
 test('D-136: an offered dynamic job alone is not the empty journal', () => {
   const offered = row('Tek teklif', { quest_id: 'dyn.q2', status: 'offered', raw_status: 'DISCOVERED' });
   const html = render(React.createElement(ui.QuestJournalSection, { ...base,
     questLog: { active_count: 0, active: [], offered: [offered], done: [], let_go: [], rumors: [], trails: [] } }));
   assert.doesNotMatch(html, /Henüz kayıtlı görev yok\./);
-  assert.match(html, /button-accept-quest-dyn\.q2/);
+  assert.match(html, /journal-quest-offered-dyn\.q2/);
 });
 test('a done job shows the engine result and the badge counts quest_log', () => {
   const html = render(React.createElement(ui.QuestJournalSection, { ...base, questLog: log([]) }));

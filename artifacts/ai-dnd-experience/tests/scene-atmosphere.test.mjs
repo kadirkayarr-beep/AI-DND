@@ -588,8 +588,10 @@ test('every consumer of the environment theme still resolves, and the layer is m
   assert.equal(typeof mods.theme.useEnvironmentTheme, 'function');
   const game = await readFile(new URL('../src/pages/game-browser.tsx', import.meta.url), 'utf8');
   assert.equal(game.split('<EnvironmentAtmosphere />').length - 1, 1);
-  const open = game.indexOf('className="design-preview dnd-app play-shell"');
+  const provider = '<EnvironmentThemeProvider state={state}>';
+  const open = game.indexOf(provider);
   const mount = game.indexOf('<EnvironmentAtmosphere />');
-  const body = game.indexOf('<div className="preview-background">');
-  assert.ok(open > 0 && mount > open && mount < body, 'layer is the first child inside .dnd-app, behind the content');
+  const body = game.indexOf('<KitapOyun');
+  assert.ok(open > 0 && mount > open && mount < body, 'layer sits inside the theme provider, behind the book');
+  assert.equal(game.slice(open + provider.length, mount).trim(), '', 'layer is the first child inside the theme provider');
 });

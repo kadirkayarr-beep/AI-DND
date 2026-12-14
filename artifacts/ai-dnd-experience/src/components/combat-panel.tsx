@@ -82,13 +82,30 @@ function actionLabel(value: string | undefined): string | undefined {
   return value;
 }
 
-function endReasonLabel(value: string | undefined): string | undefined {
+/**
+ * Why a fight ended, for the engine's reasons (combat_lifecycle.py, monster_combat.py, game_parts). A reason without a
+ * line here says nothing, so no raw id reaches the player: "Çatışma sona erdi" already stands beside it.
+ */
+function endReasonLabel(value: string | null | undefined): string | undefined {
   if (value === 'target_defeated') return 'Rakip etkisiz hale getirildi';
   if (value === 'player_defeated') return 'Karakter bilinç kaybetti';
   if (value === 'player_dead') return 'Karakter öldü';
   if (value === 'player_stable') return 'Karakter sabit ve bilinçsiz';
   if (value === 'combat_ended') return 'Çatışma sonlandırıldı';
-  return value;
+  if (value === 'player_fled') return 'Karakter çatışmadan kaçtı';
+  if (value === 'stood_down') return 'Karakter kavgayı yatıştırdı';
+  if (value === 'location_changed') return 'Karakter çatışma yerinden ayrıldı';
+  if (value === 'parley_accepted') return 'Taraflar anlaştı';
+  if (value === 'opponents_relocated') return 'Rakipler çatışma yerinde değil';
+  if (value === 'participants_left') return 'Rakipler çatışmadan ayrıldı';
+  return undefined;
+}
+
+/** The roll a spell made; a kind without a line here is left out. */
+function spellRollLabel(value: string | null | undefined): string | undefined {
+  if (value === 'attack') return 'büyü saldırısı';
+  if (value === 'save') return 'kurtarma zarı';
+  return undefined;
 }
 
 function deathModeLabel(mode: GameState['death_state']['mode']): string {
@@ -117,9 +134,9 @@ function outcomeMarkers(result: AttackResult): string[] {
 }
 
 const OUTCOME_LABELS: Record<string, string> = {
-  CRITICAL: 'KRİTİK',
-  HIT: 'İSABET',
-  MISS: 'ISKA',
+  CRITICAL: 'Kritik',
+  HIT: 'İsabet',
+  MISS: 'Iska',
 };
 
 function participantName(participant: string, state: GameState): string {
@@ -127,14 +144,16 @@ function participantName(participant: string, state: GameState): string {
     return state.character.name;
   }
 
-  return state.npcs.find((npc) => npc.id === participant)?.name ?? participant;
+  // The combat record first: the dead leave state.npcs, but keep their place in the order.
+  return state.combat.participant_records?.find((record) => record.id === participant)?.name
+    ?? state.npcs.find((npc) => npc.id === participant)?.name ?? participant;
 }
 
 function HealthMetric({
   current,
   maximum,
   testId,
-  label = 'CAN',
+  label = 'Can',
 }: {
   current: number | null | undefined;
   maximum: number | null | undefined;
@@ -192,16 +211,16 @@ function CombatantCard({
   return (
     <article className={`combat-combatant combat-combatant-${kind} ${isCurrentActor ? 'combat-combatant-current' : ''}`} data-testid={testPrefix}>
       <div className="combat-combatant-heading">
-        <span className="combat-overline">{isPlayer ? 'YOLCU' : isCurrentActor ? 'SIRADAKİ RAKİP' : 'RAKİP'}</span>
+        <span className="combat-overline">{isPlayer ? 'Yolcu' : isCurrentActor ? 'Sıradaki rakip' : 'Rakip'}</span>
         <span className="combat-combatant-mark" aria-hidden="true">{isPlayer ? 'P' : 'T'}</span>
       </div>
       <h3 data-testid={`${testPrefix}-name`}>{name}</h3>
-      {isCurrentActor && <span className="combat-current-actor" data-testid={`combat-current-actor-${participantId}`}>SIRA ONDA</span>}
+      {isCurrentActor && <span className="combat-current-actor" data-testid={`combat-current-actor-${participantId}`}>Sıra onda</span>}
       <HealthMetric current={currentHp} maximum={maxHp} testId={`${testPrefix}-hp`} />
       <div className="combat-combatant-metrics">
         {hasValue(armorClass) && (
           <div className="combat-small-metric" data-testid={`${testPrefix}-ac`}>
-            <span>ZIRH</span>
+            <span>Zırh</span>
             <strong>{armorClass}</strong>
           </div>
         )}
@@ -245,6 +264,65 @@ function concentrationText(check: NonNullable<AttackResult['concentration_check'
   return `Konsantrasyon ${check.kept ? 'korundu' : 'bozuldu'} · ${spell}${save}${bless}`;
 }
 
+const ROLL_MODE_LABELS: Record<string, string> = { advantage: 'Avantaj', disadvantage: 'Dezavantaj' };
+// The reasons the engine records for damage that is not the plain sum of its dice; a reason not listed here is never guessed.
+const DAMAGE_ADJUSTMENT_LABELS: Record<string, string> = {
+  flat_reduction: 'hasar azaltma', immunity: 'bağışıklık', resistance: 'direnç', vulnerability: 'zayıflık',
+};
+
+function signed(value: number): string {
+  return value < 0 ? `−${Math.abs(value)}` : `+${value}`;
+}
+
+// A plain number with the same typographic minus as signed(), so a negative total reads like its modifier.
+function minusSign(value: number): string {
+  return value < 0 ? `−${Math.abs(value)}` : String(value);
+}
+
+/** The d20s the engine rolled (two with Avantaj / Dezavantaj, the kept one marked), its damage dice and its save. */
+function DiceNotes({ result, prefix }: { result: AttackResult; prefix: string }) {
+  const mode = result.attack_roll_mode === 'advantage' || result.attack_roll_mode === 'disadvantage' ? result.attack_roll_mode : undefined;
+  const rolls = (result.attack_rolls ?? []).filter((roll) => typeof roll === 'number');
+  const keptAt = rolls.indexOf(result.attack_roll as number);
+  const dice = (result.damage_rolls ?? []).filter((roll) => typeof roll === 'number');
+  const modifier = typeof result.damage_modifier === 'number' ? result.damage_modifier : undefined;
+  const sum = dice.reduce((total, roll) => total + roll, 0) + (modifier ?? 0);
+  const reasons = (result.damage_adjustments ?? []).map((reason) => DAMAGE_ADJUSTMENT_LABELS[reason]);
+  const reasonsKnown = reasons.length > 0 && reasons.every((label) => label !== undefined);
+  const damageEnd = typeof result.damage !== 'number' ? ''
+    : sum === result.damage ? ` = ${result.damage}`
+    : reasonsKnown ? ` = ${sum}, ${reasons.join(' + ')}: ${result.damage}` : undefined;
+  const saved = typeof result.save_roll === 'number';
+  const saveParts = saved ? [
+    `d20 ${result.save_roll}`,
+    ...(typeof result.save_total === 'number' ? [`toplam ${result.save_total}`] : []),
+    ...(typeof result.save_dc === 'number' ? [`zorluk ${result.save_dc}`] : []),
+  ] : [];
+
+  return (
+    <>
+      {mode && rolls.length === 2 && (
+        <div className="combat-dice-note" data-testid={`${prefix}-d20s`}>
+          {ROLL_MODE_LABELS[mode]}:{' '}
+          {rolls.map((roll, index) => (
+            <span key={index}>
+              {index > 0 && ' · '}
+              {index === keptAt ? <strong className="combat-d20-kept" data-kept="true">d20 {roll}<span className="sr-only"> (tutulan)</span></strong> : <span>d20 {roll}</span>}
+            </span>
+          ))}
+        </div>
+      )}
+      {dice.length > 0 && damageEnd !== undefined && (
+        <div className="combat-dice-note" data-testid={`${prefix}-damage-dice`}>
+          {dice.join(' + ')}{modifier ? `, ${signed(modifier)}` : ''}{damageEnd}
+          {result.critical === true ? ' · Kritik: zarlar iki katına çıktı' : ''}
+        </div>
+      )}
+      {saved && <div className="combat-dice-note" data-testid={`${prefix}-save`}>Kurtarma: {saveParts.join(', ')}</div>}
+    </>
+  );
+}
+
 function AttackReadout({
   result,
   entryId,
@@ -269,15 +347,16 @@ function AttackReadout({
   const prefix = `combat-entry-${entryId}${enemy ? '-enemy' : ''}`;
   const hasRollData = [result.attack_roll, result.attack_bonus, result.attack_total, result.target_ac].some(hasValue);
   const hasHpWindow = hasValue(result.target_hp_before) || hasValue(result.target_hp_after);
-  const naturalRoll = result.attack_roll === 20 ? 'DOĞAL 20' : result.attack_roll === 1 ? 'DOĞAL 1' : undefined;
+  const naturalRoll = result.attack_roll === 20 ? 'Doğal 20' : result.attack_roll === 1 ? 'Doğal 1' : undefined;
   const deathResolution = result.death_resolution ?? result.death_save?.death_resolution;
   const spell = 'spell' in result && typeof result.spell === 'string' ? result.spell : undefined;
+  const spellRoll = spellRollLabel(result.attack_or_save);
 
   return (
-    <article className={`combat-result-card ${enemy ? 'combat-result-enemy' : ''} ${naturalRoll === 'DOĞAL 20' ? 'combat-result-critical' : ''} ${naturalRoll === 'DOĞAL 1' ? 'combat-result-fumble' : ''}`} data-testid={prefix}>
+    <article className={`combat-result-card ${enemy ? 'combat-result-enemy' : ''} ${naturalRoll === 'Doğal 20' ? 'combat-result-critical' : ''} ${naturalRoll === 'Doğal 1' ? 'combat-result-fumble' : ''}`} data-testid={prefix}>
       <div className="combat-result-heading">
         <div>
-          <span className="combat-overline">{enemy ? 'RAKİBİN KARŞILIĞI' : 'HAMLE SONUCU'}</span>
+          <span className="combat-overline">{enemy ? 'Rakibin karşılığı' : 'Hamle sonucu'}</span>
           <h4>{heading}</h4>
         </div>
         <div className="combat-result-side">
@@ -289,7 +368,7 @@ function AttackReadout({
       {(markers.length > 0 || naturalRoll || result.outcome) && (
         <div className="combat-outcome" data-testid={`${prefix}-outcome`} aria-label="Sonuç">
           {markers.map((marker) => <span className={`combat-outcome-marker combat-outcome-${marker.toLowerCase()}`} key={marker}>{OUTCOME_LABELS[marker]}</span>)}
-          {naturalRoll && <span className={`combat-outcome-natural ${naturalRoll === 'DOĞAL 20' ? 'combat-outcome-natural-critical' : 'combat-outcome-natural-fumble'}`}>{naturalRoll}</span>}
+          {naturalRoll && <span className={`combat-outcome-natural ${naturalRoll === 'Doğal 20' ? 'combat-outcome-natural-critical' : 'combat-outcome-natural-fumble'}`}>{naturalRoll}</span>}
           {result.outcome && <span className="combat-outcome-raw">{outcomeLabel(result.outcome)}</span>}
         </div>
       )}
@@ -299,30 +378,25 @@ function AttackReadout({
       {hasRollData && (
         <div className="combat-roll-grid" aria-label="Saldırı değerleri">
           <RollMetric label={naturalRoll ?? 'D20'} value={result.attack_roll ?? undefined} testId={`${prefix}-roll`} />
-          <RollMetric label="BONUS" value={result.attack_bonus ?? undefined} testId={`${prefix}-bonus`} />
-          <RollMetric label="TOPLAM" value={result.attack_total ?? undefined} testId={`${prefix}-total`} />
-          <RollMetric label="HEDEF ZIRHI" value={result.target_ac ?? undefined} testId={`${prefix}-target-ac`} />
+          <RollMetric label="Bonus" value={result.attack_bonus ?? undefined} testId={`${prefix}-bonus`} />
+          <RollMetric label="Toplam" value={result.attack_total ?? undefined} testId={`${prefix}-total`} />
+          <RollMetric label="Hedef zırhı" value={result.target_ac ?? undefined} testId={`${prefix}-target-ac`} />
         </div>
       )}
 
       {spell && (
         <div className="combat-action" data-testid={`${prefix}-spell`}>
-          {spell}
-          {result.attack_or_save ? ` · ${result.attack_or_save}` : ''}
+          {spellLabel(spell)}
+          {spellRoll ? ` · ${spellRoll}` : ''}
           {result.slot_spent === true ? ' · yuva harcandı' : result.slot_spent === false ? ' · yuva harcanmadı' : ''}
         </div>
       )}
 
-      {hasValue(result.save_roll) && (
-        <div className="combat-roll-grid" aria-label="Kurtarma değeri">
-          <RollMetric label="KURTARMA" value={result.save_roll ?? undefined} testId={`${prefix}-save-roll`} />
-          <RollMetric label="DC" value={result.save_dc ?? undefined} testId={`${prefix}-save-dc`} />
-        </div>
-      )}
+      <DiceNotes result={result} prefix={prefix} />
 
       {hasValue(result.damage) && !(result.outcome === 'healed' && result.damage === 0) && (
         <div className="combat-damage" data-testid={`${prefix}-damage`}>
-          <span>HASAR</span>
+          <span>Hasar</span>
           <strong>{result.damage}</strong>
         </div>
       )}
@@ -338,7 +412,7 @@ function AttackReadout({
 
       {hasValue(result.healing) && (
         <div className="combat-damage" data-testid={`${prefix}-healing`}>
-          <span>İYİLEŞME</span>
+          <span>İyileşme</span>
           <strong>{result.healing}</strong>
         </div>
       )}
@@ -358,6 +432,9 @@ function AttackReadout({
         <div className="combat-death-save" data-testid={`${prefix}-death-save`}>
           <strong>Ölüm kurtarma zarı · d20: {result.death_save.roll}</strong>
           <span>{outcomeLabel(result.death_save.outcome)}</span>
+          {typeof result.death_save.modifier === 'number' && result.death_save.modifier !== 0 && typeof result.death_save.total === 'number' && (
+            <small data-testid={`${prefix}-death-save-total`}>d20 {result.death_save.roll}, Tükenmişlik {signed(result.death_save.modifier)} · toplam {minusSign(result.death_save.total)}</small>
+          )}
           <small>
             Başarı {result.death_save.successes}/3 · Başarısızlık {result.death_save.failures}/3
           </small>
@@ -379,20 +456,27 @@ function AttackReadout({
 function InitiativeStrip({ state }: { state: GameState }) {
   const order = state.combat.initiative_order;
   if (!order?.length) return null;
+  const records = state.combat.participant_records ?? [];
 
   return (
     <section className="combat-initiative" aria-labelledby="combat-initiative-heading">
       <div className="combat-section-heading">
-        <span className="combat-overline" id="combat-initiative-heading">HAMLE SIRASI</span>
+        <span className="combat-overline" id="combat-initiative-heading">Hamle sırası</span>
         <span className="combat-section-note">Önce davranan en üstte</span>
       </div>
       <ol className="combat-initiative-list" data-testid="combat-initiative">
-        {order.map((participant, index) => (
+        {order.map((participant, index) => {
+          const counted = records.find((record) => record.id === participant)?.initiative;
+          return (
           <li className={`combat-initiative-item ${state.combat.current_actor_id === participant ? 'combat-initiative-current' : ''}`} key={`${participant}-${index}`} data-testid={`combat-initiative-${index}`} aria-current={state.combat.current_actor_id === participant ? 'step' : undefined}>
             <span className="combat-initiative-index">{String(index + 1).padStart(2, '0')}</span>
             <span>{participantName(participant, state)}</span>
+            {typeof counted === 'number' && (
+              <span className="combat-initiative-total" data-testid={`combat-initiative-total-${index}`}>{counted}</span>
+            )}
           </li>
-        ))}
+          );
+        })}
       </ol>
     </section>
   );
@@ -406,7 +490,7 @@ function isTermKey(value: string): value is TermKey {
 function otherStepText(kind: string, step: Record<string, unknown>): string {
   const result = step.result !== null && typeof step.result === 'object' ? step.result as Record<string, unknown> : {};
   if (kind === 'magic') {
-    const spell = typeof result.spell_id === 'string' ? ` · ${result.spell_id}` : '';
+    const spell = typeof result.spell_id === 'string' ? ` · ${spellLabel(result.spell_id)}` : '';
     const healing = typeof result.healing === 'number' && result.healing > 0 ? ` · +${result.healing} can` : '';
     return `Büyü${spell}${healing}`;
   }
@@ -427,12 +511,15 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
       <div className="combat-entry-index">{String(entry.turnIndex).padStart(2, '0')}</div>
       <div className="combat-entry-body">
         {undoneMark(entry)}
-        {(result.economy_steps ?? []).map((step, index) => {
+        {(result.economy_steps ?? []).map((step, index, steps) => {
           const kind = typeof step.kind === 'string' ? step.kind : 'hamle';
-          const rawAttack = kind === 'attack' ? step.result : kind === 'react' ? step.response : null;
+          const monkStrike = step.result !== null && typeof step.result === 'object' && 'attack' in step.result ? step.result.attack : null;
+          const rawAttack = kind === 'attack' ? step.result : kind === 'react' ? step.response : monkStrike;
           const attack = rawAttack !== null && typeof rawAttack === 'object' && 'action' in rawAttack && rawAttack.action === 'attack'
             ? rawAttack as AttackResult : null;
-          const npcAttacks = kind === 'end_turn' && Array.isArray(step.enemy_actions) ? step.enemy_actions : [];
+          const cleaveRaw = attack !== null ? (attack as { cleave_attack?: unknown }).cleave_attack : null;
+          const cleave = cleaveRaw !== null && typeof cleaveRaw === 'object' ? cleaveRaw as AttackResult : null;
+          const npcAttacks = Array.isArray(step.enemy_actions) ? step.enemy_actions : [];
           return <div key={index}>
             <div className="combat-event" title={kind === 'move' ? termTitle('feet') : kind === 'dash' ? [termTitle('dash'), termTitle(step.resource === 'bonus' ? 'bonus_action' : 'action'), termTitle('feet')].join(' / ') : kind === 'ready' ? termTitle('ready') + ' / ' + termTitle('action') : kind === 'react' ? termTitle('ready') + ' / ' + termTitle('reaction') : kind === 'decline_reaction' ? termTitle('reaction') : kind === 'end_turn' || kind === 'species' ? undefined : kind === 'attack' || kind === 'continue_attack' ? termTitle('attack') + ' / ' + termTitle('action') : isTermKey(kind) ? termTitle(kind) : undefined}>{kind === 'move' ? `Hareket · ${String(step.distance_ft)} fit · maliyet ${String(step.movement_cost_ft)} fit`
               : kind === 'dash' ? `${term('dash')} · ${step.resource === 'bonus' ? term('bonus_action') : term('action')} · +${String(step.movement_added_ft)} fit`
@@ -443,7 +530,11 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
               : kind === 'react' ? (term('ready') + " " + term('reaction') + " çözüldü")
               : kind === 'attack' || kind === 'continue_attack' ? (term('attack') + " " + term('action') + " çözüldü")
               : otherStepText(kind, step)}</div>
+            {kind === 'magic' && steps.findIndex((other) => other.kind === 'magic') === index && (
+              <DiceNotes result={result} prefix={`combat-entry-${entry.id}-${index}`} />
+            )}
             {attack !== null && <AttackReadout result={attack} entryId={`${entry.id}-${index}`} heading="Saldırının sonucu" />}
+            {cleave !== null && <AttackReadout result={cleave} entryId={`${entry.id}-${index}-cleave`} heading="Biçme saldırısı" />}
             {npcAttacks.map((npcAttack, npcIndex) => <AttackReadout key={npcIndex}
               result={npcAttack as AttackResult} entryId={`${entry.id}-${index}-${npcIndex}`} heading="Rakibin saldırısı" enemy />)}
           </div>;
@@ -458,13 +549,14 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
       : [];
   const target = result.target_name ? ` · ${result.target_name}` : '';
   const heading = result.action ? `${actionLabel(result.action)}${target}` : result.target_name ?? 'Yapılan hamle';
+  const endReason = endReasonLabel(result.end_reason);
 
   return (
     <div className={entryClass} data-testid={`combat-log-entry-${entry.id}`}>
       <div className="combat-entry-index" aria-hidden="true">{String(entry.turnIndex).padStart(2, '0')}</div>
       <div className="combat-entry-body">
         {undoneMark(entry)}
-        {result.combat_started && <div className="combat-event combat-event-started" data-testid={`combat-log-entry-${entry.id}-started`}>ÇATIŞMA BAŞLADI</div>}
+        {result.combat_started && <div className="combat-event combat-event-started" data-testid={`combat-log-entry-${entry.id}-started`}>Çatışma başladı</div>}
         <AttackReadout result={result} entryId={entry.id} heading={heading} />
         {enemyActions.map((enemyAction, index) => (
           <AttackReadout
@@ -477,8 +569,8 @@ function EntryCard({ entry }: { entry: CombatLogEntry }) {
         ))}
         {result.combat_ended && (
           <div className="combat-event combat-event-ended" data-testid={`combat-log-entry-${entry.id}-ended`}>
-            <span>ÇATIŞMA SONA ERDİ</span>
-            {result.end_reason && <strong>{endReasonLabel(result.end_reason)}</strong>}
+            <span>Çatışma sona erdi</span>
+            {endReason && <strong>{endReason}</strong>}
           </div>
         )}
       </div>
@@ -508,7 +600,7 @@ export function CombatPanel({
     latest?.action === 'action_economy' && Boolean(latest.combat_id)
     && latest.combat_id === state.combat.combat_id && Boolean(state.combat.end_reason)
   ));
-  const endReason = latest?.end_reason ?? (ended ? state.combat.end_reason : null);
+  const endReason = endReasonLabel(latest?.end_reason ?? (ended ? state.combat.end_reason : null));
   const combatants = state.combat.participant_records ?? [];
   const currentActorName = combatants.find(
     (participant) => participant.id === state.combat.current_actor_id,
@@ -521,7 +613,7 @@ export function CombatPanel({
       <DeathRecoveryControls state={state} sessionId={sessionId} campaignId={campaignId} onSend={onDeathMove} sending={sending} />
       <header className="combat-panel-header">
         <div>
-          <span className="combat-overline">KARŞILAŞMANIN SEYRİ</span>
+          <span className="combat-overline">Karşılaşmanın seyri</span>
           <h2>Çatışma</h2>
         </div>
         <div className={`combat-state-seal combat-state-${ended ? 'ended' : active ? 'active' : 'idle'}`} data-testid="combat-status">
@@ -533,7 +625,7 @@ export function CombatPanel({
       {(death.status !== 'active' || death.last_death_save) && (
         <aside className="combat-death-state" data-testid="death-state-panel" aria-live="polite">
           <div>
-            <span className="combat-overline">{deathModeLabel(death.mode)} · ÖLÜM KURTARMA</span>
+            <span className="combat-overline">{deathModeLabel(death.mode)} · Ölüm kurtarma</span>
             <strong>{deathStatusLabel(death.status)}</strong>
           </div>
           {(death.status === 'unconscious' || death.status === 'stable') && (
@@ -545,14 +637,14 @@ export function CombatPanel({
 
       {ended ? (
         <div className="combat-ended-state" data-testid="combat-ended-state">
-          <span className="combat-overline">SON AN</span>
+          <span className="combat-overline">Son an</span>
           <strong>Çatışma sona erdi.</strong>
-            {endReason && <span data-testid="combat-end-reason">{endReasonLabel(endReason)}</span>}
+            {endReason && <span data-testid="combat-end-reason">{endReason}</span>}
         </div>
       ) : active ? (
         <>
           <div className="combat-round-line">
-            <span>KILIÇLAR ÇEKİLDİ</span>
+            <span>Kılıçlar çekildi</span>
             {typeof state.combat.round === 'number' && <strong data-testid="combat-round">Tur {state.combat.round}</strong>}
             {currentActorName && <strong data-testid="combat-turn-owner">Sıra: {currentActorName}</strong>}
           </div>
@@ -586,7 +678,7 @@ export function CombatPanel({
       {entries.length > 0 && (
         <section className="combat-log" aria-labelledby="combat-log-heading" aria-live="polite">
           <div className="combat-section-heading">
-            <span className="combat-overline" id="combat-log-heading">ÇATIŞMANIN İZLERİ</span>
+            <span className="combat-overline" id="combat-log-heading">Çatışmanın izleri</span>
             <span className="combat-section-note">Atılan zarlar, isabetler ve karşı hamleler</span>
           </div>
           <div className="combat-log-list">

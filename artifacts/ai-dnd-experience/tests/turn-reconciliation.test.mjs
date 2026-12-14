@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { createActionLifetime, stableTurnActionId, storedTurnContext, clearPendingTurnAction, reconcileState, RETRY_MESSAGE, ReconciliationError } from '../src/lib/action-reconciliation.ts';
-import { closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved } from '../src/lib/pending-action.ts';
+import { closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved, storedSpeciesAction } from '../src/lib/pending-action.ts';
 import { unresolvedActionFrom, unresolvedActionMessage } from '../src/lib/action-recovery.ts';
 import { rotateAuthEpoch } from '@workspace/api-client-react/custom-fetch';
 import { QueryClient } from '@tanstack/react-query';
@@ -38,7 +38,7 @@ function harness({ sessionStorage = storage(), transport, refresh = async () => 
  const life = createActionLifetime();
  const env = { ...combatStartInjection(),
   stableTurnActionId, storedTurnContext, clearPendingTurnAction, reconcileState, RETRY_MESSAGE, ReconciliationError,
-  closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved, pendingAmbientActionRef: { current: null }, notice: null, currentAccountOwner: () => 'user-a', LOCAL_OWNER: 'local',
+  closePending, createIntentKey, readPending, resumePending, speciesActionUnresolved, storedSpeciesAction, pendingAmbientActionRef: { current: null }, notice: null, currentAccountOwner: () => 'user-a', LOCAL_OWNER: 'local',
   PENDING_TURN_NOTICE: { tone: 'warning', title: 'pending', detail: 'pending' }, retryPendingTurn() {}, messageRef: { current: '' },
   pendingTurnNotice: () => ({ tone: 'warning', title: 'pending', detail: 'pending', retry() {}, recover: { check() {}, abandon() {} } }),
   recoveryHandlers: () => ({ check() {}, abandon() {} }), unresolvedActionFrom,
@@ -226,9 +226,9 @@ test('deadline aborts a stalled read even if transport ignores cancellation', as
 });
 
 
-const speciesSource = await readFile(new URL('../src/components/species-trait-controls.tsx', import.meta.url), 'utf8');
-const speciesAst = ts.createSourceFile('species.tsx', speciesSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const speciesComponent = speciesAst.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'SpeciesTraitControls');
+const speciesSource = await readFile(new URL('../src/lib/use-species-action.ts', import.meta.url), 'utf8');
+const speciesAst = ts.createSourceFile('species.ts', speciesSource, ts.ScriptTarget.Latest, true);
+const speciesComponent = speciesAst.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'useSpeciesAction');
 const selected = speciesComponent.body.statements.filter(n => ts.isVariableStatement(n) && n.declarationList.declarations.some(d => ['scope','retryKey','[retryInput, setRetryInput]','send'].includes(d.name.getText(speciesAst))));
 assert.equal(selected.length, 4);
 const speciesCode = ts.transpileModule(selected.map(n => n.getText(speciesAst)).join('\n') + '\nglobalThis.send = send; globalThis.restoredRetry = retryInput;', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
