@@ -59,17 +59,18 @@ function sweepRenderedContrast(flat) {
     for (let node = el; node; node = node.parentElement) {
       const cs = getComputedStyle(node);
       const bg = colour(cs.backgroundColor);
-      chain.push({ bg, image: cs.backgroundImage });
+      chain.push({ bg, image: cs.backgroundImage, pageLayer: node.matches('.kitap-sayfa, .kitap-tane, .kitap-ayrac') });
       if (bg.a === 1) break;
     }
     let candidates = [{ r: 255, g: 255, b: 255, a: 1 }];
     let unsampled = false;
     for (let i = chain.length - 1; i >= 0; i -= 1) {
-      const { bg, image } = chain[i];
+      const { bg, image, pageLayer } = chain[i];
       if (bg.a > 0) candidates = candidates.map((c) => over(bg, c));
-      // flat: judge against the page's own flat colours and leave gradients and paper grain out (the book's pages
-      // carry a spine shade and a paper texture; the design measures its text against the flat page colour).
-      if (image !== 'none' && !flat) {
+      // flat: the book's page layers (the spine and light gradients on .kitap-sayfa, the paper grain on .kitap-tane and the
+      // bookmark tabs) are judged by their flat colour; their real pixels are measured by screenshot (task 8 report). Every
+      // other gradient is still sampled and every other url() background still fails.
+      if (image !== 'none' && !(flat && pageLayer)) {
         if (/url\(/.test(image)) unsampled = true;
         const stops = stopColours(image);
         candidates = candidates.concat(candidates.flatMap((c) => stops.map((s) => over(s, c)))).slice(0, 64);
@@ -110,7 +111,7 @@ function sweepRenderedContrast(flat) {
 }
 
 export const RENDERED_CONTRAST_SCRIPT = `(${sweepRenderedContrast.toString()})()`;
-/** The same sweep against flat background colours only: for the book's textured pages. */
+/** The same sweep with the book's own page layers (spine and light gradient, paper grain) judged by their flat colour. */
 export const RENDERED_CONTRAST_FLAT_SCRIPT = `(${sweepRenderedContrast.toString()})(true)`;
 
 /** Offenders in a sweep result: below 4.5 anywhere, below 7 in the story text, or a url() box we could not sample. */

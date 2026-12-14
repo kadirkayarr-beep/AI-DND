@@ -131,6 +131,28 @@ test('oneFlowBoxLandsOnEnd: a reader who was reading back is not moved by the ha
   assert.equal(kutu.scrollTop, 40);
 });
 
+// Task 8 fix round 1 (I3): on two pages the right page is rebuilt when a bookmark turns the left page into the one flow
+// and back. A reader who was reading back finds the place again; a reader at the end comes back to the end.
+test('rightPageKeepsThePlaceOnABookmarkRoundTrip: a rebuilt right page returns to where the reader left it', async () => {
+  const h = await storyFollowHarness({ following: false });
+  h.readerInput('wheel'); h.userScroll(100); // reading back on the right page
+  h.remount(0, 'hepsi'); // Karakter opens: the one-flow box
+  h.remount(0, 'sag'); // back on Hikaye: a new right page, scrolled to its top
+  assert.equal(h.node.scrollTop, 100, 'the place is kept');
+  assert.equal(h.context.wasAtBottom.current, false, 'still reading back');
+});
+test('rightPageKeepsThePlaceOnABookmarkRoundTrip: each box role keeps its own place and a reader at the end returns to the end', async () => {
+  const h = await storyFollowHarness({ following: false });
+  h.readerInput('wheel'); h.userScroll(100);
+  const flow = h.remount(0, 'hepsi');
+  assert.equal(flow.scrollTop, 0, 'the one flow does not inherit the right page place');
+  h.readerInput('wheel'); h.userScroll(30);
+  assert.equal(h.remount(0, 'sag').scrollTop, 100, 'the right page place survives the flow being read');
+  const end = await storyFollowHarness({ following: true });
+  end.remount(0, 'hepsi'); const back = end.remount(0, 'sag');
+  assert.equal(back.scrollTop, 200, 'a reader at the end is back at the end');
+});
+
 // D-180: the server's 409 unresolved_action has one message, on every route.
 const refusal = { status: 409, data: { detail: { code: 'unresolved_action', unresolved_action_id: 'open-1' } } };
 const other409 = { status: 409, data: { detail: { code: 'something_else' } } };

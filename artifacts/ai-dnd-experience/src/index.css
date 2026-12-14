@@ -813,7 +813,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   --hale: 0.55;
   --tane: url('./components/kitap/cizimler/kagit-tanesi-koyu.png');
   /* Night light: a warm hot spot under the lamp at the spine top, then the wide pool falling off into the corners. */
-  --isik-sol: radial-gradient(ellipse 60% 44% at 100% 0%, rgba(255, 226, 168, 0.4), rgba(255, 226, 168, 0) 70%), radial-gradient(ellipse 112% 108% at 100% -4%, rgba(255, 246, 218, 0.36) 0, rgba(255, 246, 218, 0.12) 36%, rgba(60, 42, 10, 0) 58%, rgba(46, 32, 8, 0.18) 100%);
+  --isik-sol: radial-gradient(ellipse 60% 44% at 100% 0%, rgba(255, 226, 168, 0.4), rgba(255, 226, 168, 0) 70%), radial-gradient(ellipse 112% 108% at 100% -4%, rgba(255, 246, 218, 0.36) 0, rgba(255, 246, 218, 0.12) 36%, rgba(60, 42, 10, 0) 58%, rgba(46, 32, 8, 0.06) 100%);
   --kabarma: rgba(255, 240, 200, 0.14);
   --murekkep-golge: 0 0 0.4px rgba(31, 24, 16, 0.55);
   /* The lamp over the spine: a hot bulb with a wide warm bloom, light pooling on the cloth and spilling onto the desk. */
@@ -822,7 +822,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   /* The cone of light under the shade, seen against the dark room and falling on the top of the pages. */
   --lamba-huzme: radial-gradient(ellipse 50% 100% at 50% 0%, rgba(255, 224, 165, 0.16), rgba(255, 214, 150, 0.06) 40%, rgba(255, 214, 150, 0) 72%);
   --lamba-havuz: radial-gradient(ellipse 42% 26% at 50% 3%, rgba(255, 190, 105, 0.1), rgba(255, 180, 90, 0.03) 50%, rgba(0, 0, 0, 0) 75%);
-  --isik-sag: radial-gradient(ellipse 60% 44% at 0% 0%, rgba(255, 226, 168, 0.4), rgba(255, 226, 168, 0) 70%), radial-gradient(ellipse 112% 108% at 0% -4%, rgba(255, 246, 218, 0.36) 0, rgba(255, 246, 218, 0.12) 36%, rgba(60, 42, 10, 0) 58%, rgba(46, 32, 8, 0.18) 100%);
+  --isik-sag: radial-gradient(ellipse 60% 44% at 0% 0%, rgba(255, 226, 168, 0.4), rgba(255, 226, 168, 0) 70%), radial-gradient(ellipse 112% 108% at 0% -4%, rgba(255, 246, 218, 0.36) 0, rgba(255, 246, 218, 0.12) 36%, rgba(60, 42, 10, 0) 58%, rgba(46, 32, 8, 0.06) 100%);
 }
 
 [data-kitap-tema="karanlik"] {
@@ -872,8 +872,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   [data-kitap-tema] { --sayfa-ic: 30px 26px 32px 32px; --sayfa-ic-sag: 30px 32px 32px 26px; --elo: 0.92; }
   [data-kitap-tema][data-kitap-boy="buyuk"] { --elo: 1; }
   [data-kitap-tema="gece"] {
-    --isik-sol: radial-gradient(ellipse 112% 108% at 100% -4%, rgba(255, 246, 218, 0.3) 0, rgba(255, 246, 218, 0.1) 36%, rgba(60, 42, 10, 0) 58%, rgba(46, 32, 8, 0.18) 100%);
-    --isik-sag: radial-gradient(ellipse 112% 108% at 0% -4%, rgba(255, 246, 218, 0.3) 0, rgba(255, 246, 218, 0.1) 36%, rgba(60, 42, 10, 0) 58%, rgba(46, 32, 8, 0.18) 100%);
+    --isik-sol: radial-gradient(ellipse 112% 108% at 100% -4%, rgba(255, 246, 218, 0.3) 0, rgba(255, 246, 218, 0.1) 36%, rgba(60, 42, 10, 0) 58%, rgba(46, 32, 8, 0.06) 100%);
+    --isik-sag: radial-gradient(ellipse 112% 108% at 0% -4%, rgba(255, 246, 218, 0.3) 0, rgba(255, 246, 218, 0.1) 36%, rgba(60, 42, 10, 0) 58%, rgba(46, 32, 8, 0.06) 100%);
     --isik-cilt: none;
     --lamba-havuz: none;
   }

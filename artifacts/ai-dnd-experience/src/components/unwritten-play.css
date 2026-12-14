@@ -250,7 +250,6 @@
   .design-preview .preview-layout { height:auto; min-height:calc(100dvh - 165px); overflow:visible; }
   .design-preview .preview-play { flex:0 0 auto; height:auto; min-height:0; overflow:visible; }
 }
-@keyframes pending-turn-ouroboros { to { transform:rotate(360deg); } }
 
 /* Approved UNWRITTEN entry composition, with the actual campaign actions wired in. */
 .unwritten-entry { min-height:100dvh; overflow-x:clip; background:radial-gradient(ellipse at 54% 0%,color-mix(in srgb, var(--unw-surface) 10%, transparent),transparent 46rem),var(--unw-surface-sunken); color:var(--unw-text); }

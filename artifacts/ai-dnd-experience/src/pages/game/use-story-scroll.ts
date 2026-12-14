@@ -36,6 +36,9 @@ export function useStoryScroll({ entries, phase, sessionId, setResultCue, setNew
     const allowed = Math.abs(current.height - previous.height) + Math.abs(current.contentHeight - previous.contentHeight);
     return changed && current.contentHeight - current.top - current.height <= allowed;
   };
+  // Where a reader who was reading back left each kind of story box (the right page, the one flow): a box rebuilt by a
+  // bookmark round trip starts at its top and gets the place back.
+  const savedTops = useRef<Record<string, number>>({});
   const seenEntryCount = useRef(0);
   const isStoryNearBottom = (node: HTMLDivElement) => {
     const hasOwnScroll = node.scrollHeight > node.clientHeight + 2
@@ -64,6 +67,8 @@ export function useStoryScroll({ entries, phase, sessionId, setResultCue, setNew
   }, [entries]);
   useEffect(() => {
     const node = storyScrollRef.current;
+    const savedTop = node ? savedTops.current[node.getAttribute('data-bolum') ?? ''] : undefined;
+    if (node && savedTop !== undefined && !transcriptFollowsBottom(wasAtBottom.current)) node.scrollTop = savedTop;
     // A box that takes over following (the phone's first render builds the two-page left page, a bookmark turns the left
     // page into the one flow) lands on its end at once, not where its old role left its scroll.
     if (node && transcriptFollowsBottom(wasAtBottom.current) && node.scrollHeight > node.clientHeight + 2) scrollStoryToBottom(node);
@@ -112,6 +117,7 @@ export function useStoryScroll({ entries, phase, sessionId, setResultCue, setNew
       return;
     }
     wasAtBottom.current = isStoryNearBottom(node);
+    savedTops.current[node.getAttribute('data-bolum') ?? ''] = node.scrollTop;
     if (wasAtBottom.current) {
       setNewResponseEntryIndex(null);
       setResultCue('');

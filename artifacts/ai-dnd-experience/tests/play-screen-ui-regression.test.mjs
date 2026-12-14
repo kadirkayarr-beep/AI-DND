@@ -7,7 +7,7 @@ import { access, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { RENDERED_CONTRAST_SCRIPT, RENDERED_CONTRAST_FLAT_SCRIPT, contrastOffenders } from "./helpers/rendered-contrast.mjs";
 
 const chromiumPath = process.env.CHROMIUM_PATH;
@@ -122,14 +122,19 @@ async function mousePressAt(page, { x, y }) {
   await page.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
 }
 
-// A control that was scrolled into view may still be moving; its point is taken once two reads 60 ms apart agree.
+// A control that was scrolled into view may still be moving; its point is taken once two reads 20 ms apart agree.
+// Two animation frames: what the page changed by script is laid out and painted.
+function frames(page, count = 2) {
+  return page.evaluate(`new Promise((done) => { let left = ${count}; const next = () => (--left <= 0 ? done(true) : requestAnimationFrame(next)); requestAnimationFrame(next); })`);
+}
+
 async function settled(read) {
   let before = null;
-  for (let attempt = 0; attempt < 30; attempt += 1) {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
     const now = await read();
     if (now && before && Math.abs(now.x - before.x) < 0.5 && Math.abs(now.y - before.y) < 0.5) return now;
     before = now;
-    await delay(60);
+    await delay(20);
   }
   return before;
 }
@@ -162,16 +167,12 @@ const ayarIcinde = (secici) => AYAR_PENCERESI.split(", ").map((k) => `${k} ${sec
 async function ayarlariAc(page) {
   const nokta = await settled(() => page.evaluate(`(() => { const b = [...document.querySelectorAll('.kitap-masa-ust button')].find((e) => e.textContent.trim() === "Ayarlar"); const r = b?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`));
   assert.ok(nokta, "no Ayarlar button on the desk row");
-  // A press that lands while the last window is still leaving is lost; like a reader, press again if nothing opened.
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    await mousePressAt(page, nokta);
-    for (let wait = 0; wait < 15; wait += 1) {
-      if (await page.evaluate(`Boolean(document.querySelector(${JSON.stringify(AYAR_PENCERESI)}))`)) return;
-      await delay(100);
-    }
-  }
+  await mousePressAt(page, nokta);
   await waitForSelector(page, AYAR_PENCERESI);
 }
+// The phone sheet's veil fades out after the window is gone and swallows a press on the button under it: the window is
+// closed for the next press when neither it nor its veil is left.
+const AYAR_KATMANI = `${AYAR_PENCERESI}, .kitap-perde`;
 async function ayarSecenegi(page, grup, ad) {
   const nokta = await settled(() => page.evaluate(`(() => { const g = document.querySelector(${JSON.stringify(ayarIcinde(`[aria-label="${grup}"]`))}); const t = g && [...g.querySelectorAll('[role="radio"]')].find((e) => e.textContent.trim() === ${JSON.stringify(ad)}); t?.scrollIntoView({ block: "center" }); const r = t?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`));
   assert.ok(nokta, `no setting ${grup} / ${ad}`);
@@ -185,7 +186,7 @@ async function ayarAnahtari(page, etiket, acik) {
 }
 async function ayarlariKapat(page) {
   await press(page, "Escape", "Escape", 27);
-  await waitForValue(page, `!document.querySelector('${AYAR_PENCERESI}')`);
+  await waitForValue(page, `!document.querySelector('${AYAR_KATMANI}')`);
 }
 
 async function mouseWheel(page, selector, deltaY) {
@@ -195,12 +196,6 @@ async function mouseWheel(page, selector, deltaY) {
 
 async function mouseWheelAt(page, x, y, deltaY) {
   await page.send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaY, deltaX: 0 });
-}
-
-async function touchTap(page, selector) {
-  const { x, y } = await targetPoint(page, selector);
-  await page.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] });
-  await page.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 }
 
 async function touchSwipeAt(page, x, y, endX, endY) {
@@ -231,7 +226,7 @@ async function stopChild(child) {
   ]);
 }
 
-async function createPage(browserPort, url, width, height) {
+async function createPage(browserPort, url, width, height, loadAttempts = 400) {
   // The tab gets its screen size before the page loads, as on a real device, and the checks start once the page
   // and its fonts have finished loading; a page opened first and resized later is still moving under the checks.
   const target = await fetch(`http://127.0.0.1:${browserPort}/json/new?about:blank`, { method: "PUT" }).then((response) => response.json());
@@ -241,43 +236,21 @@ async function createPage(browserPort, url, width, height) {
   await page.send("Emulation.setDeviceMetricsOverride", {
     width, height, deviceScaleFactor: 1, mobile: width < 600,
   });
+  // The tabs share one browser profile and one origin: each starts from empty storage, as in a fresh browser.
+  await page.send("Storage.clearDataForOrigin", { origin: new URL(url).origin, storageTypes: "all" });
   await page.send("Page.navigate", { url });
-  // A fresh dev server compiles the page on its first request, which can take longer than the usual 10 s on a busy machine.
-  await waitForValue(page, "location.href !== 'about:blank' && document.readyState === 'complete'", 600);
+  await waitForValue(page, "location.href !== 'about:blank' && document.readyState === 'complete'", loadAttempts);
   await page.evaluate("document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))))");
   return { page, targetId: target.id };
 }
 
 test("isolated real play UI stays usable at phone and desktop sizes", async (t) => {
   await mkdir(outputDir, { recursive: true });
-  const tempProfile = await mkdtemp(path.join(os.tmpdir(), "ai-dnd-chromium-"));
-  const vitePort = await freePort();
-  const browserPort = await freePort();
-  const require = createRequire(import.meta.url);
-  const viteCli = path.join(path.dirname(require.resolve("vite/package.json")), "bin", "vite.js");
-  const vite = spawn(process.execPath, [viteCli, "--config", "vite.config.ts", "--host", "127.0.0.1"], {
-    cwd: process.cwd(),
-    env: { ...process.env, PORT: String(vitePort), BASE_PATH: "/", REPL_ID: undefined, AI_DND_API_ORIGIN: `http://127.0.0.1:${await freePort()}` },
-    stdio: "ignore",
-  });
-  const browser = spawn(chromiumPath, [
-    "--headless=new", "--disable-gpu", "--disable-dev-shm-usage",
-    `--remote-debugging-port=${browserPort}`, `--user-data-dir=${tempProfile}`,
-    "about:blank",
-  ], { stdio: "ignore" });
-  t.after(async () => {
-    await Promise.all([stopChild(vite), stopChild(browser)]);
-    await rm(tempProfile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
-  });
-
-  const baseUrl = `http://127.0.0.1:${vitePort}`;
-  // A fresh dev server on a busy machine can need longer than 10 s to answer its first request.
-  await waitFor(`${baseUrl}${fixturePath}`, false, 600);
-  await waitForBrowser(browser, browserPort);
+  const env = await startFixtureEnv(t);
   const metrics = [];
 
   for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 360, height: 640 }, { width: 800, height: 900 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
-    const menu = await createPage(browserPort, `${baseUrl}${fixturePath}?screen=opening`, viewport.width, viewport.height);
+    const menu = await env.page(`${fixturePath}?screen=opening`, viewport.width, viewport.height);
     await waitForSelector(menu.page, '[data-testid="app-start"]');
     const menuMeasure = await menu.page.evaluate(`(() => { const image=document.querySelector('[data-testid="image-approved-ouroboros"]'); return { width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,approvedImage:Boolean(image&&image.getAttribute('role')==='img'&&image.getBoundingClientRect().width>0),imageAlt:image?.getAttribute('aria-label'),create:Boolean(document.querySelector('[data-testid="button-create-session"]')),continue:Boolean(document.querySelector('[data-testid="button-continue-session"]')),heading:document.querySelector('h1')?.innerText }; })()`);
     assert.equal(menuMeasure.approvedImage, true, `approved entry art missing at ${viewport.width}px`);
@@ -289,9 +262,9 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     assert.equal(await menu.page.evaluate("document.querySelector('[data-testid=\"button-create-session\"]').tagName"), "BUTTON");
     await saveScreenshot(menu.page, `opening-${viewport.width}x${viewport.height}.jpg`);
     menu.page.close();
-    await fetch(`http://127.0.0.1:${browserPort}/json/close/${menu.targetId}`);
+    await env.closeTarget(menu.targetId);
 
-    const play = await createPage(browserPort, `${baseUrl}${fixturePath}?screen=play`, viewport.width, viewport.height);
+    const play = await env.page(`${fixturePath}?screen=play`, viewport.width, viewport.height);
     await waitForSelector(play.page, '[data-testid="app-session"]');
     await waitForSelector(play.page, '[data-testid="transcript-scroll"]');
     assert.equal(await play.page.evaluate("Boolean(document.querySelector('[data-testid=\"input-player-message\"]'))"), true, "the input is simply there");
@@ -312,7 +285,7 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     const earlier = await play.page.evaluate("(() => { const b=document.querySelector('[aria-label=\"Hikâyenin önceki satırları\"]'); return b && { scrollHeight:b.scrollHeight, clientHeight:b.clientHeight, atEnd:b.scrollTop + b.clientHeight >= b.scrollHeight - 2, overflowY:getComputedStyle(b).overflowY }; })()");
     // The dice check is a margin note (ZarNotu): one sentence, the d20 the engine kept and a button that opens the whole check,
     // which sits in a hidden region until then.
-    const noteState = () => play.page.evaluate("(() => { const card=document.querySelector('[data-testid=\"skill-check-result\"]'); const note=card?.closest('.kitap-zar-notu'); const button=note?.querySelector('.kitap-zar-notu-dugme'); return { cardShown:Boolean(card&&card.getClientRects().length), open:button?.getAttribute('aria-expanded'), width:note?.clientWidth, scrollWidth:note?.scrollWidth, label:[button?.getAttribute('aria-label'),button?.innerText,note?.querySelector('svg[role=\"img\"]')?.getAttribute('aria-label')].join(' '), sentence:note?.querySelector('.kitap-kenar-metin')?.innerText ?? '', text:card?.innerText ?? '' }; })()");
+    const noteState = () => play.page.evaluate("(() => { const card=document.querySelector('[data-testid=\"skill-check-result\"]'); const note=card?.closest('.kitap-zar-notu'); const button=note?.querySelector('.kitap-zar-notu-dugme'); return { cardShown:Boolean(card&&card.getClientRects().length), open:button?.getAttribute('aria-expanded'), width:note?.clientWidth, scrollWidth:note?.scrollWidth, label:[button?.getAttribute('aria-label'),button?.innerText,note?.querySelector('svg[role=\"img\"]')?.getAttribute('aria-label'),note?.innerText].join(' '), sentence:note?.querySelector('.kitap-kenar-metin')?.innerText ?? '', text:card?.innerText ?? '' }; })()");
     const initialRollCard = await noteState();
     assert.match(initialRollCard.sentence, /Gizlilik/i, "translated skill label should use the existing Turkish catalog");
     assert.equal(initialRollCard.open, "false", "the dice note should start closed");
@@ -325,13 +298,13 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     await mouseWheel(play.page, '[data-note-scroller="yes"]', -300);
     await waitForValue(play.page, "(() => { const a=document.querySelector('[data-note-scroller=\"yes\"]'); return a.scrollHeight - a.scrollTop - a.clientHeight > 80; })()");
     await play.page.evaluate("document.querySelector('[data-testid=\"skill-check-result\"]').closest('.kitap-zar-notu').querySelector('.kitap-zar-notu-dugme').scrollIntoView({block:'center'})");
-    // Note position = its button's own on-screen top, read once its layout has been stable for 3 consecutive 50 ms frames (the transcript auto-follows new messages).
+    // Note position = its button's own on-screen top, read once its layout has been stable for 3 consecutive 20 ms reads (the transcript auto-follows new messages).
     const cardTopOf = async () => {
       let last = null;
-      for (let settled = 0, tries = 0; settled < 3 && tries < 80; tries += 1) {
+      for (let settled = 0, tries = 0; settled < 3 && tries < 200; tries += 1) {
         const now = await play.page.evaluate("document.querySelector('[data-testid=\"skill-check-result\"]').closest('.kitap-zar-notu').querySelector('.kitap-zar-notu-dugme').getBoundingClientRect().top");
         settled = now === last ? settled + 1 : 0; last = now;
-        await delay(50);
+        await delay(20);
       }
       return last;
     };
@@ -507,14 +480,14 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     }
     if (viewport.width === 390) {
       await play.page.send("Emulation.setDeviceMetricsOverride", { width:390, height:420, deviceScaleFactor:1, mobile:true });
-      await delay(250);
+      await frames(play.page, 3);
       await play.page.evaluate("document.querySelector('[data-testid=\"input-player-message\"]').focus(); document.querySelector('[data-testid=\"button-send-turn\"]').scrollIntoView({ block:'end' })");
       const keyboardMeasure = await play.page.evaluate("(() => { const r=document.querySelector('[data-testid=\"button-send-turn\"]').getBoundingClientRect(); return { viewport:innerHeight, top:r.top, bottom:r.bottom, visible:r.top>=0&&r.bottom<=innerHeight, visualViewport:visualViewport?.height }; })()");
       assert.equal(keyboardMeasure.visible, true, `send control obscured in keyboard-height viewport: ${JSON.stringify(keyboardMeasure)}`);
       metrics.push({ viewport:{width:390,height:420}, keyboardViewportSimulation:keyboardMeasure, note:"Headless browser: reduced mobile viewport height; OS keyboard itself is not available." });
       await saveScreenshot(play.page, "play-keyboard-viewport-390.jpg");
       await play.page.send("Emulation.setDeviceMetricsOverride", { width:390, height:844, deviceScaleFactor:1, mobile:true });
-      await delay(100);
+      await frames(play.page, 2);
     }
     await saveScreenshot(play.page, `play-${viewport.width}x${viewport.height}-draft.jpg`);
     await play.page.evaluate("document.querySelector('[data-testid=\"input-player-message\"]').focus()");
@@ -546,7 +519,7 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
       assert.ok(Math.abs(await play.page.evaluate("document.querySelector('[data-testid=\"transcript-scroll\"]').scrollTop") - preservedScrollTop) <= 120, "a new response must not jump away from history being read");
       await waitForSelector(play.page, '[data-testid=\"button-new-response\"]');
       const jump = await play.page.evaluate(`(() => { const b = document.querySelector('[data-testid="button-new-response"]'); const r = b.getBoundingClientRect(); const box = document.querySelector('.transcript-region').getBoundingClientRect(); return { position: getComputedStyle(b).position, h: r.height, inside: r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom, border: getComputedStyle(b).borderTopWidth }; })()`);
-      assert.ok(jump.position === "absolute" && jump.inside && jump.h >= 40 && jump.border !== "0px", `the new-response button should float over the story as a styled pill: ${JSON.stringify(jump)}`);
+      assert.ok(jump.position === "absolute" && jump.inside && jump.h >= 44 && jump.border !== "0px", `the new-response button should float over the story as a styled pill: ${JSON.stringify(jump)}`);
       assert.equal(await play.page.evaluate("document.activeElement?.getAttribute('data-testid')"), "input-player-message", "new responses must leave the focus in the input");
       await mouseClick(play.page, '[data-testid="button-new-response"]');
       await waitForValue(play.page, "(() => { const a=document.querySelector('[data-testid=\"transcript-scroll\"]'); const t=Array.from(document.querySelectorAll('[data-testid^=\"transcript-narration-\"]')).at(-1)?.getBoundingClientRect(); const r=a.getBoundingClientRect(); return Boolean(t&&t.bottom>r.top&&t.top<r.bottom&&a.scrollTop>0); })()");
@@ -561,7 +534,7 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     assert.ok(identityMeasure.width >= 250, `character identity box too narrow: ${JSON.stringify(identityMeasure)}`);
     await play.page.evaluate("(() => { const panel=document.querySelector('[data-testid=\"kitap-ayrac-karakter\"] .kitap-oyun-panel'); panel.scrollTop=panel.scrollHeight; })()");
     assert.equal(await play.page.evaluate(`(() => { const r=document.querySelector(${JSON.stringify(AYRAC + '[aria-selected="true"]')}).getBoundingClientRect(); return r.top>=0&&r.bottom<=innerHeight; })()`), true, "the bookmarks must remain visible while the page is scrolled");
-    await play.page.evaluate(`document.querySelector(${JSON.stringify(AYRAC + '[aria-selected="true"]')}).focus()`);
+    await tabTo(play.page, AYRAC + '[aria-selected="true"]');
     let landedInPage = false;
     for (let step = 0; step < 30 && !landedInPage; step += 1) { // on two pages the left page comes first in reading and focus order
       await press(play.page, "Tab", "Tab", 9);
@@ -592,8 +565,8 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
       // The book itself never scrolls under a wheel over the page: only the page's own box moves.
       const scrollBefore = await play.page.evaluate("({page:document.scrollingElement.scrollTop,book:document.querySelector('.kitap-oyun').scrollTop})");
       const panelPoint = await targetPoint(play.page, '[data-testid="kitap-ayrac-dunya"] .kitap-oyun-panel');
-      await mouseWheelAt(play.page, panelPoint.x, panelPoint.y, 120);
-      await delay(100);
+      await mouseWheelAt(play.page, panelPoint.x, panelPoint.y, 700);
+      await frames(play.page, 3);
       assert.deepEqual(await play.page.evaluate("({page:document.scrollingElement.scrollTop,book:document.querySelector('.kitap-oyun').scrollTop})"), scrollBefore, "wheel input over the world page must not scroll the book");
       await play.page.evaluate("document.querySelector('[data-testid=\"tab-world\"]').focus()");
     }
@@ -633,7 +606,7 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     await kipSec(play.page, "yap");
     assert.equal(await seciliKip(play.page), "yap", "subsequent turn checks begin with their own draft and mode");
     // The journal is a bookmark, reached with the arrow keys from the story's; it opens no modal.
-    await play.page.evaluate(`document.querySelector(${JSON.stringify(AYRAC + '[aria-selected="true"]')}).focus()`);
+    await tabTo(play.page, AYRAC + '[aria-selected="true"]', 120);
     for (const next of ["Karakter", "Çanta", "Dünya", "Günlük"]) {
       await press(play.page, "ArrowRight", "ArrowRight", 39);
       await waitForValue(play.page, `document.querySelector('${AYRAC}[aria-selected="true"]')?.textContent.trim() === ${JSON.stringify(next)}`);
@@ -661,13 +634,14 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
       await waitForValue(play.page, "document.querySelector('[data-testid=\"button-send-turn\"]').disabled");
       await waitForSelector(play.page, '[data-testid="pending-turn-status"]');
       await mouseWheel(play.page, '[data-testid="transcript-scroll"]', -1000);
-      await delay(100);
+      await frames(play.page, 3);
       await saveScreenshot(play.page, "pending-turn-390.jpg");
       assert.equal(await play.page.evaluate("document.querySelector('[data-testid=\"pending-turn-status\"]').innerText.trim()"), "Hamlen işleniyor");
       assert.equal(await play.page.evaluate("getComputedStyle(document.querySelector('.pending-turn-mark .ouroboros')).animationDuration"), "22s");
+      assert.equal(await play.page.evaluate("[...document.styleSheets].some((sheet) => [...sheet.cssRules].some((rule) => rule instanceof CSSKeyframesRule && rule.name === 'pending-turn-ouroboros'))"), true, "the keyframes the mark turns by exist (the duration alone reads 22s without them)");
       await play.page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
       assert.equal(await play.page.evaluate("getComputedStyle(document.querySelector('.pending-turn-mark .ouroboros')).animationName"), "none", "reduced motion should show the mark without animation");
-      // Reduced motion re-sets the story's type (older entries run a line longer), so the reading position is taken once the preference is back to normal.
+      // Looser than the old file, which took the position before the switch and held it through it (marked on the approval list): under reduced motion the story is typeset as plain text, each entry runs one line longer (79 to 105 px) and nine entries above the view push it down 233 px; Chrome's scroll anchoring does not carry that. So the position is taken once the preference is back to normal and the response must not move it.
       await play.page.send("Emulation.setEmulatedMedia", { features: [] });
       await delay(200);
       const mobileReadingPosition = await play.page.evaluate("({scrollY, transcriptTop:document.querySelector('[data-testid=\"transcript-scroll\"]').scrollTop})");
@@ -707,10 +681,10 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     assert.deepEqual(errors, []);
     metrics.push({ viewport, longStory, draft: draftMeasure, menu: menuMeasure, jsExceptions: errors });
     play.page.close();
-    await fetch(`http://127.0.0.1:${browserPort}/json/close/${play.targetId}`);
+    await env.closeTarget(play.targetId);
   }
 
-  const empty = await createPage(browserPort, `${baseUrl}${fixturePath}?screen=play&empty-state=1`, 1920, 1080);
+  const empty = await env.page(`${fixturePath}?screen=play&empty-state=1`, 1920, 1080);
   await waitForSelector(empty.page, '[data-testid=\"app-session\"]');
   await ayracAc(empty.page, "Karakter");
   assert.equal(await empty.page.evaluate("document.querySelector('[data-testid=\"karakter-yaninda\"] [role=\"group\"]')?.innerText"), "Yanında kimse yok");
@@ -720,7 +694,7 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
   assert.equal(await empty.page.evaluate("window.__playFixture.lastTurn"), null);
   empty.page.close();
 
-  const touchDesktop = await createPage(browserPort, `${baseUrl}${fixturePath}?screen=play&touch=1`, 1440, 900);
+  const touchDesktop = await env.page(`${fixturePath}?screen=play&touch=1`, 1440, 900);
   await waitForSelector(touchDesktop.page, '[data-testid="app-session"]');
   assert.equal(await touchDesktop.page.evaluate("navigator.maxTouchPoints"), 1);
   await waitForSelector(touchDesktop.page, '[data-testid="input-player-message"]');
@@ -735,7 +709,7 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
 
   // On the phone one page shows at a time: the story's own box scrolls, a bookmark page scrolls in its own box, and the story
   // keeps its place while another page is open.
-  const mobileScroll = await createPage(browserPort, `${baseUrl}${fixturePath}?screen=play`, 390, 844);
+  const mobileScroll = await env.page(`${fixturePath}?screen=play`, 390, 844);
   await waitForSelector(mobileScroll.page, '[data-testid=\"app-session\"]');
   const storyTop = () => mobileScroll.page.evaluate("document.querySelector('[data-testid=\"transcript-scroll\"]').scrollTop");
   const pageBeforeDrawer = await mobileScroll.page.evaluate("(() => { const sc=document.querySelector('[data-testid=\"transcript-scroll\"]'); const max=sc.scrollHeight-sc.clientHeight; if(max<120) return {max,top:sc.scrollTop}; sc.scrollTop=160; return {max,top:sc.scrollTop}; })()");
@@ -745,22 +719,22 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
   const modalCanScroll = await mobileScroll.page.evaluate("(() => { const d=document.querySelector('[data-testid=\"kitap-ayrac-karakter\"] .kitap-oyun-panel'); return {max:d.scrollHeight-d.clientHeight, top:d.scrollTop}; })()");
   assert.ok(modalCanScroll.max > 0, `mobile bookmark page must have an internal scroll range: ${JSON.stringify(modalCanScroll)}`);
   await touchSwipeAt(mobileScroll.page, 190, 640, 190, 440);
-  await delay(80);
+  await frames(mobileScroll.page, 3);
   assert.ok(await mobileScroll.page.evaluate("document.querySelector('[data-testid=\"kitap-ayrac-karakter\"] .kitap-oyun-panel').scrollTop > 0"), "touch scrolling remains available inside the bookmark page");
   const pageDuringDrawer = await storyTop();
   await mouseWheelAt(mobileScroll.page, 190, 20, 550);
   await touchSwipeAt(mobileScroll.page, 190, 30, 190, 5);
-  await delay(100);
+  await frames(mobileScroll.page, 3);
   assert.equal(await storyTop(), pageDuringDrawer, "wheel and touch gestures on the bookmark row must not move the long mobile narrative");
   await ayracAc(mobileScroll.page, "Hikâye");
   assert.equal(await storyTop(), pageBeforeDrawer.top, "coming back restores the story's previous scroll position");
   await mouseWheelAt(mobileScroll.page, 190, 400, 240);
-  await delay(80);
+  await frames(mobileScroll.page, 3);
   assert.notEqual(await storyTop(), pageBeforeDrawer.top, "story scrolling works again after the other page closes");
   mobileScroll.page.close();
 
   for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-    const combat = await createPage(browserPort, `${baseUrl}${fixturePath}?screen=play&combat=1`, viewport.width, viewport.height);
+    const combat = await env.page(`${fixturePath}?screen=play&combat=1`, viewport.width, viewport.height);
     await waitForSelector(combat.page, '[data-testid="combat-status-strip"]');
     assert.equal(await combat.page.evaluate("document.querySelector('[data-testid=\"header-character-hp\"] .kitap-muhur-sayi')?.textContent.trim()"), "12 / 12");
     assert.match(await combat.page.evaluate("document.querySelector('[data-testid=\"combat-status-player\"]')?.innerText ?? ''"), /Can 12\/12/);
@@ -769,13 +743,13 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     await saveScreenshot(combat.page, `combat-hp-${viewport.width}.jpg`);
     metrics.push({ viewport, combatHp: await combat.page.evaluate("({seal:document.querySelector('[data-testid=\"header-character-hp\"] .kitap-muhur-sayi')?.innerText,strip:document.querySelector('[data-testid=\"combat-status-player\"]')?.innerText})") });
     combat.page.close();
-    await fetch(`http://127.0.0.1:${browserPort}/json/close/${combat.targetId}`);
+    await env.closeTarget(combat.targetId);
   }
 
   for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-    const creation = await createPage(browserPort, `${baseUrl}/tests/character-creation-fixture/`, viewport.width, viewport.height);
+    const creation = await env.page(`/tests/character-creation-fixture/`, viewport.width, viewport.height);
     await waitForSelector(creation.page, '[data-testid="screen-character-creation"]');
-    await delay(800);
+    await waitForValue(creation.page, "getComputedStyle(document.querySelector('.character-creation-screen')).backgroundColor === 'rgb(14, 18, 22)'");
     assert.equal(await creation.page.evaluate("getComputedStyle(document.querySelector('.character-creation-screen')).backgroundColor"), "rgb(14, 18, 22)");
     if (viewport.width === 390) await saveScreenshot(creation.page, "character-creation-390.jpg");
     if (viewport.width === 1440) await saveScreenshot(creation.page, "character-creation-1440.jpg");
@@ -792,14 +766,24 @@ test("isolated real play UI stays usable at phone and desktop sizes", async (t) 
     assert.deepEqual(creation.page.exceptions, []);
     metrics.push({ viewport, characterCreation: "selection, next/back and return verified" });
     creation.page.close();
-    await fetch(`http://127.0.0.1:${browserPort}/json/close/${creation.targetId}`);
+    await env.closeTarget(creation.targetId);
   }
 
   await writeFile(path.join(outputDir, "measurements.json"), JSON.stringify({ fixture: "fixed mock responses; not signed in and not a real campaign", metrics }, null, 2));
 });
 
 // ---- S4: rendered checks (own server and browser, same disposable fixtures) ----
-async function startFixtureEnv(t) {
+// One dev server and one browser for the whole file (started by the first test, stopped when the file ends). Every test
+// opens its own tabs, with empty storage and its own emulation, and closes them when it ends, even when it fails.
+let sharedEnv = null;
+after(async () => {
+  if (!sharedEnv) return;
+  const { vite, browser, tempProfile } = await sharedEnv.catch(() => ({}));
+  await Promise.all([vite && stopChild(vite), browser && stopChild(browser)]);
+  if (tempProfile) await rm(tempProfile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+});
+
+async function startShared() {
   const tempProfile = await mkdtemp(path.join(os.tmpdir(), "ai-dnd-chromium-"));
   const vitePort = await freePort();
   const browserPort = await freePort();
@@ -815,19 +799,34 @@ async function startFixtureEnv(t) {
     `--remote-debugging-port=${browserPort}`, `--user-data-dir=${tempProfile}`,
     "about:blank",
   ], { stdio: "ignore" });
-  t.after(async () => {
-    await Promise.all([stopChild(vite), stopChild(browser)]);
-    await rm(tempProfile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
-  });
   const baseUrl = `http://127.0.0.1:${vitePort}`;
-  // A fresh dev server on a busy machine can need longer than 10 s to answer its first request.
+  // A fresh dev server compiles the page on its first request, which can take well over 10 s on a busy machine.
   await waitFor(`${baseUrl}${fixturePath}`, false, 600);
   await waitForBrowser(browser, browserPort);
-  const open = async (route, width, height) => {
-    const { page, targetId } = await createPage(browserPort, `${baseUrl}${route}`, width, height);
-    return { page, close: async () => { page.close(); await fetch(`http://127.0.0.1:${browserPort}/json/close/${targetId}`); } };
+  return { vite, browser, tempProfile, baseUrl, browserPort, firstPage: true };
+}
+
+async function startFixtureEnv(t) {
+  sharedEnv ??= startShared();
+  const shared = await sharedEnv;
+  const opened = new Set();
+  t.after(async () => {
+    for (const targetId of opened) await fetch(`http://127.0.0.1:${shared.browserPort}/json/close/${targetId}`).catch(() => {});
+  });
+  const closeTarget = async (targetId) => { opened.delete(targetId); await fetch(`http://127.0.0.1:${shared.browserPort}/json/close/${targetId}`).catch(() => {}); };
+  const pageAt = async (route, width, height) => {
+    // Only the first page after the server start may wait for the dev server's first compile.
+    const attempts = shared.firstPage ? 2400 : 400;
+    shared.firstPage = false;
+    const made = await createPage(shared.browserPort, `${shared.baseUrl}${route}`, width, height, attempts);
+    opened.add(made.targetId);
+    return made;
   };
-  return { open };
+  const open = async (route, width, height) => {
+    const { page, targetId } = await pageAt(route, width, height);
+    return { page, close: async () => { page.close(); await closeTarget(targetId); } };
+  };
+  return { open, page: pageAt, closeTarget };
 }
 
 const READING_STATES = [["night", "normal"], ["day", "normal"], ["night", "high"], ["day", "high"]];
@@ -839,7 +838,7 @@ function setReadingState(page, theme, contrast) {
 async function sweepAllStates(page, screenName) {
   for (const [theme, contrast] of READING_STATES) {
     await setReadingState(page, theme, contrast);
-    await delay(120);
+    await frames(page, 2);
     const sweep = await page.evaluate(RENDERED_CONTRAST_SCRIPT);
     assert.ok(sweep.checked >= 5, `${screenName} ${theme}/${contrast}: sweep saw only ${sweep.checked} text nodes`);
     assert.deepEqual(contrastOffenders(sweep), [], `${screenName} ${theme}/${contrast}: text below its threshold (4.5, story text 7)`);
@@ -860,18 +859,32 @@ async function setBookState(page, theme, contrast) {
 }
 
 async function sweepNow(page, label) {
-  await delay(120);
+  await frames(page, 2);
   const sweep = await page.evaluate(RENDERED_CONTRAST_FLAT_SCRIPT);
   assert.ok(sweep.checked >= 5, `${label}: sweep saw only ${sweep.checked} text nodes`);
   assert.deepEqual(contrastOffenders(sweep), [], `${label}: text below its threshold (4.5, story text 7)`);
 }
 
-// Per state: the settings window itself, then each bookmark page (the page is the book's, the window lies over it).
-async function sweepBookStates(page, screenName, bookmarks = ["Hikâye"]) {
+// The attributes the settings window sets (tests 2, 3 and 4 prove the window drives them). For screens whose state is
+// client-only (Hazırlık, level-up) and would be lost by a reload, which a stored setting needs.
+function setBookStateByAttributes(page, theme, contrast) {
+  return page.evaluate(`(() => {
+    for (const el of [document.documentElement, document.querySelector('.kitap-masa'), document.querySelector('.kitap-oyun')]) el?.setAttribute('data-kitap-tema', ${JSON.stringify(theme)});
+    document.documentElement.setAttribute('data-unw-theme', ${JSON.stringify(theme === "karanlik" ? "night" : "day")});
+    document.documentElement.setAttribute('data-unw-contrast', ${JSON.stringify(contrast)});
+  })()`);
+}
+
+// Per state: the settings window itself (viaWindow), then each bookmark page (the page is the book's, the window lies over it).
+async function sweepBookStates(page, screenName, bookmarks = ["Hikâye"], { viaWindow = true } = {}) {
   for (const [theme, contrast] of BOOK_STATES) {
-    await setBookState(page, theme, contrast);
-    await sweepNow(page, `${screenName} ${theme}/${contrast} Ayarlar`);
-    await ayarlariKapat(page);
+    if (viaWindow) {
+      await setBookState(page, theme, contrast);
+      await sweepNow(page, `${screenName} ${theme}/${contrast} Ayarlar`);
+      await ayarlariKapat(page);
+    } else {
+      await setBookStateByAttributes(page, theme, contrast);
+    }
     for (const ad of bookmarks) {
       await ayracAc(page, ad);
       await sweepNow(page, `${screenName} ${theme}/${contrast} ${ad}`);
@@ -883,6 +896,47 @@ async function sweepBookStates(page, screenName, bookmarks = ["Hikâye"]) {
     }
     await ayracAc(page, "Hikâye");
   }
+}
+
+// The sweep judges the book's paper by its flat colour; this reads the real pixels behind the story's last lines (the paper
+// grain and the lamp's shade included) with the text hidden, and returns the lowest contrast of the ink against them.
+async function storyPixelContrast(page) {
+  const lines = await page.evaluate(`(async () => {
+    const hide = document.createElement('style');
+    hide.id = "hide-text-for-pixels";
+    hide.textContent = '*{color:transparent!important;text-shadow:none!important;caret-color:transparent!important}';
+    const ink = getComputedStyle(document.querySelector('.story-text')).color;
+    const rects = [];
+    for (const p of document.querySelectorAll('.story-text')) {
+      const range = document.createRange(); range.selectNodeContents(p);
+      for (const q of range.getClientRects()) if (q.width > 40 && q.height > 4 && q.top >= innerHeight * 0.45 && q.bottom <= innerHeight && q.left >= 0 && q.right <= innerWidth) rects.push([q.left, q.top, q.width, q.height]);
+    }
+    document.head.appendChild(hide);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return { ink, rects };
+  })()`);
+  const shot = await page.send("Page.captureScreenshot", { format: "png" });
+  const result = await page.evaluate(`(async () => {
+    document.getElementById('hide-text-for-pixels')?.remove();
+    const bin = atob(${JSON.stringify(shot.data)}); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+    const context = canvas.getContext('2d', { willReadFrequently: true }); context.drawImage(image, 0, 0);
+    const ink = ${JSON.stringify(lines.ink)}.match(/\\d+/g).map(Number);
+    const linear = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const luminance = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    const inkLuminance = luminance(...ink);
+    let lowest = Infinity;
+    for (const [left, top, width, height] of ${JSON.stringify(lines.rects)}) {
+      const data = context.getImageData(Math.floor(left), Math.floor(top), Math.ceil(width), Math.ceil(height)).data;
+      for (let i = 0; i < data.length; i += 4) {
+        const paper = luminance(data[i], data[i + 1], data[i + 2]);
+        lowest = Math.min(lowest, (Math.max(inkLuminance, paper) + 0.05) / (Math.min(inkLuminance, paper) + 0.05));
+      }
+    }
+    return { lines: ${JSON.stringify(lines.rects)}.length, lowest };
+  })()`);
+  return result;
 }
 
 test("rendered contrast: visible text holds 4.5:1 (story text 7:1) on opening, creation, play, combat and every bookmark page and the settings window, in the three book themes, normal and high contrast", async (t) => {
@@ -904,7 +958,18 @@ test("rendered contrast: visible text holds 4.5:1 (story text 7:1) on opening, c
   for (const query of ["?screen=play", "?screen=play&combat=1"]) {
     const play = await env.open(`${fixturePath}${query}`, 1280, 900);
     await waitForSelector(play.page, '[data-testid="kitap-ayrac-hikaye"]');
-    await sweepBookStates(play.page, `play${query}`, ["Hikâye", "Karakter", "Çanta", "Dünya", "Günlük"]);
+    // The settings window is the same window in both fixtures, so it is swept once (the plain play screen); the combat screen sets the states directly.
+    await sweepBookStates(play.page, `play${query}`, ["Hikâye", "Karakter", "Çanta", "Dünya", "Günlük"], { viaWindow: query === "?screen=play" });
+    if (query === "?screen=play") {
+      // Real pixels behind the story's last lines, in each theme: the sweep above reads the paper as one flat colour.
+      for (const theme of ["gunduz", "gece", "karanlik"]) {
+        await setBookState(play.page, theme, "normal");
+        await ayarlariKapat(play.page);
+        const pixels = await storyPixelContrast(play.page);
+        assert.ok(pixels.lines >= 3, `${theme}: only ${pixels.lines} story lines found at the foot of the pages`);
+        assert.ok(pixels.lowest >= 7, `${theme}: the story ink drops to ${pixels.lowest.toFixed(2)}:1 against the real paper pixels (needs 7:1)`);
+      }
+    }
     assert.deepEqual(play.page.exceptions, []);
     await play.close();
   }
@@ -939,7 +1004,7 @@ test("375px play screen: the bookmarks, the desk row and the status strip each s
     assert.ok(row.bookmarks.length === 5 && row.desk.length >= 1 && row.strip.length === 2, `a row lost its controls ${tag}`);
     const sideBySide = [...row.bookmarks, ...row.desk].sort((a, b) => a.left - b.left);
     for (const [name, items] of [["bookmark row", row.bookmarks], ["desk row", row.desk], ["status strip", row.strip]]) {
-      assert.ok(Math.min(...items.map((i) => i.left)) >= 8 - 0.5 && Math.max(...items.map((i) => i.right)) <= row.width - 8 + 0.5, `${name} touches the screen edge ${tag}`);
+      assert.ok(Math.min(...items.map((i) => i.left)) >= 8 && Math.max(...items.map((i) => i.right)) <= row.width - 8, `${name} touches the screen edge ${tag}`);
       for (const it of items) {
         assert.equal(it.lines, 1, `"${it.label}" wraps ${tag}`);
         assert.equal(it.clipped, false, `"${it.label}" is clipped ${tag}`);
@@ -958,10 +1023,18 @@ test("settings window: Escape closes it and returns focus to its opener, and pic
     const play = await env.open(`${fixturePath}?screen=play`, width, height);
     await waitForSelector(play.page, '.kitap-ayraclar');
     const isOpener = `(() => { const b = [...document.querySelectorAll('.kitap-masa-ust button')].find((e) => e.textContent.trim() === "Ayarlar"); return document.activeElement === b; })()`;
-    await ayarlariAc(play.page);
+    assert.equal(await play.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(AYAR_KATMANI)}))`), false, "the settings are closed on load");
+    // The keyboard opens it once: Tab to the Ayarlar button, Enter.
+    for (let step = 0; step < 80 && !await play.page.evaluate(isOpener); step += 1) await press(play.page, "Tab", "Tab", 9);
+    assert.equal(await play.page.evaluate(isOpener), true, "Tab reaches the Ayarlar button");
+    // Enter on a button: key down, the character it types (a carriage return), key up.
+    await play.page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+    await play.page.send("Input.dispatchKeyEvent", { type: "char", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" });
+    await play.page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+    await waitForSelector(play.page, AYAR_PENCERESI);
     await waitForValue(play.page, `document.querySelector(${JSON.stringify(AYAR_PENCERESI)}).contains(document.activeElement)`);
     await press(play.page, "Escape", "Escape", 27);
-    await waitForValue(play.page, `!document.querySelector(${JSON.stringify(AYAR_PENCERESI)})`);
+    await waitForValue(play.page, `!document.querySelector(${JSON.stringify(AYAR_KATMANI)})`);
     await waitForValue(play.page, isOpener);
     assert.equal(await play.page.evaluate(isOpener), true, `focus returns to the button that opened the settings at ${width}px`);
 
@@ -1022,9 +1095,9 @@ test("reading faces: Atkinson Hyperlegible (dyslexia setting), the book's Litera
 
 async function waitForSelector(page, selector) {
   const encoded = JSON.stringify(selector);
-  for (let attempt = 0; attempt < 100; attempt += 1) {
+  for (let attempt = 0; attempt < 400; attempt += 1) {
     if (await page.evaluate(`!!document.querySelector(${encoded})`)) return;
-    await delay(100);
+    await delay(25);
   }
   const state = await page.evaluate(`(() => ({
     url: location.href,
@@ -1035,10 +1108,10 @@ async function waitForSelector(page, selector) {
   throw new Error(`Timed out waiting for selector ${selector}; state=${JSON.stringify(state)}; exceptions=${JSON.stringify(page.exceptions)}`);
 }
 
-async function waitForValue(page, expression, attempts = 100) {
+async function waitForValue(page, expression, attempts = 400) {
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     if (await page.evaluate(expression)) return;
-    await delay(100);
+    await delay(25);
   }
   const finalValue = await page.evaluate(expression);
   const state = await page.evaluate(`(() => ({ button: document.querySelector('[data-testid="button-send-turn"]')?.outerHTML, draft: document.querySelector('[data-testid="input-player-message"]')?.value, error: document.querySelector('[data-testid="status-error"]')?.innerText, lastTurn: window.__playFixture?.lastTurn }))()`);
@@ -1075,7 +1148,7 @@ test("Hazırlık screen: fits 375px, is keyboard reachable, saves the player's o
   const said = await phone.page.evaluate(`document.querySelector('[data-testid="spell-prepare-feedback"]').textContent`);
   assert.match(said, /^Hazırlanan büyüler: .*\(Magic Missile\), .*\(Shield\)\. 2 boş yerin kaldı\.$/);
   assert.doesNotMatch(said, /engine text/);
-  await sweepBookStates(phone.page, "hazırlık 375");
+  await sweepBookStates(phone.page, "hazırlık 375", ["Hikâye"], { viaWindow: false });
   assert.deepEqual(phone.page.exceptions, []);
   await phone.close();
 
@@ -1090,7 +1163,7 @@ test("Hazırlık screen: fits 375px, is keyboard reachable, saves the player's o
   const refusal = await desk.page.evaluate(`(() => { const n = document.querySelector('[data-testid="spell-prepare-feedback"]'); return { role: n.getAttribute('role'), text: n.textContent }; })()`);
   assert.equal(refusal.role, "alert");
   assert.match(refusal.text, /Hazırlık penceresi kapalı.*kaydedilmedi/);
-  await sweepBookStates(desk.page, "hazırlık level_up desktop");
+  await sweepBookStates(desk.page, "hazırlık level_up desktop", ["Hikâye"], { viaWindow: false });
   assert.deepEqual(desk.page.exceptions, []);
   await desk.close();
 });
@@ -1116,7 +1189,7 @@ test("Wizard and Cleric level-up: the earned step is offered (not 'henüz destek
     await waitForValue(play.page, `!document.querySelector('[data-testid="button-confirm-level-up"]').disabled`);
     const fit = await play.page.evaluate("({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth })");
     assert.ok(fit.scrollWidth <= fit.width, `${caster}: page overflows ${JSON.stringify(fit)}`);
-    await sweepBookStates(play.page, `level-up ${caster} ${width}`);
+    await sweepBookStates(play.page, `level-up ${caster} ${width}`, ["Hikâye"], { viaWindow: false });
     assert.deepEqual(play.page.exceptions, []);
     await play.close();
   }

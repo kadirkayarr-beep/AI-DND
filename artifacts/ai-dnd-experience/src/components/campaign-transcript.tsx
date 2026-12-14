@@ -1,3 +1,4 @@
+import { solSayfayiTakipEt } from '@/pages/game/sol-sayfa-takip';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import type { SkillCheckResult } from '@workspace/api-client-react';
 import { KenarNotu } from '@/components/kitap/gostergeler';
@@ -126,23 +127,13 @@ export function Transcript({
       : <NarrationEntry key={`${entry.kind}-${index}`} entry={entry} index={index} ilk={index === ilkAnlati} fresh={index === freshIndex} quill={index === lastIndex} still={still} level={effectsLevel === 'low' ? 'low' : 'full'} />;
   });
 
-  // The left page of two opens on its last lines: at its end whenever the split, the layout or the type size moves it. A
-  // reader who has scrolled up stays where they are when their own page changes (an opened dice note grows it).
+  // The left page of two opens on its last lines and follows its end (sol-sayfa-takip.ts).
   const solKutu = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const kutu = solKutu.current;
     if (bolum !== 'sol' || !kutu) return;
-    const sonaKaydir = () => { kutu.scrollTop = kutu.scrollHeight; };
-    sonaKaydir();
-    if (typeof ResizeObserver === 'undefined') return;
-    let sonda = true;
-    const konumuOku = () => { sonda = kutu.scrollTop + kutu.clientHeight >= kutu.scrollHeight - 2; };
-    kutu.addEventListener('scroll', konumuOku, { passive: true });
-    const gozcu = new ResizeObserver(() => { if (sonda) sonaKaydir(); });
-    gozcu.observe(kutu);
-    if (kutu.firstElementChild) gozcu.observe(kutu.firstElementChild);
-    return () => { gozcu.disconnect(); kutu.removeEventListener('scroll', konumuOku); };
-  }, [bolum, son]);
+    return solSayfayiTakipEt(kutu);
+  }, [bolum]);
   // Every branch keeps the same children in the same slots (cue, lines, action area): a bookmark that turns the left page
   // into the one flow (and back) keeps every entry mounted, so an opened dice note stays open and no ink is rebuilt.
   if (bolum === 'sol') {
@@ -150,10 +141,10 @@ export function Transcript({
   }
 
   const cue = <div className="sr-only" role="status" aria-live="polite" data-testid="status-new-result">{resultCue}</div>;
-  if (!entries.length) return <div className="transcript-region"><div className="transcript-scroll kitap-akis" ref={scrollRef} onScroll={onScroll} data-testid="transcript-scroll">{cue}<p className="kitap-p" data-testid="empty-transcript">İlk hamleni yaz. Dünya seçiminin ardından karşılık verecek.</p>{sonra}</div></div>;
+  if (!entries.length) return <div className="transcript-region"><div className="transcript-scroll kitap-akis" ref={scrollRef} onScroll={onScroll} data-bolum={bolum} data-testid="transcript-scroll">{cue}<p className="kitap-p" data-testid="empty-transcript">İlk hamleni yaz. Dünya seçiminin ardından karşılık verecek.</p>{sonra}</div></div>;
   return (
     <div className="transcript-region">
-      <div className="transcript-scroll kitap-akis" ref={scrollRef} onScroll={onScroll} data-testid="transcript-scroll" tabIndex={0} aria-label="Hikâye akışı" aria-description="Anlatı ve oyuncunun özgün sözleri tek akışta">
+      <div className="transcript-scroll kitap-akis" ref={scrollRef} onScroll={onScroll} data-bolum={bolum} data-testid="transcript-scroll" tabIndex={0} aria-label="Hikâye akışı" aria-description="Anlatı ve oyuncunun özgün sözleri tek akışta">
         {cue}
         <div className="kitap-oyun-satirlar" data-testid="transcript-local">{satirlar}</div>
         {sonra}
