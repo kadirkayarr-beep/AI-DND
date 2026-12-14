@@ -3,12 +3,15 @@ damage dice, saves). The values are copied from the roll the engine already made
 from __future__ import annotations
 
 import copy
+import json
 import unittest
 from unittest.mock import patch
 
-import equipment_economy
 import weapon_attack as attack
+import world_threads
+from adventure import templates
 from api.serializers import SkillCheckResultSerializationError, serialize_combat_result, serialize_skill_check_result
+from api.tests.test_dilim4b_adventure_xp import to_level_four
 from api.tests.test_three_plays import BARBARIAN, FIGHTER, PlayClient, ROGUE, ThreePlaysTests
 from api.tests.test_action_economy import step
 from api.tests.test_weapon_attack import armed, resolve
@@ -200,12 +203,12 @@ class SpellSaveFromOneStep(unittest.TestCase):
 
 
 class RecordedModifiers(unittest.TestCase):
-    def roll(self):
+    def roll(self, dc=12):
         import game
         session = game.create_session(seed=20261350)
         c = session.character
         with d20(14):
-            check = session.perform_skill_check("Acrobatics", 12, c["modifiers"], c.get("proficient_skills") or [],
+            check = session.perform_skill_check("Acrobatics", dc, c["modifiers"], c.get("proficient_skills") or [],
                                                 c.get("proficiency_bonus") or 2)
         return session, check
 
@@ -215,12 +218,21 @@ class RecordedModifiers(unittest.TestCase):
         shown = serialize_skill_check_result({"action": "flee", "check_roll": check}, session)
         self.assertEqual((shown["d20"], shown["total"], shown["total_modifier"]), (14, check["total"], check["total_bonus"]))
 
-    def test_a_plain_check_is_still_judged_against_the_character(self):
-        session, check = self.roll()
-        session.character["exhaustion"] = 2
+    def test_a_plain_check_is_judged_by_the_modifiers_it_recorded(self):
+        session, check = self.roll(dc=15)
         plain = {**check, "action": "skill_check", "outcome": check["resolution"]["outcome"].lower()}
+        session.character["exhaustion"] = 2
+        shown = serialize_skill_check_result(plain, session)
+        self.assertEqual((shown["total"], shown["total_modifier"]), (check["total"], check["total_bonus"]))
+
+    def test_a_plain_check_without_a_breakdown_is_still_judged_against_the_character(self):
+        session, check = self.roll(dc=15)
+        bare = {**check, "action": "skill_check", "outcome": check["resolution"]["outcome"].lower(),
+                "resolution": {k: v for k, v in check["resolution"].items() if k != "modifier_breakdown"}}
+        self.assertEqual(serialize_skill_check_result(bare, session)["total"], check["total"])
+        session.character["exhaustion"] = 2
         with self.assertRaises(SkillCheckResultSerializationError):
-            serialize_skill_check_result(plain, session)
+            serialize_skill_check_result(bare, session)
 
     def test_an_experience_award_in_the_same_turn_that_raises_the_proficiency_bonus_does_not_abort_it(self):
         import xp
@@ -262,6 +274,148 @@ class RecordedModifiers(unittest.TestCase):
                     serialize_skill_check_result({"action": "flee", "check_roll": broken}, session)
 
 
+INVESTIGATOR = {**ROGUE, "proficient_skills": ["Investigation" if skill == "Insight" else skill
+                                               for skill in ROGUE["proficient_skills"]]}
+
+
+class LevelUpInTheRollingTurn(ThreePlaysTests):
+    """D-684: the turn that rolls also pays the experience that reaches level 5, so the proficiency bonus rises from 2
+    to 3 after the roll. The roll was right; the answer must be 200 and show it with the bonus it was made with."""
+
+    async def at_the_edge_of_five(self):
+        await self.begin(INVESTIGATOR)
+        self.world["npcs"].clear()
+        self.owner = self.add_person("Dorn", "Muhafız", inventory=["Elma"])
+        to_level_four(self.session)
+        self.assertEqual(self.session.character["proficiency_bonus"], 2)
+
+    def assert_shown_with_the_old_bonus(self, out, skill):
+        c = self.session.character
+        self.assertEqual((c["level"], c["proficiency_bonus"]), (5, 3))
+        check = out["skill_check_result"]
+        self.assertEqual((check["skill"], check["d20"], check["outcome"]), (skill, 18, "success"))
+        self.assertEqual((check["proficient"], check["proficiency_modifier"]), (True, 2))
+        self.assertEqual(check["total_modifier"], check["ability_modifier"] + 2)
+        self.assertEqual(check["total"], 18 + check["total_modifier"])
+
+    async def test_a_check_whose_success_finishes_a_quest_answers_with_its_roll(self):
+        await self.at_the_edge_of_five()
+        place = self.world["location"]
+        quest = templates.instantiate(
+            "URBAN_INVESTIGATION", quest_id="adv.clue", turn=1, opportunity_key="opportunity:clue",
+            creation_evidence="event:clue", rumor="Sokakta bir iz var.",
+            bindings=templates.prepared_bindings(source_npc_id=self.owner["id"], target_npc_id="npc_gone",
+                                                 location_ids=[place]))
+        for step_done in quest["objectives"][:2]:
+            step_done.update(graph_state="COMPLETE", status="completed", visibility="known",
+                             progress=step_done["required_count"])
+        quest["objectives"][2].update(graph_state="ACTIVE", status="active", visibility="known")
+        quest.update(status="ACTIVE", accepted_turn=1)
+        self.world["quests"].append(quest)
+        with d20(18):
+            out = await self.say("yerdeki izleri dikkatle inceliyorum", PlayClient(intent="investigation"))
+        self.assertEqual(out["level_up"]["xp_gained"], 45)
+        self.assertEqual(self.world["xp_awarded_event_ids"][-1], "quest:adv.clue:success")
+        self.assert_shown_with_the_old_bonus(out, "Investigation")
+        detail = await self.http.get(f"/api/game/campaigns/{self.world['campaign_id']}")
+        self.assertEqual(detail.json()["history"][-1].get("skill_check_result"), out["skill_check_result"])
+
+    def owe_a_finished_job(self):
+        """A job the player finished, its experience not paid yet: the end of the next turn pays it."""
+        state = world_threads.view(self.world)
+        now = self.world["campaign_time"]["elapsed_seconds"]
+        state["history"].append({
+            "thread_id": "thread_parcel", "type": "errand", "status": "done", "place_id": self.world["location"],
+            "public_line": "Bir paket taşınacaktı.", "owner_line": "Paketi iskeleye götür.", "terms": {},
+            "opened_at": now, "accepted_at": now, "closed_at": now, "expires_at": now + 86400, "xp_due": 25})
+        world_threads.validate(state)
+
+    async def test_a_theft_in_the_turn_that_pays_a_finished_job_answers_with_its_roll(self):
+        await self.at_the_edge_of_five()
+        await self.say("muhafızın cebinden elma çalıyorum", PlayClient())
+        self.assertEqual(self.session._heavy_asked["deed"], "steal")
+        self.owe_a_finished_job()
+        with d20(18):
+            out = await self.say("evet", PlayClient())
+        self.assertEqual(out["turn_outcome"]["action"], "theft")
+        self.assertEqual(out["level_up"]["xp_gained"], 25)
+        self.assert_shown_with_the_old_bonus(out, "Sleight of Hand")
+
+
+class RecordedDeeds(unittest.TestCase):
+    """The same rule for every roll that rides on the turn's own result: a fire, a coin ask, a plain check."""
+
+    def setUp(self):
+        import game
+        self.session = game.create_session(seed=20261352)
+        self.c = self.session.character
+        self.c["proficient_skills"] = ["Survival", "Persuasion", "Investigation"]
+        to_level_four(self.session)
+        token = game._ACTIVE_SESSION.set(self.session)
+        self.addCleanup(game._ACTIVE_SESSION.reset, token)
+
+    def deeds(self):
+        import bold_acts
+        import game
+        with d20(14):
+            yield "arson", bold_acts._burn(self.session)["action_result"]
+            talk = {"action": "dialogue"}
+            game._show_coin_roll(talk, game._coin_persuasion(talk)(15, False)["card"])
+            yield "coin ask", talk
+            check = game.perform_skill_check("Investigation", 15, self.c["modifiers"], self.c["proficient_skills"],
+                                             self.c["proficiency_bonus"])
+            yield "check", {**check, "action": "skill_check", "outcome": check["resolution"]["outcome"].lower()}
+
+    def test_a_level_gained_after_the_roll_changes_no_byte_of_what_is_shown(self):
+        import xp
+        made = [(name, result, json.dumps(serialize_skill_check_result(result, self.session)))
+                for name, result in self.deeds()]
+        for name, result, before in made:
+            with self.subTest(name, case="the old strict comparison gives the same bytes"):
+                resolution = {k: v for k, v in result["resolution"].items() if k != "modifier_breakdown"}
+                self.assertEqual(json.dumps(serialize_skill_check_result({**result, "resolution": resolution},
+                                                                         self.session)), before)
+        self.session._receive_xp_award(xp.apply_xp, self.c, self.session.world_state, 45, "quest:clue")
+        self.assertEqual((self.c["level"], self.c["proficiency_bonus"]), (5, 3))
+        for name, result, before in made:
+            with self.subTest(name, case="after the level"):
+                self.assertEqual(json.dumps(serialize_skill_check_result(result, self.session)), before)
+
+    @staticmethod
+    def recorded(result, **changed):
+        """The result with its recorded parts changed and every sum made to agree again."""
+        resolution = result["resolution"]
+        new = {**resolution["modifier_breakdown"], **changed}
+        modifier = sum(new.values())
+        total = result["dice"] + modifier
+        return {**result, "modifier": new["ability_modifier"], "proficiency_bonus": new["proficiency_modifier"],
+                "total": total, **({"total_bonus": modifier} if "total_bonus" in result else {}),
+                "resolution": {**resolution, "modifier_breakdown": new, "total_modifier": modifier, "total": total}}
+
+    def test_a_forged_roll_is_still_refused(self):
+        for name, result in self.deeds():
+            resolution = result["resolution"]
+            parts = resolution["modifier_breakdown"]
+            self.assertEqual(self.recorded(result), result)  # the forgeries below differ from a true roll only in what they name
+            for forgery, forged in (
+                    ("total", {**result, "total": result["total"] + 1}),
+                    ("both totals", {**result, "total": result["total"] + 1,
+                                     "resolution": {**resolution, "total": result["total"] + 1}}),
+                    ("breakdown", {**result, "resolution": {
+                        **resolution, "modifier_breakdown": {**parts, "circumstantial_modifier": -2}}}),
+                    ("a part that is no number", {**result, "resolution": {
+                        **resolution, "modifier_breakdown": {**parts, "circumstantial_modifier": None}}}),
+                    ("ability", {**result, "modifier": result["modifier"] + 1}),
+                    ("proficiency", {**result, "proficiency_bonus": result["proficiency_bonus"] + 1}),
+                    ("an ability modifier the character does not have",
+                     self.recorded(result, ability_modifier=parts["ability_modifier"] + 1)),
+                    ("a bonus above the character's", self.recorded(result, proficiency_modifier=6)),
+                    ("a proficient skill without its bonus", self.recorded(result, proficiency_modifier=0)),
+                    ("an unexplained bonus", self.recorded(result, circumstantial_modifier=5))):
+                with self.subTest(name, forgery=forgery), self.assertRaises(SkillCheckResultSerializationError):
+                    serialize_skill_check_result(forged, self.session)
+
+
 class ForageExpert(ThreePlaysTests):
     async def test_a_survival_expert_can_forage(self):
         survivor = {**ROGUE, "proficient_skills": [*(k for k in ROGUE["proficient_skills"] if k != "Perception"), "Survival"],
@@ -281,7 +435,7 @@ class ForageExpert(ThreePlaysTests):
 class DungeonAndAdventureChecks(unittest.TestCase):
     def test_the_hideout_check_hands_its_whole_roll_to_the_turn_and_still_answers_a_bool(self):
         import game
-        session = game.create_session(seed=20261341)
+        game.create_session(seed=20261341)
         rolls = []
         with d20(14):
             passed = game._hideout_check("Investigation", 15, rolls)

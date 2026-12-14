@@ -51,8 +51,7 @@ class WeaponProficiencyHttpTests(unittest.IsolatedAsyncioTestCase):
         attack=response.json()['combat_result']['economy_steps'][0]['result']
         self.assertEqual((attack['weapon_id'],attack['ability_modifier'],attack['proficiency_bonus'],attack['attack_bonus']),('greataxe',2,2,4))
         self.assertTrue(attack['proficient']);self.assertTrue(attack['proficiency_applied']);self.assertTrue(attack['hit'])
-        dice=sum(sum(part['rolls']) for part in attack['damage_rolls'])
-        self.assertEqual(attack['raw_damage'],dice+2)
+        self.assertEqual(attack['raw_damage'],sum(attack['damage_rolls'])+2)  # the answer carries the dice as plain numbers
         before=self.snapshot(r)
         with patch.object(r.game_session,'roll_attack',side_effect=AssertionError('receipt rerolled')):
             self.assertEqual((await self.post(a,command)).json(),response.json())
@@ -68,7 +67,7 @@ class WeaponProficiencyHttpTests(unittest.IsolatedAsyncioTestCase):
         attack=response.json()['combat_result']['economy_steps'][0]['result']
         self.assertEqual(attack['attack_bonus'],4);self.assertTrue(attack['proficient'])
         self.assertIn('reckless_attack',attack['advantage_sources']);self.assertEqual(len(attack['attack_rolls']),2)
-        self.assertEqual(attack['raw_damage'],sum(sum(part['rolls']) for part in attack['damage_rolls'])+2+2)
+        self.assertEqual(attack['raw_damage'],sum(attack['damage_rolls'])+2+2)
         self.assertEqual(r.game_session.world_state['rage_v1']['remaining'],1)
 
     async def test_no_request_controlled_grant_or_ambiguous_legacy_adoption(self):

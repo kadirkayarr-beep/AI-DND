@@ -63,6 +63,8 @@ class QuickenedHttpTests(unittest.IsolatedAsyncioTestCase):
         # Literal canonical request oracle does not consult today's Pydantic model.
         self.assertEqual(digest({**frozen, 'combat_action': {'steps': [{**frozen['combat_action']['steps'][0], 'target_id': 'npc:legacy'}]}}), '7f4a2fff45adf1cc33dd22327f9b25b01728c2d7ecf541e40174b64a7eeb68c3')
         state = serialize_session_state(r.game_session)
+        # The full slot count per level was added to the projection later; without it the digest is still the old one.
+        self.assertEqual(state['spellcasting'].pop('slot_maximums'), {'1': 3})
         stable = {'spellcasting': state['spellcasting'], 'pending': state['character']['progression_effects_pending'],
                   'bonus_rules': state['combat']['action_economy']['actors']['player']['bonus_rules']}
         # C10 shared truthful disclosure intentionally updates LIVE text only.

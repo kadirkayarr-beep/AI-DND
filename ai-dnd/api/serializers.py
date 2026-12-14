@@ -357,17 +357,17 @@ def _overlay_step_rolls(shown_steps: Any, source_steps: Any) -> None:
     reaction's, and the blows that land when the turn ends."""
     if not isinstance(shown_steps, list) or not isinstance(source_steps, list):
         return
-    for shown, source in zip(shown_steps, source_steps):
+    for shown, source in zip(shown_steps, source_steps, strict=False):
         if not isinstance(shown, dict) or not isinstance(source, Mapping):
             continue
-        key = {"attack": "result", "react": "response"}.get(source.get("kind"))
+        key = {"attack": "result", "react": "response"}.get(str(source.get("kind")))
         if key:
             _overlay_rolls(shown.get(key), source.get(key))
         # The monk's button strikes (martial arts, flurry of blows) keep the attack one level down: `result.attack`.
         if isinstance(shown.get("result"), dict) and isinstance(source.get("result"), Mapping):
             _overlay_rolls(shown["result"].get("attack"), source["result"].get("attack"))
         if isinstance(shown.get("enemy_actions"), list) and isinstance(source.get("enemy_actions"), list):
-            for shown_blow, blow in zip(shown["enemy_actions"], source["enemy_actions"]):
+            for shown_blow, blow in zip(shown["enemy_actions"], source["enemy_actions"], strict=False):
                 _overlay_rolls(shown_blow, blow)
 
 
@@ -379,7 +379,9 @@ def _spell_save_total(action_result: Mapping[str, Any]) -> dict[str, Any]:
     """
     magic = next((step.get("result") for step in action_result.get("economy_steps") or []
                   if isinstance(step, Mapping) and step.get("kind") == "magic"), None)
-    resolution = magic.get("resolution") if isinstance(magic, Mapping) else None
+    if not isinstance(magic, Mapping):
+        return {}
+    resolution = magic.get("resolution")
     if (isinstance(resolution, Mapping) and magic.get("attack_or_save") == "save"
             and resolution.get("resolution_type") == "saving_throw" and type(resolution.get("total")) is int
             and resolution.get("selected_roll") == magic.get("save_roll")
@@ -546,6 +548,50 @@ def _rolled_view(action_result: Any) -> Any:
     return view
 
 
+def _recorded_modifier(action_result: Mapping[str, Any], annotated: bool) -> Any:
+    """The whole modifier the roll itself recorded, or None when the roll is judged against the character.
+
+    The turn may have moved on since the roll: an experience award in the same turn can raise the proficiency bonus
+    (level 5), so the character as it stands afterwards is not the witness of a roll that wrote its own parts down.
+    """
+    if "recorded_total_modifier" in action_result:
+        return action_result["recorded_total_modifier"]
+    resolution = action_result.get("resolution")
+    if annotated or not isinstance(resolution, Mapping) or "modifier_breakdown" not in resolution:
+        return None  # a feature's evidence is its own witness; a roll without its parts has none but the character
+    return action_result.get("total_bonus", resolution.get("total_modifier"))
+
+
+def _require_recorded_parts(
+    recorded: Any, resolution: Any, ability_modifier: Any, proficiency_modifier: Any, proficiency_now: int,
+) -> None:
+    """Refuse recorded parts that do not add up, or that the engine could not have rolled for this character.
+
+    The proficiency bonus only rises, and exhaustion is the only circumstance: it lowers the roll.
+    """
+    parts = resolution.get("modifier_breakdown") if isinstance(resolution, Mapping) else None
+    values: list[Any] = []
+    if isinstance(parts, Mapping):
+        values = [parts.get(name) for name in ("ability_modifier", "proficiency_modifier", "circumstantial_modifier")]
+    if (not values or any(type(value) is not int for value in (recorded, *values))
+            or values[:2] != [ability_modifier, proficiency_modifier] or values[2] > 0
+            or sum(values) != recorded or resolution.get("total_modifier") != recorded
+            or proficiency_modifier > proficiency_now or (proficiency_now > 0 and proficiency_modifier == 0)):
+        raise SkillCheckResultSerializationError("Invalid skill-check result.")
+
+
+def _difficulty_name(dc: Any, nested: bool) -> str:
+    """The named step of a DC; one between two steps takes the first step at or above it.
+
+    D-269: max(15, Intelligence score) falls between two steps. Below 15 only a nested roll (`_rolled_view`) does: the
+    flight and stand-down checks (DC 12).
+    """
+    steps = game.DIFFICULTY_DC
+    if dc in steps.values() or steps["easy" if nested else "medium"] <= dc <= max(steps.values()):
+        return next(label for label, configured_dc in steps.items() if configured_dc >= dc)
+    raise SkillCheckResultSerializationError("Invalid skill-check result.")
+
+
 def serialize_skill_check_result(
     action_result: Any,
     session: Any,
@@ -601,21 +647,7 @@ def serialize_skill_check_result(
     ):
         raise SkillCheckResultSerializationError("Invalid skill-check result.")
 
-    difficulty = next(
-        (
-            label
-            for label, configured_dc in game.DIFFICULTY_DC.items()
-            if configured_dc == dc
-        ),
-        None,
-    )
-    if difficulty is None and min(game.DIFFICULTY_DC.values()) < dc <= max(game.DIFFICULTY_DC.values()):
-        # D-269: max(15, Intelligence score) falls between two steps; the card names the first step at or above it.
-        # The flight and stand-down checks (DC 12) fall between the first two steps and are named the same way.
-        difficulty = next(label for label, configured_dc in game.DIFFICULTY_DC.items() if configured_dc >= dc)
-    if difficulty is None:
-        raise SkillCheckResultSerializationError("Invalid skill-check result.")
-
+    difficulty = _difficulty_name(dc, "recorded_total_modifier" in action_result)
     character = getattr(session, "character", None)
     if not isinstance(character, Mapping):
         raise SkillCheckResultSerializationError("Invalid skill-check result.")
@@ -629,14 +661,13 @@ def serialize_skill_check_result(
     expected_expertise = proficient and skill in expertise_skills
     character_proficiency_bonus = character.get("proficiency_bonus")
     modifiers = character.get("modifiers")
-    recorded_modifier = action_result.get("recorded_total_modifier")
+    recorded_modifier = _recorded_modifier(action_result, check_evidence is not None)
     if (
         type(character_proficiency_bonus) is not int
         or character_proficiency_bonus < 0
         or not isinstance(modifiers, Mapping)
-        # A roll the turn made is judged by the parts it recorded: an experience award inside the same turn can raise
-        # the proficiency bonus after the roll (level 5), so the character as it stands afterwards is not the witness.
-        or (recorded_modifier is None and modifiers.get(ability) != ability_modifier)
+        # A nested roll (`_rolled_view`) is judged by its recorded parts alone.
+        or ("recorded_total_modifier" not in action_result and modifiers.get(ability) != ability_modifier)
     ):
         raise SkillCheckResultSerializationError("Invalid skill-check result.")
 
@@ -655,18 +686,9 @@ def serialize_skill_check_result(
             expected_proficiency_modifier = character_proficiency_bonus
     import weapon_attack
     if recorded_modifier is not None:
+        _require_recorded_parts(recorded_modifier, resolution, ability_modifier, proficiency_modifier,
+                                expected_proficiency_modifier)
         total_modifier = recorded_modifier
-        parts = resolution.get("modifier_breakdown") if isinstance(resolution, Mapping) else None
-        if (not isinstance(parts, Mapping)
-                or any(type(parts.get(name)) is not int
-                       for name in ("ability_modifier", "proficiency_modifier", "circumstantial_modifier"))
-                or parts["ability_modifier"] != ability_modifier
-                or parts["proficiency_modifier"] != proficiency_modifier
-                or sum(parts[name] for name in ("ability_modifier", "proficiency_modifier",
-                                                "circumstantial_modifier")) != recorded_modifier
-                or resolution.get("total_modifier") != recorded_modifier
-                or (proficiency_modifier != 0 and not proficient and tool is None)):
-            raise SkillCheckResultSerializationError("Invalid skill-check result.")
         expected_proficiency_modifier = proficiency_modifier
     else:
         total_modifier = (ability_modifier + proficiency_modifier - 2 * weapon_attack.exhaustion(character)
@@ -769,6 +791,18 @@ def _visited_counters(world: dict[str, Any]) -> list[dict[str, Any]]:
                          "description": record.get("description", ""), "location": place_id,
                          "tags": ["counter"], "shopkeeper_id": vendor.get("id")})
     return rows
+
+
+def _spellcasting_projection(session: Any, casting: Any, points: Any) -> dict[str, Any] | None:
+    """The caster's spells and slots; the sorcery points ride along when the character has them."""
+    if casting is None:
+        return None
+    return {
+        **{key: copy.deepcopy(casting[key]) for key in ("cantrips", "prepared", "slots", "slot_turn")},
+        "slot_maximums": spell_scope.slot_maximums(getattr(session, "character", None), casting),
+        **({"sorcery_points": points, "convert_spell_slot": {"options": sorcery_points.conversion_options(session)}}
+           if points is not None else {}),
+    }
 
 
 def serialize_session_state(
@@ -969,14 +1003,7 @@ def serialize_session_state(
         "locations": locations,
         "character": character,
         "inventory": equipment_economy.public_inventory(world),
-        "spellcasting": (
-            {**{key: copy.deepcopy(world["spellcasting_v1"][key])
-                for key in ("cantrips", "prepared", "slots", "slot_turn")},
-             "slot_maximums": spell_scope.slot_maximums(getattr(session, "character", None), world["spellcasting_v1"]),
-             **({"sorcery_points": points, "convert_spell_slot": {"options": sorcery_points.conversion_options(session)}}
-                if points is not None else {})}
-            if world.get("spellcasting_v1") is not None else None
-        ),
+        "spellcasting": _spellcasting_projection(session, world.get("spellcasting_v1"), points),
         "concentration": spell_concentration.projection(session) if isinstance(session, game.GameSession) else None,
         "npcs": [
             {**dict.fromkeys(_NPC_NULLABLE_REQUIRED_FIELDS), **npc}
