@@ -1,0 +1,230 @@
+{
+ "A1_d_zar_gunduz_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "git": {
+    "t": 20,
+    "h": 151
+   }
+  }
+ },
+ "A1_d_mum_gunduz_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "git": {
+    "t": 20,
+    "h": 289
+   }
+  }
+ },
+ "A1_d_zar_gece_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "git": {
+    "t": 20,
+    "h": 151
+   }
+  }
+ },
+ "A1_d_mum_gece_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "git": {
+    "t": 20,
+    "h": 289
+   }
+  }
+ },
+ "A1_d_zar_karanlik_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "git": {
+    "t": 20,
+    "h": 151
+   }
+  }
+ },
+ "A1_d_mum_karanlik_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "git": {
+    "t": 20,
+    "h": 289
+   }
+  }
+ },
+ "A1_d_serit_gunduz_390a": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "serit": [
+    [
+     37,
+     139,
+     277,
+     177
+    ],
+    [
+     21,
+     5331,
+     261,
+     5369
+    ]
+   ]
+  }
+ },
+ "A1_d_serit_gunduz_390b": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "serit": [
+    [
+     37,
+     187,
+     277,
+     225
+    ],
+    [
+     21,
+     5331,
+     261,
+     5369
+    ]
+   ]
+  }
+ },
+ "A1_d_serit_gunduz_375a": {
+  "scrollW": 375,
+  "clientW": 375,
+  "outside": [],
+  "results": {
+   "serit": [
+    [
+     37,
+     139,
+     277,
+     177
+    ],
+    [
+     21,
+     5299,
+     261,
+     5337
+    ]
+   ]
+  }
+ },
+ "A1_d_serit_gece_390a": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "serit": [
+    [
+     37,
+     139,
+     277,
+     177
+    ],
+    [
+     21,
+     5331,
+     261,
+     5369
+    ]
+   ]
+  }
+ },
+ "A1_d_serit_gece_390b": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "serit": [
+    [
+     37,
+     187,
+     277,
+     225
+    ],
+    [
+     21,
+     5331,
+     261,
+     5369
+    ]
+   ]
+  }
+ },
+ "A1_d_serit_gece_375a": {
+  "scrollW": 375,
+  "clientW": 375,
+  "outside": [],
+  "results": {
+   "serit": [
+    [
+     37,
+     139,
+     277,
+     177
+    ],
+    [
+     21,
+     5299,
+     261,
+     5337
+    ]
+   ]
+  }
+ },
+ "A1_d_suslu_gunduz_1024": {
+  "scrollW": 1024,
+  "clientW": 1024,
+  "outside": [],
+  "results": {
+   "ilk": {
+    "st": 49,
+    "sonme": "100%",
+    "renk": "color(srgb 0 0 0 / 0)"
+   }
+  }
+ },
+ "A1_d_suslu_gece_1024": {
+  "scrollW": 1024,
+  "clientW": 1024,
+  "outside": [],
+  "results": {
+   "ilk": {
+    "st": 49,
+    "sonme": "100%",
+    "renk": "color(srgb 0 0 0 / 0)"
+   }
+  }
+ },
+ "A1_d_suslu_karanlik_1024": {
+  "scrollW": 1024,
+  "clientW": 1024,
+  "outside": [],
+  "results": {
+   "ilk": {
+    "st": 49,
+    "sonme": "100%",
+    "renk": "color(srgb 0 0 0 / 0)"
+   }
+  }
+ }
+}

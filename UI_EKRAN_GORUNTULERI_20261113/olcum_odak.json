@@ -1,0 +1,182 @@
+{
+ "A1_odak_sirasi_gece_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "bodyH": 4717,
+  "outside": [],
+  "fontReqs": [
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmTkiS.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthROCc.woff2",
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmQEiSh8g.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthfOCfzsw.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYoK-4.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOskzA.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYmK-4E4Q.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOUkzO1A.woff2"
+  ],
+  "results": {
+   "10": "button[radio] İki sayfa hikâye",
+   "11": "button[radio] B, Kalam",
+   "12": "button[radio] Normal",
+   "13": "button[switch] ",
+   "14": "button[switch] ",
+   "15": "button[radio] İki sayfa hikâye",
+   "16": "button Gönder",
+   "17": "button Rastgele seç",
+   "18": "button Ekle",
+   "19": "button Sınıfa geç",
+   "20": "button[combobox] Seç",
+   "21": "button[combobox] Kemik",
+   "22": "button[checkbox] ",
+   "23": "button[checkbox] ",
+   "24": "button[switch] ",
+   "25": "button[switch] ",
+   "26": "button[radio] ",
+   "27": "button Şifa iksiri azalt",
+   "28": "button Şifa iksiri artır",
+   "29": "button Meşale artır",
+   "30": "input ",
+   "31": "input ",
+   "32": "input ",
+   "33": "div[img] 1. seviye: kalan yuva 2 / 4",
+   "34": "div[img] 2. seviye: kalan yuva 2 / 2",
+   "35": "div[img] 1. seviye: kalan yuva 0 / 4",
+   "36": "div[img] 1. seviye: yuva bilgisi okunamadı",
+   "37": "div[img] 3. seviye: kalan yuva 1 / 2",
+   "38": "button Tekrar dene",
+   "39": "button Kapat",
+   "40": "button Kapat",
+   "41": "button Kaydet",
+   "42": "button Kayıt hatası",
+   "43": "button Bildirim göster",
+   "44": "button Pencereyi aç",
+   "45": "button Büyü yuvaları",
+   "46": "button Sesle yaz",
+   "47": "button Sesle yaz",
+   "48": "textarea Ne yapıyorsun?",
+   "49": "button Sesle yaz",
+   "50": "button Gönder",
+   "51": "button[radio] söyle",
+   "52": "button[radio] anlatıcıya sor",
+   "53": "body",
+   "54": "button Hikâyenin saatine dön",
+   "55": "button Ayarlar",
+   "56": "button[tab] Hikâye",
+   "57": "div[tabpanel] Ilsa, 3. seviyeIII43 / 49“Kaç kişiler?”“",
+   "58": "textarea Ne yapıyorsun?",
+   "59": "button Sesle yaz",
+   "60": "button Gönder",
+   "01": "button Hikâyenin saatine dön",
+   "02": "button Ayarlar",
+   "03": "button[tab] Hikâye",
+   "04": "div[tabpanel] Ilsa, 3. seviyeIII43 / 49“Kaç kişiler?”“",
+   "05": "textarea Ne yapıyorsun?",
+   "06": "button Sesle yaz",
+   "07": "button Gönder",
+   "08": "button[radio] yap",
+   "09": "button[radio] Gece"
+  }
+ },
+ "A1_odak_mum_gunduz_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "bodyH": 4717,
+  "outside": [],
+  "fontReqs": [
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmTkiS.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthROCc.woff2",
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmQEiSh8g.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthfOCfzsw.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYoK-4.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOskzA.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYmK-4E4Q.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOUkzO1A.woff2"
+  ],
+  "results": {
+   "kaydir": 2666,
+   "odak": "1. seviye: kalan yuva 2 / 4",
+   "ipucu": [
+    "1. seviye: kalan yuva 2 / 4"
+   ]
+  }
+ },
+ "A1_odak_mum_gece_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "bodyH": 4717,
+  "outside": [],
+  "fontReqs": [
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmTkiS.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthROCc.woff2",
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmQEiSh8g.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthfOCfzsw.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYoK-4.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOskzA.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYmK-4E4Q.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOUkzO1A.woff2"
+  ],
+  "results": {
+   "kaydir": 2666,
+   "odak": "1. seviye: kalan yuva 2 / 4",
+   "ipucu": [
+    "1. seviye: kalan yuva 2 / 4"
+   ]
+  }
+ },
+ "A1_odak_mum_karanlik_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "bodyH": 4717,
+  "outside": [],
+  "fontReqs": [
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmTkiS.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthROCc.woff2",
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmQEiSh8g.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthfOCfzsw.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYoK-4.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOskzA.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYmK-4E4Q.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOUkzO1A.woff2"
+  ],
+  "results": {
+   "kaydir": 2666,
+   "odak": "1. seviye: kalan yuva 2 / 4",
+   "ipucu": [
+    "1. seviye: kalan yuva 2 / 4"
+   ]
+  }
+ },
+ "A1_odak_mum_gece_390": {
+  "scrollW": 390,
+  "clientW": 390,
+  "bodyH": 8382,
+  "outside": [],
+  "fontReqs": [
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmTkiS.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthROCc.woff2",
+   "src/fonts/literata/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J__WTFCW.woff2",
+   "src/fonts/literata/or3NQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KPxYzNiCp1OUedn8VrLmQEiSh8g.woff2",
+   "src/fonts/kalam/YA9dr0Wd4kDdMthfOCfzsw.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYoK-4.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOskzA.woff2",
+   "src/fonts/charm/7cHmv4oii5K0MdYmK-4E4Q.woff2",
+   "src/fonts/bad-script/6NUT8F6PJgbFWQn47_x7pOUkzO1A.woff2"
+  ],
+  "results": {
+   "kaydir": 4359,
+   "odak": "1. seviye: kalan yuva 2 / 4",
+   "ipucu": [
+    "1. seviye: kalan yuva 2 / 4"
+   ]
+  }
+ }
+}

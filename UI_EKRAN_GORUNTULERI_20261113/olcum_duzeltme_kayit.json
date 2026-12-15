@@ -1,0 +1,1450 @@
+{
+ "A1_d_kayit_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "static",
+    "fis": {
+     "l": 356,
+     "t": 20,
+     "r": 458,
+     "b": 47,
+     "cy": 33
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 92,
+     "t": 112,
+     "r": 371,
+     "b": 144,
+     "cy": 128
+    },
+    "akis": [
+     {
+      "l": 92,
+      "t": 159,
+      "r": 680,
+      "b": 820,
+      "cy": 489
+     },
+     {
+      "l": 760,
+      "t": 163,
+      "r": 1348,
+      "b": 713,
+      "cy": 438
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 4375,
+     "r": 1356,
+     "b": 4396,
+     "cy": 4385
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_hata_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "hata",
+    "pos": "static",
+    "fis": {
+     "l": 356,
+     "t": 20,
+     "r": 620,
+     "b": 46,
+     "cy": 33
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 92,
+     "t": 112,
+     "r": 371,
+     "b": 144,
+     "cy": 128
+    },
+    "akis": [
+     {
+      "l": 92,
+      "t": 159,
+      "r": 680,
+      "b": 820,
+      "cy": 489
+     },
+     {
+      "l": 760,
+      "t": 163,
+      "r": 1348,
+      "b": 713,
+      "cy": 438
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 4375,
+     "r": 1356,
+     "b": 4396,
+     "cy": 4385
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedilemedi",
+    "dugmeler": [
+     {
+      "ad": "Tekrar dene",
+      "l": 491,
+      "t": 21,
+      "r": 594,
+      "b": 45,
+      "cy": 33
+     },
+     {
+      "ad": "Kapat",
+      "l": 594,
+      "t": 21,
+      "r": 618,
+      "b": 45,
+      "cy": 33
+     }
+    ]
+   }
+  }
+ },
+ "A1_d_kayit_1180": {
+  "scrollW": 1180,
+  "clientW": 1180,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "static",
+    "fis": {
+     "l": 356,
+     "t": 20,
+     "r": 458,
+     "b": 47,
+     "cy": 33
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 92,
+     "t": 112,
+     "r": 365,
+     "b": 177,
+     "cy": 144
+    },
+    "akis": [
+     {
+      "l": 92,
+      "t": 190,
+      "r": 550,
+      "b": 720,
+      "cy": 455
+     },
+     {
+      "l": 630,
+      "t": 163,
+      "r": 1088,
+      "b": 613,
+      "cy": 388
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 4801,
+     "r": 1096,
+     "b": 4822,
+     "cy": 4811
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_hata_1180": {
+  "scrollW": 1180,
+  "clientW": 1180,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "hata",
+    "pos": "static",
+    "fis": {
+     "l": 356,
+     "t": 20,
+     "r": 620,
+     "b": 46,
+     "cy": 33
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 92,
+     "t": 112,
+     "r": 365,
+     "b": 177,
+     "cy": 144
+    },
+    "akis": [
+     {
+      "l": 92,
+      "t": 190,
+      "r": 550,
+      "b": 720,
+      "cy": 455
+     },
+     {
+      "l": 630,
+      "t": 163,
+      "r": 1088,
+      "b": 613,
+      "cy": 388
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 4801,
+     "r": 1096,
+     "b": 4822,
+     "cy": 4811
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedilemedi",
+    "dugmeler": [
+     {
+      "ad": "Tekrar dene",
+      "l": 491,
+      "t": 21,
+      "r": 594,
+      "b": 45,
+      "cy": 33
+     },
+     {
+      "ad": "Kapat",
+      "l": 594,
+      "t": 21,
+      "r": 618,
+      "b": 45,
+      "cy": 33
+     }
+    ]
+   }
+  }
+ },
+ "A1_d_kayit_1179": {
+  "scrollW": 1179,
+  "clientW": 1179,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "fixed",
+    "fis": {
+     "l": 1025,
+     "t": 84,
+     "r": 1127,
+     "b": 111,
+     "cy": 98
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 76,
+     "t": 108,
+     "r": 355,
+     "b": 140,
+     "cy": 124
+    },
+    "akis": [
+     {
+      "l": 76,
+      "t": 178,
+      "r": 564,
+      "b": 724,
+      "cy": 451
+     },
+     {
+      "l": 616,
+      "t": 193,
+      "r": 1103,
+      "b": 617,
+      "cy": 405
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 4847,
+     "r": 1095,
+     "b": 4868,
+     "cy": 4858
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_hata_1179": {
+  "scrollW": 1179,
+  "clientW": 1179,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "hata",
+    "pos": "fixed",
+    "fis": {
+     "l": 863,
+     "t": 84,
+     "r": 1127,
+     "b": 110,
+     "cy": 97
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 76,
+     "t": 108,
+     "r": 355,
+     "b": 140,
+     "cy": 124
+    },
+    "akis": [
+     {
+      "l": 76,
+      "t": 178,
+      "r": 564,
+      "b": 724,
+      "cy": 451
+     },
+     {
+      "l": 616,
+      "t": 193,
+      "r": 1103,
+      "b": 617,
+      "cy": 405
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 4847,
+     "r": 1095,
+     "b": 4868,
+     "cy": 4858
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedilemedi",
+    "dugmeler": [
+     {
+      "ad": "Tekrar dene",
+      "l": 997,
+      "t": 85,
+      "r": 1101,
+      "b": 109,
+      "cy": 97
+     },
+     {
+      "ad": "Kapat",
+      "l": 1101,
+      "t": 85,
+      "r": 1125,
+      "b": 109,
+      "cy": 97
+     }
+    ]
+   }
+  }
+ },
+ "A1_d_kayit_1024": {
+  "scrollW": 1024,
+  "clientW": 1024,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "fixed",
+    "fis": {
+     "l": 870,
+     "t": 84,
+     "r": 972,
+     "b": 111,
+     "cy": 98
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 76,
+     "t": 108,
+     "r": 355,
+     "b": 140,
+     "cy": 124
+    },
+    "akis": [
+     {
+      "l": 76,
+      "t": 178,
+      "r": 486,
+      "b": 692,
+      "cy": 435
+     },
+     {
+      "l": 538,
+      "t": 193,
+      "r": 948,
+      "b": 585,
+      "cy": 389
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 5113,
+     "r": 940,
+     "b": 5134,
+     "cy": 5123
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_hata_1024": {
+  "scrollW": 1024,
+  "clientW": 1024,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "hata",
+    "pos": "fixed",
+    "fis": {
+     "l": 708,
+     "t": 84,
+     "r": 972,
+     "b": 110,
+     "cy": 97
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 76,
+     "t": 108,
+     "r": 355,
+     "b": 140,
+     "cy": 124
+    },
+    "akis": [
+     {
+      "l": 76,
+      "t": 178,
+      "r": 486,
+      "b": 692,
+      "cy": 435
+     },
+     {
+      "l": 538,
+      "t": 193,
+      "r": 948,
+      "b": 585,
+      "cy": 389
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 5113,
+     "r": 940,
+     "b": 5134,
+     "cy": 5123
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedilemedi",
+    "dugmeler": [
+     {
+      "ad": "Tekrar dene",
+      "l": 842,
+      "t": 85,
+      "r": 946,
+      "b": 109,
+      "cy": 97
+     },
+     {
+      "ad": "Kapat",
+      "l": 946,
+      "t": 85,
+      "r": 970,
+      "b": 109,
+      "cy": 97
+     }
+    ]
+   }
+  }
+ },
+ "A1_d_kayit_768": {
+  "scrollW": 768,
+  "clientW": 768,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "fixed",
+    "fis": {
+     "l": 614,
+     "t": 84,
+     "r": 716,
+     "b": 111,
+     "cy": 98
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 76,
+     "t": 108,
+     "r": 355,
+     "b": 140,
+     "cy": 124
+    },
+    "akis": [
+     {
+      "l": 76,
+      "t": 178,
+      "r": 358,
+      "b": 948,
+      "cy": 563
+     },
+     {
+      "l": 410,
+      "t": 193,
+      "r": 692,
+      "b": 841,
+      "cy": 517
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 6274,
+     "r": 684,
+     "b": 6295,
+     "cy": 6285
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_hata_768": {
+  "scrollW": 768,
+  "clientW": 768,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "hata",
+    "pos": "fixed",
+    "fis": {
+     "l": 452,
+     "t": 84,
+     "r": 716,
+     "b": 110,
+     "cy": 97
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 76,
+     "t": 108,
+     "r": 355,
+     "b": 140,
+     "cy": 124
+    },
+    "akis": [
+     {
+      "l": 76,
+      "t": 178,
+      "r": 358,
+      "b": 948,
+      "cy": 563
+     },
+     {
+      "l": 410,
+      "t": 193,
+      "r": 692,
+      "b": 841,
+      "cy": 517
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 6274,
+     "r": 684,
+     "b": 6295,
+     "cy": 6285
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "Kaydedilemedi",
+    "dugmeler": [
+     {
+      "ad": "Tekrar dene",
+      "l": 586,
+      "t": 85,
+      "r": 690,
+      "b": 109,
+      "cy": 97
+     },
+     {
+      "ad": "Kapat",
+      "l": 690,
+      "t": 85,
+      "r": 714,
+      "b": 109,
+      "cy": 97
+     }
+    ]
+   }
+  }
+ },
+ "A1_d_kayit_390a": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "fixed",
+    "fis": {
+     "l": 272,
+     "t": 60,
+     "r": 374,
+     "b": 87,
+     "cy": 74
+    },
+    "masa": [
+     {
+      "l": 338,
+      "t": 6,
+      "r": 382,
+      "b": 50,
+      "cy": 28
+     }
+    ],
+    "baslik": {
+     "l": 83,
+     "t": 84,
+     "r": 311,
+     "b": 110,
+     "cy": 97
+    },
+    "akis": [
+     {
+      "l": 37,
+      "t": 190,
+      "r": 357,
+      "b": 691,
+      "cy": 440
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": true,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 21,
+     "t": 7846,
+     "r": 369,
+     "b": 7867,
+     "cy": 7856
+    },
+    "sekmeAlt": 58,
+    "odak": "BODY",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_hata_390a": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "hata",
+    "pos": "fixed",
+    "fis": {
+     "l": 110,
+     "t": 60,
+     "r": 374,
+     "b": 86,
+     "cy": 73
+    },
+    "masa": [
+     {
+      "l": 338,
+      "t": 6,
+      "r": 382,
+      "b": 50,
+      "cy": 28
+     }
+    ],
+    "baslik": {
+     "l": 83,
+     "t": 84,
+     "r": 311,
+     "b": 110,
+     "cy": 97
+    },
+    "akis": [
+     {
+      "l": 37,
+      "t": 190,
+      "r": 357,
+      "b": 691,
+      "cy": 440
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": true,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 21,
+     "t": 7846,
+     "r": 369,
+     "b": 7867,
+     "cy": 7856
+    },
+    "sekmeAlt": 58,
+    "odak": "BODY",
+    "canli": "Kaydedilemedi",
+    "dugmeler": [
+     {
+      "ad": "Tekrar dene",
+      "l": 244,
+      "t": 61,
+      "r": 348,
+      "b": 85,
+      "cy": 73
+     },
+     {
+      "ad": "Kapat",
+      "l": 348,
+      "t": 61,
+      "r": 372,
+      "b": 85,
+      "cy": 73
+     }
+    ]
+   }
+  }
+ },
+ "A1_d_kayit_390b": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "fixed",
+    "fis": {
+     "l": 272,
+     "t": 108,
+     "r": 374,
+     "b": 135,
+     "cy": 122
+    },
+    "masa": [
+     {
+      "l": 8,
+      "t": 6,
+      "r": 52,
+      "b": 50,
+      "cy": 28
+     },
+     {
+      "l": 56,
+      "t": 6,
+      "r": 100,
+      "b": 50,
+      "cy": 28
+     }
+    ],
+    "baslik": {
+     "l": 83,
+     "t": 132,
+     "r": 311,
+     "b": 158,
+     "cy": 145
+    },
+    "akis": [
+     {
+      "l": 37,
+      "t": 238,
+      "r": 357,
+      "b": 691,
+      "cy": 464
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": true,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 21,
+     "t": 7846,
+     "r": 369,
+     "b": 7867,
+     "cy": 7856
+    },
+    "sekmeAlt": 106,
+    "odak": "BODY",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_hata_390b": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "hata",
+    "pos": "fixed",
+    "fis": {
+     "l": 110,
+     "t": 108,
+     "r": 374,
+     "b": 134,
+     "cy": 121
+    },
+    "masa": [
+     {
+      "l": 8,
+      "t": 6,
+      "r": 52,
+      "b": 50,
+      "cy": 28
+     },
+     {
+      "l": 56,
+      "t": 6,
+      "r": 100,
+      "b": 50,
+      "cy": 28
+     }
+    ],
+    "baslik": {
+     "l": 83,
+     "t": 132,
+     "r": 311,
+     "b": 158,
+     "cy": 145
+    },
+    "akis": [
+     {
+      "l": 37,
+      "t": 238,
+      "r": 357,
+      "b": 691,
+      "cy": 464
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": true,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 21,
+     "t": 7846,
+     "r": 369,
+     "b": 7867,
+     "cy": 7856
+    },
+    "sekmeAlt": 106,
+    "odak": "BODY",
+    "canli": "Kaydedilemedi",
+    "dugmeler": [
+     {
+      "ad": "Tekrar dene",
+      "l": 244,
+      "t": 109,
+      "r": 348,
+      "b": 133,
+      "cy": 121
+     },
+     {
+      "ad": "Kapat",
+      "l": 348,
+      "t": 109,
+      "r": 372,
+      "b": 133,
+      "cy": 121
+     }
+    ]
+   }
+  }
+ },
+ "A1_d_kayit_375a": {
+  "scrollW": 375,
+  "clientW": 375,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "fixed",
+    "fis": {
+     "l": 257,
+     "t": 60,
+     "r": 359,
+     "b": 87,
+     "cy": 74
+    },
+    "masa": [
+     {
+      "l": 323,
+      "t": 6,
+      "r": 367,
+      "b": 50,
+      "cy": 28
+     }
+    ],
+    "baslik": {
+     "l": 76,
+     "t": 84,
+     "r": 303,
+     "b": 110,
+     "cy": 97
+    },
+    "akis": [
+     {
+      "l": 37,
+      "t": 190,
+      "r": 342,
+      "b": 659,
+      "cy": 424
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": true,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 21,
+     "t": 7874,
+     "r": 354,
+     "b": 7895,
+     "cy": 7884
+    },
+    "sekmeAlt": 58,
+    "odak": "BODY",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_hata_375a": {
+  "scrollW": 375,
+  "clientW": 375,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "hata",
+    "pos": "fixed",
+    "fis": {
+     "l": 95,
+     "t": 60,
+     "r": 359,
+     "b": 86,
+     "cy": 73
+    },
+    "masa": [
+     {
+      "l": 323,
+      "t": 6,
+      "r": 367,
+      "b": 50,
+      "cy": 28
+     }
+    ],
+    "baslik": {
+     "l": 76,
+     "t": 84,
+     "r": 303,
+     "b": 110,
+     "cy": 97
+    },
+    "akis": [
+     {
+      "l": 37,
+      "t": 190,
+      "r": 342,
+      "b": 659,
+      "cy": 424
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": true,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 21,
+     "t": 7874,
+     "r": 354,
+     "b": 7895,
+     "cy": 7884
+    },
+    "sekmeAlt": 58,
+    "odak": "BODY",
+    "canli": "Kaydedilemedi",
+    "dugmeler": [
+     {
+      "ad": "Tekrar dene",
+      "l": 229,
+      "t": 61,
+      "r": 333,
+      "b": 85,
+      "cy": 73
+     },
+     {
+      "ad": "Kapat",
+      "l": 333,
+      "t": 61,
+      "r": 357,
+      "b": 85,
+      "cy": 73
+     }
+    ]
+   }
+  }
+ },
+ "A1_d_kayit_tekrar_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "tekrar": true,
+   "olc": {
+    "durum": "kaydedildi",
+    "pos": "static",
+    "fis": {
+     "l": 356,
+     "t": 20,
+     "r": 458,
+     "b": 47,
+     "cy": 33
+    },
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 92,
+     "t": 112,
+     "r": 371,
+     "b": 144,
+     "cy": 128
+    },
+    "akis": [
+     {
+      "l": 92,
+      "t": 159,
+      "r": 680,
+      "b": 820,
+      "cy": 489
+     },
+     {
+      "l": 760,
+      "t": 163,
+      "r": 1348,
+      "b": 713,
+      "cy": 438
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": false,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": false,
+    "sagBaslik": {
+     "l": 84,
+     "t": 4375,
+     "r": 1356,
+     "b": 4396,
+     "cy": 4385
+    },
+    "sekmeAlt": 80,
+    "odak": "kitap-kayit",
+    "canli": "Kaydedildi",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_kapat_390": {
+  "scrollW": 390,
+  "clientW": 390,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "kapat": true,
+   "olc": {
+    "durum": "bos",
+    "pos": "fixed",
+    "fis": null,
+    "masa": [
+     {
+      "l": 338,
+      "t": 6,
+      "r": 382,
+      "b": 50,
+      "cy": 28
+     }
+    ],
+    "baslik": {
+     "l": 83,
+     "t": 84,
+     "r": 311,
+     "b": 110,
+     "cy": 97
+    },
+    "akis": [
+     {
+      "l": 37,
+      "t": 190,
+      "r": 357,
+      "b": 691,
+      "cy": 440
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": null,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": null,
+    "sagBaslik": {
+     "l": 21,
+     "t": 7846,
+     "r": 369,
+     "b": 7867,
+     "cy": 7856
+    },
+    "sekmeAlt": 58,
+    "odak": "kitap-kayit",
+    "canli": "",
+    "dugmeler": []
+   }
+  }
+ },
+ "A1_d_kayit_sure_1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "outside": [],
+  "results": {
+   "tik": true,
+   "yukari": 0,
+   "olc": {
+    "durum": "bos",
+    "pos": "static",
+    "fis": null,
+    "masa": [
+     {
+      "l": 44,
+      "t": 11,
+      "r": 246,
+      "b": 55,
+      "cy": 33
+     },
+     {
+      "l": 250,
+      "t": 11,
+      "r": 352,
+      "b": 55,
+      "cy": 33
+     }
+    ],
+    "baslik": {
+     "l": 92,
+     "t": 112,
+     "r": 371,
+     "b": 144,
+     "cy": 128
+    },
+    "akis": [
+     {
+      "l": 92,
+      "t": 159,
+      "r": 680,
+      "b": 820,
+      "cy": 489
+     },
+     {
+      "l": 760,
+      "t": 163,
+      "r": 1348,
+      "b": 713,
+      "cy": 438
+     }
+    ],
+    "akisUstunde": false,
+    "baslikUstunde": null,
+    "sekmeUstunde": false,
+    "sagBaslikUstunde": null,
+    "sagBaslik": {
+     "l": 84,
+     "t": 4375,
+     "r": 1356,
+     "b": 4396,
+     "cy": 4385
+    },
+    "sekmeAlt": 80,
+    "odak": "BODY",
+    "canli": "",
+    "dugmeler": []
+   }
+  }
+ }
+}
