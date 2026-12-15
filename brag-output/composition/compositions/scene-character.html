@@ -1,0 +1,459 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 49% 0%, rgba(138, 112, 78, 0.22), transparent 56%),
+        #171a1a;
+      color: #f0ead9;
+      font-family: "Lato", sans-serif;
+      overflow: hidden;
+    }
+    #cc-bg-tapestry {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      opacity: 0.14;
+    }
+    #cc-topbar {
+      position: relative;
+      z-index: 2;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 96px;
+      border-bottom: 1px solid #383e3b;
+      background: rgba(28, 32, 31, 0.94);
+    }
+    .cc-brand-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .cc-kicker-badge {
+      padding: 8px 16px;
+      border: 1px solid #c6a15a;
+      background: #292218;
+      color: #efd49e;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    .cc-top-heading {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 34px;
+      font-weight: 600;
+      color: #f3ead8;
+    }
+    #cc-steps-row {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+      padding: 18px 96px;
+      border-bottom: 1px solid #2e3432;
+      background: rgba(21, 24, 24, 0.95);
+    }
+    .cc-step-pill {
+      padding: 12px 10px;
+      border: 1px solid #39403d;
+      background: #1d2221;
+      color: #d0cbc0;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .cc-step-pill.done {
+      border-color: #4f695d;
+      background: #1c2924;
+      color: #cbe6d8;
+    }
+    .cc-step-pill.active {
+      border-color: #c6a15a;
+      background: #2f2619;
+      color: #f7e6c4;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(198, 161, 90, 0.25);
+    }
+    #cc-main {
+      position: relative;
+      z-index: 2;
+      width: 1728px;
+      height: 850px;
+      margin: 22px auto 0;
+      display: grid;
+      grid-template-columns: 520px 1fr;
+      gap: 44px;
+      align-items: stretch;
+    }
+    #cc-portrait-frame {
+      position: relative;
+      border: 1px solid #8a704c;
+      background: #141716;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68);
+    }
+    #cc-portrait-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .cc-portrait-caption {
+      position: relative;
+      z-index: 2;
+      padding: 28px 30px;
+      background: linear-gradient(180deg, rgba(16, 18, 18, 0.72) 0%, #101212 45%);
+      border-top: 1px solid rgba(198, 161, 90, 0.42);
+    }
+    .cc-portrait-caption span {
+      display: block;
+      color: #dfc28d;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .cc-portrait-caption strong {
+      display: block;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 46px;
+      font-weight: 600;
+      color: #f6efe0;
+      margin-top: 4px;
+    }
+    .cc-portrait-caption small {
+      display: block;
+      font-size: 22px;
+      color: #ded6c6;
+      margin-top: 4px;
+    }
+    #cc-sheet {
+      border: 1px solid #3c4340;
+      background: rgba(28, 33, 32, 0.96);
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cc-reveal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1px solid #353b39;
+      padding-bottom: 22px;
+    }
+    .cc-reveal-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 62px;
+      font-weight: 600;
+      line-height: 1.04;
+      color: #f6efe0;
+    }
+    .cc-reveal-title em {
+      color: #dfc088;
+      font-style: italic;
+    }
+    .cc-reveal-sub {
+      margin-top: 10px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 30px;
+      color: #d6cfc0;
+    }
+    .cc-mode-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .cc-badge-gold {
+      padding: 10px 18px;
+      border: 1px solid #c6a15a;
+      background: #2d2418;
+      color: #f5deb0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+    .cc-badge-emerald {
+      padding: 8px 16px;
+      border: 1px solid #4d8a72;
+      background: #192b24;
+      color: #d5f0e3;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    #cc-vitals-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .cc-vital-card {
+      padding: 20px 26px;
+      border: 1px solid #484237;
+      background: #171a19;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cc-vital-card span {
+      color: #d2c9b8;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .cc-vital-card strong {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 46px;
+      font-weight: 700;
+      color: #f6efe0;
+    }
+    #cc-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+    .cc-stat-box {
+      padding: 18px 12px;
+      border: 1px solid #594c39;
+      background: #211d17;
+      text-align: center;
+    }
+    .cc-stat-box span {
+      display: block;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #dfc28d;
+    }
+    .cc-stat-box strong {
+      display: block;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 44px;
+      font-weight: 700;
+      color: #f7f0e2;
+      margin-top: 4px;
+    }
+    .cc-stat-box small {
+      display: block;
+      font-size: 18px;
+      color: #9be0ba;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    #cc-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 18px;
+      border-top: 1px solid #353b39;
+    }
+    .cc-pill-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cc-skill-pill {
+      padding: 10px 18px;
+      border: 1px solid #5c4e3b;
+      background: #241f19;
+      color: #efe3cc;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .cc-open-btn {
+      padding: 18px 36px;
+      border: 2px solid #d49b72;
+      background: #7c4d2b;
+      color: #fff6ea;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-character" data-width="1920" data-height="1080">
+    <img
+      id="cc-bg-tapestry"
+      class="clip"
+      data-start="0"
+      data-duration="8.0"
+      src="assets/images/ai-dnd-citadel-gate.jpg"
+      alt=""
+      data-layout-ignore
+    />
+
+    <header id="cc-topbar" class="clip" data-start="0" data-duration="8.0">
+      <div class="cc-brand-title">
+        <span class="cc-kicker-badge" data-layout-ignore>ADIM 8 · KARAKTER SAYFASI</span>
+        <span class="cc-top-heading">Doğrulanmış Karakter Özeti &amp; Kampanya Başlangıcı</span>
+      </div>
+      <div class="cc-kicker-badge" data-layout-ignore>
+        STANDART DİZİ · PUAN SATIN ALMA · ZAR ATMA
+      </div>
+    </header>
+
+    <div id="cc-steps-row" class="clip" data-start="0" data-duration="8.0" data-layout-ignore>
+      <div class="cc-step-pill done">✓ 1. Sınıf</div>
+      <div class="cc-step-pill done">✓ 2. Geçmiş</div>
+      <div class="cc-step-pill done">✓ 3. Tür</div>
+      <div class="cc-step-pill done">✓ 4. Yetenekler</div>
+      <div class="cc-step-pill done">✓ 5. Beceriler &amp; Büyü</div>
+      <div class="cc-step-pill done">✓ 6. Ekipman</div>
+      <div class="cc-step-pill done">✓ 7. Kimlik</div>
+      <div class="cc-step-pill active">8. Karakter Sayfası</div>
+    </div>
+
+    <div id="cc-main" class="clip" data-start="0" data-duration="8.0">
+      <div id="cc-portrait-frame">
+        <img
+          id="cc-portrait-img"
+          src="assets/images/ai-dnd-half-elf-portrait.png"
+          alt="Lirael Portresi"
+        />
+        <div class="cc-portrait-caption">
+          <span data-layout-ignore>YOLCU PORTRESİ</span>
+          <strong>Lirael</strong>
+          <small>Yarı Elf Düzenbaz · Gezgin · Seviye 1</small>
+        </div>
+      </div>
+
+      <div id="cc-sheet">
+        <div class="cc-reveal-header" id="cc-reveal-header">
+          <div>
+            <h2 class="cc-reveal-title">Adın artık <em>bir hikâye.</em></h2>
+            <p class="cc-reveal-sub">Yolun belli. Dünya henüz seni tanımıyor.</p>
+          </div>
+          <div class="cc-mode-badges" data-layout-ignore>
+            <span class="cc-badge-gold">GERÇEK ÖLÜM · IRONMAN</span>
+            <span class="cc-badge-emerald">BAŞLANGIÇ HÜNERİ: LUCKY</span>
+          </div>
+        </div>
+
+        <div id="cc-vitals-row">
+          <div class="cc-vital-card" id="cc-vital-1">
+            <span data-layout-ignore>CAN PUANI</span>
+            <strong>10 / 10</strong>
+          </div>
+          <div class="cc-vital-card" id="cc-vital-2">
+            <span data-layout-ignore>ZIRH SINIFI</span>
+            <strong>15</strong>
+          </div>
+          <div class="cc-vital-card" id="cc-vital-3">
+            <span data-layout-ignore>USTALIK BONUSU</span>
+            <strong>+2</strong>
+          </div>
+        </div>
+
+        <div id="cc-stats-grid">
+          <div class="cc-stat-box">
+            <span data-layout-ignore>KUV</span><strong>10</strong><small data-layout-ignore>+0</small>
+          </div>
+          <div class="cc-stat-box">
+            <span data-layout-ignore>ÇEV</span><strong>16</strong><small data-layout-ignore>+3</small>
+          </div>
+          <div class="cc-stat-box">
+            <span data-layout-ignore>DAY</span><strong>14</strong><small data-layout-ignore>+2</small>
+          </div>
+          <div class="cc-stat-box">
+            <span data-layout-ignore>ZEK</span><strong>13</strong><small data-layout-ignore>+1</small>
+          </div>
+          <div class="cc-stat-box">
+            <span data-layout-ignore>BİL</span><strong>14</strong><small data-layout-ignore>+2</small>
+          </div>
+          <div class="cc-stat-box">
+            <span data-layout-ignore>KAR</span><strong>12</strong><small data-layout-ignore>+1</small>
+          </div>
+        </div>
+
+        <div id="cc-footer-bar">
+          <div class="cc-pill-group" data-layout-ignore>
+            <span class="cc-skill-pill">Uzmanlık: Gizlilik (+7)</span>
+            <span class="cc-skill-pill">Uzmanlık: Sezgi (+6)</span>
+            <span class="cc-skill-pill">El Çabukluğu (+5)</span>
+            <span class="cc-skill-pill">İkna (+3)</span>
+          </div>
+          <div class="cc-open-btn" id="cc-open-btn">Macerayı aç →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Scene 3 runs 16.0s - 24.0s global (20.5s & 22.0s brass surges = 4.5s & 6.0s local!)
+    tl.fromTo(
+      "#cc-portrait-frame",
+      { opacity: 0, x: -34, scale: 0.96 },
+      { opacity: 1, x: 0, scale: 1, duration: 0.6, ease: "expo.out" },
+      0.08
+    );
+
+    tl.fromTo(
+      "#cc-portrait-img",
+      { scale: 1.07 },
+      { scale: 1.0, duration: 7.8, ease: "none" },
+      0
+    );
+
+    tl.fromTo(
+      "#cc-reveal-header",
+      { opacity: 0, y: 22 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      0.28
+    );
+
+    tl.fromTo(
+      "#cc-vital-1, #cc-vital-2, #cc-vital-3",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.45, stagger: 0.12, ease: "power3.out" },
+      0.65
+    );
+
+    tl.fromTo(
+      "#cc-stats-grid .cc-stat-box",
+      { opacity: 0, scale: 0.9, y: 16 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.42, stagger: 0.08, ease: "back.out(1.6)" },
+      1.15
+    );
+
+    tl.fromTo(
+      "#cc-footer-bar",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      1.8
+    );
+
+    // At 6.0s local (22.0s global brass surge!), "Macerayı aç ->" ignites in gold!
+    tl.to(
+      "#cc-open-btn",
+      {
+        backgroundColor: "#c6a15a",
+        borderColor: "#f3ead8",
+        color: "#14120f",
+        scale: 1.06,
+        boxShadow: "0 0 38px rgba(198, 161, 90, 0.6)",
+        duration: 0.35,
+        ease: "back.out(2)"
+      },
+      6.0
+    );
+
+    window.__timelines["scene-character"] = tl;
+  </script>
+</template>

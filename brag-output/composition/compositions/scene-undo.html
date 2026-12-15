@@ -1,0 +1,377 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #121615;
+      color: #f3ead8;
+      font-family: "Lato", sans-serif;
+      overflow: hidden;
+    }
+    #undo-bg-art {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      opacity: 0.26;
+      transform-origin: center center;
+    }
+    #undo-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(18, 22, 21, 0.72), rgba(12, 15, 14, 0.96) 76%);
+    }
+    #undo-header {
+      position: relative;
+      z-index: 2;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 96px;
+      border-bottom: 1px solid #35423d;
+      background: rgba(24, 30, 28, 0.95);
+    }
+    .undo-header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .undo-pill-badge {
+      padding: 10px 20px;
+      border: 1px solid #c6a15a;
+      background: #2f2618;
+      color: #f7e6c4;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    .undo-header-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: #f6efe0;
+    }
+    .undo-engine-pill {
+      padding: 10px 22px;
+      border: 1px solid #4d8a72;
+      background: #172a22;
+      color: #d8f2e6;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    #undo-split {
+      position: relative;
+      z-index: 2;
+      width: 1728px;
+      height: 920px;
+      margin: 30px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    .undo-card {
+      border: 1px solid #4a5751;
+      background: rgba(25, 31, 29, 0.95);
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.65);
+    }
+    .card-kicker {
+      color: #dfc088;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .card-title {
+      margin-top: 6px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 46px;
+      font-weight: 600;
+      color: #f6efe0;
+    }
+    .undo-faded-box {
+      border: 1px dashed #7a684d;
+      background: #211d18;
+      padding: 22px 26px;
+    }
+    .undone-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid #dfc088;
+      background: #332819;
+      color: #f5deb0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .undone-text {
+      margin-top: 10px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 30px;
+      color: #d6cbb8;
+    }
+    #undo-receipt-box {
+      border-left: 4px solid #c6a15a;
+      background: #232a27;
+      padding: 26px 30px;
+    }
+    .undo-receipt-head {
+      color: #efd49e;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .undo-receipt-title {
+      margin-top: 8px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 42px;
+      font-weight: 600;
+      color: #f6efe0;
+    }
+    .undo-receipt-desc {
+      margin-top: 8px;
+      font-size: 28px;
+      line-height: 1.38;
+      color: #e2e6de;
+    }
+    .undo-bar-footer {
+      border: 1px solid #4d5952;
+      background: #202623;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 20px;
+      color: #e4e8e0;
+    }
+    .undo-btn-tag {
+      padding: 10px 22px;
+      border: 1px solid #c6a15a;
+      background: #33291c;
+      color: #f7e6c4;
+      font-weight: 700;
+    }
+    .xp-card-box {
+      padding: 26px 30px;
+      border: 1px solid #59695f;
+      background: #202825;
+    }
+    .xp-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .xp-top strong {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 40px;
+      color: #f6efe0;
+    }
+    .xp-top span {
+      padding: 8px 16px;
+      border: 1px solid #58b37c;
+      background: #1a3324;
+      color: #bbf2d0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .xp-track {
+      margin-top: 18px;
+      height: 18px;
+      background: #121715;
+      border: 1px solid #45544b;
+      overflow: hidden;
+    }
+    .xp-fill {
+      width: 34%;
+      height: 100%;
+      background: linear-gradient(90deg, #3c8c64, #6fd49e);
+    }
+    .xp-meta {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      color: #d6dfd9;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .feat-item {
+      padding: 20px 22px;
+      border: 1px solid #4c4334;
+      background: #221e18;
+    }
+    .feat-item span {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #dfc088;
+      text-transform: uppercase;
+    }
+    .feat-item strong {
+      display: block;
+      margin-top: 6px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 32px;
+      color: #f6efe0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-undo" data-width="1920" data-height="1080">
+    <img
+      id="undo-bg-art"
+      class="clip"
+      data-start="0"
+      data-duration="8.5"
+      src="assets/images/magic-grimoire.jpg"
+      alt=""
+      data-layout-ignore
+    />
+    <div id="undo-vignette" data-layout-ignore></div>
+
+    <header id="undo-header" class="clip" data-start="0" data-duration="8.5">
+      <div class="undo-header-left">
+        <span class="undo-pill-badge" data-layout-ignore>BÖLÜM V · ↺ MAKBUZ KANITLI GERİ ALMA</span>
+        <span class="undo-header-title">Güvenli Deneme &amp; Doğrulanmış Karakter Gelişimi</span>
+      </div>
+      <div class="undo-engine-pill" data-layout-ignore>
+        Sunucu Makbuzu &amp; CR Kaynaklı XP Doğrulandı
+      </div>
+    </header>
+
+    <div id="undo-split" class="clip" data-start="0" data-duration="8.5">
+      <section class="undo-card" id="undo-left-card">
+        <div>
+          <div class="card-kicker" data-layout-ignore>SUNUCU MAKBUZU İLE GERİ ALMA</div>
+          <h2 class="card-title">Yanlış Söz Hikâyeyi Bozmaz</h2>
+        </div>
+
+        <div class="undo-faded-box" id="undo-faded-box">
+          <span class="undone-badge" data-layout-ignore>GERİ ALINDI</span>
+          <p class="undone-text">
+            “Masayı devirip nöbetçiye hançer çekiyorum.”
+          </p>
+        </div>
+
+        <div id="undo-receipt-box">
+          <div class="undo-receipt-head" data-layout-ignore>
+            ↺ GERİ ALDIN · SUNUCU MAKBUZU DOĞRULANDI
+          </div>
+          <div class="undo-receipt-title">Son turu geri aldın.</div>
+          <p class="undo-receipt-desc">
+            Geri alınan hamle soluk kalır; dünya durumu önceki tura döner.
+          </p>
+        </div>
+
+        <div class="undo-bar-footer" data-layout-ignore>
+          <span>Son hamle geri alındı · Yeni hamle gönderebilirsin</span>
+          <span class="undo-btn-tag" id="undo-btn-tag">↺ Son Turu Geri Al</span>
+        </div>
+      </section>
+
+      <section class="undo-card" id="undo-right-card">
+        <div>
+          <div class="card-kicker" data-layout-ignore>D&amp;D 2024 PHB · SEVİYE VE YETENEK SİSTEMİ</div>
+          <h2 class="card-title">CR Kaynaklı XP &amp; Sınıf Özellikleri</h2>
+        </div>
+
+        <div class="xp-card-box" id="xp-card-box">
+          <div class="xp-top">
+            <strong>Kazanılan Deneyim · Seviye 1</strong>
+            <span data-layout-ignore>+100 XP (CR 1/2)</span>
+          </div>
+          <div class="xp-track"><div class="xp-fill" id="xp-fill-bar"></div></div>
+          <div class="xp-meta" data-layout-ignore>
+            <span>Mevcut XP: <strong>100 / 300 XP</strong></span>
+            <span>Sonraki Seviye: <strong>Seviye 2 (Kurnaz Eylem)</strong></span>
+          </div>
+        </div>
+
+        <div class="features-grid" id="features-grid" data-layout-ignore>
+          <div class="feat-item">
+            <span>BAŞLANGIÇ HÜNERİ</span>
+            <strong>Lucky (Şans Puanı: 2/2)</strong>
+          </div>
+          <div class="feat-item">
+            <span>DÜZENBAZ UZMANLIĞI</span>
+            <strong>Gizlilik &amp; Sezgi (2× Bonus)</strong>
+          </div>
+          <div class="feat-item">
+            <span>SİLAH USTALIĞI</span>
+            <strong>Kısa Kılıç (Vex) &amp; Hançer (Nick)</strong>
+          </div>
+          <div class="feat-item">
+            <span>GİZLİ SALDIRI</span>
+            <strong>+1d6 Ek Hasar · Avantajlı</strong>
+          </div>
+        </div>
+
+        <div class="undo-bar-footer" data-layout-ignore>
+          <span>Tüm zar, büyü yuvası ve XP değişimleri Python motorunda doğrulanır</span>
+          <span class="undo-btn-tag">✓ 2024 PHB Kuralları</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Scene 6 runs 42.5s - 51.0s global (43.0s & 48.0s are the grand 0.205 RMS climaxes!)
+    tl.fromTo(
+      "#undo-bg-art",
+      { scale: 1.0, opacity: 0.15 },
+      { scale: 1.08, opacity: 0.3, duration: 8.4, ease: "none" },
+      0
+    );
+
+    tl.fromTo(
+      "#undo-left-card",
+      { opacity: 0, x: -30 },
+      { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" },
+      0.08
+    );
+
+    tl.fromTo(
+      "#undo-right-card",
+      { opacity: 0, x: 30 },
+      { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" },
+      0.24
+    );
+
+    tl.fromTo(
+      "#undo-receipt-box",
+      { opacity: 0, scale: 0.94, y: 20 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "expo.out" },
+      0.55
+    );
+
+    tl.fromTo(
+      "#xp-fill-bar",
+      { width: "8%" },
+      { width: "36%", duration: 1.1, ease: "power3.out" },
+      0.85
+    );
+
+    tl.fromTo(
+      "#features-grid .feat-item",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.1, ease: "power3.out" },
+      1.15
+    );
+
+    window.__timelines["scene-undo"] = tl;
+  </script>
+</template>

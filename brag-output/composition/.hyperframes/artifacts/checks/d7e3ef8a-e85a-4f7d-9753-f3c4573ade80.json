@@ -1,0 +1,774 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\compositions\\scene-gate.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      }
+    ],
+    "filesScanned": 8
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 10,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 3.278,
+        "selector": "#gate-ouroboros-wheel",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 90.38,
+          "top": 299.38,
+          "right": 709.62,
+          "bottom": 918.62,
+          "width": 619.24,
+          "height": 619.24
+        },
+        "containerSelector": "#gate-wheel-wrap",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 165,
+          "top": 374,
+          "right": 635,
+          "bottom": 844,
+          "width": 470,
+          "height": 470
+        },
+        "overflow": {
+          "left": 74.62,
+          "right": 74.62,
+          "top": 74.62,
+          "bottom": 74.62
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "gate-ouroboros-wheel",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-gate.html",
+        "bbox": {
+          "x": 90.38,
+          "y": 299.38,
+          "width": 619.24,
+          "height": 619.24
+        },
+        "firstSeen": 3.278,
+        "lastSeen": 3.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          3.278
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 9.833,
+        "selector": "#cls-frame-2 > div:nth-of-type(1) > strong:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 125,
+          "top": 1665,
+          "right": 788.09,
+          "bottom": 1759,
+          "width": 663.09,
+          "height": 94
+        },
+        "containerSelector": "#root",
+        "text": "Yarı Elf, İnsan, Cüce, Tiefling ve Ejderdoğan Mirası",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "bottom": 679
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-classes.html",
+        "bbox": {
+          "x": 125,
+          "y": 1665,
+          "width": 663.09,
+          "height": 94
+        },
+        "firstSeen": 9.833,
+        "lastSeen": 9.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.833
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 9.833,
+        "selector": "#cls-img-1",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 73.08,
+          "top": 168.98,
+          "right": 898.92,
+          "bottom": 998.02,
+          "width": 825.85,
+          "height": 829.03
+        },
+        "containerSelector": "#cls-frame-1",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 96,
+          "top": 192,
+          "right": 876,
+          "bottom": 975,
+          "width": 780,
+          "height": 783
+        },
+        "overflow": {
+          "left": 22.92,
+          "right": 22.92,
+          "top": 23.02,
+          "bottom": 23.02
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "cls-img-1",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-classes.html",
+        "bbox": {
+          "x": 73.08,
+          "y": 168.98,
+          "width": 825.85,
+          "height": 829.03
+        },
+        "firstSeen": 9.833,
+        "lastSeen": 9.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.833
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 9.833,
+        "selector": "#cls-img-2",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 73.08,
+          "top": 975.98,
+          "right": 898.92,
+          "bottom": 1805.02,
+          "width": 825.85,
+          "height": 829.03
+        },
+        "containerSelector": "#cls-frame-2",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 96,
+          "top": 999,
+          "right": 876,
+          "bottom": 1782,
+          "width": 780,
+          "height": 783
+        },
+        "overflow": {
+          "left": 22.92,
+          "right": 22.92,
+          "top": 23.02,
+          "bottom": 23.02
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "cls-img-2",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-classes.html",
+        "bbox": {
+          "x": 73.08,
+          "y": 975.98,
+          "width": 825.85,
+          "height": 829.03
+        },
+        "firstSeen": 9.833,
+        "lastSeen": 9.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.833
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 9.833,
+        "selector": "#cls-frame-2",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 96,
+          "top": 999,
+          "right": 876,
+          "bottom": 1782,
+          "width": 780,
+          "height": 783
+        },
+        "containerSelector": "#root",
+        "text": "ADIM 3 · FORGOTTEN REALMS TÜRLERİ Yarı Elf, İnsa",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "bottom": 702
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-classes.html",
+        "bbox": {
+          "x": 96,
+          "y": 999,
+          "width": 780,
+          "height": 783
+        },
+        "firstSeen": 9.833,
+        "lastSeen": 9.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.833
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 9.833,
+        "selector": "#cls-info-card",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 916,
+          "top": 192,
+          "right": 1824,
+          "bottom": 1782,
+          "width": 908,
+          "height": 1590
+        },
+        "containerSelector": "#root",
+        "text": "DERİN KARAKTER ÖZELLEŞTİRME Her Seçim Motor Tara",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "bottom": 702
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-classes.html",
+        "bbox": {
+          "x": 916,
+          "y": 192,
+          "width": 908,
+          "height": 1590
+        },
+        "firstSeen": 9.833,
+        "lastSeen": 9.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.833
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 16.389,
+        "selector": "#cc-portrait-img",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 79.05,
+          "top": 170.22,
+          "right": 630.99,
+          "bottom": 1073.78,
+          "width": 551.94,
+          "height": 903.57
+        },
+        "containerSelector": "#cc-portrait-frame",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 95.31,
+          "top": 197.47,
+          "right": 614.74,
+          "bottom": 1046.53,
+          "width": 519.43,
+          "height": 849.06
+        },
+        "overflow": {
+          "left": 16.26,
+          "right": 16.25,
+          "top": 27.25,
+          "bottom": 27.25
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "cc-portrait-img",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-character.html",
+        "bbox": {
+          "x": 79.05,
+          "y": 170.22,
+          "width": 551.94,
+          "height": 903.57
+        },
+        "firstSeen": 16.389,
+        "lastSeen": 22.944,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          16.389,
+          22.944
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 36.056,
+        "selector": "span.combat-header-title",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 511.05,
+          "top": -3.5,
+          "right": 1014.39,
+          "bottom": 90.5,
+          "width": 503.34,
+          "height": 94
+        },
+        "containerSelector": "#root",
+        "text": "Doğrulanmış Sıra Tabanlı Çatışma Motoru",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 3.5
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-combat.html",
+        "bbox": {
+          "x": 511.05,
+          "y": -3.5,
+          "width": 503.34,
+          "height": 94
+        },
+        "firstSeen": 36.056,
+        "lastSeen": 36.056,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          36.056
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 42.611,
+        "selector": "span.undo-header-title",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 643.3,
+          "top": -3.5,
+          "right": 1263.7,
+          "bottom": 90.5,
+          "width": 620.4,
+          "height": 94
+        },
+        "containerSelector": "#root",
+        "text": "Güvenli Deneme & Doğrulanmış Karakter Gelişimi",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 3.5
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-undo.html",
+        "bbox": {
+          "x": 643.3,
+          "y": -3.5,
+          "width": 620.4,
+          "height": 94
+        },
+        "firstSeen": 42.611,
+        "lastSeen": 49.167,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          42.611,
+          49.167
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 55.722,
+        "selector": "#outro-ouroboros-img",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 755.81,
+          "top": 118.76,
+          "right": 1164.19,
+          "bottom": 527.14,
+          "width": 408.38,
+          "height": 408.38
+        },
+        "containerSelector": "#outro-seal",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 818,
+          "top": 180.95,
+          "right": 1102,
+          "bottom": 464.95,
+          "width": 284,
+          "height": 284
+        },
+        "overflow": {
+          "left": 62.19,
+          "right": 62.19,
+          "top": 62.19,
+          "bottom": 62.19
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "outro-ouroboros-img",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-outro.html",
+        "bbox": {
+          "x": 755.81,
+          "y": 118.76,
+          "width": 408.38,
+          "height": 408.38
+        },
+        "firstSeen": 55.722,
+        "lastSeen": 55.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          55.722
+        ]
+      }
+    ],
+    "duration": 59,
+    "samples": [
+      3.278,
+      9.833,
+      16.389,
+      22.944,
+      29.5,
+      36.056,
+      42.611,
+      49.167,
+      55.722
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 10,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      3.278,
+      16.389,
+      29.5,
+      42.611,
+      55.722
+    ],
+    "checked": 29,
+    "passed": 29
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 3 text elements stay under it for 0.5 s or more, the smallest \"Gerçek oyun, güvenli oturumunla açılır.\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Gerçek oyun, güvenli oturumunla açılır.",
+        "selector": "span.safety-copy",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-gate.html",
+        "bbox": {
+          "x": 1252.25,
+          "y": 827.98,
+          "width": 372.16,
+          "height": 27
+        },
+        "time": 2.25,
+        "times": [
+          1.75,
+          1.75,
+          2.25
+        ],
+        "fontPx": 22,
+        "floorPx": 28,
+        "seconds": 5.75,
+        "elements": [
+          {
+            "selector": "span.safety-copy",
+            "text": "Gerçek oyun, güvenli oturumunla açılır.",
+            "fontPx": 22,
+            "time": 2.25,
+            "seconds": 5.75
+          },
+          {
+            "selector": "div.btn-continue",
+            "text": "Maceraya devam et →",
+            "fontPx": 24,
+            "time": 1.75,
+            "seconds": 6.25
+          },
+          {
+            "selector": "#btn-new-adventure",
+            "text": "✦ Yeni macera",
+            "fontPx": 24,
+            "time": 1.75,
+            "seconds": 6.25
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"Yarı Elf Düzenbaz · Gezgin · Seviye 1\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Yarı Elf Düzenbaz · Gezgin · Seviye 1",
+        "selector": "div.cc-portrait-caption > small:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-character.html",
+        "bbox": {
+          "x": 122.77,
+          "y": 988.49,
+          "width": 341.66,
+          "height": 26.82
+        },
+        "time": 16.25,
+        "times": [
+          16.25,
+          18
+        ],
+        "fontPx": 21.85,
+        "floorPx": 28,
+        "seconds": 7.75,
+        "elements": [
+          {
+            "selector": "div.cc-portrait-caption > small:nth-of-type(1)",
+            "text": "Yarı Elf Düzenbaz · Gezgin · Seviye 1",
+            "fontPx": 21.85,
+            "time": 16.25,
+            "seconds": 7.75
+          },
+          {
+            "selector": "#cc-open-btn",
+            "text": "Macerayı aç →",
+            "fontPx": 24,
+            "time": 18,
+            "seconds": 6
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"Kullanılan D20\" at 24 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Kullanılan D20",
+        "selector": "div.sc-quick-nums > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-play.html",
+        "bbox": {
+          "x": 1380.47,
+          "y": 520.58,
+          "width": 158.87,
+          "height": 28.71
+        },
+        "time": 28,
+        "times": [
+          28,
+          28
+        ],
+        "fontPx": 23.76,
+        "floorPx": 28,
+        "seconds": 5,
+        "elements": [
+          {
+            "selector": "div.sc-quick-nums > span:nth-of-type(1)",
+            "text": "Kullanılan D20",
+            "fontPx": 23.76,
+            "time": 28,
+            "seconds": 5
+          },
+          {
+            "selector": "div.sc-quick-nums > span:nth-of-type(2)",
+            "text": "Toplam",
+            "fontPx": 23.76,
+            "time": 28,
+            "seconds": 5
+          }
+        ]
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 4.38 s (28.50–32.88 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 28.5,
+        "seconds": 4.375,
+        "floorSeconds": 3,
+        "until": 32.875
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 4.88 s (37.50–42.38 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 37.5,
+        "seconds": 4.875,
+        "floorSeconds": 3,
+        "until": 42.375
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 6.50 s (44.38–50.88 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 44.375,
+        "seconds": 6.5,
+        "floorSeconds": 3,
+        "until": 50.875
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 472
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": true,
+    "files": [
+      ".hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-00-at-3.3s.png",
+      ".hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-01-at-16.4s.png",
+      ".hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-02-at-29.5s.png",
+      ".hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-03-at-42.6s.png",
+      ".hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-04-at-55.7s.png"
+    ],
+    "times": [
+      3.278,
+      16.389,
+      29.5,
+      42.611,
+      55.722
+    ],
+    "findingFiles": []
+  }
+}

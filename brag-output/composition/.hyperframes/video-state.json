@@ -1,0 +1,752 @@
+{
+  "version": 1,
+  "historyId": "d60fc69a-ff61-45c9-ab32-e2affb5e9890",
+  "currentRevision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "268ff46777938da818baa92a718571785e9acf2cef2d3ffbacbb93483dcba37a",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\26\\268ff46777938da818baa92a718571785e9acf2cef2d3ffbacbb93483dcba37a"
+    },
+    "CLAUDE.md": {
+      "hash": "268ff46777938da818baa92a718571785e9acf2cef2d3ffbacbb93483dcba37a",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\26\\268ff46777938da818baa92a718571785e9acf2cef2d3ffbacbb93483dcba37a"
+    },
+    "assets/images/ai-dnd-citadel-gate.jpg": {
+      "hash": "4ec8460f92e7b46a7297b53a97b7b894fc08a85281ee53d3f22aaf5685bbe35c",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\4e\\4ec8460f92e7b46a7297b53a97b7b894fc08a85281ee53d3f22aaf5685bbe35c"
+    },
+    "assets/images/ai-dnd-class-portraits.jpg": {
+      "hash": "fcd2819fb53f062757472f93995adf6fb958ebfb7d0de5f498c69f019d68ac8f",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\fc\\fcd2819fb53f062757472f93995adf6fb958ebfb7d0de5f498c69f019d68ac8f"
+    },
+    "assets/images/ouroboros-approved.jpg": {
+      "hash": "002650583484683bd1b9a76f7b131a89a9be1b5c1ae7ad679af3fc4cd2608713",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\00\\002650583484683bd1b9a76f7b131a89a9be1b5c1ae7ad679af3fc4cd2608713"
+    },
+    "assets/music/audio-data.json": {
+      "hash": "de9e423ea55b0b169233377238abcbcb680cc914fb11097f4cb1aa01f791fc0e",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\de\\de9e423ea55b0b169233377238abcbcb680cc914fb11097f4cb1aa01f791fc0e"
+    },
+    "assets/sfx/casino/card-slide-1.ogg": {
+      "hash": "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\00\\006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690"
+    },
+    "assets/sfx/impact/impactBell_heavy_000.ogg": {
+      "hash": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\94\\94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+    },
+    "assets/sfx/impact/impactBell_heavy_003.ogg": {
+      "hash": "5572ccdeb3b62373b86fa955355b3a222c36e815f0636ba16165189a21cf2514",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\55\\5572ccdeb3b62373b86fa955355b3a222c36e815f0636ba16165189a21cf2514"
+    },
+    "assets/sfx/impact/impactSoft_medium_001.ogg": {
+      "hash": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\76\\7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    "assets/sfx/interface/bong_001.ogg": {
+      "hash": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\d2\\d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710"
+    },
+    "assets/sfx/interface/click_002.ogg": {
+      "hash": "adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\ad\\adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c"
+    },
+    "assets/sfx/interface/click_003.ogg": {
+      "hash": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\2f\\2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    "assets/sfx/interface/click_005.ogg": {
+      "hash": "a3ee7ebb036bc3cdc218ae52bb27548c4f49bcf07505274f8b61b1af8236acc2",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\a3\\a3ee7ebb036bc3cdc218ae52bb27548c4f49bcf07505274f8b61b1af8236acc2"
+    },
+    "compositions/scene-character.html": {
+      "hash": "0fed3a69e67c855e35aea4b37f283deffbc102e935214156cb6acd1b3aaf8e5f",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\0f\\0fed3a69e67c855e35aea4b37f283deffbc102e935214156cb6acd1b3aaf8e5f"
+    },
+    "compositions/scene-combat.html": {
+      "hash": "768824c75c34790dd2c60b2e7463eae965a2b918546a78bd44fe05f7247009bc",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\76\\768824c75c34790dd2c60b2e7463eae965a2b918546a78bd44fe05f7247009bc"
+    },
+    "compositions/scene-gate.html": {
+      "hash": "3ba33ea788c190d9621ef72efd99948fc1c3da8aeae461ada32099eeb549d8e5",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\3b\\3ba33ea788c190d9621ef72efd99948fc1c3da8aeae461ada32099eeb549d8e5"
+    },
+    "compositions/scene-outro.html": {
+      "hash": "214aab5d047c8c40bc5017f0643ee8869a1f097b1be798a40bb49ff89179704a",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\21\\214aab5d047c8c40bc5017f0643ee8869a1f097b1be798a40bb49ff89179704a"
+    },
+    "compositions/scene-play.html": {
+      "hash": "3100eb529c59d77d2dadde9e820fdbd484102979a60484112264395e3ca9f488",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\31\\3100eb529c59d77d2dadde9e820fdbd484102979a60484112264395e3ca9f488"
+    },
+    "hyperframes.json": {
+      "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\35\\35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
+    },
+    "index.html": {
+      "hash": "976fea78675f467924589c1e718bc9e2e948e87b45a61ab51a0aff330809ca57",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\97\\976fea78675f467924589c1e718bc9e2e948e87b45a61ab51a0aff330809ca57"
+    },
+    "meta.json": {
+      "hash": "00ee15eed08bb86ac4ce4de3324a25ca9a68e4d9e2b0fee04842fe5babd68aed",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\00\\00ee15eed08bb86ac4ce4de3324a25ca9a68e4d9e2b0fee04842fe5babd68aed"
+    },
+    "package.json": {
+      "hash": "b0683e5a6247026c341eae0d1763881b956e77ee5f510070a4d1003f2edbe4be",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\b0\\b0683e5a6247026c341eae0d1763881b956e77ee5f510070a4d1003f2edbe4be"
+    },
+    "assets/images/ai-dnd-half-elf-portrait.png": {
+      "hash": "e0df263debafea4c9168aa59d79846ac3112f0865757b8b979e2f6240a600859",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\e0\\e0df263debafea4c9168aa59d79846ac3112f0865757b8b979e2f6240a600859"
+    },
+    "assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3": {
+      "hash": "5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\58\\5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1"
+    },
+    "assets/music/three-hunters-orchestral.mp3": {
+      "hash": "ea4e9e22f0eb48dac5af03f96e8c01a049d777633c4d35589984b31815d279cf",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\ea\\ea4e9e22f0eb48dac5af03f96e8c01a049d777633c4d35589984b31815d279cf"
+    },
+    "compositions/scene-undo.html": {
+      "hash": "5dc2a733ac0e690a03ccc305ece3ea3245e7ba1f1d3d0c99232c9a06c149855f",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\5d\\5dc2a733ac0e690a03ccc305ece3ea3245e7ba1f1d3d0c99232c9a06c149855f"
+    },
+    "assets/images/ai-dnd-species-portraits.jpg": {
+      "hash": "f33c3937b15c8b6fde5b8b0aca01a8af447d1dd21ecc11ffbeb7d4bdec7c22cb",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\f3\\f33c3937b15c8b6fde5b8b0aca01a8af447d1dd21ecc11ffbeb7d4bdec7c22cb"
+    },
+    "assets/images/dungeon-corridor.jpg": {
+      "hash": "2c4906050edf820395a9bacaa74088b1ec3ac7306a69285d753a2b36b048cd8b",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\2c\\2c4906050edf820395a9bacaa74088b1ec3ac7306a69285d753a2b36b048cd8b"
+    },
+    "assets/images/magic-grimoire.jpg": {
+      "hash": "01bdd3ab1a39d3ae3ba8ec9284fa416f97d70eb758046dbe0f48f75de4784be8",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\01\\01bdd3ab1a39d3ae3ba8ec9284fa416f97d70eb758046dbe0f48f75de4784be8"
+    },
+    "assets/images/moonlit-adventurer.jpg": {
+      "hash": "57d9c05797d33c74c477c51818a52085d429535179e8c34919b8b8a0611c78ae",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\57\\57d9c05797d33c74c477c51818a52085d429535179e8c34919b8b8a0611c78ae"
+    },
+    "assets/images/ouroboros-square.jpg": {
+      "hash": "e7209e3861ef2704dffff3b6601c49178e8d74f3cba60f4bfd34a14c6a40cde8",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\e7\\e7209e3861ef2704dffff3b6601c49178e8d74f3cba60f4bfd34a14c6a40cde8"
+    },
+    "assets/images/tavern-fireplace.jpg": {
+      "hash": "74a7f31081d9de955ec80db385af8e7c1841a99f9cdacbafff4f7fefcd0af034",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\74\\74a7f31081d9de955ec80db385af8e7c1841a99f9cdacbafff4f7fefcd0af034"
+    },
+    "assets/music/the-three-hunters.mp3": {
+      "hash": "1171d2cae3c830073f1ea4013839ffa8b1f9e1a6b3019da45903594c0aa07d7d",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\11\\1171d2cae3c830073f1ea4013839ffa8b1f9e1a6b3019da45903594c0aa07d7d"
+    },
+    "compositions/scene-classes.html": {
+      "hash": "091d1b93a9fd15620426bf00625c320497a3eb6adb2001df9bbd96d38911f087",
+      "content": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\09\\091d1b93a9fd15620426bf00625c320497a3eb6adb2001df9bbd96d38911f087"
+    }
+  },
+  "revisions": {
+    "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794358735917,
+      "endedAt": 1794358736362,
+      "files": {
+        "assets/images/ai-dnd-half-elf-portrait.png": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\60\\60f398b5014f57e43d663f710e291d1db224e0d5940520ed955214d6da4d92d2",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\e0\\e0df263debafea4c9168aa59d79846ac3112f0865757b8b979e2f6240a600859"
+        },
+        "compositions/scene-character.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\1a\\1a01849e01713c96224e7ca03a7f1d6c2fe2db3f3f298f639cd2e0baeb72e2e9",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\91\\912f81cd5f0f37210c901882f8c4ea9f9bfb0c85049cd88e08828273fea38eeb"
+        },
+        "compositions/scene-combat.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\5c\\5c68fff5b436d5fb78837ffe554fc5b6eabaf97d49d963ace03fca351c6e50ce",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\69\\699196cdfa8ebdaf37c60207190bec5a0c2d250a0ab8a98de9b1e15b269beb27"
+        },
+        "compositions/scene-gate.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\44\\4431560ac376afc180f18b82e26a24d4a5c8aa1388c23e80af3666059c4c3ac6",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\fe\\fe20fc8a5b996342fa4ad3e943adeeb5bfd995a513e2ef631d13723d75e90afe"
+        },
+        "compositions/scene-outro.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\f5\\f576e322092252b64d8da9c9afbc15d8522a754bccabc2804a0dfbb8c7aa7167",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\7f\\7f0e059d064f855c89f2aaacca1e52177c26c72bdbe428845fe2aac256d109b0"
+        },
+        "compositions/scene-play.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\af\\af933cfea21322781d23f0f4905a9824a633b6cb7e2b17be5b14ead68efcb682",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\c4\\c49b3bfc77f3d9ebb2f79bb2da5f72433aebcefcd822d0acca154faf86a3c38f"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\31\\31e5c4a7a361c5ffec7436ea95a39205d6032fbc5667bf8ba967e151e1d7dd23",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\72\\7271ffbaed55cb8b0b2656edfeb9ea75a831ba13b78ae0f9477d1cbaedce17d4"
+        }
+      }
+    },
+    "b902d8d5-8410-4939-8f61-430e222fdd8b": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794360087832,
+      "endedAt": 1794360087930,
+      "files": {
+        "assets/music/three-hunters-orchestral.mp3": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\ea\\ea4e9e22f0eb48dac5af03f96e8c01a049d777633c4d35589984b31815d279cf"
+        },
+        "compositions/scene-character.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\91\\912f81cd5f0f37210c901882f8c4ea9f9bfb0c85049cd88e08828273fea38eeb",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\01\\01181bc8339a0e041af70cb44c9f9dc597a5dba1e35118f1c1dff7d9af319cb3"
+        },
+        "compositions/scene-combat.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\69\\699196cdfa8ebdaf37c60207190bec5a0c2d250a0ab8a98de9b1e15b269beb27",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\b2\\b2af7e5a36b954ed743bdb9ca9a51f6be648341b2db7bd514f1b9e01af681792"
+        },
+        "compositions/scene-gate.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\fe\\fe20fc8a5b996342fa4ad3e943adeeb5bfd995a513e2ef631d13723d75e90afe",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\dd\\dd57a6314da7ec42fa99d47672a7e2cf0aa401cde15c0d0f440874a3f85631f5"
+        },
+        "compositions/scene-outro.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\7f\\7f0e059d064f855c89f2aaacca1e52177c26c72bdbe428845fe2aac256d109b0",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\6b\\6b478183661f9de16167af550ae85080d2846d0be3a1650b551edde577437ec0"
+        },
+        "compositions/scene-play.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\c4\\c49b3bfc77f3d9ebb2f79bb2da5f72433aebcefcd822d0acca154faf86a3c38f",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\0c\\0c62457cc1946572c42c3393eee63ddfea46ee0a45c5b48f09b583e3bedf0504"
+        },
+        "compositions/scene-undo.html": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\dd\\dd94e1839af05367e6dbad383f2ae7155052f61edb150959acf61614a154d1b5"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\72\\7271ffbaed55cb8b0b2656edfeb9ea75a831ba13b78ae0f9477d1cbaedce17d4",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\ae\\aef209306864ed63abe40ac5f3b11b295e4d3940e6428ece8f23caf47370a7e3"
+        }
+      }
+    },
+    "131a4a44-4665-453a-bf51-733d8c469e9a": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794360177220,
+      "endedAt": 1794360177240,
+      "files": {
+        "compositions/scene-combat.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\b2\\b2af7e5a36b954ed743bdb9ca9a51f6be648341b2db7bd514f1b9e01af681792",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\95\\95ecdf9d1fb311459926596eba10fe102e9dc0722ea81eca415299cb6b0b3645"
+        },
+        "compositions/scene-undo.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\dd\\dd94e1839af05367e6dbad383f2ae7155052f61edb150959acf61614a154d1b5",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\3e\\3eee63025ee6dbbab1cbcc19281f8ef58a267be4ef02b36bdd84f30ada79661f"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\ae\\aef209306864ed63abe40ac5f3b11b295e4d3940e6428ece8f23caf47370a7e3",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\33\\33a432fa470a01c4abe67ca56350909c0c627ca96cf5c6ec9f3766c49694537a"
+        }
+      }
+    },
+    "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794362574331,
+      "endedAt": 1794362574531,
+      "files": {
+        "assets/images/ai-dnd-species-portraits.jpg": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\f3\\f33c3937b15c8b6fde5b8b0aca01a8af447d1dd21ecc11ffbeb7d4bdec7c22cb"
+        },
+        "assets/images/dungeon-corridor.jpg": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\2c\\2c4906050edf820395a9bacaa74088b1ec3ac7306a69285d753a2b36b048cd8b"
+        },
+        "assets/images/magic-grimoire.jpg": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\01\\01bdd3ab1a39d3ae3ba8ec9284fa416f97d70eb758046dbe0f48f75de4784be8"
+        },
+        "assets/images/moonlit-adventurer.jpg": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\57\\57d9c05797d33c74c477c51818a52085d429535179e8c34919b8b8a0611c78ae"
+        },
+        "assets/images/ouroboros-square.jpg": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\e7\\e7209e3861ef2704dffff3b6601c49178e8d74f3cba60f4bfd34a14c6a40cde8"
+        },
+        "assets/images/tavern-fireplace.jpg": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\74\\74a7f31081d9de955ec80db385af8e7c1841a99f9cdacbafff4f7fefcd0af034"
+        },
+        "assets/music/the-three-hunters.mp3": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\11\\1171d2cae3c830073f1ea4013839ffa8b1f9e1a6b3019da45903594c0aa07d7d"
+        },
+        "compositions/scene-character.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\01\\01181bc8339a0e041af70cb44c9f9dc597a5dba1e35118f1c1dff7d9af319cb3",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\0f\\0fed3a69e67c855e35aea4b37f283deffbc102e935214156cb6acd1b3aaf8e5f"
+        },
+        "compositions/scene-classes.html": {
+          "before": null,
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\09\\091d1b93a9fd15620426bf00625c320497a3eb6adb2001df9bbd96d38911f087"
+        },
+        "compositions/scene-combat.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\95\\95ecdf9d1fb311459926596eba10fe102e9dc0722ea81eca415299cb6b0b3645",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\76\\768824c75c34790dd2c60b2e7463eae965a2b918546a78bd44fe05f7247009bc"
+        },
+        "compositions/scene-gate.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\dd\\dd57a6314da7ec42fa99d47672a7e2cf0aa401cde15c0d0f440874a3f85631f5",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\3b\\3ba33ea788c190d9621ef72efd99948fc1c3da8aeae461ada32099eeb549d8e5"
+        },
+        "compositions/scene-outro.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\6b\\6b478183661f9de16167af550ae85080d2846d0be3a1650b551edde577437ec0",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\21\\214aab5d047c8c40bc5017f0643ee8869a1f097b1be798a40bb49ff89179704a"
+        },
+        "compositions/scene-play.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\0c\\0c62457cc1946572c42c3393eee63ddfea46ee0a45c5b48f09b583e3bedf0504",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\31\\3100eb529c59d77d2dadde9e820fdbd484102979a60484112264395e3ca9f488"
+        },
+        "compositions/scene-undo.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\3e\\3eee63025ee6dbbab1cbcc19281f8ef58a267be4ef02b36bdd84f30ada79661f",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\5d\\5dc2a733ac0e690a03ccc305ece3ea3245e7ba1f1d3d0c99232c9a06c149855f"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\33\\33a432fa470a01c4abe67ca56350909c0c627ca96cf5c6ec9f3766c49694537a",
+          "after": "C:\\Users\\Kadir\\.cache\\hyperframes\\history\\d60fc69a-ff61-45c9-ab32-e2affb5e9890\\blobs\\97\\976fea78675f467924589c1e718bc9e2e948e87b45a61ab51a0aff330809ca57"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+      "id": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80"
+    },
+    "revisions": {
+      "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2": [
+        {
+          "id": "2686a427-1571-423a-9cf6-ec78dab45727",
+          "scope": "project",
+          "report": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\2686a427-1571-423a-9cf6-ec78dab45727.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": true,
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1794358745472,
+          "contentHash": "d1a6774b8f50729bc3675661bfe92f8338518a77a27059846f99b2744930baec",
+          "revision": "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2",
+          "inputFingerprint": "45c0872cb6475c39e77a0b0aad9dd7eda02ee7cfe35f39f815a6bb87acd10d8a",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "b902d8d5-8410-4939-8f61-430e222fdd8b": [
+        {
+          "id": "ccdb87d5-29a4-4154-be84-d2ef3706b27d",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": true,
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1794360099935,
+          "contentHash": "e828dad87d321cacd0b01f38981beaf0d396b31066aa7675be672193d9f90d32",
+          "revision": "b902d8d5-8410-4939-8f61-430e222fdd8b",
+          "inputFingerprint": "29c67ff1b3cfcc35037cdd8b81dd343be942a25cd530badb289b65c343318445",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "56a199dc-0a11-4b42-a728-7dbcedd11523"
+        }
+      ],
+      "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45": [
+        {
+          "id": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80",
+          "scope": "project",
+          "report": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\d7e3ef8a-e85a-4f7d-9753-f3c4573ade80.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": true,
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1794362587381,
+          "contentHash": "2e01b731e462e6e8dcbb546105a044a2067974bfe30eea614e0b817ba40d430c",
+          "revision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+          "inputFingerprint": "58b8e5bf8328b672f09d255382a1819af715480f10ccf42b53bc13240a838c03",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "9634e816-a740-4082-a13b-5575caaf90a6",
+        "scope": "project",
+        "report": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\9634e816-a740-4082-a13b-5575caaf90a6.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1794358614335,
+        "contentHash": "5852d5765735f3ff4f4892296bdd90bf7adb41ed7633abb27ed90b9da88f0a7c",
+        "revision": null,
+        "inputFingerprint": "840c4b9daaba70384f8fc748e74e9f38ea8ba990f064a0fbc5e2d0eccf24db94",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+      "id": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80-4"
+    },
+    "revisions": {
+      "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2": [
+        {
+          "id": "2686a427-1571-423a-9cf6-ec78dab45727-0",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-00-at-1.2s.png",
+          "time": 1.167,
+          "metadata": {
+            "checkId": "2686a427-1571-423a-9cf6-ec78dab45727",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794358745472,
+          "contentHash": "6e5cc284c2712801d8c9be20c334c3ae3ec7612c80fb3ab21df70340b5cffe16",
+          "revision": "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2",
+          "inputFingerprint": "45c0872cb6475c39e77a0b0aad9dd7eda02ee7cfe35f39f815a6bb87acd10d8a",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "2686a427-1571-423a-9cf6-ec78dab45727-1",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-01-at-5.8s.png",
+          "time": 5.833,
+          "metadata": {
+            "checkId": "2686a427-1571-423a-9cf6-ec78dab45727",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794358745472,
+          "contentHash": "5acd926f6733c2e114ac9c0655331fc3bd11dea5a55156f79cd15c388f115dcf",
+          "revision": "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2",
+          "inputFingerprint": "45c0872cb6475c39e77a0b0aad9dd7eda02ee7cfe35f39f815a6bb87acd10d8a",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "2686a427-1571-423a-9cf6-ec78dab45727-2",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-02-at-10.5s.png",
+          "time": 10.5,
+          "metadata": {
+            "checkId": "2686a427-1571-423a-9cf6-ec78dab45727",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794358745472,
+          "contentHash": "156872f69b4ed3c488283d92a526cda9433c63b0444437d2f3ac9af9645f3c6f",
+          "revision": "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2",
+          "inputFingerprint": "45c0872cb6475c39e77a0b0aad9dd7eda02ee7cfe35f39f815a6bb87acd10d8a",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "2686a427-1571-423a-9cf6-ec78dab45727-3",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-03-at-15.2s.png",
+          "time": 15.167,
+          "metadata": {
+            "checkId": "2686a427-1571-423a-9cf6-ec78dab45727",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794358745472,
+          "contentHash": "92743758d9eadefa5245ec978e6f7cac17dca4ef4bb1e2526ac3494b85ef33d5",
+          "revision": "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2",
+          "inputFingerprint": "45c0872cb6475c39e77a0b0aad9dd7eda02ee7cfe35f39f815a6bb87acd10d8a",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "2686a427-1571-423a-9cf6-ec78dab45727-4",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-04-at-19.8s.png",
+          "time": 19.833,
+          "metadata": {
+            "checkId": "2686a427-1571-423a-9cf6-ec78dab45727",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794358745473,
+          "contentHash": "e2d404241af621f13258ac2cfe2d3bf966df87934ecbcffc74d35d35d0f23dd8",
+          "revision": "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2",
+          "inputFingerprint": "45c0872cb6475c39e77a0b0aad9dd7eda02ee7cfe35f39f815a6bb87acd10d8a",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "b902d8d5-8410-4939-8f61-430e222fdd8b": [
+        {
+          "id": "ccdb87d5-29a4-4154-be84-d2ef3706b27d-0",
+          "scope": "full",
+          "time": 2,
+          "metadata": {
+            "checkId": "ccdb87d5-29a4-4154-be84-d2ef3706b27d",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794360099935,
+          "contentHash": "37fb1036176c1ce58534b503f093f11920528e100ecd8f474c45b4f1dca420b7",
+          "revision": "b902d8d5-8410-4939-8f61-430e222fdd8b",
+          "inputFingerprint": "29c67ff1b3cfcc35037cdd8b81dd343be942a25cd530badb289b65c343318445",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "56a199dc-0a11-4b42-a728-7dbcedd11523"
+        },
+        {
+          "id": "ccdb87d5-29a4-4154-be84-d2ef3706b27d-1",
+          "scope": "full",
+          "time": 10,
+          "metadata": {
+            "checkId": "ccdb87d5-29a4-4154-be84-d2ef3706b27d",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794360099937,
+          "contentHash": "5de6b93ac9a85d31248da797e04c5d20746ab700a9a5b89046d991f5c6bc5555",
+          "revision": "b902d8d5-8410-4939-8f61-430e222fdd8b",
+          "inputFingerprint": "29c67ff1b3cfcc35037cdd8b81dd343be942a25cd530badb289b65c343318445",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "56a199dc-0a11-4b42-a728-7dbcedd11523"
+        },
+        {
+          "id": "ccdb87d5-29a4-4154-be84-d2ef3706b27d-2",
+          "scope": "full",
+          "time": 18,
+          "metadata": {
+            "checkId": "ccdb87d5-29a4-4154-be84-d2ef3706b27d",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794360099938,
+          "contentHash": "71056c2d2da9f03f83d2b05cd9a485390a8fae1db9580611d340ec2f3ba4ce9c",
+          "revision": "b902d8d5-8410-4939-8f61-430e222fdd8b",
+          "inputFingerprint": "29c67ff1b3cfcc35037cdd8b81dd343be942a25cd530badb289b65c343318445",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "56a199dc-0a11-4b42-a728-7dbcedd11523"
+        },
+        {
+          "id": "ccdb87d5-29a4-4154-be84-d2ef3706b27d-3",
+          "scope": "full",
+          "time": 26,
+          "metadata": {
+            "checkId": "ccdb87d5-29a4-4154-be84-d2ef3706b27d",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794360099939,
+          "contentHash": "eec7447e64d7768c0813cdd3c20204b419dd3c1613f4deac66c2cbae022d97c8",
+          "revision": "b902d8d5-8410-4939-8f61-430e222fdd8b",
+          "inputFingerprint": "29c67ff1b3cfcc35037cdd8b81dd343be942a25cd530badb289b65c343318445",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "56a199dc-0a11-4b42-a728-7dbcedd11523"
+        },
+        {
+          "id": "ccdb87d5-29a4-4154-be84-d2ef3706b27d-4",
+          "scope": "full",
+          "time": 34,
+          "metadata": {
+            "checkId": "ccdb87d5-29a4-4154-be84-d2ef3706b27d",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794360099940,
+          "contentHash": "09c524d9a29335a66d3e96530b0391fd10d5228267dc1615111f90f13ee69e86",
+          "revision": "b902d8d5-8410-4939-8f61-430e222fdd8b",
+          "inputFingerprint": "29c67ff1b3cfcc35037cdd8b81dd343be942a25cd530badb289b65c343318445",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "56a199dc-0a11-4b42-a728-7dbcedd11523"
+        }
+      ],
+      "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45": [
+        {
+          "id": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80-0",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-00-at-3.3s.png",
+          "time": 3.278,
+          "metadata": {
+            "checkId": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794362587382,
+          "contentHash": "04535e74bc8d7e7e6e59d2a7718c905dcd793161899671a4dad493cd3a2fa536",
+          "revision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+          "inputFingerprint": "58b8e5bf8328b672f09d255382a1819af715480f10ccf42b53bc13240a838c03",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80-1",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-01-at-16.4s.png",
+          "time": 16.389,
+          "metadata": {
+            "checkId": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794362587382,
+          "contentHash": "bdbab9deaf2ffb2fd61e57c23f2feef154718fdf83f071f7244eb6cda52d9f17",
+          "revision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+          "inputFingerprint": "58b8e5bf8328b672f09d255382a1819af715480f10ccf42b53bc13240a838c03",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80-2",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-02-at-29.5s.png",
+          "time": 29.5,
+          "metadata": {
+            "checkId": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794362587383,
+          "contentHash": "0db2fffff8ff14e6f721d53147361ea2fa0ffdc91522f8ed238e9b843573ca8f",
+          "revision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+          "inputFingerprint": "58b8e5bf8328b672f09d255382a1819af715480f10ccf42b53bc13240a838c03",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80-3",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-03-at-42.6s.png",
+          "time": 42.611,
+          "metadata": {
+            "checkId": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794362587384,
+          "contentHash": "fc88e6b4c0ea215988a91bd9b72c449529635ecc4d3df93b6c18d27942b8ef60",
+          "revision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+          "inputFingerprint": "58b8e5bf8328b672f09d255382a1819af715480f10ccf42b53bc13240a838c03",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "id": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80-4",
+          "scope": "full",
+          "image": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\composition\\.hyperframes\\artifacts\\snapshots\\1526dbce-2479-4177-8bce-1bd69715965d\\frame-04-at-55.7s.png",
+          "time": 55.722,
+          "metadata": {
+            "checkId": "d7e3ef8a-e85a-4f7d-9753-f3c4573ade80",
+            "width": 1920,
+            "height": 1080
+          },
+          "createdAt": 1794362587385,
+          "contentHash": "941b0526e5d4ee1d10a5f5099d021a4226122fcf135debe3048afa4e642125a6",
+          "revision": "f0e0e4d9-e6f9-4c10-a6ab-a7f5652e3b45",
+          "inputFingerprint": "58b8e5bf8328b672f09d255382a1819af715480f10ccf42b53bc13240a838c03",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "1153e306-be9d-442d-812f-aac00b24cfd1",
+      "completedAt": 1794362763714,
+      "output": "C:\\Users\\Kadir\\Desktop\\AI-DND-dilim3\\brag-output\\brag.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": [
+      "131a4a44-4665-453a-bf51-733d8c469e9a",
+      "9d1c7881-c42e-4e2a-b5a5-937ac77b3aa2"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

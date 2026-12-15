@@ -1,0 +1,330 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 25% 15%, rgba(198, 161, 90, 0.18), transparent 55%),
+        radial-gradient(ellipse at 80% 85%, rgba(45, 95, 75, 0.18), transparent 55%),
+        #131615;
+      color: #f0ead9;
+      font-family: "Lato", sans-serif;
+      overflow: hidden;
+    }
+    #cls-topbar {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 96px;
+      border-bottom: 1px solid #383e3b;
+      background: #191d1c;
+    }
+    .cls-brand-title {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .cls-kicker-badge {
+      padding: 8px 18px;
+      border: 1px solid #c6a15a;
+      background: #2b2318;
+      color: #f2d9a6;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    .cls-top-heading {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: #f6efe0;
+    }
+    #cls-steps-row {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+      padding: 16px 96px;
+      border-bottom: 1px solid #2e3432;
+      background: #151818;
+    }
+    .cls-step-pill {
+      padding: 11px 10px;
+      border: 1px solid #39403d;
+      background: #1d2221;
+      color: #d0cbc0;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .cls-step-pill.active {
+      border-color: #c6a15a;
+      background: #302618;
+      color: #f7e6c4;
+      font-weight: 700;
+    }
+    #cls-stage {
+      width: 1728px;
+      height: 856px;
+      margin: 24px auto 0;
+      display: grid;
+      grid-template-columns: 780px 1fr;
+      gap: 40px;
+    }
+    .cls-gallery-col {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 24px;
+    }
+    .gallery-frame {
+      position: relative;
+      border: 1px solid #8a704c;
+      background: #121514;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .gallery-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      opacity: 0.88;
+    }
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(14, 16, 15, 0.15) 35%, rgba(14, 16, 15, 0.94) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px 28px;
+    }
+    .gallery-overlay span {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #dfc088;
+      text-transform: uppercase;
+    }
+    .gallery-overlay strong {
+      margin-top: 4px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 36px;
+      color: #f7f0e2;
+    }
+    .cls-info-card {
+      border: 1px solid #3e4542;
+      background: #1b201f;
+      padding: 34px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cls-section-kicker {
+      color: #dfc088;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .cls-section-title {
+      margin-top: 6px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 48px;
+      font-weight: 600;
+      color: #f6efe0;
+    }
+    .cls-section-desc {
+      margin-top: 8px;
+      font-size: 28px;
+      line-height: 1.36;
+      color: #ddd6c7;
+    }
+    .cls-catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .catalog-box {
+      padding: 20px 24px;
+      border: 1px solid #4d4335;
+      background: #221e18;
+    }
+    .catalog-box.selected {
+      border: 2px solid #c6a15a;
+      background: #2d2519;
+    }
+    .catalog-box span {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #dfc088;
+      text-transform: uppercase;
+    }
+    .catalog-box strong {
+      display: block;
+      margin-top: 6px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 32px;
+      color: #f7f0e2;
+    }
+    .catalog-box p {
+      margin-top: 4px;
+      font-size: 20px;
+      color: #d8d0c0;
+    }
+    .methods-strip {
+      padding: 20px 26px;
+      border: 1px solid #45524c;
+      background: #17211e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .methods-strip span {
+      font-size: 20px;
+      color: #d8ebe2;
+      font-weight: 600;
+    }
+    .method-pill {
+      padding: 8px 18px;
+      border: 1px solid #5ec28f;
+      background: #1c3329;
+      color: #d8f5e6;
+      font-size: 19px;
+      font-weight: 700;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-classes" data-width="1920" data-height="1080">
+    <header id="cls-topbar" class="clip" data-start="0" data-duration="8.0">
+      <div class="cls-brand-title">
+        <span class="cls-kicker-badge" data-layout-ignore>BÖLÜM II · KİMLİK İNŞASI</span>
+        <span class="cls-top-heading">D&amp;D 2024 PHB · Sınıf, Geçmiş ve Tür Kataloğu</span>
+      </div>
+      <div class="cls-kicker-badge" data-layout-ignore>
+        12 SINIF · 10 TÜR · BAŞLANGIÇ HÜNERLERİ
+      </div>
+    </header>
+
+    <div id="cls-steps-row" class="clip" data-start="0" data-duration="8.0" data-layout-ignore>
+      <div class="cls-step-pill active">1. Sınıf</div>
+      <div class="cls-step-pill active">2. Geçmiş</div>
+      <div class="cls-step-pill active">3. Tür</div>
+      <div class="cls-step-pill active">4. Yetenekler</div>
+      <div class="cls-step-pill">5. Beceriler &amp; Büyü</div>
+      <div class="cls-step-pill">6. Ekipman</div>
+      <div class="cls-step-pill">7. Kimlik</div>
+      <div class="cls-step-pill">8. Karakter Sayfası</div>
+    </div>
+
+    <div id="cls-stage" class="clip" data-start="0" data-duration="8.0">
+      <div class="cls-gallery-col">
+        <div class="gallery-frame" id="cls-frame-1">
+          <img
+            class="gallery-img"
+            id="cls-img-1"
+            src="assets/images/ai-dnd-class-portraits.jpg"
+            alt="D&D 2024 Sınıflar"
+          />
+          <div class="gallery-overlay">
+            <span data-layout-ignore>ADIM 1 · KAHRAMAN SINIFLARI</span>
+            <strong>Düzenbaz, Büyücü, Savaşçı, Paladin ve 12 Arketip</strong>
+          </div>
+        </div>
+
+        <div class="gallery-frame" id="cls-frame-2">
+          <img
+            class="gallery-img"
+            id="cls-img-2"
+            src="assets/images/ai-dnd-species-portraits.jpg"
+            alt="D&D 2024 Türler"
+          />
+          <div class="gallery-overlay">
+            <span data-layout-ignore>ADIM 3 · FORGOTTEN REALMS TÜRLERİ</span>
+            <strong>Yarı Elf, İnsan, Cüce, Tiefling ve Ejderdoğan Mirası</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="cls-info-card" id="cls-info-card">
+        <div>
+          <div class="cls-section-kicker" data-layout-ignore>DERİN KARAKTER ÖZELLEŞTİRME</div>
+          <h2 class="cls-section-title">Her Seçim Motor Tarafından Doğrulanır</h2>
+          <p class="cls-section-desc">
+            Sınıf uzmanlıkları, geçmiş hünerleri ve yetenek zarları kurallara tam uyumlu hesaplanır.
+          </p>
+        </div>
+
+        <div class="cls-catalog-grid" id="cls-catalog-grid" data-layout-ignore>
+          <div class="catalog-box selected">
+            <span>SEÇİLEN SINIF · ADIM 1</span>
+            <strong>Düzenbaz (Rogue)</strong>
+            <p>Gizli Saldırı (1d6), Uzmanlık, Silah Ustalığı (Vex &amp; Nick)</p>
+          </div>
+          <div class="catalog-box selected">
+            <span>SEÇİLEN GEÇMİŞ · ADIM 2</span>
+            <strong>Gezgin (Wayfarer)</strong>
+            <p>Başlangıç Hüneri: Lucky (Şanslı) · Sezgi ve Gizlilik</p>
+          </div>
+          <div class="catalog-box">
+            <span>SEÇİLEN TÜR · ADIM 3</span>
+            <strong>Yarı Elf (Half-Elf)</strong>
+            <p>Karanlık Görüş (18m), Fey Soyu, Keskin Duyular</p>
+          </div>
+          <div class="catalog-box">
+            <span>YETENEK DAĞILIMI · ADIM 4</span>
+            <strong>Standart Dizi / 27 Puan / Zar</strong>
+            <p>Çeviklik 16 (+3), Bilgelik 14 (+2), Dayanıklılık 14 (+2)</p>
+          </div>
+        </div>
+
+        <div class="methods-strip" data-layout-ignore>
+          <span>Yetenek Belirleme Yöntemleri:</span>
+          <span class="method-pill">Standart Dizi · Puan Satın Alma · 4d6 Zar Atma</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Scene 2 runs 8.0s - 16.0s global (starts right on the 8.0s horn swell!)
+    tl.fromTo(
+      "#cls-frame-1",
+      { opacity: 0, x: -32 },
+      { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" },
+      0.06
+    );
+    tl.fromTo(
+      "#cls-frame-2",
+      { opacity: 0, x: -32 },
+      { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" },
+      0.24
+    );
+    tl.fromTo(
+      "#cls-img-1, #cls-img-2",
+      { scale: 1.08 },
+      { scale: 1.0, duration: 7.8, ease: "none" },
+      0
+    );
+    tl.fromTo(
+      "#cls-info-card",
+      { opacity: 0, x: 32 },
+      { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" },
+      0.18
+    );
+    tl.fromTo(
+      "#cls-catalog-grid .catalog-box",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.42, stagger: 0.1, ease: "power3.out" },
+      0.55
+    );
+
+    window.__timelines["scene-classes"] = tl;
+  </script>
+</template>
+

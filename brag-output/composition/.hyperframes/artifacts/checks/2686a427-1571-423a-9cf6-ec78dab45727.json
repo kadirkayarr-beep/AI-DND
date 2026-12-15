@@ -1,0 +1,1089 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 6
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 21,
+    "samples": [
+      1.167,
+      3.5,
+      5.833,
+      8.167,
+      10.5,
+      12.833,
+      15.167,
+      17.5,
+      19.833
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.167,
+      5.833,
+      10.5,
+      15.167,
+      19.833
+    ],
+    "checked": 132,
+    "passed": 132
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 10 text elements stay under it for 0.5 s or more, the smallest \"TEK OYUNCULU MACERA · FORGOTTEN REALMS\" at 16 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "TEK OYUNCULU MACERA · FORGOTTEN REALMS",
+        "selector": "div.gate-brand-text > small:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-gate.html",
+        "bbox": {
+          "x": 174,
+          "y": 103,
+          "width": 459.61,
+          "height": 19
+        },
+        "time": 0,
+        "times": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.25,
+          0.75,
+          0.75,
+          0.875,
+          0.875
+        ],
+        "fontPx": 16,
+        "floorPx": 28,
+        "seconds": 3.875,
+        "elements": [
+          {
+            "selector": "div.gate-brand-text > small:nth-of-type(1)",
+            "text": "TEK OYUNCULU MACERA · FORGOTTEN REALMS",
+            "fontPx": 16,
+            "time": 0,
+            "seconds": 3.875
+          },
+          {
+            "selector": "span.safety-badge",
+            "text": "HESABIN VE KAMPANYALARIN",
+            "fontPx": 18,
+            "time": 0.875,
+            "seconds": 3
+          },
+          {
+            "selector": "#gate-ribbon > strong:nth-of-type(1)",
+            "text": "GERÇEK OYUN",
+            "fontPx": 20,
+            "time": 0,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#gate-ribbon > span:nth-of-type(3)",
+            "text": "Yerel oyun; kampanyaların bu bilgisayarda kayıtlı kalır",
+            "fontPx": 20,
+            "time": 0,
+            "seconds": 3.875
+          },
+          {
+            "selector": "div.gate-health-pill > span:nth-of-type(2)",
+            "text": "Yol açık · Python Motoru Hazır",
+            "fontPx": 20,
+            "time": 0,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#gate-kicker",
+            "text": "UNWRITTEN · D&D 2024 PHB",
+            "fontPx": 22,
+            "time": 0.25,
+            "seconds": 3.625
+          },
+          {
+            "selector": "span.safety-copy",
+            "text": "Gerçek oyun, güvenli oturumunla açılır.",
+            "fontPx": 22,
+            "time": 0.875,
+            "seconds": 3
+          },
+          {
+            "selector": "#btn-new-adventure",
+            "text": "✦ Yeni macera",
+            "fontPx": 23.91,
+            "time": 0.75,
+            "seconds": 3.125
+          },
+          {
+            "selector": "div.btn-continue",
+            "text": "Maceraya devam et →",
+            "fontPx": 24,
+            "time": 0.75,
+            "seconds": 3.125
+          },
+          {
+            "selector": "div.gate-brand-text > strong:nth-of-type(1)",
+            "text": "UNWRITTEN",
+            "fontPx": 26,
+            "time": 0,
+            "seconds": 3.875
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 28 text elements stay under it for 0.5 s or more, the smallest \"YENİ MACERA · YOLCU\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "YENİ MACERA · YOLCU",
+        "selector": "span.cc-kicker-badge",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-character.html",
+        "bbox": {
+          "x": 113,
+          "y": 32,
+          "width": 239.25,
+          "height": 22
+        },
+        "time": 3.875,
+        "times": [
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          3.875,
+          4.125,
+          4.125,
+          4.5,
+          4.5,
+          4.5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5.5,
+          5.5,
+          5.5,
+          5.5,
+          5.5
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 5,
+        "elements": [
+          {
+            "selector": "span.cc-kicker-badge",
+            "text": "YENİ MACERA · YOLCU",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "div.cc-kicker-badge",
+            "text": "STANDART DİZİ · PUAN SATIN ALMA · ZAR ATMA",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "#cc-steps-row > div:nth-of-type(1)",
+            "text": "1. Sınıf",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "#cc-steps-row > div:nth-of-type(2)",
+            "text": "2. Geçmiş",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "#cc-steps-row > div:nth-of-type(3)",
+            "text": "3. Tür",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "#cc-steps-row > div:nth-of-type(4)",
+            "text": "4. Yetenekler",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "#cc-steps-row > div:nth-of-type(5)",
+            "text": "5. Beceriler & Büyü",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "#cc-steps-row > div:nth-of-type(6)",
+            "text": "6. Ekipman",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "#cc-steps-row > div:nth-of-type(7)",
+            "text": "7. Kimlik",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "div.cc-step-pill.active",
+            "text": "8. Karakter Sayfası",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "div.cc-portrait-caption > span:nth-of-type(1)",
+            "text": "YOLCU PORTRESİ",
+            "fontPx": 18,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "span.cc-badge-emerald",
+            "text": "BAŞLANGIÇ HÜNERİ: LUCKY",
+            "fontPx": 18,
+            "time": 4.125,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#cc-stats-grid > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "KUV",
+            "fontPx": 19,
+            "time": 5,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#cc-stats-grid > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "ÇEV",
+            "fontPx": 19,
+            "time": 5,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#cc-stats-grid > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "DAY",
+            "fontPx": 19,
+            "time": 5,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#cc-stats-grid > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "ZEK",
+            "fontPx": 19,
+            "time": 5,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#cc-stats-grid > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "BİL",
+            "fontPx": 19,
+            "time": 5,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#cc-stats-grid > div:nth-of-type(6) > span:nth-of-type(1)",
+            "text": "KAR",
+            "fontPx": 19,
+            "time": 5,
+            "seconds": 3.875
+          },
+          {
+            "selector": "span.cc-badge-gold",
+            "text": "GERÇEK ÖLÜM · IRONMAN",
+            "fontPx": 20,
+            "time": 4.125,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#cc-vital-1 > span:nth-of-type(1)",
+            "text": "CAN PUANI",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#cc-vital-2 > span:nth-of-type(1)",
+            "text": "ZIRH SINIFI",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#cc-vital-3 > span:nth-of-type(1)",
+            "text": "USTALIK BONUSU",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.cc-pill-group > span:nth-of-type(1)",
+            "text": "Uzmanlık: Gizlilik",
+            "fontPx": 20,
+            "time": 5.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.cc-pill-group > span:nth-of-type(2)",
+            "text": "Uzmanlık: Sezgi",
+            "fontPx": 20,
+            "time": 5.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.cc-pill-group > span:nth-of-type(3)",
+            "text": "El Çabukluğu",
+            "fontPx": 20,
+            "time": 5.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.cc-pill-group > span:nth-of-type(4)",
+            "text": "İkna",
+            "fontPx": 20,
+            "time": 5.5,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.cc-portrait-caption > small:nth-of-type(1)",
+            "text": "Yarı Elf Düzenbaz · Gezgin · Seviye 1",
+            "fontPx": 22,
+            "time": 3.875,
+            "seconds": 5
+          },
+          {
+            "selector": "#cc-open-btn",
+            "text": "Macerayı aç →",
+            "fontPx": 22,
+            "time": 5.5,
+            "seconds": 3.375
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 36 text elements stay under it for 0.5 s or more, the smallest \"GERÇEK KAMPANYA\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "GERÇEK KAMPANYA",
+        "selector": "#play-banner > strong:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-play.html",
+        "bbox": {
+          "x": 72,
+          "y": 11.5,
+          "width": 212.14,
+          "height": 22
+        },
+        "time": 8.875,
+        "times": [
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          9.375,
+          10.5,
+          10.5,
+          10.5,
+          10.5,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 4.375,
+        "elements": [
+          {
+            "selector": "#play-banner > strong:nth-of-type(1)",
+            "text": "GERÇEK KAMPANYA",
+            "fontPx": 18,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#play-banner > span:nth-of-type(1)",
+            "text": "Yolculuk sürüyor · Anlatı ve oyuncunun özgün sözleri tek akışta",
+            "fontPx": 18,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.play-brand > div:nth-of-type(1) > small:nth-of-type(1)",
+            "text": "Bir hikâye, senin sözlerinle",
+            "fontPx": 18,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.rail-kicker",
+            "text": "YANINDA",
+            "fontPx": 18,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#play-player-turn > div:nth-of-type(1)",
+            "text": "💬 SÖYLEDİN · KONUŞMA HEDEFİ: HANCI DURNAN",
+            "fontPx": 18,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#play-narrator-turn > div:nth-of-type(1)",
+            "text": "✒ ANLATICI · TUR 4",
+            "fontPx": 18,
+            "time": 9.375,
+            "seconds": 3.875
+          },
+          {
+            "selector": "div.play-location-pill > span:nth-of-type(1)",
+            "text": "14 Mirtul 1492 DR · 21:15",
+            "fontPx": 19,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.rail-summary-box",
+            "text": "Yarı Elf · Düzenbaz · Sv. 1 Can 10/10 · Zırh 15",
+            "fontPx": 19,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.rail-summary-box > strong:nth-of-type(1)",
+            "text": "Lirael",
+            "fontPx": 19,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "span.sc-outcome-ok",
+            "text": "✓ Başarılı",
+            "fontPx": 19.89,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.play-hp-badge",
+            "text": "♥ Can 10 / 10 · Zırh 15",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.composer-modes > span:nth-of-type(1)",
+            "text": "Yap",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "span.mode-pill.active",
+            "text": "Söyle",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.composer-modes > span:nth-of-type(3)",
+            "text": "Anlatıcıya Sor",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "span.composer-hint",
+            "text": "Sözlerinle anlat · 1–4000 karakter · Enter gönder",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#sc-pill-1 > span:nth-of-type(1)",
+            "text": "Atılan zar",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-1 > strong:nth-of-type(1)",
+            "text": "17",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-2 > span:nth-of-type(1)",
+            "text": "Yetenek · BİL",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-2 > strong:nth-of-type(1)",
+            "text": "+2",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-3 > span:nth-of-type(1)",
+            "text": "Yeterlilik",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-3 > strong:nth-of-type(1)",
+            "text": "+2",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-4 > span:nth-of-type(1)",
+            "text": "Uzmanlık",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-4 > strong:nth-of-type(1)",
+            "text": "Evet",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-5 > span:nth-of-type(1)",
+            "text": "Zorluk",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#sc-pill-5 > strong:nth-of-type(1)",
+            "text": "Orta",
+            "fontPx": 20,
+            "time": 11,
+            "seconds": 2.25
+          },
+          {
+            "selector": "div.rail-item.active > span:nth-of-type(1)",
+            "text": "Karakter",
+            "fontPx": 22,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#play-rail > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "Dünya",
+            "fontPx": 22,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#play-rail > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "Kişiler",
+            "fontPx": 22,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#play-rail > div:nth-of-type(6) > span:nth-of-type(1)",
+            "text": "Günlük",
+            "fontPx": 22,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#play-rail > div:nth-of-type(7) > span:nth-of-type(1)",
+            "text": "Çatışma",
+            "fontPx": 22,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.composer-send-btn",
+            "text": "Gönder →",
+            "fontPx": 22,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.sc-quick-nums > span:nth-of-type(1)",
+            "text": "Kullanılan D20",
+            "fontPx": 23.87,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sc-quick-nums > span:nth-of-type(2)",
+            "text": "Toplam",
+            "fontPx": 23.87,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.sc-dice-box",
+            "text": "D20",
+            "fontPx": 25.86,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.play-brand > div:nth-of-type(1) > strong:nth-of-type(1)",
+            "text": "UNWRITTEN",
+            "fontPx": 26,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "div.play-location-pill > strong:nth-of-type(1)",
+            "text": "Yorgun Kervan Hanı · Waterdeep",
+            "fontPx": 26,
+            "time": 8.875,
+            "seconds": 4.375
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 30 text elements stay under it for 0.5 s or more, the smallest \"YOLCU\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "YOLCU",
+        "selector": "div.combatant-box.current > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-combat.html",
+        "bbox": {
+          "x": 150.39,
+          "y": 458,
+          "width": 71.81,
+          "height": 22
+        },
+        "time": 13.25,
+        "times": [
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.75,
+          13.75,
+          13.75,
+          14.125,
+          14.125,
+          14.125,
+          14.125,
+          14.875,
+          14.875
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 4.25,
+        "elements": [
+          {
+            "selector": "div.combatant-box.current > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "YOLCU",
+            "fontPx": 18,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatant-box.current > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "SIRA ONDA",
+            "fontPx": 18,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatants-grid > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "SIRADAKİ RAKİP",
+            "fontPx": 18,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatants-grid > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "HEDEF",
+            "fontPx": 18,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "span.undone-badge",
+            "text": "GERİ ALINDI",
+            "fontPx": 18,
+            "time": 14.125,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.undo-receipt-head",
+            "text": "↺ GERİ ALDIN · SUNUCU MAKBUZU DOĞRULANDI",
+            "fontPx": 19.93,
+            "time": 14.875,
+            "seconds": 2.625
+          },
+          {
+            "selector": "span.combat-live-pill",
+            "text": "⚔ ÇATIŞMA · TUR 2",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.economy-strip > span:nth-of-type(1)",
+            "text": "Eylem: Hazır",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.economy-strip > span:nth-of-type(2)",
+            "text": "Bonus eylem: Kurnaz Eylem",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.economy-strip > span:nth-of-type(3)",
+            "text": "Tepki: Hazır",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#combat-panel-card > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "SIRA TABANLI ÇATIŞMA PANELİ",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatant-box.current > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "CAN",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatant-box.current > div:nth-of-type(3) > strong:nth-of-type(1)",
+            "text": "10 / 10",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatant-box.current > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "ZIRH",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatant-box.current > div:nth-of-type(5) > span:nth-of-type(1) > strong:nth-of-type(1)",
+            "text": "15",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatant-box.current > div:nth-of-type(5) > span:nth-of-type(2)",
+            "text": "Durum:",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatant-box.current > div:nth-of-type(5) > span:nth-of-type(2) > strong:nth-of-type(1)",
+            "text": "Ayakta",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatants-grid > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "CAN",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatants-grid > div:nth-of-type(2) > div:nth-of-type(3) > strong:nth-of-type(1)",
+            "text": "3 / 11",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatants-grid > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "ZIRH",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatants-grid > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(1) > strong:nth-of-type(1)",
+            "text": "12",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatants-grid > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(2)",
+            "text": "Durum:",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.combatants-grid > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(2) > strong:nth-of-type(1)",
+            "text": "Ayakta",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#undo-panel-card > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "MAKBUZ KANITLI GERİ ALMA",
+            "fontPx": 20,
+            "time": 14.125,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.undo-bar-footer > span:nth-of-type(1)",
+            "text": "Son hamle geri alındı · Yeni hamle gönderebilirsin",
+            "fontPx": 20,
+            "time": 14.125,
+            "seconds": 3.375
+          },
+          {
+            "selector": "span.undo-btn-tag",
+            "text": "↺ Son Turu Geri Al",
+            "fontPx": 20,
+            "time": 14.125,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.readout-left > span:nth-of-type(1)",
+            "text": "D20: 20 · Hasar: 14 · CR Kaynaklı XP Doğrulandı",
+            "fontPx": 21.69,
+            "time": 13.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "span.badge-crit",
+            "text": "KRİTİK",
+            "fontPx": 21.69,
+            "time": 13.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "span.badge-hit",
+            "text": "İSABET",
+            "fontPx": 21.69,
+            "time": 13.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "p.undo-receipt-desc",
+            "text": "Geri alınan hamle soluk kalır; dünya durumu önceki tura döner.",
+            "fontPx": 21.93,
+            "time": 14.875,
+            "seconds": 2.625
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, the smallest \"D&D 2024 PHB\" at 20 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "D&D 2024 PHB",
+        "selector": "#outro-badges > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-outro.html",
+        "bbox": {
+          "x": 457.44,
+          "y": 814.75,
+          "width": 167.25,
+          "height": 24
+        },
+        "time": 18,
+        "times": [
+          17.75,
+          18,
+          18,
+          18
+        ],
+        "fontPx": 20,
+        "floorPx": 28,
+        "seconds": 3,
+        "elements": [
+          {
+            "selector": "#outro-badges > span:nth-of-type(1)",
+            "text": "D&D 2024 PHB",
+            "fontPx": 20,
+            "time": 18,
+            "seconds": 3
+          },
+          {
+            "selector": "span.outro-pill.emerald",
+            "text": "DOĞRULANMIŞ D20 & ÇATIŞMA",
+            "fontPx": 20,
+            "time": 18,
+            "seconds": 3
+          },
+          {
+            "selector": "#outro-badges > span:nth-of-type(3)",
+            "text": "MAKBUZ KANITLI GERİ ALMA",
+            "fontPx": 20,
+            "time": 18,
+            "seconds": 3
+          },
+          {
+            "selector": "#outro-kicker",
+            "text": "TEK OYUNCULU MACERA · FORGOTTEN REALMS",
+            "fontPx": 22,
+            "time": 17.75,
+            "seconds": 3.25
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 168
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": true,
+    "files": [
+      ".hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-00-at-1.2s.png",
+      ".hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-01-at-5.8s.png",
+      ".hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-02-at-10.5s.png",
+      ".hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-03-at-15.2s.png",
+      ".hyperframes\\artifacts\\snapshots\\35e66ba5-8d8a-441a-b975-d0f7670100af\\frame-04-at-19.8s.png"
+    ],
+    "times": [
+      1.167,
+      5.833,
+      10.5,
+      15.167,
+      19.833
+    ],
+    "findingFiles": []
+  }
+}

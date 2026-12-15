@@ -1,0 +1,4 @@
+Unwritten — sözlerinle yaşayan, Python motoruyla doğrulanan solo fantastik macera.
+Sekiz adımlı karakter yaratımından D20 zar doğrulamalarına ve kanıtlı tur geri alma sistemine kadar karanlık fantezi deneyimi.
+Bir hikâyeye sessizce adım at.
+

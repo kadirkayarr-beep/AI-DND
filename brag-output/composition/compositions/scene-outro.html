@@ -1,0 +1,252 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #080b0b;
+      color: #f3ead8;
+      font-family: "Lato", sans-serif;
+      overflow: hidden;
+    }
+    #outro-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      opacity: 0.34;
+      transform-origin: center center;
+    }
+    #outro-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(14, 24, 20, 0.45), rgba(6, 9, 10, 0.96) 74%);
+    }
+    #outro-center {
+      position: relative;
+      z-index: 2;
+      width: 1640px;
+      height: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+    }
+    #outro-logo-stage {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      display: grid;
+      place-items: center;
+    }
+    #outro-outer-rings {
+      position: absolute;
+      inset: 0;
+      width: 340px;
+      height: 340px;
+      pointer-events: none;
+    }
+    #outro-seal {
+      position: relative;
+      width: 284px;
+      height: 284px;
+      border-radius: 50%;
+      border: 2.5px solid #c6a15a;
+      background: #080b0a;
+      overflow: hidden;
+      box-shadow:
+        0 0 85px rgba(198, 161, 90, 0.42),
+        0 0 40px rgba(94, 194, 143, 0.28);
+    }
+    #outro-ouroboros-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      transform-origin: center center;
+    }
+    #outro-kicker {
+      margin-top: 6px;
+      color: #dfc088;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    #outro-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 132px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 0.94;
+      color: #f7f0e2;
+    }
+    #outro-punchline {
+      font-family: "EB Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 48px;
+      color: #ede3cf;
+      max-width: 1180px;
+    }
+    #outro-subclaim {
+      font-size: 29px;
+      color: #dfd9cb;
+      max-width: 1240px;
+    }
+    #outro-badges {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .outro-pill {
+      padding: 14px 28px;
+      border: 1px solid #9c7e47;
+      background: #1b1814;
+      color: #f5e8ce;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .outro-pill.emerald {
+      border-color: #58b37c;
+      background: #162821;
+      color: #dbf5e8;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-outro" data-width="1920" data-height="1080">
+    <img
+      id="outro-bg-img"
+      class="clip"
+      data-start="0"
+      data-duration="8.0"
+      src="assets/images/ai-dnd-citadel-gate.jpg"
+      alt=""
+      data-layout-ignore
+    />
+    <div id="outro-vignette" data-layout-ignore></div>
+
+    <div id="outro-center" class="clip" data-start="0" data-duration="8.0" data-hold>
+      <div id="outro-logo-stage">
+        <svg id="outro-outer-rings" viewBox="0 0 340 340" aria-hidden="true" data-layout-ignore>
+          <circle
+            cx="170"
+            cy="170"
+            r="164"
+            fill="none"
+            stroke="rgba(198,161,90,0.65)"
+            stroke-width="2"
+            stroke-dasharray="14 14"
+          />
+          <circle
+            cx="170"
+            cy="170"
+            r="152"
+            fill="none"
+            stroke="rgba(94,194,143,0.45)"
+            stroke-width="1.5"
+            stroke-dasharray="6 12"
+          />
+        </svg>
+        <div id="outro-seal">
+          <img
+            id="outro-ouroboros-img"
+            src="assets/images/ouroboros-square.jpg"
+            alt="Unwritten Ouroboros Logo"
+          />
+        </div>
+      </div>
+
+      <div id="outro-kicker">TEK OYUNCULU MACERA · FORGOTTEN REALMS</div>
+      <h1 id="outro-title">UNWRITTEN</h1>
+      <p id="outro-punchline">Bir hikâye, senin sözlerinle.</p>
+      <p id="outro-subclaim">
+        Sözlerinle yaşayan, Python motoruyla doğrulanan solo fantastik macera.
+      </p>
+
+      <div id="outro-badges" data-layout-ignore>
+        <span class="outro-pill">D&amp;D 2024 PHB</span>
+        <span class="outro-pill emerald">DOĞRULANMIŞ D20 &amp; ÇATIŞMA</span>
+        <span class="outro-pill">MAKBUZ KANITLI GERİ ALMA</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Scene 7 runs 51.0s - 59.0s global (8.0s duration)
+    tl.fromTo(
+      "#outro-bg-img",
+      { scale: 1.0, opacity: 0.16 },
+      { scale: 1.1, opacity: 0.36, duration: 7.9, ease: "none" },
+      0
+    );
+
+    tl.fromTo(
+      "#outro-logo-stage",
+      { opacity: 0, scale: 0.78 },
+      { opacity: 1, scale: 1, duration: 0.75, ease: "expo.out" },
+      0.05
+    );
+
+    // Smooth continuous 360-degree rotation of the real Ouroboros Dragon emblem!
+    tl.fromTo(
+      "#outro-ouroboros-img",
+      { rotation: 0, scale: 1.05 },
+      { rotation: 360, scale: 1.05, duration: 7.9, ease: "none" },
+      0
+    );
+
+    // Counter-rotating sacred geometry outer ring
+    tl.fromTo(
+      "#outro-outer-rings",
+      { rotation: 90 },
+      { rotation: -90, duration: 7.9, ease: "none" },
+      0
+    );
+
+    tl.fromTo(
+      "#outro-kicker",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      0.24
+    );
+
+    tl.fromTo(
+      "#outro-title",
+      { opacity: 0, filter: "blur(8px)", scale: 0.94 },
+      { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.65, ease: "power4.out" },
+      0.4
+    );
+
+    tl.fromTo(
+      "#outro-punchline",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      0.65
+    );
+
+    tl.fromTo(
+      "#outro-subclaim",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      0.85
+    );
+
+    tl.fromTo(
+      "#outro-badges",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" },
+      1.05
+    );
+
+    window.__timelines["scene-outro"] = tl;
+  </script>
+</template>

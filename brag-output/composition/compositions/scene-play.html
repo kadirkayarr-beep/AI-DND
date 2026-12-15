@@ -1,0 +1,523 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #141615;
+      color: #e5e4dc;
+      font-family: "Lato", sans-serif;
+      overflow: hidden;
+    }
+    #play-bg-art {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      opacity: 0.24;
+      transform-origin: center center;
+    }
+    #play-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(20, 22, 21, 0.72), rgba(14, 16, 15, 0.96) 76%);
+    }
+    #play-banner {
+      position: relative;
+      z-index: 2;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 72px;
+      border-bottom: 1px solid #363a36;
+      background: rgba(32, 35, 33, 0.95);
+      color: #d6d4c8;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+    }
+    #play-banner strong {
+      color: #e3b89c;
+      letter-spacing: 0.14em;
+    }
+    #play-header {
+      position: relative;
+      z-index: 2;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 72px;
+      border-bottom: 1px solid #343a37;
+      background: rgba(25, 29, 28, 0.95);
+    }
+    .play-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .play-brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid #c6a15a;
+      overflow: hidden;
+      background: #101211;
+    }
+    .play-brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .play-brand strong {
+      display: block;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      color: #f3ead8;
+    }
+    .play-brand small {
+      display: block;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 18px;
+      color: #c8c4b8;
+    }
+    .play-location-pill {
+      padding: 12px 26px;
+      border: 1px solid #594b38;
+      background: #23201b;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .play-location-pill strong {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 28px;
+      color: #f3ead8;
+    }
+    .play-location-pill span {
+      color: #dfc088;
+      font-size: 19px;
+      font-weight: 600;
+    }
+    .play-hp-badge {
+      padding: 12px 24px;
+      border: 1px solid #754e3c;
+      background: #2b1f1a;
+      color: #f4dfd2;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    #play-workspace {
+      position: relative;
+      z-index: 2;
+      width: 1776px;
+      height: 912px;
+      margin: 18px auto 0;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 32px;
+    }
+    #play-left-rail {
+      border-right: 1px solid #3a403d;
+      padding-right: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .rail-kicker {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #d6cfc0;
+      margin-bottom: 2px;
+    }
+    .rail-item {
+      padding: 14px 18px;
+      border: 1px solid #3a403d;
+      background: rgba(31, 36, 35, 0.94);
+      color: #e2e0d8;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 25px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rail-item.active {
+      border-color: #c6a15a;
+      background: rgba(46, 38, 28, 0.96);
+      color: #f7ece0;
+    }
+    .rail-summary-box {
+      padding: 16px 18px;
+      border-left: 3px solid #c6a15a;
+      background: rgba(26, 30, 29, 0.95);
+      font-size: 19px;
+      color: #dedbd2;
+      line-height: 1.42;
+    }
+    .rail-summary-box strong {
+      display: block;
+      color: #f6efe0;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+    .rail-npc-box {
+      padding: 14px 18px;
+      border-left: 3px solid #5ec28f;
+      background: rgba(24, 38, 32, 0.95);
+      font-size: 18px;
+      color: #dbf0e5;
+      line-height: 1.4;
+    }
+    .rail-npc-box strong {
+      display: block;
+      color: #f2fbf6;
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+    #play-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #play-transcript {
+      border: 1px solid #424844;
+      background: rgba(25, 29, 28, 0.94);
+      padding: 30px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .turn-player {
+      padding: 18px 26px;
+      border-left: 4px solid #c68b59;
+      background: #26221d;
+    }
+    .turn-player-label {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #ebb990;
+      text-transform: uppercase;
+    }
+    .turn-player-text {
+      margin-top: 6px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 32px;
+      color: #f7f1e4;
+    }
+    .turn-narrator {
+      padding: 8px 6px;
+    }
+    .turn-narrator-label {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #dfc59c;
+      text-transform: uppercase;
+    }
+    .turn-narrator-text {
+      margin-top: 8px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 33px;
+      line-height: 1.38;
+      color: #f4f1e8;
+    }
+    #skill-check-card {
+      border: 2px solid #c6a15a;
+      border-radius: 14px;
+      background:
+        radial-gradient(ellipse at 14% 0%, rgba(198, 161, 90, 0.28), transparent 55%),
+        linear-gradient(155deg, #27221a, #171511);
+      padding: 24px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+    }
+    .sc-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #524530;
+    }
+    .sc-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .sc-dice-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      border: 2px solid #c6a15a;
+      background: #332818;
+      display: grid;
+      place-items: center;
+      color: #f7e4b8;
+      font-weight: 800;
+      font-size: 24px;
+    }
+    .sc-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 40px;
+      font-weight: 700;
+      color: #f7f0e2;
+    }
+    .sc-outcome-ok {
+      margin-left: 16px;
+      padding: 8px 18px;
+      border: 1px solid #58b37c;
+      background: #1a3324;
+      color: #bbf2d0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .sc-quick-nums {
+      display: flex;
+      align-items: baseline;
+      gap: 28px;
+      font-size: 24px;
+      color: #e4dac7;
+    }
+    .sc-quick-nums strong {
+      font-size: 46px;
+      font-weight: 800;
+      color: #f7f0e2;
+      margin-left: 8px;
+    }
+    .sc-details-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+    .sc-detail-pill {
+      padding: 12px 16px;
+      border: 1px solid #524530;
+      border-radius: 10px;
+      background: #1d1a14;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 20px;
+      color: #ded4c0;
+    }
+    .sc-detail-pill strong {
+      color: #f7f0e2;
+      font-weight: 700;
+      font-size: 22px;
+    }
+    #play-composer {
+      border: 1px solid #424845;
+      background: rgba(28, 33, 31, 0.95);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .composer-modes {
+      display: flex;
+      gap: 12px;
+    }
+    .mode-pill {
+      padding: 10px 22px;
+      border: 1px solid #48504c;
+      background: #252b29;
+      color: #dedcd3;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .mode-pill.active {
+      border-color: #c6a15a;
+      background: #33291b;
+      color: #f7e6c4;
+      font-weight: 700;
+    }
+    .composer-hint {
+      color: #d6d4ca;
+      font-size: 20px;
+    }
+    .composer-send-btn {
+      padding: 12px 30px;
+      border: 1px solid #c68b59;
+      background: #7c4d2b;
+      color: #fff6ea;
+      font-size: 22px;
+      font-weight: 700;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-play" data-width="1920" data-height="1080">
+    <img
+      id="play-bg-art"
+      class="clip"
+      data-start="0"
+      data-duration="9.0"
+      src="assets/images/tavern-fireplace.jpg"
+      alt=""
+      data-layout-ignore
+    />
+    <div id="play-vignette" data-layout-ignore></div>
+
+    <div id="play-banner" class="clip" data-start="0" data-duration="9.0" data-layout-ignore>
+      <strong>BÖLÜM III · YAŞAYAN DÜNYA &amp; D20 MOTORU</strong>
+      <span>Yolculuk sürüyor · Anlatı ve oyuncunun özgün sözleri tek akışta</span>
+    </div>
+
+    <header id="play-header" class="clip" data-start="0" data-duration="9.0">
+      <div class="play-brand">
+        <div class="play-brand-logo" data-layout-ignore>
+          <img src="assets/images/ouroboros-square.jpg" alt="Ouroboros" />
+        </div>
+        <div>
+          <strong>UNWRITTEN</strong>
+          <small data-layout-ignore>Bir hikâye, senin sözlerinle</small>
+        </div>
+      </div>
+
+      <div class="play-location-pill">
+        <strong>Yorgun Kervan Hanı · Waterdeep</strong>
+        <span data-layout-ignore>14 Mirtul 1492 DR · 21:15</span>
+      </div>
+
+      <div class="play-hp-badge" data-layout-ignore>♥ Can 10 / 10 · Zırh 15</div>
+    </header>
+
+    <div id="play-workspace" class="clip" data-start="0" data-duration="9.0">
+      <aside id="play-left-rail" data-layout-ignore>
+        <div class="rail-kicker">YANINDA</div>
+        <div class="rail-item active"><span>Karakter</span><span>▾</span></div>
+        <div class="rail-summary-box">
+          <strong>Lirael</strong>
+          Yarı Elf · Düzenbaz · Sv. 1<br />
+          Can 10/10 · Zırh 15 · Hız 9m
+        </div>
+        <div class="rail-item"><span>Dünya</span><span>▸</span></div>
+        <div class="rail-item active"><span>Kişiler</span><span>▾</span></div>
+        <div class="rail-npc-box">
+          <strong>Hancı Durnan</strong>
+          Konum: Han Tezgâhı<br />
+          Yaklaşım: Temkinli · İpucu Açık
+        </div>
+        <div class="rail-item"><span>Günlük</span><span>▸</span></div>
+        <div class="rail-item"><span>Çatışma</span><span>▸</span></div>
+      </aside>
+
+      <div id="play-center">
+        <div id="play-transcript">
+          <div class="turn-player" id="play-player-turn">
+            <div class="turn-player-label" data-layout-ignore>
+              💬 SÖYLEDİN · KONUŞMA HEDEFİ: HANCI DURNAN
+            </div>
+            <div class="turn-player-text">
+              “Hancının gözlerine bakıp mahzen kapısının ardındaki fısıltıyı soruyorum.”
+            </div>
+          </div>
+
+          <div class="turn-narrator" id="play-narrator-turn">
+            <div class="turn-narrator-label" data-layout-ignore>✒ ANLATICI · TUR 4</div>
+            <div class="turn-narrator-text">
+              Durnan kupayı bırakır; bakışlarındaki tereddüdü yakalarsın ve mahzen anahtarının yerini sezdirmeden işaret eder.
+            </div>
+          </div>
+
+          <div id="skill-check-card">
+            <div class="sc-top-row">
+              <div class="sc-left">
+                <div class="sc-dice-box" id="sc-dice-box" data-layout-ignore>D20</div>
+                <div>
+                  <span class="sc-title">Sezgi (Insight)</span>
+                  <span class="sc-outcome-ok" data-layout-ignore>✓ Başarılı</span>
+                </div>
+              </div>
+              <div class="sc-quick-nums">
+                <span>Kullanılan D20 <strong>17</strong></span>
+                <span>Toplam <strong>21</strong></span>
+              </div>
+            </div>
+            <div class="sc-details-grid" data-layout-ignore>
+              <div class="sc-detail-pill"><span>Atılan zar</span><strong>17</strong></div>
+              <div class="sc-detail-pill"><span>Yetenek · BİL</span><strong>+2</strong></div>
+              <div class="sc-detail-pill"><span>Yeterlilik</span><strong>+2</strong></div>
+              <div class="sc-detail-pill"><span>Uzmanlık</span><strong>Evet</strong></div>
+              <div class="sc-detail-pill"><span>Zorluk</span><strong>Orta</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="play-composer" data-layout-ignore>
+          <div class="composer-modes">
+            <span class="mode-pill">Yap</span>
+            <span class="mode-pill active">Söyle</span>
+            <span class="mode-pill">Anlatıcıya Sor</span>
+          </div>
+          <span class="composer-hint">Sözlerinle anlat · 1–4000 karakter · Enter gönder</span>
+          <div class="composer-send-btn">Gönder →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Scene 4 runs 24.0s - 33.0s global (28.0s = 4.0s local is THE FULL ORCHESTRAL ERUPTION!)
+    tl.fromTo(
+      "#play-bg-art",
+      { scale: 1.0, opacity: 0.14 },
+      { scale: 1.08, opacity: 0.28, duration: 8.9, ease: "none" },
+      0
+    );
+
+    tl.fromTo(
+      "#play-left-rail",
+      { opacity: 0, x: -24 },
+      { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" },
+      0.08
+    );
+
+    tl.fromTo(
+      "#play-player-turn",
+      { opacity: 0, x: -28 },
+      { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" },
+      0.45
+    );
+
+    tl.fromTo(
+      "#play-narrator-turn",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      1.6
+    );
+
+    // At 3.85s local (27.85s - 28.0s global): THE THREE HUNTERS MAIN THEME ERUPTS -> D20 Card bursts in!
+    tl.fromTo(
+      "#skill-check-card",
+      { opacity: 0, scale: 0.92, y: 28 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "back.out(1.8)" },
+      3.85
+    );
+
+    tl.fromTo(
+      "#sc-dice-box",
+      { rotation: -180, scale: 0.6 },
+      { rotation: 0, scale: 1, duration: 0.6, ease: "back.out(2)" },
+      3.9
+    );
+
+    tl.fromTo(
+      ".sc-details-grid .sc-detail-pill",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power3.out" },
+      4.3
+    );
+
+    window.__timelines["scene-play"] = tl;
+  </script>
+</template>

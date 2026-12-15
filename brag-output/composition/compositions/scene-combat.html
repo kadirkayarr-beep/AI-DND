@@ -1,0 +1,467 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #121110;
+      color: #f3ead8;
+      font-family: "Lato", sans-serif;
+      overflow: hidden;
+    }
+    #combat-bg-art {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      opacity: 0.28;
+      transform-origin: center center;
+    }
+    #combat-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(20, 18, 16, 0.68), rgba(14, 12, 11, 0.95) 76%);
+    }
+    #combat-header {
+      position: relative;
+      z-index: 2;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 96px;
+      border-bottom: 1px solid #483829;
+      background: rgba(27, 23, 19, 0.95);
+    }
+    .combat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .combat-live-pill {
+      padding: 10px 20px;
+      border: 1px solid #d47a5b;
+      background: #3b1f18;
+      color: #ffe0d4;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    .combat-header-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: #f6efe0;
+    }
+    .economy-strip {
+      display: flex;
+      gap: 14px;
+    }
+    .economy-pill {
+      padding: 10px 20px;
+      border: 1px solid #594a36;
+      background: #252019;
+      color: #ebd9b8;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .economy-pill.active {
+      border-color: #c6a15a;
+      background: #362a19;
+      color: #fff2d6;
+    }
+    #init-ribbon {
+      position: relative;
+      z-index: 2;
+      height: 62px;
+      padding: 0 96px;
+      background: rgba(24, 21, 18, 0.95);
+      border-bottom: 1px solid #362c22;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .init-label {
+      color: #d4b88c;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .init-chip {
+      padding: 8px 20px;
+      border: 1px solid #473c2f;
+      background: #211d18;
+      color: #d8cfc0;
+      font-size: 19px;
+      font-weight: 600;
+    }
+    .init-chip.current {
+      border-color: #c6a15a;
+      background: #332818;
+      color: #f7ead0;
+      font-weight: 700;
+    }
+    #combat-split {
+      position: relative;
+      z-index: 2;
+      width: 1728px;
+      height: 866px;
+      margin: 26px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    .combat-card {
+      border: 1px solid #634c38;
+      background: rgba(29, 25, 21, 0.95);
+      padding: 34px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.65);
+    }
+    .panel-kicker {
+      color: #e6b891;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .panel-title {
+      margin-top: 6px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 46px;
+      font-weight: 600;
+      color: #f6efe0;
+    }
+    .combatants-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .combatant-box {
+      padding: 24px;
+      border: 1px solid #4f4132;
+      background: #26201a;
+    }
+    .combatant-box.current {
+      border: 2px solid #c6a15a;
+      background: #2c2419;
+    }
+    .combatant-role {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #dfc088;
+      display: flex;
+      justify-content: space-between;
+    }
+    .combatant-name {
+      margin-top: 8px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 40px;
+      font-weight: 700;
+      color: #f7f0e2;
+    }
+    .hp-bar-label {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      color: #e5dac6;
+    }
+    .hp-track {
+      margin-top: 8px;
+      height: 16px;
+      background: #14110e;
+      border: 1px solid #4a3d2e;
+      overflow: hidden;
+    }
+    .hp-fill-player {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #987b3f, #d6b265);
+    }
+    .hp-fill-enemy {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #9e3d2b, #d86448);
+    }
+    .combatant-meta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      color: #d8ceba;
+    }
+    .combat-status-strip {
+      padding: 18px 24px;
+      border: 1px solid #4a3f31;
+      background: #171411;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 20px;
+      color: #dfd5c2;
+    }
+    #attack-readout-card {
+      padding: 26px 30px;
+      border: 2px solid #c46d4e;
+      background: #2b1b15;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .readout-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .readout-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: #f7f0e2;
+    }
+    .readout-badges {
+      display: flex;
+      gap: 12px;
+    }
+    .badge-crit {
+      padding: 10px 20px;
+      border: 1px solid #e07a5f;
+      background: #522318;
+      color: #ffe3d8;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+    .badge-hit {
+      padding: 10px 20px;
+      border: 1px solid #c6a15a;
+      background: #382a1a;
+      color: #f7e6c4;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+    .damage-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .dmg-pill {
+      padding: 14px 18px;
+      border: 1px solid #5c3a2e;
+      background: #1e1410;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dmg-pill span {
+      font-size: 18px;
+      color: #dfb8a8;
+    }
+    .dmg-pill strong {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 34px;
+      color: #fff0e8;
+    }
+    .combat-narration-box {
+      padding: 24px 28px;
+      border-left: 4px solid #c6a15a;
+      background: #231e18;
+    }
+    .combat-narration-box span {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #dfc088;
+      text-transform: uppercase;
+    }
+    .combat-narration-box p {
+      margin-top: 8px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 32px;
+      line-height: 1.36;
+      color: #f4ede0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-combat" data-width="1920" data-height="1080">
+    <img
+      id="combat-bg-art"
+      class="clip"
+      data-start="0"
+      data-duration="9.5"
+      src="assets/images/dungeon-corridor.jpg"
+      alt=""
+      data-layout-ignore
+    />
+    <div id="combat-vignette" data-layout-ignore></div>
+
+    <header id="combat-header" class="clip" data-start="0" data-duration="9.5">
+      <div class="combat-header-left">
+        <span class="combat-live-pill" data-layout-ignore>BÖLÜM IV · ⚔ ÇATIŞMA · TUR 2</span>
+        <span class="combat-header-title">Doğrulanmış Sıra Tabanlı Çatışma Motoru</span>
+      </div>
+      <div class="economy-strip" data-layout-ignore>
+        <span class="economy-pill active">Eylem: Kısa Kılıç Saldırısı</span>
+        <span class="economy-pill">Bonus eylem: Kurnaz Eylem</span>
+        <span class="economy-pill">Tepki: Hazır</span>
+      </div>
+    </header>
+
+    <div id="init-ribbon" class="clip" data-start="0" data-duration="9.5" data-layout-ignore>
+      <span class="init-label">İNİSİYATİF SIRASI</span>
+      <span class="init-chip current">1. Lirael (18 · SIRA ONDA)</span>
+      <span class="init-chip">2. Kervan Haydutu (14 · HEDEF)</span>
+      <span class="init-chip">3. Gölge Okçusu (11 · BEKLEMEDE)</span>
+    </div>
+
+    <div id="combat-split" class="clip" data-start="0" data-duration="9.5">
+      <section class="combat-card" id="combat-panel-card">
+        <div>
+          <div class="panel-kicker" data-layout-ignore>SIRA TABANLI ÇATIŞMA PANELİ</div>
+          <h2 class="panel-title">Zırh, Can ve İnisiyatif Takibi</h2>
+        </div>
+
+        <div class="combatants-grid">
+          <div class="combatant-box current">
+            <div class="combatant-role" data-layout-ignore>
+              <span>YOLCU</span>
+              <span>SIRA ONDA</span>
+            </div>
+            <div class="combatant-name">Lirael</div>
+            <div class="hp-bar-label" data-layout-ignore><span>CAN</span><strong>10 / 10</strong></div>
+            <div class="hp-track"><div class="hp-fill-player"></div></div>
+            <div class="combatant-meta" data-layout-ignore>
+              <span>ZIRH <strong>15</strong></span>
+              <span>Durum: <strong>Gizlenmiş</strong></span>
+            </div>
+          </div>
+
+          <div class="combatant-box" id="enemy-combatant-box">
+            <div class="combatant-role" data-layout-ignore>
+              <span>SIRADAKİ RAKİP</span>
+              <span>HEDEF</span>
+            </div>
+            <div class="combatant-name">Kervan Haydutu</div>
+            <div class="hp-bar-label" data-layout-ignore>
+              <span>CAN</span><strong id="enemy-hp-text">3 / 11</strong>
+            </div>
+            <div class="hp-track"><div class="hp-fill-enemy" id="enemy-hp-bar"></div></div>
+            <div class="combatant-meta" data-layout-ignore>
+              <span>ZIRH <strong>12</strong></span>
+              <span>Durum: <strong>Sarsılmış</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="combat-status-strip" data-layout-ignore>
+          <span>Mesafe: Yakın Dövüş (1.5m) · Avantaj: Aktif</span>
+          <span>Silah Ustası: Vex (Kısa Kılıç)</span>
+        </div>
+      </section>
+
+      <section class="combat-card" id="combat-resolution-card">
+        <div>
+          <div class="panel-kicker" data-layout-ignore>DETERMİNİSTİK SALDIRI ÇÖZÜMLEMESİ</div>
+          <h2 class="panel-title">Kısa Kılıç + Gizli Saldırı Hesabı</h2>
+        </div>
+
+        <div id="attack-readout-card">
+          <div class="readout-top">
+            <span class="readout-title">Saldırı · Kısa Kılıç</span>
+            <div class="readout-badges" data-layout-ignore>
+              <span class="badge-crit">KRİTİK</span>
+              <span class="badge-hit">İSABET</span>
+            </div>
+          </div>
+
+          <div class="damage-breakdown-grid" data-layout-ignore>
+            <div class="dmg-pill">
+              <span>SALDIRI ZARI</span>
+              <strong>D20: 20 (+5)</strong>
+            </div>
+            <div class="dmg-pill">
+              <span>SİLAH + GİZLİ SALDIRI</span>
+              <strong>2d6+3 + 2d6</strong>
+            </div>
+            <div class="dmg-pill">
+              <span>TOPLAM HASAR</span>
+              <strong>14 Delici</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="combat-narration-box" id="combat-narration-box">
+          <span data-layout-ignore>✒ SAVAŞ ANLATISI · DOĞRULANMIŞ SONUÇ</span>
+          <p>
+            Lirael gölgeden sıyrılıp kısa kılıcını haydutun zırh boşluğuna saplar; darbe kritik isabetle hedefi sarsar.
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Scene 5 runs 33.0s - 42.5s global (36.5s = 3.5s local is the 0.202 RMS brass climax!)
+    tl.fromTo(
+      "#combat-bg-art",
+      { scale: 1.0, opacity: 0.16 },
+      { scale: 1.09, opacity: 0.32, duration: 9.4, ease: "none" },
+      0
+    );
+
+    tl.fromTo(
+      "#combat-panel-card",
+      { opacity: 0, x: -30 },
+      { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" },
+      0.08
+    );
+
+    tl.fromTo(
+      "#combat-resolution-card",
+      { opacity: 0, x: 30 },
+      { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" },
+      0.24
+    );
+
+    // At 3.4s local (36.4s - 36.5s global brass climax!): Critical Hit Card strikes!
+    tl.fromTo(
+      "#attack-readout-card",
+      { opacity: 0, scale: 0.9, y: 24 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.48, ease: "back.out(2)" },
+      3.4
+    );
+
+    tl.fromTo(
+      "#enemy-hp-bar",
+      { width: "100%" },
+      { width: "27%", duration: 0.65, ease: "power3.out" },
+      3.55
+    );
+
+    tl.fromTo(
+      "#enemy-combatant-box",
+      { borderColor: "#e07a5f" },
+      { borderColor: "#4f4132", duration: 0.7, ease: "power2.out" },
+      3.55
+    );
+
+    tl.fromTo(
+      "#combat-narration-box",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
+      3.95
+    );
+
+    window.__timelines["scene-combat"] = tl;
+  </script>
+</template>
