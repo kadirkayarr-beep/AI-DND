@@ -1,0 +1,79 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-13T11:40:00Z"
+ },
+ "title": "Unwritten kitap yönü taslağı",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Oyun sayfası, gece",
+   "is_interactive": true
+  },
+  "OyunGunduz.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Oyun sayfası, gündüz",
+   "is_interactive": true
+  },
+  "KurulumGece.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Karakter kurma, tür adımı, gece",
+   "is_interactive": true
+  },
+  "KurulumGunduz.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Karakter kurma, tür adımı, gündüz",
+   "is_interactive": true
+  },
+  "Telefon.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 390,
+   "h": 844,
+   "title": "Oyun sayfası, telefon",
+   "is_interactive": true
+  },
+  "ElYazisi.dc.html": {
+   "x": 470,
+   "y": 2040,
+   "w": 1440,
+   "h": 350,
+   "title": "El yazısı seçenekleri"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "OyunGunduz.dc.html",
+  "KurulumGece.dc.html",
+  "KurulumGunduz.dc.html",
+  "Telefon.dc.html",
+  "ElYazisi.dc.html"
+ ],
+ "notes": {
+  "baslik": {
+   "x": 0,
+   "y": -300,
+   "text": "Unwritten: kitap yönü taslağı",
+   "kind": "title1",
+   "maxW": 2960
+  }
+ },
+ "designSystems": []
+}

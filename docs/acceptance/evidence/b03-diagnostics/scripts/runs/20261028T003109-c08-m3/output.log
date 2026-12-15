@@ -1,0 +1,21 @@
+....F....
+======================================================================
+FAIL: test_stacks_unknown_routes_and_unknown_items_are_rejected_without_change (api.tests.test_roadmap_c08.TransferTests.test_stacks_unknown_routes_and_unknown_items_are_rejected_without_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c08.py", line 80, in test_stacks_unknown_routes_and_unknown_items_are_rejected_without_change
+    self.assertEqual((delta["status"], delta["reason"]), ("rejected", reason), args)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('applied', None) != ('rejected', 'stack_quantity_unsupported')
+
+First differing element 0:
+'applied'
+'rejected'
+
+- ('applied', None)
++ ('rejected', 'stack_quantity_unsupported') : ('player', 'ground', 'item_000001', True)
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.269s
+
+FAILED (failures=1)

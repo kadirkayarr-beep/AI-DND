@@ -1,0 +1,118 @@
+......Executing <Task pending name='Task-1' coro=<IntentResponseConsistencyTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_intent_response_consistency.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.122 seconds
+.Executing <Task pending name='Task-9' coro=<IntentResponseConsistencyTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_intent_response_consistency.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.132 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+..INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+..INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+ERROR: Engine turn failed (error_type=DialogueResponseError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19301, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15809, in run_player_turn
+    result = _dispatch_player_turn(
+        player_input,
+    ...<6 lines>...
+        interaction_mode,
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19301, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15949, in _dispatch_player_turn
+    free_dialogue = dialogue_runtime.resolve_turn(
+        _session(), player_input, interaction_mode=interaction_mode,
+        target_id=target_id, action_id=action_id,
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\dialogue_runtime.py", line 271, in resolve_turn
+    raw=_generate_reply(session,npc,player_text,action_id=action_id)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\dialogue_runtime.py", line 327, in _generate_reply
+    raise DialogueResponseError('Invalid dialogue JSON.') from None
+dialogue_runtime.DialogueResponseError: Invalid dialogue JSON.
+...INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+ERROR: Engine turn failed (error_type=DialogueResponseError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19301, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15809, in run_player_turn
+    result = _dispatch_player_turn(
+        player_input,
+    ...<6 lines>...
+        interaction_mode,
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19301, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15949, in _dispatch_player_turn
+    free_dialogue = dialogue_runtime.resolve_turn(
+        _session(), player_input, interaction_mode=interaction_mode,
+        target_id=target_id, action_id=action_id,
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\dialogue_runtime.py", line 272, in resolve_turn
+    return prepare_turn(session,npc['id'],player_text,raw,action_id or f"turn:{world.get('flags',{}).get('turn_index',0)+1}")
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\dialogue_runtime.py", line 188, in prepare_turn
+    jobs=[dialogue_jobs.prepare(session,p,npc_id) for p in reply['job_proposals']]
+          ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\adventure\dialogue_jobs.py", line 49, in prepare
+    raise DialogueResponseError('Job bindings unavailable.')
+dialogue_runtime.DialogueResponseError: Job bindings unavailable.
+..Executing <Task pending name='Task-101' coro=<IntentResponseConsistencyTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_intent_response_consistency.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.118 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+...INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=proposal_rejected, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-140' coro=<N08ApiPersistenceContext.test_claim_not_verified_after_sqlite_resume_and_next_provider_context() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_f04_n08_api_resume_context.py:115> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.132 seconds
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=answered_smalltalk, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=conversation, narrative_tokens=1831, narrative_estimated_total=10023, narrative_budget=32768/40960, narrative_context_bytes=3662, narrative_selected={'recent_turns': 1, 'npcs': 1, 'npc_interactions': 1, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+...........INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=answered_smalltalk, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=conversation, narrative_tokens=1378, narrative_estimated_total=9570, narrative_budget=32768/40960, narrative_context_bytes=2755, narrative_selected={'recent_turns': 0, 'npcs': 0, 'npc_interactions': 0, 'locations': 0, 'location_continuity': 0, 'threads': 0}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=answered_smalltalk, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=conversation, narrative_tokens=1379, narrative_estimated_total=9571, narrative_budget=32768/40960, narrative_context_bytes=2757, narrative_selected={'recent_turns': 0, 'npcs': 0, 'npc_interactions': 0, 'locations': 0, 'location_continuity': 0, 'threads': 0}, narrative_ambiguities=0)
+Executing <Task pending name='Task-162' coro=<TransientNarrationMemoryAcceptanceTests.test_rejected_narration_stays_noncanonical_after_campaign_restart() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_f04_transient_narration_memory.py:381> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.162 seconds
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=answered_smalltalk, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=conversation, narrative_tokens=1799, narrative_estimated_total=9991, narrative_budget=32768/40960, narrative_context_bytes=3597, narrative_selected={'recent_turns': 1, 'npcs': 1, 'npc_interactions': 1, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+...............................INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+..INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.....
+----------------------------------------------------------------------
+Ran 72 tests in 9.117s
+
+OK
+F04_NARRATION_MEMORY_EVIDENCE={"journal_event_types_after": ["npc_met"], "journal_notable_event_count_after": 1, "journal_notable_event_count_before": 0, "model_chat_calls": 1, "narrative_recent_turns_after": 1, "narrative_recent_turns_before": 0, "npc_knowledge_after": [], "npc_knowledge_before": [], "npc_memory_count_after": 3, "npc_memory_count_before": 0, "relationship_after": "neutral", "relationship_before": "neutral"}

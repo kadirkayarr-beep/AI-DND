@@ -1,0 +1,15 @@
+{"at": "2026-11-10T11:51:24.197683+00:00", "turn": 1, "route": "front:go_to", "reached_model": true, "owner": "grounded_action", "status": "completed"}
+{"at": "2026-11-10T11:51:29.903368+00:00", "turn": 2, "route": "front:attempt", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:51:37.991690+00:00", "turn": 3, "route": "front:attempt", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:51:43.376476+00:00", "turn": 4, "route": "fallback:no_walk", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:51:45.659452+00:00", "turn": 5, "route": "front:go_to", "reached_model": true, "owner": "grounded_action", "status": "completed"}
+{"at": "2026-11-10T11:52:09.253638+00:00", "turn": 1, "route": "fallback:invalid", "reached_model": true, "owner": "enter", "status": "completed"}
+{"at": "2026-11-10T11:52:16.103715+00:00", "turn": 2, "route": "front:attempt", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:52:42.722037+00:00", "turn": 3, "route": "front:attempt", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:52:46.393386+00:00", "turn": 4, "route": "fallback:no_walk", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:52:50.456594+00:00", "turn": 5, "route": "front:go_to", "reached_model": true, "owner": "grounded_action", "status": "completed"}
+{"at": "2026-11-10T11:52:57.372375+00:00", "turn": 1, "route": "fallback:invalid", "reached_model": true, "owner": "enter", "status": "completed"}
+{"at": "2026-11-10T11:53:04.454836+00:00", "turn": 2, "route": "front:attempt", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:53:09.978340+00:00", "turn": 3, "route": "front:attempt", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:53:12.304829+00:00", "turn": 4, "route": "fallback:no_walk", "reached_model": true, "owner": "travel", "status": "resolved"}
+{"at": "2026-11-10T11:53:14.796487+00:00", "turn": 5, "route": "front:go_to", "reached_model": true, "owner": "grounded_action", "status": "completed"}

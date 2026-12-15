@@ -1,0 +1,635 @@
+C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+...............................Executing <Task pending name='Task-1' coro=<ClockApiTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time.py:255> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.565 seconds
+...INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+...........Executing <Task pending name='Task-78' coro=<ClockApiTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time.py:255> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.143 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-81' coro=<EventEdgeApiTests.test_completed_long_rest_receipt_sql_failure_reopens_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:1301> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.101 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-107' coro=<EventEdgeApiTests.test_completed_orc_short_rest_receipt_sql_failure_reopens_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:1102> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.122 seconds
+Executing <Task pending name='Task-107' coro=<EventEdgeApiTests.test_completed_orc_short_rest_receipt_sql_failure_reopens_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:1102> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.113 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=interrupted, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-146' coro=<EventEdgeApiTests.test_expired_interrupted_rest_combat_exit_failed_save_rolls_back_then_reopens_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3115> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.103 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+Executing <Task pending name='Task-179' coro=<EventEdgeApiTests.test_expired_interrupted_rest_decision_failed_save_reopens_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3405> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.124 seconds
+INFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-179' coro=<EventEdgeApiTests.test_expired_interrupted_rest_decision_failed_save_reopens_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3405> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.144 seconds
+Executing <Task pending name='Task-179' coro=<EventEdgeApiTests.test_expired_interrupted_rest_decision_failed_save_reopens_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3405> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.128 seconds
+Executing <Task pending name='Task-179' coro=<EventEdgeApiTests.test_expired_interrupted_rest_decision_failed_save_reopens_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3405> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.100 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.129 seconds
+INFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.138 seconds
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.140 seconds
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.117 seconds
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.119 seconds
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.103 seconds
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.105 seconds
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.111 seconds
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.154 seconds
+Executing <Task pending name='Task-232' coro=<EventEdgeApiTests.test_failed_post_combat_rest_fails_again_after_reopen_then_reopens_recovers_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3411> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.107 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+Executing <Task pending name='Task-291' coro=<EventEdgeApiTests.test_failed_post_combat_rest_reopens_retries_and_replays_after_another_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3408> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.124 seconds
+INFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-291' coro=<EventEdgeApiTests.test_failed_post_combat_rest_reopens_retries_and_replays_after_another_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3408> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.125 seconds
+Executing <Task pending name='Task-291' coro=<EventEdgeApiTests.test_failed_post_combat_rest_reopens_retries_and_replays_after_another_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3408> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.101 seconds
+Executing <Task pending name='Task-291' coro=<EventEdgeApiTests.test_failed_post_combat_rest_reopens_retries_and_replays_after_another_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3408> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.149 seconds
+Executing <Task pending name='Task-291' coro=<EventEdgeApiTests.test_failed_post_combat_rest_reopens_retries_and_replays_after_another_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3408> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.122 seconds
+Executing <Task pending name='Task-291' coro=<EventEdgeApiTests.test_failed_post_combat_rest_reopens_retries_and_replays_after_another_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3408> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.193 seconds
+Executing <Task pending name='Task-291' coro=<EventEdgeApiTests.test_failed_post_combat_rest_reopens_retries_and_replays_after_another_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:3408> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.134 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=interrupted, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.Executing <Task pending name='Task-353' coro=<EventEdgeApiTests.test_interrupted_long_rest_failed_autosave_rolls_back_then_retries_and_reopens() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:1456> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.103 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-364' coro=<EventEdgeApiTests.test_interrupted_long_rest_receipt_sql_failures_reopen_then_retry_and_replay() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:1778> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.108 seconds
+Executing <Task pending name='Task-364' coro=<EventEdgeApiTests.test_interrupted_long_rest_receipt_sql_failures_reopen_then_retry_and_replay() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:1778> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.105 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+....INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=interrupted, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=interrupted, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=interrupted, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=interrupted, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-670' coro=<EventEdgeApiTests.test_old_completed_orc_short_rest_replay_preserves_later_spent_rush_after_resume() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:2398> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.106 seconds
+.Executing <Task pending name='Task-690' coro=<ClockApiTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time.py:255> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.109 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-693' coro=<EventEdgeApiTests.test_old_completed_rest_replay_preserves_later_damage_and_spent_resources_after_resume() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:2565> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.108 seconds
+Executing <Task pending name='Task-693' coro=<EventEdgeApiTests.test_old_completed_rest_replay_preserves_later_damage_and_spent_resources_after_resume() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:2572> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.108 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-713' coro=<EventEdgeApiTests.test_old_interrupted_rest_replay_cannot_restore_resolved_encounter_after_resume() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time_edges.py:2073> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.267 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=interrupted, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+....Scheduled event dependency cycle/missing reference; blocked_count=3
+...........................INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+..INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+....INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.Executing <Task finished name='Task-1138' coro=<CampaignApiTests.asyncSetUp() done, defined at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_api.py:471> result=None created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.297 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-1237' coro=<SaveDeleteTests.test_permadeath_fatal_death_save_closed_combat_context_replay_after_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_death_bounded.py:1016> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.124 seconds
+.Executing <Task finished name='Task-1257' coro=<CampaignApiTests.asyncSetUp() done, defined at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_api.py:471> result=None created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.101 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-1258' coro=<SaveDeleteTests.test_permadeath_fatal_death_save_conflict_after_reopen_preserves_nonterminal_death() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_death_bounded.py:688> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.110 seconds
+.Executing <Task finished name='Task-1274' coro=<CampaignApiTests.asyncSetUp() done, defined at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_api.py:471> result=None created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.227 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.receive_or_disconnect.<locals>.wrap' coro=<BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.receive_or_disconnect.<locals>.wrap() running at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\middleware\base.py:120> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:459> cb=[TaskGroup._spawn.<locals>.task_done() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\anyio\_backends\_asyncio.py:805] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\tasks.py:395> took 0.153 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-1350' coro=<SaveDeleteTests.test_rejected_natural_twenty_revival_accepts_corrected_context_after_reopen() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_death_bounded.py:1297> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.103 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+...INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.....................................................................................................INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=CombatRequestError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19246, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15758, in run_player_turn
+    result = _dispatch_player_turn(
+        player_input,
+    ...<6 lines>...
+        interaction_mode,
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19246, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15969, in _dispatch_player_turn
+    exploration_result = exploration.resolve_command(_session(), player_input)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\exploration.py", line 674, in resolve_command
+    return _door_action(session, message, parts[2], parts[3])
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\exploration.py", line 395, in _door_action
+    fail("thieves_tools_required", "Bu kilit için Hırsız Aletleri gerekiyor.")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\exploration.py", line 14, in fail
+    raise CombatRequestError(code, message, 400)
+combat_lifecycle.CombatRequestError: Bu kilit için Hırsız Aletleri gerekiyor.
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=CombatRequestError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19246, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15758, in run_player_turn
+    result = _dispatch_player_turn(
+        player_input,
+    ...<6 lines>...
+        interaction_mode,
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19246, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15969, in _dispatch_player_turn
+    exploration_result = exploration.resolve_command(_session(), player_input)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\exploration.py", line 662, in resolve_command
+    fail("tracking_trail_unknown", "Burada bilinen bir takip izi yok.")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\exploration.py", line 14, in fail
+    raise CombatRequestError(code, message, 400)
+combat_lifecycle.CombatRequestError: Burada bilinen bir takip izi yok.
+..INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=4 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=5 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=6 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+....INFO: Lore retrieval turn=1 selected_fact_count=2 selected_fact_ids=['fr:fact:neverwinter_known_as_city_of_skilled_hands', 'fr:fact:neverwinter_known_for_craft_goods']
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=2 selected_fact_ids=['fr:fact:neverwinter_known_as_city_of_skilled_hands', 'fr:fact:neverwinter_known_for_craft_goods']
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=ValueError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+.Executing <Task pending name='Task-1708' coro=<CommitBoundaryTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r04_commit_boundary.py:115> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.113 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave committed but was not acknowledged (error_type=CampaignStorageError)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave committed but was not acknowledged (error_type=CampaignStorageError)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.ERROR: Campaign autosave committed but was not acknowledged (error_type=RuntimeError)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ERROR: Campaign autosave committed but was not acknowledged (error_type=RuntimeError)
+....INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-1792' coro=<RoadmapR02BackendTests.test_a_new_tab_or_relogin_finds_the_committed_move_in_the_authoritative_history() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py:435> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.104 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStaleError)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=RuntimeError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py", line 395, in boom
+    raise RuntimeError("engine blew up")
+RuntimeError: engine blew up
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.Executing <Task pending name='Task-1835' coro=<RoadmapR02BackendTests.test_a_refusal_survives_a_restart_and_a_new_session_record() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py:373> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.116 seconds
+.Executing <Task pending name='Task-1847' coro=<RoadmapR02BackendTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.131 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=RuntimeError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py", line 413, in boom
+    raise RuntimeError("engine blew up")
+RuntimeError: engine blew up
+ERROR: Refusal record could not be saved; no never-applied claim is made.
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py", line 413, in boom
+    raise RuntimeError("engine blew up")
+RuntimeError: engine blew up
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1117, in refuse_before_commit
+    durable = manager.record_refused_action(record, action_id, request_hash, status_code, detail)
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1175, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1179, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: disk full
+.Executing <Task pending name='Task-1858' coro=<RoadmapR02BackendTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.128 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=RuntimeError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py", line 381, in boom
+    raise RuntimeError("engine blew up")
+RuntimeError: engine blew up
+Executing <Task pending name='Task-1861' coro=<RoadmapR02BackendTests.test_a_rolled_back_engine_failure_is_also_durable() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py:388> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.229 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=RuntimeError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+..INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=RuntimeError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py", line 312, in mutate_then_raise
+    raise RuntimeError("engine blew up after changing state")
+RuntimeError: engine blew up after changing state
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+CRITICAL: Session restore could not be verified; session closed
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+Executing <Task pending name='Task-1946' coro=<RoadmapR02BackendTests.test_fresh_manager_resume_replays_the_persisted_receipt_without_applying_again() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py:145> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.123 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=RuntimeError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py", line 176, in boom
+    raise RuntimeError("engine blew up")
+RuntimeError: engine blew up
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine returned an invalid turn result.
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign journal update failed (error_type=RuntimeError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=RuntimeError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py", line 327, in tamper_then_raise
+    raise RuntimeError("engine blew up after touching the lore state")
+RuntimeError: engine blew up after touching the lore state
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign journal update failed (error_type=RuntimeError)
+.Executing <Task pending name='Task-2036' coro=<RoadmapR02BackendTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.103 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Narrative continuity update failed (error_type=RuntimeError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave committed but was not acknowledged (error_type=RuntimeError)
+..INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign journal update failed (error_type=RuntimeError)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=RuntimeError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.Executing <Task pending name='Task-2125' coro=<RoadmapR02BackendTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.102 seconds
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_backend.py", line 271, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.........Engine save rejected (code=ValueError)
+..Engine save rejected (code=EquipmentError)
+.................Executing <Task pending name='Task-2151' coro=<SpeciesActionRaceTests.test_changed_species_ability_race_conflicts_and_rolls_back() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_species_action_races.py:708> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\futures.py:393, Task.task_wakeup()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.212 seconds
+.Executing <Task pending name='Task-2184' coro=<SpeciesActionRaceTests.test_changed_species_form_race_conflicts_on_compat_route() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_species_action_races.py:711> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\futures.py:393, Task.task_wakeup()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.227 seconds
+.Executing <Task pending name='Task-2217' coro=<SpeciesActionRaceTests.test_combat_large_form_receipt_sql_failure_rolls_back_then_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_species_action_races.py:511> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.107 seconds
+.Executing <Task pending name='Task-2237' coro=<SpeciesActionRaceTests.test_distinct_species_id_race_stays_stale_then_retries_after_resume() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_species_action_races.py:717> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\futures.py:393, Task.task_wakeup()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.184 seconds
+..Executing <Task pending name='Task-2290' coro=<SpeciesActionRaceTests.test_identical_species_payload_race_stays_stale_then_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_species_action_races.py:714> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\futures.py:393, Task.task_wakeup()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.213 seconds
+.Executing <Task pending name='Task-2317' coro=<SpeciesActionRaceTests.test_large_form_receipt_sql_failure_rolls_back_then_retries_and_replays() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_species_action_races.py:333> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.114 seconds
+.
+----------------------------------------------------------------------
+Ran 314 tests in 171.240s
+
+OK
+LR00_SHORT_REST_SLOT_EVIDENCE slot_before=1 slot_after=1 elapsed_before=0 elapsed_after=3600 hp_before=13 hp_after=13

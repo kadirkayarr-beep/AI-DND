@@ -1,0 +1,14 @@
+..F....
+======================================================================
+FAIL: test_an_accepted_companion_is_an_ally_even_without_a_combat_side (api.tests.test_roadmap_k01.TargetEligibilityTests.test_an_accepted_companion_is_an_ally_even_without_a_combat_side)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k01.py", line 87, in test_an_accepted_companion_is_an_ally_even_without_a_combat_side
+    self.assertNotIn("companion", effect_targeting.eligible_effect_targets(session, "player", spec))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'companion' unexpectedly found in ['near-fail', 'near-pass', 'companion']
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.103s
+
+FAILED (failures=1)

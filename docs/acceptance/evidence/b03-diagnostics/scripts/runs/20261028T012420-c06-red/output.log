@@ -1,0 +1,129 @@
+EEEEEEEF...EEF
+======================================================================
+ERROR: test_a_stale_or_tampered_preview_is_refused (api.tests.test_roadmap_c06.ApplyTests.test_a_stale_or_tampered_preview_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 181, in test_a_stale_or_tampered_preview_is_refused
+    preview = cp.preview_level_up(session, 2)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 2, in preview_level_up
+    def preview_level_up(*a, **k): raise NotImplementedError
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+ERROR: test_applying_the_same_preview_twice_is_refused (api.tests.test_roadmap_c06.ApplyTests.test_applying_the_same_preview_twice_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 171, in test_applying_the_same_preview_twice_is_refused
+    preview = cp.preview_level_up(session, 2)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 2, in preview_level_up
+    def preview_level_up(*a, **k): raise NotImplementedError
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+ERROR: test_hit_points_are_gained_once_whether_xp_or_the_apply_raised_the_level (api.tests.test_roadmap_c06.ApplyTests.test_hit_points_are_gained_once_whether_xp_or_the_apply_raised_the_level)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 133, in test_hit_points_are_gained_once_whether_xp_or_the_apply_raised_the_level
+    cp.apply_level_choices(by_apply, cp.preview_level_up(by_apply, 2), level_two_choices(by_apply))
+                                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 2, in preview_level_up
+    def preview_level_up(*a, **k): raise NotImplementedError
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+ERROR: test_invalid_choices_are_rejected_and_change_nothing (api.tests.test_roadmap_c06.ApplyTests.test_invalid_choices_are_rejected_and_change_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 165, in test_invalid_choices_are_rejected_and_change_nothing
+    delta = cp.apply_level_choices(session, cp.preview_level_up(session, 2), choices)
+                                            ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 2, in preview_level_up
+    def preview_level_up(*a, **k): raise NotImplementedError
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+ERROR: test_level_two_keeps_old_choices_and_resources_and_opens_the_new_ones (api.tests.test_roadmap_c06.ApplyTests.test_level_two_keeps_old_choices_and_resources_and_opens_the_new_ones)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 116, in test_level_two_keeps_old_choices_and_resources_and_opens_the_new_ones
+    preview = cp.preview_level_up(session, 2)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 2, in preview_level_up
+    def preview_level_up(*a, **k): raise NotImplementedError
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+ERROR: test_applied_level_two_survives_save_and_load_and_pending_xp_level_loads_too (api.tests.test_roadmap_c06.CastabilityAndSaveLoadTests.test_applied_level_two_survives_save_and_load_and_pending_xp_level_loads_too)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 219, in test_applied_level_two_survives_save_and_load_and_pending_xp_level_loads_too
+    self.assertEqual(cp.apply_level_choices(session, cp.preview_level_up(session, 2), choices)["status"], "applied")
+                                                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 2, in preview_level_up
+    def preview_level_up(*a, **k): raise NotImplementedError
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+ERROR: test_create_at_level_one_and_two_use_the_same_apply_path (api.tests.test_roadmap_c06.CastabilityAndSaveLoadTests.test_create_at_level_one_and_two_use_the_same_apply_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 250, in test_create_at_level_one_and_two_use_the_same_apply_path
+    cp.create_at_level(session, SPEC, level=1)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 4, in create_at_level
+    def create_at_level(*a, **k): raise NotImplementedError
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+ERROR: test_levels_three_to_five_and_other_classes_are_blocked_explicitly (api.tests.test_roadmap_c06.PreviewTests.test_levels_three_to_five_and_other_classes_are_blocked_explicitly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 100, in test_levels_three_to_five_and_other_classes_are_blocked_explicitly
+    preview = cp.preview_level_up(session, target)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 2, in preview_level_up
+    def preview_level_up(*a, **k): raise NotImplementedError
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+ERROR: test_preview_one_to_two_is_pure_and_lists_the_new_choices (api.tests.test_roadmap_c06.PreviewTests.test_preview_one_to_two_is_pure_and_lists_the_new_choices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 88, in test_preview_one_to_two_is_pure_and_lists_the_new_choices
+    preview = cp.preview_level_up(session, 2)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\character_progression.py", line 2, in preview_level_up
+    def preview_level_up(*a, **k): raise NotImplementedError
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError
+
+======================================================================
+FAIL: test_magic_missile_stays_castable_after_xp_and_after_applying_level_two (api.tests.test_roadmap_c06.CastabilityAndSaveLoadTests.test_magic_missile_stays_castable_after_xp_and_after_applying_level_two)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 199, in test_magic_missile_stays_castable_after_xp_and_after_applying_level_two
+    self.assertEqual(pending["status"], "applied", pending)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'applied'
+- rejected
++ applied
+ : {'status': 'rejected', 'spell_id': 'Magic Missile', 'slot_level': 1, 'reason': 'unsupported_spell_progression', 'result': None, 'changes': [], 'effects_pending': []}
+
+======================================================================
+FAIL: test_xp_never_demotes_a_character_above_the_xp_cap_and_proficiency_follows_the_level (api.tests.test_roadmap_c06.XpGuardTests.test_xp_never_demotes_a_character_above_the_xp_cap_and_proficiency_follows_the_level)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 270, in test_xp_never_demotes_a_character_above_the_xp_cap_and_proficiency_follows_the_level
+    self.assertEqual(s.character["level"], 5)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 5
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.014s
+
+FAILED (failures=2, errors=9)

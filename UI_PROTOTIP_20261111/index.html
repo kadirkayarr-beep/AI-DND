@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="tr" data-theme="night" data-fx="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unwritten his prototipi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root, :root[data-theme="night"] {
+  --bg: #0b0f13; --page: #11161b; --surface: #1a2128;
+  --text: #e6dfce; --muted: #a7a292;
+  --line: rgba(230,223,206,.16); --line-strong: rgba(230,223,206,.55);
+  --gold: #d9a441; --gold-glow: rgba(217,164,65,.55);
+  --patina: #4f8f83; --patina-ink: #6fb3a5;
+  --red: #a8332e; --red-ink: #e07a73;
+  --die-h: 175; --die-s: 24%; --die-lmax: 36%; --die-ink: #e6dfce;
+  --shadow-spine: rgba(0,0,0,.45);
+}
+:root[data-theme="day"] {
+  --bg: #c9c6b6; --page: #dcd8c8; --surface: #eae6d8;
+  --text: #26211a; --muted: #4c473b;
+  --line: rgba(38,33,26,.2); --line-strong: rgba(38,33,26,.6);
+  --gold: #7a5208; --gold-glow: rgba(176,122,20,.5);
+  --patina: #2f6b60; --patina-ink: #285c52;
+  --red: #a8332e; --red-ink: #8e2622;
+  --die-h: 38; --die-s: 18%; --die-lmax: 80%; --die-ink: #26211a;
+  --shadow-spine: rgba(38,33,26,.22);
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+html[data-theme="day"] { color-scheme: light; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Spectral", Georgia, "Times New Roman", serif;
+  font-size: 1.0625rem; line-height: 1.6; overflow-x: clip;
+}
+h1, h2, h3, .num { font-family: "IM Fell English", "Cormorant Garamond", Georgia, serif; font-weight: 400; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* kitap */
+.book {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+  width: min(1180px, 100%); min-height: 100vh; margin: 0 auto; background: var(--page);
+}
+@media (min-width: 1240px) { .book { min-height: calc(100vh - 48px); margin: 24px auto; box-shadow: 0 20px 60px -20px rgba(0,0,0,.5); } }
+.story { padding: 40px clamp(20px, 5vw, 64px) 56px; }
+.story-in { max-width: 68ch; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 32px; }
+.head h1 { margin: 0; font-size: 1.5rem; }
+.chapter { margin: 0 0 24px; font-family: "IM Fell English", Georgia, serif; font-style: italic; font-size: 1.25rem; color: var(--muted); }
+.story p { margin: 0 0 1.1em; }
+.story p.you { color: var(--muted); font-style: italic; }
+.w { opacity: 0; }
+html[data-fx="off"] .w { opacity: 1; }
+.p.in .w { animation: ink .55s ease-out forwards; }
+@keyframes ink { from { opacity: 0; color: var(--gold); } to { opacity: 1; color: inherit; } }
+html[data-fx="full"] .p.in .w { animation-name: inkglow; }
+@keyframes inkglow { from { opacity: 0; color: var(--gold); text-shadow: 0 0 10px var(--gold-glow); } to { opacity: 1; color: inherit; text-shadow: 0 0 0 transparent; } }
+.quill {
+  display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; vertical-align: middle;
+  background: var(--gold); box-shadow: 0 0 10px 3px var(--gold-glow); opacity: 0;
+}
+.quill.ready { opacity: 1; animation: wait 2.4s ease-in-out infinite; }
+html[data-fx="off"] .quill.ready { animation: none; }
+@keyframes wait { 0%,100% { box-shadow: 0 0 6px 1px var(--gold-glow); } 50% { box-shadow: 0 0 14px 5px var(--gold-glow); } }
+.act { display: flex; gap: 12px; align-items: end; margin-top: 6px; max-width: 68ch; }
+.act input {
+  flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid var(--line-strong);
+  padding: 8px 2px; font-style: italic; border-radius: 0;
+}
+.act input::placeholder { color: var(--muted); opacity: 1; }
+
+/* defter */
+.defter {
+  background: var(--surface); padding: 40px 28px 40px; position: sticky; top: 0; align-self: start;
+  max-height: 100vh; overflow: auto; box-shadow: inset 14px 0 18px -14px var(--shadow-spine);
+}
+@media (min-width: 1240px) { .defter { max-height: calc(100vh - 48px); } }
+.defter h2 { margin: 0; font-size: 1.5rem; }
+.defter h3 { margin: 28px 0 8px; font-size: 1.1rem; color: var(--muted); }
+.sub { margin: 0 0 20px; color: var(--muted); font-style: italic; }
+.handle { display: none; }
+.hp-line { display: flex; justify-content: space-between; align-items: baseline; }
+.hp-line .num { font-size: 1.35rem; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: var(--patina); transform-origin: left; transition: transform .45s ease, background-color .3s; }
+.bar.low i { background: var(--red); }
+html[data-fx="off"] .bar i { transition: none; }
+.slots { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.slots span.lv { width: 6.5rem; color: var(--muted); }
+.slot { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--patina-ink); background: var(--patina-ink); cursor: pointer; }
+.slot[aria-pressed="true"] { background: transparent; }
+.cond { margin: 0; }
+.cond em { text-decoration: underline; text-decoration-color: var(--patina); text-underline-offset: 4px; font-style: normal; margin-right: 12px; }
+.bench { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.field { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.field label { min-width: 8.5rem; color: var(--muted); }
+.field input[type=number], .field select {
+  background: transparent; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; padding: 4px 2px; width: 6.5rem;
+}
+.field select { width: auto; min-width: 7rem; }
+.field select option { background: var(--surface); color: var(--text); }
+button.b {
+  background: transparent; border: 1px solid var(--patina-ink); color: var(--patina-ink); padding: 5px 14px; border-radius: 3px; cursor: pointer;
+}
+button.b:hover { background: color-mix(in srgb, var(--patina) 18%, transparent); }
+button.b.danger { border-color: var(--red-ink); color: var(--red-ink); }
+button.b.danger:hover { background: color-mix(in srgb, var(--red) 20%, transparent); }
+fieldset { border: 0; padding: 0; margin: 10px 0; }
+fieldset legend { color: var(--muted); padding: 0; margin-bottom: 4px; }
+.seg { display: flex; gap: 6px; }
+.seg label { cursor: pointer; padding: 3px 12px; border: 1px solid var(--line-strong); border-radius: 3px; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label:has(input:checked) { border-color: var(--patina-ink); color: var(--patina-ink); background: color-mix(in srgb, var(--patina) 18%, transparent); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
+.note { min-height: 3.2em; margin: 12px 0 0; color: var(--text); }
+.note.bad { color: var(--red-ink); }
+
+/* zar */
+.dieWrap { display: flex; align-items: center; gap: 18px; margin: 6px 0 2px; }
+.scene { width: 140px; height: 140px; perspective: 520px; flex: none; position: relative; }
+.die { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.face {
+  position: absolute; left: 0; top: 0; backface-visibility: hidden; display: grid; place-items: center;
+  background: hsl(var(--die-h) var(--die-s) calc(var(--sh, .6) * var(--die-lmax)));
+  color: var(--die-ink); font-family: "IM Fell English", Georgia, serif;
+}
+.result { font-size: 1.05rem; }
+.result .num { font-size: 2.4rem; line-height: 1; display: block; }
+
+/* efektler */
+.fxlayer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.fx { position: absolute; inset: 0; will-change: transform, opacity; opacity: 0; }
+.fx.soft { filter: none; --amt: .55; }
+.fx-fire { background: linear-gradient(to top, rgba(255,110,30,.6), rgba(255,160,40,.2) 38%, transparent 62%); animation: ember .62s ease-out forwards; }
+@keyframes ember { 0% { transform: translateY(45%); opacity: 0; } 30% { opacity: var(--amt, 1); } 100% { transform: translateY(-8%); opacity: 0; } }
+.fx-fire b { position: absolute; bottom: 8%; width: 4px; height: 4px; border-radius: 50%; background: #ffb347; animation: spark .6s ease-out forwards; }
+@keyframes spark { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-48vh); opacity: 0; } }
+.fx-frost { background: radial-gradient(ellipse at center, transparent 48%, rgba(180,225,255,.5) 78%, rgba(235,248,255,.8) 100%); animation: frost .65s ease-out forwards; }
+@keyframes frost { 0% { transform: scale(1.06); opacity: 0; } 28% { opacity: var(--amt, 1); } 100% { transform: scale(1); opacity: 0; } }
+.fx-bolt { background: #fff; animation: bolt .42s linear forwards; }
+@keyframes bolt { 0% { opacity: 0; } 8% { opacity: calc(.85 * var(--amt, 1)); transform: translate(1px,-1px); } 16% { opacity: .08; transform: translate(-1px,1px); } 28% { opacity: calc(.7 * var(--amt, 1)); transform: translate(1px,0); } 100% { opacity: 0; transform: none; } }
+.fx-necro { background: #808080; mix-blend-mode: saturation; animation: necro .66s ease-in-out forwards; }
+@keyframes necro { 0% { opacity: 0; } 35% { opacity: calc(.92 * var(--amt, 1)); } 100% { opacity: 0; } }
+.fx-radiant { background: radial-gradient(ellipse at 50% 0%, rgba(255,238,175,.9), rgba(255,200,100,.28) 42%, transparent 72%); animation: bloom .65s ease-out forwards; transform-origin: 50% 0; }
+@keyframes bloom { 0% { transform: scale(.8); opacity: 0; } 30% { opacity: var(--amt, 1); } 100% { transform: scale(1.15); opacity: 0; } }
+.vig { position: fixed; inset: 0; pointer-events: none; z-index: 55; box-shadow: inset 0 0 120px 20px rgba(168,51,46,.75); opacity: 0; transition: opacity .25s ease-out; }
+.vig.on { opacity: 1; transition: none; }
+.edge { position: fixed; inset: 0; pointer-events: none; z-index: 54; box-shadow: inset 0 0 110px 8px rgba(168,51,46,.6); opacity: 0; }
+.edge.low { opacity: .55; animation: pulse 2.2s ease-in-out infinite; }
+html[data-fx="off"] .edge.low { animation: none; opacity: .4; }
+@keyframes pulse { 0%,100% { opacity: .25; } 50% { opacity: .75; } }
+html[data-fx="off"] .vig { transition: none; }
+
+/* mobil: tek sayfa + alt cekmece */
+@media (max-width: 719px) {
+  body { font-size: 1rem; }
+  .book { grid-template-columns: 1fr; }
+  .story { padding: 24px 16px 120px; }
+  .head { margin-bottom: 20px; }
+  .defter {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 40; max-height: 82vh; padding: 0 16px 24px;
+    transform: translateY(calc(100% - 56px)); transition: transform .3s ease; border-top: 1px solid var(--line-strong);
+    box-shadow: 0 -12px 24px -12px var(--shadow-spine);
+  }
+  html[data-fx="off"] .defter { transition: none; }
+  .defter.open { transform: none; }
+  .handle {
+    display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; height: 56px; padding: 0;
+    background: transparent; border: 0; cursor: pointer; text-align: left;
+  }
+  .handle .num { font-size: 1.1rem; }
+  .field label { min-width: 7rem; }
+  .act { flex-wrap: wrap; }
+  .act input { flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="fxlayer" id="fxlayer" aria-hidden="true"></div>
+<div class="vig" id="vig" aria-hidden="true"></div>
+<div class="edge" id="edge" aria-hidden="true"></div>
+
+<div class="book" id="book">
+  <main class="story">
+    <div class="story-in">
+      <div class="head">
+        <h1>Unwritten</h1>
+        <button class="b" id="themeBtn" type="button">Gündüze geç</button>
+      </div>
+      <p class="chapter">Birinci bölüm: fener ve kapı</p>
+      <div id="log" aria-live="polite"></div>
+      <form class="act" id="actForm">
+        <label class="sr" for="actIn">Eylemin</label>
+        <input id="actIn" type="text" placeholder="Ne yapıyorsun?" autocomplete="off">
+        <button class="b" type="submit">Yaz</button>
+      </form>
+    </div>
+  </main>
+
+  <aside class="defter" id="defter" aria-label="Defter">
+    <button class="handle" id="handle" type="button" aria-expanded="false" aria-controls="defterBody">
+      <span><span class="num">Maren Tül</span></span>
+      <span id="handleHp">Can 38 / 38, defteri aç</span>
+    </button>
+    <div id="defterBody">
+      <h2 style="margin-top:28px" class="dn">Maren Tül</h2>
+      <p class="sub">Büyülü Şövalye, 3. seviye</p>
+
+      <div class="hp-line"><span>Can</span><span class="num" id="hpTxt">38 / 38</span></div>
+      <div class="bar" id="bar" role="meter" aria-label="Can" aria-valuemin="0" aria-valuemax="38" aria-valuenow="38"><i id="barI"></i></div>
+
+      <h3>Büyü yuvaları</h3>
+      <div class="slots"><span class="lv">1. seviye</span>
+        <button class="slot" type="button" aria-label="1. seviye yuva 1" aria-pressed="false"></button>
+        <button class="slot" type="button" aria-label="1. seviye yuva 2" aria-pressed="false"></button>
+        <button class="slot" type="button" aria-label="1. seviye yuva 3" aria-pressed="true"></button>
+        <button class="slot" type="button" aria-label="1. seviye yuva 4" aria-pressed="false"></button></div>
+      <div class="slots"><span class="lv">2. seviye</span>
+        <button class="slot" type="button" aria-label="2. seviye yuva 1" aria-pressed="false"></button>
+        <button class="slot" type="button" aria-label="2. seviye yuva 2" aria-pressed="false"></button>
+        <button class="slot" type="button" aria-label="2. seviye yuva 3" aria-pressed="false"></button></div>
+      <div class="slots"><span class="lv">3. seviye</span>
+        <button class="slot" type="button" aria-label="3. seviye yuva 1" aria-pressed="true"></button>
+        <button class="slot" type="button" aria-label="3. seviye yuva 2" aria-pressed="false"></button></div>
+
+      <h3>Durumlar</h3>
+      <p class="cond" id="cond"><em>Yorgun</em><em>Zehirli</em></p>
+
+      <div class="bench">
+        <h3>Deneme masası</h3>
+
+        <div class="dieWrap">
+          <div class="scene" aria-hidden="true"><div class="die" id="die"></div></div>
+          <p class="result" id="rollTxt" aria-live="polite">Zar bekliyor.</p>
+        </div>
+        <div class="field">
+          <label for="rollIn">Motorun sonucu</label>
+          <input id="rollIn" type="number" min="1" max="20" step="1" value="14" inputmode="numeric">
+          <button class="b" id="rollBtn" type="button">Zarı at</button>
+        </div>
+
+        <div class="field">
+          <label for="dmgIn">Hasar</label>
+          <input id="dmgIn" type="number" min="1" max="99" step="1" value="6" inputmode="numeric">
+          <button class="b danger" id="hitBtn" type="button">Vuruş al</button>
+        </div>
+        <div class="field">
+          <label for="typeSel">Hasar türü</label>
+          <select id="typeSel">
+            <option value="fire">Ateş</option>
+            <option value="frost">Soğuk</option>
+            <option value="bolt">Yıldırım</option>
+            <option value="necro">Nekrotik</option>
+            <option value="radiant">Işınsal</option>
+          </select>
+          <button class="b danger" id="spellBtn" type="button">Büyü vur</button>
+        </div>
+        <div class="field"><label>Can</label><button class="b" id="healBtn" type="button">Canı doldur</button></div>
+
+        <fieldset>
+          <legend>Efekt seviyesi</legend>
+          <div class="seg" id="fxSeg">
+            <label><input type="radio" name="fx" value="off">Kapalı</label>
+            <label><input type="radio" name="fx" value="az">Az</label>
+            <label><input type="radio" name="fx" value="full" checked>Tam</label>
+          </div>
+        </fieldset>
+        <div class="field"><label>Ses</label><button class="b" id="soundBtn" type="button" aria-pressed="false">Ses kapalı</button></div>
+        <p class="note" id="note" aria-live="polite"></p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var root = document.documentElement;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function fx() { return root.getAttribute('data-fx'); }
+
+  /* tema */
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    $('themeBtn').textContent = t === 'night' ? 'Gündüze geç' : 'Geceye geç';
+  }
+  var savedTheme = lsGet('unwritten-tema');
+  setTheme(savedTheme === 'day' ? 'day' : 'night');
+  $('themeBtn').addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+    setTheme(t); lsSet('unwritten-tema', t);
+  });
+
+  /* efekt seviyesi */
+  function setFx(v, save) {
+    root.setAttribute('data-fx', v);
+    var r = document.querySelector('input[name=fx][value="' + v + '"]'); if (r) r.checked = true;
+    if (save) lsSet('unwritten-efekt', v);
+  }
+  var savedFx = lsGet('unwritten-efekt');
+  setFx(savedFx === 'off' || savedFx === 'az' || savedFx === 'full' ? savedFx : (mq.matches ? 'off' : 'full'), false);
+  document.querySelectorAll('input[name=fx]').forEach(function (r) {
+    r.addEventListener('change', function () { setFx(r.value, true); refreshEdge(); });
+  });
+
+  /* ses (yalniz etiket) */
+  $('soundBtn').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    this.textContent = on ? 'Ses açık (henüz ses yok)' : 'Ses kapalı';
+  });
+
+  /* mobil cekmece */
+  var defter = $('defter'), handle = $('handle');
+  function setDrawer(o) { defter.classList.toggle('open', o); handle.setAttribute('aria-expanded', String(o)); }
+  handle.addEventListener('click', function () { setDrawer(!defter.classList.contains('open')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+
+  /* buyu yuvalari */
+  document.querySelectorAll('.slot').forEach(function (b) {
+    b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+  });
+
+  /* hikaye: taze murekkep */
+  var log = $('log'), quill = document.createElement('span');
+  quill.className = 'quill'; quill.setAttribute('aria-hidden', 'true');
+  var quillTimer = 0;
+  function addPara(text, opts) {
+    opts = opts || {};
+    var p = document.createElement('p');
+    p.className = 'p' + (opts.you ? ' you' : '');
+    var words = text.split(' '), n = words.length, base = opts.delay || 0;
+    words.forEach(function (w, i) {
+      var s = document.createElement('span'); s.className = 'w'; s.textContent = w;
+      s.style.animationDelay = (base + (i / n) * 0.7).toFixed(3) + 's';
+      p.appendChild(s); if (i < n - 1) p.appendChild(document.createTextNode(' '));
+    });
+    log.appendChild(p);
+    quill.classList.remove('ready'); clearTimeout(quillTimer);
+    p.appendChild(quill);
+    var total = fx() === 'off' ? 0 : (base + 1.25) * 1000;
+    requestAnimationFrame(function () { p.classList.add('in'); });
+    quillTimer = setTimeout(function () { quill.classList.add('ready'); }, total);
+  }
+  var intro = [
+    'Fener ışığı ıslak taşların üzerinde titredi. Kapının ardından, birinin ağır ağır nefes aldığını duyabiliyordun.',
+    'Maren elini kılıcının kabzasına koydu. Havada eski balmumu ve demir kokusu asılı duruyordu; yukarıdaki kemerde yarı silinmiş bir mühür hâlâ okunabiliyordu.',
+    'Önünde iki yol vardı: kapıyı omzunla itmek ya da çatlağın ardından içeri bir göz atmak.'
+  ];
+  intro.forEach(function (t, i) { addPara(t, { delay: i * 1.4 }); });
+  var replies = [
+    'Çatlağa eğildin. İçeride küçük bir ocak közleniyordu ve yanında, sırtı sana dönük, kamburlaşmış bir gölge oturuyordu. Gölge başını çevirmeden konuştu: "Kapıyı çalmadın."',
+    'Gölge ayağa kalktı ve fener ışığı yüzüne düştü. Bir an için o yüzde, yıllar önce kaybettiğin birinin çizgilerini gördüğünü sandın.',
+    'Sessizlik uzadı. Taşların arasından süzülen su damlaları, sayılmayı bekleyen küçük zarlar gibi düştü.'
+  ];
+  var ri = 0;
+  $('actForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('actIn').value.trim(); if (!v) return;
+    $('actIn').value = '';
+    addPara('Sen: ' + v, { you: true });
+    addPara(replies[ri++ % replies.length], { delay: 0.25 });
+    $('actIn').focus({ preventScroll: true });
+    $('actIn').scrollIntoView({ block: 'nearest', behavior: fx() === 'off' ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- 3D d20 ---------- */
+  var phi = (1 + Math.sqrt(5)) / 2, EDGE = 58, S = EDGE * 1.3;
+  var V = [[0,1,phi],[0,1,-phi],[0,-1,phi],[0,-1,-phi],[1,phi,0],[1,-phi,0],[-1,phi,0],[-1,-phi,0],[phi,0,1],[phi,0,-1],[-phi,0,1],[-phi,0,-1]];
+  function sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+  function dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+  function cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+  function norm(a) { var l = Math.sqrt(dot(a, a)); return [a[0]/l, a[1]/l, a[2]/l]; }
+  var faces = [];
+  for (var i = 0; i < 12; i++) for (var j = i + 1; j < 12; j++) for (var k = j + 1; k < 12; k++) {
+    var d = function (a, b) { var t = sub(V[a], V[b]); return dot(t, t); };
+    if (Math.abs(d(i,j)-4) < 1e-6 && Math.abs(d(j,k)-4) < 1e-6 && Math.abs(d(i,k)-4) < 1e-6) {
+      var c = [(V[i][0]+V[j][0]+V[k][0])/3, (V[i][1]+V[j][1]+V[k][1])/3, (V[i][2]+V[j][2]+V[k][2])/3];
+      var n = norm(c), up = norm(sub(V[i], c)), v = [-up[0], -up[1], -up[2]], u = cross(v, n);
+      faces.push({ c: c, n: n, u: u, v: v });
+    }
+  }
+  /* karsit yuzler toplami 21 */
+  var nextNum = 1;
+  faces.forEach(function (f, idx) {
+    if (f.num) return;
+    var opp = faces.findIndex(function (g) { return dot(g.n, f.n) < -0.99; });
+    f.num = nextNum; faces[opp].num = 21 - nextNum; nextNum++;
+  });
+  var dieEl = $('die'), sc = EDGE / 2, R = EDGE / Math.sqrt(3);
+  faces.forEach(function (f) {
+    var el = document.createElement('div'); el.className = 'face'; el.textContent = f.num;
+    el.style.width = S + 'px'; el.style.height = S + 'px'; el.style.margin = (-S / 2) + 'px 0 0 ' + (-S / 2) + 'px';
+    el.style.fontSize = (EDGE * 0.36) + 'px';
+    var ay = 0.5 - R / S, by = 0.5 + (R / 2) / S, bx = (EDGE / 2) / S;
+    el.style.clipPath = 'polygon(50% ' + (ay * 100) + '%, ' + ((0.5 - bx) * 100) + '% ' + (by * 100) + '%, ' + ((0.5 + bx) * 100) + '% ' + (by * 100) + '%)';
+    var r = Math.sqrt(dot(f.c, f.c)) * sc, t = [f.n[0]*r, f.n[1]*r, f.n[2]*r];
+    el.style.transform = 'matrix3d(' + [f.u[0],f.u[1],f.u[2],0, f.v[0],f.v[1],f.v[2],0, f.n[0],f.n[1],f.n[2],0, t[0],t[1],t[2],1].join(',') + ')';
+    f.el = el; dieEl.appendChild(el);
+  });
+  var L = norm([-0.4, -0.6, 0.7]);
+
+  function mm(A, B) { var C = [[0,0,0],[0,0,0],[0,0,0]]; for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) for (var m = 0; m < 3; m++) C[a][b] += A[a][m] * B[m][b]; return C; }
+  function tr(A) { return [[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]]; }
+  function rot(ax, an) {
+    var c = Math.cos(an), s = Math.sin(an), t = 1 - c, x = ax[0], y = ax[1], z = ax[2];
+    return [[t*x*x+c, t*x*y-s*z, t*x*z+s*y],[t*x*y+s*z, t*y*y+c, t*y*z-s*x],[t*x*z-s*y, t*y*z+s*x, t*z*z+c]];
+  }
+  function mv(A, v) { return [dot(A[0], v), dot(A[1], v), dot(A[2], v)]; }
+  function apply(P, lift) {
+    dieEl.style.transform = 'translateY(' + (lift || 0).toFixed(1) + 'px) matrix3d(' +
+      [P[0][0],P[1][0],P[2][0],0, P[0][1],P[1][1],P[2][1],0, P[0][2],P[1][2],P[2][2],0, 0,0,0,1].join(',') + ')';
+    faces.forEach(function (f) {
+      var nw = mv(P, f.n), sh = 0.28 + 0.72 * Math.max(0, dot(nw, L));
+      f.el.style.setProperty('--sh', sh.toFixed(3));
+    });
+  }
+  function axisAngle(D) {
+    var cs = Math.max(-1, Math.min(1, (D[0][0] + D[1][1] + D[2][2] - 1) / 2)), an = Math.acos(cs), s = Math.sin(an);
+    if (s > 1e-4) return { ax: norm([D[2][1]-D[1][2], D[0][2]-D[2][0], D[1][0]-D[0][1]]), an: an };
+    if (cs > 0) return { ax: [0,1,0], an: 0 };
+    var best = [0,1,2].map(function (q) { return [D[0][q] + (q === 0 ? 1 : 0), D[1][q] + (q === 1 ? 1 : 0), D[2][q] + (q === 2 ? 1 : 0)]; })
+      .sort(function (a, b) { return dot(b, b) - dot(a, a); })[0];
+    return { ax: norm(best), an: Math.PI };
+  }
+  var cur = rot(norm([1, 1, 0.3]), 0.6), raf = 0;
+  apply(cur, 0);
+  function finalFor(num) {
+    var f = faces.find(function (g) { return g.num === num; });
+    return [f.u, f.v, f.n];  /* satirlari u,v,n: yuz normali ekrana (z) bakar */
+  }
+  function rollTo(num) {
+    var target = finalFor(num);
+    cancelAnimationFrame(raf);
+    if (fx() === 'off') { cur = target; apply(cur, 0); return Promise.resolve(); }
+    var dur = fx() === 'az' ? 650 : 1500, K = fx() === 'az' ? 1 : 3;
+    var D = mm(target, tr(cur)), aa = axisAngle(D), from = cur;
+    var spinAx = aa.ax, total = aa.an + 2 * Math.PI * K;
+    var wob = norm([Math.random() - .5, Math.random() - .5, Math.random() - .5]), wobAmt = fx() === 'az' ? 0 : 1.1;
+    var t0 = performance.now();
+    return new Promise(function (done) {
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        var P = mm(rot(wob, wobAmt * Math.sin(2 * Math.PI * p) * (1 - p)), mm(rot(spinAx, total * e), from));
+        var lift = -(fx() === 'az' ? 0 : 46 * (1 - p) * Math.abs(Math.sin(3 * Math.PI * p)));
+        if (p >= 1) { cur = target; apply(cur, 0); done(); return; }
+        apply(P, lift); raf = requestAnimationFrame(step);
+      }
+      raf = requestAnimationFrame(step);
+    });
+  }
+  var rolling = false;
+  $('rollBtn').addEventListener('click', function () {
+    var raw = $('rollIn').value, num = Number(raw), txt = $('rollTxt');
+    if (!/^\d+$/.test(String(raw).trim()) || num < 1 || num > 20) {
+      txt.textContent = 'Motorun sonucu 1 ile 20 arasında bir tam sayı olmalı.'; return;
+    }
+    txt.textContent = 'Zar atılıyor…';
+    var myId = ++rolling;
+    rollTo(num).then(function () {
+      if (myId !== rolling) return;
+      txt.innerHTML = 'Zar şuna düştü<span class="num">' + num + '</span>';
+    });
+  });
+
+  /* ---------- vurus ve buyu ---------- */
+  var MAXHP = 38, hp = 38;
+  function refreshEdge() { $('edge').classList.toggle('low', hp > 0 && hp / MAXHP < 0.3 || hp === 0); }
+  function renderHp() {
+    $('hpTxt').textContent = hp + ' / ' + MAXHP;
+    $('barI').style.transform = 'scaleX(' + (hp / MAXHP) + ')';
+    $('bar').setAttribute('aria-valuenow', hp);
+    $('bar').classList.toggle('low', hp / MAXHP < 0.3);
+    $('handleHp').textContent = 'Can ' + hp + ' / ' + MAXHP + (defter.classList.contains('open') ? ', defteri kapat' : ', defteri aç');
+    refreshEdge();
+  }
+  handle.addEventListener('click', renderHp);
+  var typeNames = { fire: 'ateş', frost: 'soğuk', bolt: 'yıldırım', necro: 'nekrotik', radiant: 'ışınsal' };
+  function shake(dmg) {
+    var level = fx();
+    if (level === 'off') {
+      if (mq.matches) { var vg = $('vig'); vg.classList.add('on'); setTimeout(function () { vg.classList.remove('on'); }, 150); }
+      return;
+    }
+    var px = Math.min(3, 12 * dmg / MAXHP) * (level === 'az' ? 0.5 : 1);
+    if (px < 0.1) return;
+    var b = $('book');
+    b.style.position = 'relative';
+    b.animate([{ left: '0px', top: '0px' }, { left: px + 'px', top: (-px / 2) + 'px' }, { left: (-px * 0.7) + 'px', top: '0px' }, { left: '0px', top: '0px' }], { duration: 120, easing: 'linear' });
+  }
+  function spell(type) {
+    var level = fx(); if (level === 'off') return;
+    var el = document.createElement('div'); el.className = 'fx fx-' + type + (level === 'az' ? ' soft' : '');
+    if (type === 'fire') for (var q = 0; q < 8; q++) {
+      var s = document.createElement('b'); s.style.left = (6 + Math.random() * 88) + '%'; s.style.animationDelay = (Math.random() * 0.15) + 's'; el.appendChild(s);
+    }
+    $('fxlayer').appendChild(el);
+    setTimeout(function () { el.remove(); }, 720);
+  }
+  function takeHit(type) {
+    var raw = $('dmgIn').value, dmg = Math.floor(Number(raw)), note = $('note');
+    if (!(dmg >= 1)) { note.className = 'note bad'; note.textContent = 'Hasar en az 1 olmalı.'; return; }
+    var before = hp; hp = Math.max(0, hp - dmg); renderHp();
+    shake(Math.min(dmg, MAXHP)); if (type) spell(type);
+    note.className = 'note' + (hp / MAXHP < 0.3 ? ' bad' : '');
+    note.textContent = (type ? 'Büyü (' + typeNames[type] + '): ' : 'Vuruş: ') + dmg + ' hasar. Can ' + before + ' değerinden ' + hp + ' değerine indi.' + (hp === 0 ? ' Yere düştün.' : '');
+  }
+  $('hitBtn').addEventListener('click', function () { takeHit(null); });
+  $('spellBtn').addEventListener('click', function () { takeHit($('typeSel').value); });
+  $('healBtn').addEventListener('click', function () { hp = MAXHP; renderHp(); $('note').className = 'note'; $('note').textContent = 'Can doldu: ' + MAXHP + ' / ' + MAXHP + '.'; });
+  renderHp();
+})();
+</script>
+</body>
+</html>

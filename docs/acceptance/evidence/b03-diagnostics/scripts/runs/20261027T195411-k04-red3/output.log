@@ -1,0 +1,46 @@
+FFF..
+======================================================================
+FAIL: test_an_unranked_simultaneous_kind_stops_instead_of_guessing (api.tests.test_roadmap_k04.RuleOrderTests.test_an_unranked_simultaneous_kind_stops_instead_of_guessing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 95, in test_an_unranked_simultaneous_kind_stops_instead_of_guessing
+    with self.assertRaises(event_order.UnresolvedRuleOrder):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: UnresolvedRuleOrder not raised
+
+======================================================================
+FAIL: test_simultaneous_items_resolve_once_in_the_recorded_rule_order (api.tests.test_roadmap_k04.RuleOrderTests.test_simultaneous_items_resolve_once_in_the_recorded_rule_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 86, in test_simultaneous_items_resolve_once_in_the_recorded_rule_order
+    self.assertEqual(ordered, ["early", "c", "a", "b", "z"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['z', 'b', 'a', 'c', 'early'] != ['early', 'c', 'a', 'b', 'z']
+
+First differing element 0:
+'z'
+'early'
+
+- ['z', 'b', 'a', 'c', 'early']
++ ['early', 'c', 'a', 'b', 'z']
+
+======================================================================
+FAIL: test_the_stable_event_id_breaks_ties_inside_one_rule_rank (api.tests.test_roadmap_k04.RuleOrderTests.test_the_stable_event_id_breaks_ties_inside_one_rule_rank)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 91, in test_the_stable_event_id_breaks_ties_inside_one_rule_rank
+    self.assertEqual([i["event_id"] for i in event_order.order_due_events(due, self.ORDER)], ["m1", "m2"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['m2', 'm1'] != ['m1', 'm2']
+
+First differing element 0:
+'m2'
+'m1'
+
+- ['m2', 'm1']
++ ['m1', 'm2']
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.178s
+
+FAILED (failures=3)

@@ -1,0 +1,16 @@
+test_an_unknown_name_is_in_no_player_facing_projection (api.tests.test_roadmap_w01.KnowledgeLayerTests.test_an_unknown_name_is_in_no_player_facing_projection) ... ERROR
+
+======================================================================
+ERROR: test_an_unknown_name_is_in_no_player_facing_projection (api.tests.test_roadmap_w01.KnowledgeLayerTests.test_an_unknown_name_is_in_no_player_facing_projection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w01.py", line 34, in test_an_unknown_name_is_in_no_player_facing_projection
+    context = build_narrative_context(empty_narrative_memory(), session.world_state, {"action": "look"})
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\narrative_memory.py", line 597, in build_narrative_context
+    raise ValueError("Narrative context inputs are invalid.")
+ValueError: Narrative context inputs are invalid.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.099s
+
+FAILED (errors=1)

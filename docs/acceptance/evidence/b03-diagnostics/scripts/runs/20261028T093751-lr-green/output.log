@@ -1,0 +1,15 @@
+...F...
+======================================================================
+FAIL: test_numeric_rules_match_source_oracles (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_numeric_rules_match_source_oracles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k07.py", line 32, in test_numeric_rules_match_source_oracles
+    self.assertEqual(obs["numeric_results"], obs["independent_rule_oracles"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'K07[2191 chars]ed', 'reason': 'unclassified: Kayıt çatışma durumu geçersiz.'}} != {'K07[2191 chars]ed', 'reason': 'combat_active'}}
+Diff is 3166 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.812s
+
+FAILED (failures=1)

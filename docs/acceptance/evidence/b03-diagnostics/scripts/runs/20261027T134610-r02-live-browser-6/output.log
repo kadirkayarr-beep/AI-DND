@@ -1,0 +1,26 @@
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (35422.6387ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39516.2128
+
+✖ failing tests:
+
+test at tests\r02-live-browser.test.mjs:120:1
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (35422.6387ms)
+  AssertionError [ERR_ASSERTION]: Timed out waiting for play screen in tab A. Page text: GERÇEK KAMPANYA Yolculuk sürüyor · Defter numarası: f2d706ab-ed96-45a3-bdf1-645b4c8b38cb UNWRITTEN Bir hikâye, senin sözlerinle Konum ayrıntıları henüz görünmüyor. 12 / 12 KARAKTER DÜNYA KAYDET ANA EKRANA DÖN YANINDA Karakter Dünya Kişiler Günlük Çatışma Can 12 / 12 ANLATICI SAHNENİN SÖZÜ BURADA YANKILANIR TUR 0 Aa İlk hamleni yaz. Dünya seçiminin ardından karşılık verecek. HAMLE YAP | testids: app-session,header-location,text-neutral-atmosphere,header-character-hp,button-open-character,button-open-world,status-session,button-save-campaign,button-new-session,button-open-panel-character,button-open-panel-world,button-open-panel-npcs,button-open-panel-journal,button-open-panel-combat,panel-story,reading-settings,empty-transcript,status-new-result,button-open-composer,text-session-label,text-campaign-id
+      at CdpPage.until (file:///C:/Users/Kadir/Desktop/AI-DND-b01-isolated/artifacts/ai-dnd-experience/tests/r02-live-browser.test.mjs:87:12)
+      at async TestContext.<anonymous> (file:///C:/Users/Kadir/Desktop/AI-DND-b01-isolated/artifacts/ai-dnd-experience/tests/r02-live-browser.test.mjs:198:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

@@ -1,0 +1,18 @@
+F
+======================================================================
+FAIL: test_version_five_rows_stay_unowned_and_byte_stable_across_reopen (api.tests.test_campaign_ownership_schema_migration.CampaignOwnershipSchemaMigrationTests.test_version_five_rows_stay_unowned_and_byte_stable_across_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\export_52be762_1760\ai-dnd\api\tests\test_campaign_ownership_schema_migration.py", line 242, in test_version_five_rows_stay_unowned_and_byte_stable_across_reopen
+    self._assert_migrated(payloads, before)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\export_52be762_1760\ai-dnd\api\tests\test_campaign_ownership_schema_migration.py", line 267, in _assert_migrated
+    self.assertEqual(_stable_snapshot(self.path), before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'cam[1457 chars]0:00', None, None, None)], 'campaign_emergence[237 chars]ne)]} != {'cam[1457 chars]0:00')], 'campaign_emergence_attempts': [('fa1[219 chars]ne)]}
+Diff is 3598 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.062s
+
+FAILED (failures=1)

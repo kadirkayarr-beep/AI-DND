@@ -1,0 +1,31 @@
+.......E.E
+======================================================================
+ERROR: test_every_species_including_legacy_is_created_and_saved_and_loaded (api.tests.test_roadmap_c02.SingleBonusSourceTests.test_every_species_including_legacy_is_created_and_saved_and_loaded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c02.py", line 138, in test_every_species_including_legacy_is_created_and_saved_and_loaded
+    configure_character(session, mode="custom", **{**selections(species), **extra})
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\character_creation.py", line 272, in configure_character
+    raise CharacterCreationError(
+        "Goliath characters must choose one Giant Ancestry."
+    )
+api.dnd_2024_rules.CharacterCreationError: Goliath characters must choose one Giant Ancestry.
+
+======================================================================
+ERROR: test_legacy_origin_has_single_bonus_source (api.tests.test_roadmap_c02.SingleBonusSourceTests.test_legacy_origin_has_single_bonus_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c02.py", line 113, in test_legacy_origin_has_single_bonus_source
+    configure_character(session, mode="custom", **{**selections(species), **extra})
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\character_creation.py", line 272, in configure_character
+    raise CharacterCreationError(
+        "Goliath characters must choose one Giant Ancestry."
+    )
+api.dnd_2024_rules.CharacterCreationError: Goliath characters must choose one Giant Ancestry.
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.412s
+
+FAILED (errors=2)

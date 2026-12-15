@@ -1,0 +1,75 @@
+FFFF
+======================================================================
+FAIL: test_a_malformed_spec_is_refused_not_guessed (api.tests.test_roadmap_k01.TargetEligibilityTests.test_a_malformed_spec_is_refused_not_guessed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k01.py", line 79, in test_a_malformed_spec_is_refused_not_guessed
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_a_rule_without_a_range_keeps_every_other_requirement (api.tests.test_roadmap_k01.TargetEligibilityTests.test_a_rule_without_a_range_keeps_every_other_requirement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k01.py", line 75, in test_a_rule_without_a_range_keeps_every_other_requirement
+    self.assertEqual(effect_targeting.eligible_effect_targets(session, "player", spec),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     ["near-fail", "near-pass", "far-active", "unknown-distance"])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['npc_001', 'near-fail', 'near-pass', 'far-a[37 chars]nce'] != ['near-fail', 'near-pass', 'far-active', 'unknown-distance']
+
+First differing element 0:
+'npc_001'
+'near-fail'
+
+First list contains 2 additional elements.
+First extra element 4:
+'other-scene'
+
++ ['near-fail', 'near-pass', 'far-active', 'unknown-distance']
+- ['npc_001',
+-  'near-fail',
+-  'near-pass',
+-  'far-active',
+-  'other-scene',
+-  'unknown-distance']
+
+======================================================================
+FAIL: test_owner_returns_the_same_matrix_outside_combat_and_in_combat (api.tests.test_roadmap_k01.TargetEligibilityTests.test_owner_returns_the_same_matrix_outside_combat_and_in_combat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k01.py", line 66, in test_owner_returns_the_same_matrix_outside_combat_and_in_combat
+    self.assertEqual(effect_targeting.eligible_effect_targets(session, "player", spec), ["near-fail", "near-pass"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['npc_001', 'near-fail', 'near-pass', 'far-a[37 chars]nce'] != ['near-fail', 'near-pass']
+
+First differing element 0:
+'npc_001'
+'near-fail'
+
+First list contains 4 additional elements.
+First extra element 2:
+'near-pass'
+
++ ['near-fail', 'near-pass']
+- ['npc_001',
+-  'near-fail',
+-  'near-pass',
+-  'far-active',
+-  'other-scene',
+-  'unknown-distance']
+
+======================================================================
+FAIL: test_shroud_only_reaches_rule_eligible_targets (api.tests.test_roadmap_k01.TargetEligibilityTests.test_shroud_only_reaches_rule_eligible_targets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k01.py", line 56, in test_shroud_only_reaches_rule_eligible_targets
+    assert obs["near_failed_save_frightened"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.130s
+
+FAILED (failures=4)

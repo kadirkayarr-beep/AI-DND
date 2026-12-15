@@ -1,0 +1,69 @@
+Executing <Task pending name='Task-1' coro=<DoubleFaultQuarantineTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py:82> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.136 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+CRITICAL: Session restore could not be verified; session closed
+EINFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+CRITICAL: Session restore could not be verified; session closed
+FINFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+CRITICAL: Session restore could not be verified; session closed
+F...
+======================================================================
+ERROR: test_a_new_process_resumes_clean_durable_truth_without_the_dirty_flag (api.tests.test_roadmap_r05_quarantine.DoubleFaultQuarantineTests.test_a_new_process_resumes_clean_durable_truth_without_the_dirty_flag)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 159, in test_a_new_process_resumes_clean_durable_truth_without_the_dirty_flag
+    self.assertTrue(record.usable)
+                    ^^^^^^^^^^^^^
+AttributeError: 'dict' object has no attribute 'usable'
+
+======================================================================
+FAIL: test_a_restore_that_silently_does_not_restore_also_quarantines (api.tests.test_roadmap_r05_quarantine.DoubleFaultQuarantineTests.test_a_restore_that_silently_does_not_restore_also_quarantines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 150, in test_a_restore_that_silently_does_not_restore_also_quarantines
+    self.assert_quarantined(await self.all_routes())
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 125, in assert_quarantined
+    self.assertEqual(response.json()["detail"]["code"], "session_restore_failed", route)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'campaign_not_active' != 'session_restore_failed'
+- campaign_not_active
++ session_restore_failed
+ : save
+
+======================================================================
+FAIL: test_double_fault_quarantines_all_routes (api.tests.test_roadmap_r05_quarantine.DoubleFaultQuarantineTests.test_double_fault_quarantines_all_routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 135, in test_double_fault_quarantines_all_routes
+    self.assert_quarantined(await self.all_routes())
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 125, in assert_quarantined
+    self.assertEqual(response.json()["detail"]["code"], "session_restore_failed", route)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'campaign_not_active' != 'session_restore_failed'
+- campaign_not_active
++ session_restore_failed
+ : save
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.110s
+
+FAILED (failures=2, errors=1)

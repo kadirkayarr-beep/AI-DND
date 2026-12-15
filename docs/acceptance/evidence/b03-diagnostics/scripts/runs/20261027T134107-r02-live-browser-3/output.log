@@ -1,0 +1,31 @@
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (20536.8658ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24520.661
+
+✖ failing tests:
+
+test at tests\r02-live-browser.test.mjs:119:1
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (20536.8658ms)
+  AssertionError [ERR_ASSERTION]: Timed out waiting for http://127.0.0.1:50649/json/version
+  chrome output: R:extensions\browser\computed_hashes.cc:324] Could not read C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T134107-r02-live-browser-3\tmp\r02-live-chrome-qYTJGQ\Default\Extensions\nmmhkkegccagdldgiimedpiccmgmieda\1.0.0.6_0\images\topbar_floating_button_hover.png
+  [27180:43804:1027/134112.081:ERROR:extensions\browser\computed_hashes.cc:324] Could not read C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T134107-r02-live-browser-3\tmp\r02-live-chrome-qYTJGQ\Default\Extensions\nmmhkkegccagdldgiimedpiccmgmieda\1.0.0.6_0\images\topbar_floating_button_maximize.png
+  [27180:43804:1027/134112.081:ERROR:extensions\browser\computed_hashes.cc:324] Could not read C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T134107-r02-live-browser-3\tmp\r02-live-chrome-qYTJGQ\Default\Extensions\nmmhkkegccagdldgiimedpiccmgmieda\1.0.0.6_0\images\topbar_floating_button_pressed.png
+  Created TensorFlow Lite XNNPACK delegate for CPU.
+  [27180:26472:1027/134127.691:ERROR:chrome\updater\util\win_path_util.cc:23] Can't retrieve app data directory.
+  
+      at TestContext.<anonymous> (file:///C:/Users/Kadir/Desktop/AI-DND-b01-isolated/artifacts/ai-dnd-experience/tests/r02-live-browser.test.mjs:163:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

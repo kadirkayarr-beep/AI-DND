@@ -1,0 +1,112 @@
+....................Executing <Task pending name='Task-1' coro=<ClockApiTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time.py:255> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.132 seconds
+.......Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+...............INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+..INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=CombatRequestError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19410, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15918, in run_player_turn
+    result = _dispatch_player_turn(
+        player_input,
+    ...<6 lines>...
+        interaction_mode,
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19410, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 16166, in _dispatch_player_turn
+    return action_economy.execute(_session(), command, action_id, session_id)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\action_economy.py", line 768, in execute
+    return _execute(session, command, action_id, session_id)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\action_economy.py", line 818, in _execute
+    results.append(attack_step(
+                   ~~~~~~~~~~~^
+        session, step.get("target_id"), kind == "continue_attack",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        weapon_id=step.get("weapon_id"), choice=step.get("attack_choice"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        origin=step.get("attack_origin", "light" if step.get("resource") == "bonus" else None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\action_economy.py", line 677, in attack_step
+    npc = target(session, identity)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\action_economy.py", line 466, in target
+    fail("invalid_combat_target", "Select a targetable local combat participant.")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\action_economy.py", line 24, in fail
+    raise CombatRequestError(code, message, 400)
+combat_lifecycle.CombatRequestError: Select a targetable local combat participant.
+.........................................INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+ERROR: Engine turn failed (error_type=CombatRequestError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1348, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19410, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 15918, in run_player_turn
+    result = _dispatch_player_turn(
+        player_input,
+    ...<6 lines>...
+        interaction_mode,
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19410, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 16203, in _dispatch_player_turn
+    return _run_player_turn_internal(
+        player_input, messages, target_id, scene_plan, interaction_mode, action_id
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19410, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 18779, in _run_player_turn_internal
+    action_result = execute_intent(validated_intent, player_input, npc_target)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19410, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 13646, in execute_intent
+    raise combat_lifecycle.CombatRequestError("unconfirmed_combat", "Combat needs a real player attack decision.", 400)
+combat_lifecycle.CombatRequestError: Combat needs a real player attack decision.
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+..
+----------------------------------------------------------------------
+Ran 94 tests in 9.688s
+
+OK

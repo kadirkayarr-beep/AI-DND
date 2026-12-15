@@ -1,0 +1,16 @@
+Executing <Task pending name='Task-1' coro=<ClockApiTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time.py:255> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.124 seconds
+.......Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+..............
+----------------------------------------------------------------------
+Ran 21 tests in 1.083s
+
+OK

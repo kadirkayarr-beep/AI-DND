@@ -1,0 +1,14 @@
+E
+======================================================================
+ERROR: test_high_memory_survives_entity_overflow (api.tests.test_roadmap_w06.OverflowRetentionTests.test_high_memory_survives_entity_overflow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w06.py", line 52, in test_high_memory_survives_entity_overflow
+    packet["relevant_interactions"].get("npc_a", []) if item["text"] == PROMISE), None),
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'relevant_interactions'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.032s
+
+FAILED (errors=1)

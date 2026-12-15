@@ -1,0 +1,17 @@
+E
+======================================================================
+ERROR: test_roadmap_c03 (unittest.loader._FailedTest.test_roadmap_c03)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_roadmap_c03
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c03.py", line 15, in <module>
+    import feat_rules
+ModuleNotFoundError: No module named 'feat_rules'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

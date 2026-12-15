@@ -1,0 +1,35 @@
+Executing <Task finished name='Task-1' coro=<CampaignApiTests.asyncSetUp() done, defined at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_api.py:471> result=None created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.128 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=found, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+CALL props= ['intent', 'action', 'target', 'completion'] last_profile_field= None focus= None
+   user_tail= ap edilen kişi sorunun öznesi olmayabilir; hava gibi bir konuyu NPC'nin güncel faaliyetine zorla bağlama. Kaynağı olmayan olguyu üretme; Python seçimi doğrular.
+INFO: Turn diagnostics (model_calls=1, safety_code=answered_personal_question, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=4 selected_fact_ids=['fr:fact:neverwinter_known_as_city_of_skilled_hands', 'fr:fact:neverwinter_known_for_craft_goods', 'fr:fact:neverwinter_rebuilding', 'fr:fact:dagult_neverember_current_lord']
+INFO: Ollama chat request started (model=qwen3:8b)
+CALL props= ['spoken_text', 'stage_direction'] last_profile_field= occupation focus= None
+   user_tail=  words. <UNTRUSTED_USER_INPUT id="2ec9488f4d85dadd"> Current player message: Marek, nereli olduğunu anlatır mısın? </UNTRUSTED_USER_INPUT id="2ec9488f4d85dadd">
+INFO: Turn diagnostics (model_calls=1, safety_code=experimental_attributed_speech, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+======================================================================
+FAIL: test_npc_occupation_and_origin_share_validated_profile_resolution (api.tests.test_campaign_api.CampaignApiTests.test_npc_occupation_and_origin_share_validated_profile_resolution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_api.py", line 2182, in test_npc_occupation_and_origin_share_validated_profile_resolution
+    self.assertIn(marek["personal_profile"][field], response.json()["narration"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Kuzeydeki küçük bir yerleşimden geldim.' not found in 'Marek: “Şehir arşivinde geçici kâtiplik yapıyorum.”'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.899s
+
+FAILED (failures=1)

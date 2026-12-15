@@ -1,0 +1,58 @@
+F..E..EE.E
+======================================================================
+ERROR: test_species_values_match_the_book (api.tests.test_roadmap_c02.OriginOracleTests.test_species_values_match_the_book)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c02.py", line 73, in test_species_values_match_the_book
+    self.assertEqual(actual["size_options"], expected["size"], f"{name} size (a chosen size is a list)")
+                     ~~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'size_options'
+
+======================================================================
+ERROR: test_every_background_is_created_with_its_checked_feat_and_saved (api.tests.test_roadmap_c02.SingleBonusSourceTests.test_every_background_is_created_with_its_checked_feat_and_saved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c02.py", line 160, in test_every_background_is_created_with_its_checked_feat_and_saved
+    self.assertEqual(restored.character["background"], name)
+                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'background'
+
+======================================================================
+ERROR: test_every_species_including_legacy_is_created_and_saved_and_loaded (api.tests.test_roadmap_c02.SingleBonusSourceTests.test_every_species_including_legacy_is_created_and_saved_and_loaded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c02.py", line 133, in test_every_species_including_legacy_is_created_and_saved_and_loaded
+    configure_character(session, mode="custom", **{**selections(species), **extra})
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\character_creation.py", line 398, in configure_character
+    raise CharacterCreationError(
+        "Proficient skills must include all selected species bonus skills."
+    )
+api.dnd_2024_rules.CharacterCreationError: Proficient skills must include all selected species bonus skills.
+
+======================================================================
+ERROR: test_legacy_origin_has_single_bonus_source (api.tests.test_roadmap_c02.SingleBonusSourceTests.test_legacy_origin_has_single_bonus_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c02.py", line 103, in test_legacy_origin_has_single_bonus_source
+    configure_character(session, mode="custom", **{**selections(species), **extra})
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\character_creation.py", line 398, in configure_character
+    raise CharacterCreationError(
+        "Proficient skills must include all selected species bonus skills."
+    )
+api.dnd_2024_rules.CharacterCreationError: Proficient skills must include all selected species bonus skills.
+
+======================================================================
+FAIL: test_background_values_match_the_book (api.tests.test_roadmap_c02.OriginOracleTests.test_background_values_match_the_book)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c02.py", line 63, in test_background_values_match_the_book
+    self.assertEqual(actual.get("feat_variant"), expected["feat_variant"], f"{name} feat list")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'Cleric' : Acolyte feat list
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.066s
+
+FAILED (failures=1, errors=4)

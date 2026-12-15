@@ -1,0 +1,32 @@
+EEE
+======================================================================
+ERROR: test_admitting_the_same_source_event_twice_does_not_duplicate (api.tests.test_roadmap_w10.EntityChainTests.test_admitting_the_same_source_event_twice_does_not_duplicate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w10.py", line 59, in test_admitting_the_same_source_event_twice_does_not_duplicate
+    self.assertEqual(one["entity_id"], two["entity_id"])
+                     ~~~^^^^^^^^^^^^^
+KeyError: 'entity_id'
+
+======================================================================
+ERROR: test_an_invalid_proposal_is_not_admitted_and_names_are_not_keys (api.tests.test_roadmap_w10.EntityChainTests.test_an_invalid_proposal_is_not_admitted_and_names_are_not_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w10.py", line 70, in test_an_invalid_proposal_is_not_admitted_and_names_are_not_keys
+    self.assertIsNotNone(world_identity.resolve_entity(session.world_state, admitted["entity_key"]))
+                                                                            ~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'entity_key'
+
+======================================================================
+ERROR: test_created_entity_chain_is_stable (api.tests.test_roadmap_w10.EntityChainTests.test_created_entity_chain_is_stable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w10.py", line 38, in test_created_entity_chain_is_stable
+    loaded = world_identity.resolve_entity(loaded_session.world_state, first["entity_key"])
+                                                                       ~~~~~^^^^^^^^^^^^^^
+KeyError: 'entity_key'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.028s
+
+FAILED (errors=3)

@@ -1,0 +1,14 @@
+.........F.....
+======================================================================
+FAIL: test_armor_training_prerequisites_follow_the_chain (api.tests.test_roadmap_c03.PrerequisiteTests.test_armor_training_prerequisites_follow_the_chain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c03.py", line 90, in test_armor_training_prerequisites_follow_the_chain
+    self.assertTrue(eligible(fighter, "Moderately Armored"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.008s
+
+FAILED (failures=1)

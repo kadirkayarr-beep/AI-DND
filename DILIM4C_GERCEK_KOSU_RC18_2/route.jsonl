@@ -1,0 +1,12 @@
+{"at": "2026-11-12T08:45:38.264600+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:45:54.710190+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:46:02.135822+00:00", "turn": 2, "route": "front:attempt", "reached_model": true, "owner": "narrative", "status": "attempted"}
+{"at": "2026-11-12T08:46:10.878815+00:00", "turn": 3, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "unsupported"}
+{"at": "2026-11-12T08:46:27.139800+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:46:36.466341+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:46:48.107790+00:00", "turn": 2, "route": "front:attempt", "reached_model": true, "owner": "narrative", "status": "attempted"}
+{"at": "2026-11-12T08:46:56.821962+00:00", "turn": 3, "route": "front:unclear", "reached_model": true, "owner": "narrative_spell", "status": "unsupported"}
+{"at": "2026-11-12T08:47:09.803339+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:47:22.488299+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:47:31.077532+00:00", "turn": 2, "route": "front:attempt", "reached_model": true, "owner": "narrative", "status": "attempted"}
+{"at": "2026-11-12T08:47:35.382971+00:00", "turn": 3, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "unsupported"}

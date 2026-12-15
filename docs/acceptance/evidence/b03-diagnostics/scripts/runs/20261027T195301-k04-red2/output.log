@@ -1,0 +1,66 @@
+FFFEF
+======================================================================
+ERROR: test_reload_and_retry_never_resume_the_remainder_by_themselves (api.tests.test_roadmap_k04.TimeSkipTests.test_reload_and_retry_never_resume_the_remainder_by_themselves)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 52, in test_reload_and_retry_never_resume_the_remainder_by_themselves
+    reloaded.restore_game_state(copy.deepcopy(session.serialize_game_state()))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 18830, in __getattr__
+    raise AttributeError(name)
+AttributeError: restore_game_state
+
+======================================================================
+FAIL: test_an_unranked_simultaneous_kind_stops_instead_of_guessing (api.tests.test_roadmap_k04.RuleOrderTests.test_an_unranked_simultaneous_kind_stops_instead_of_guessing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 78, in test_an_unranked_simultaneous_kind_stops_instead_of_guessing
+    with self.assertRaises(event_order.UnresolvedRuleOrder):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: UnresolvedRuleOrder not raised
+
+======================================================================
+FAIL: test_simultaneous_items_resolve_once_in_the_recorded_rule_order (api.tests.test_roadmap_k04.RuleOrderTests.test_simultaneous_items_resolve_once_in_the_recorded_rule_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 69, in test_simultaneous_items_resolve_once_in_the_recorded_rule_order
+    self.assertEqual(ordered, ["early", "c", "a", "b", "z"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['z', 'b', 'a', 'c', 'early'] != ['early', 'c', 'a', 'b', 'z']
+
+First differing element 0:
+'z'
+'early'
+
+- ['z', 'b', 'a', 'c', 'early']
++ ['early', 'c', 'a', 'b', 'z']
+
+======================================================================
+FAIL: test_the_stable_event_id_breaks_ties_inside_one_rule_rank (api.tests.test_roadmap_k04.RuleOrderTests.test_the_stable_event_id_breaks_ties_inside_one_rule_rank)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 74, in test_the_stable_event_id_breaks_ties_inside_one_rule_rank
+    self.assertEqual([i["event_id"] for i in event_order.order_due_events(due, self.ORDER)], ["m1", "m2"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['m2', 'm1'] != ['m1', 'm2']
+
+First differing element 0:
+'m2'
+'m1'
+
+- ['m2', 'm1']
++ ['m1', 'm2']
+
+======================================================================
+FAIL: test_timeskip_stops_before_player_commitment (api.tests.test_roadmap_k04.TimeSkipTests.test_timeskip_stops_before_player_commitment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 41, in test_timeskip_stops_before_player_commitment
+    self.assertEqual(obs["unapproved_commitments"], 0, "the world event must not decide the debt for the player")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : the world event must not decide the debt for the player
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.185s
+
+FAILED (failures=4, errors=1)

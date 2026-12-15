@@ -1,0 +1,33 @@
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (17428.2494ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21411.4426
+
+✖ failing tests:
+
+test at tests\r02-live-browser.test.mjs:115:1
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (17428.2494ms)
+  AssertionError [ERR_ASSERTION]: Timed out waiting for http://127.0.0.1:55384/api/game/health
+  backend output: Python install manager was successfully updated to 26.4.
+  
+  Please see https://github.com/python/pymanager/releases/tag/26.4 for all changes.
+  
+  ********************************************************************************
+  The signature for https://www.python.org/ftp/python/index-windows.json was successfully verified.
+  Installing Python 3.15.2.
+  Downloading: ........................
+      at TestContext.<anonymous> (file:///C:/Users/Kadir/Desktop/AI-DND-b01-isolated/artifacts/ai-dnd-experience/tests/r02-live-browser.test.mjs:142:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

@@ -1,0 +1,23 @@
+E.E......
+======================================================================
+ERROR: test_an_incomplete_rule_table_is_refused_before_the_clock_moves (api.tests.test_roadmap_k04.NonTimedViewsTests.test_an_incomplete_rule_table_is_refused_before_the_clock_moves)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 147, in test_an_incomplete_rule_table_is_refused_before_the_clock_moves
+    session, wait = self.build()
+                    ^^^^^^^^^^
+AttributeError: 'NonTimedViewsTests' object has no attribute 'build'
+
+======================================================================
+ERROR: test_the_supplies_condition_death_return_still_settles_deferred_effects (api.tests.test_roadmap_k04.NonTimedViewsTests.test_the_supplies_condition_death_return_still_settles_deferred_effects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 137, in test_the_supplies_condition_death_return_still_settles_deferred_effects
+    session, wait = self.build()
+                    ^^^^^^^^^^
+AttributeError: 'NonTimedViewsTests' object has no attribute 'build'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.192s
+
+FAILED (errors=2)

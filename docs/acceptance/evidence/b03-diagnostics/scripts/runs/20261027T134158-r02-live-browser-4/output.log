@@ -1,0 +1,36 @@
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (134146.9006ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138079.2127
+
+✖ failing tests:
+
+test at tests\r02-live-browser.test.mjs:119:1
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (134146.9006ms)
+  AssertionError [ERR_ASSERTION]: Timed out waiting for http://127.0.0.1:50860/json/version
+  chrome output: egistration response error message: PHONE_REGISTRATION_ERROR
+  [39148:37316:1027/134202.830:ERROR:google_apis\gcm\engine\registration_request.cc:291] Registration response error message: PHONE_REGISTRATION_ERROR
+  [39148:37316:1027/134202.958:ERROR:google_apis\gcm\engine\registration_request.cc:291] Registration response error message: PHONE_REGISTRATION_ERROR
+  [39148:37316:1027/134203.315:ERROR:google_apis\gcm\engine\mcs_client.cc:702]   Error code: 401  Error message: Authentication Failed: wrong_secret
+  [39148:37316:1027/134203.315:ERROR:google_apis\gcm\engine\mcs_client.cc:704] Failed to log in to GCM, resetting connection.
+  Created TensorFlow Lite XNNPACK delegate for CPU.
+  [39148:30160:1027/134218.731:ERROR:chrome\updater\util\win_path_util.cc:23] Can't retrieve app data directory.
+  [39148:37316:1027/134225.567:ERROR:google_apis\gcm\engine\registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+  [39148:45692:1027/134259.993:ERROR:chrome\updater\util\win_path_util.cc:23] Can't retrieve app data directory.
+  [39148:37316:1027/134310.092:ERROR:google_apis\gcm\engine\registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+  
+      at TestContext.<anonymous> (file:///C:/Users/Kadir/Desktop/AI-DND-b01-isolated/artifacts/ai-dnd-experience/tests/r02-live-browser.test.mjs:164:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Oyun sayfası, gündüz</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&amp;family=Charm:wght@400;700&amp;family=Kalam:wght@400&amp;family=Bad+Script&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+.kok{width:1440px;height:900px;position:relative;overflow:hidden;box-sizing:border-box;font-family:'Literata',Georgia,serif;color:var(--murekkep);background:var(--masa);--isik-sol:none;--isik-sag:none;--top:none;--govde:19px;--el-aile:'Charm';--elb:23px;--elo:1;--el:calc(var(--elb)*var(--elo))}
+.kok.buyuk{--govde:21px;--elo:1.09}
+.el-b{--el-aile:'Kalam';--elb:20px}
+.el-c{--el-aile:'Bad Script';--elb:21px}
+.gece{--masa:radial-gradient(ellipse 30% 38% at 0% 100%,rgba(196,88,22,.16),rgba(196,88,22,0) 72%),radial-gradient(ellipse 62% 58% at 50% 2%,#2B2214 0,#130F09 46%,#060504 100%);--masa-yazi:#B9AE95;--bez:#1F2C29;--bez-kenar:#384D48;--sayfa:#D4C394;--sayfa2:#BBA97A;--kenar-koyu:#75683F;--murekkep:#1F1810;--soluk:#30281B;--hakem:#0F362E;--mum:#4D3003;--cizgi:#8E7F56;--oluk1:rgba(50,36,10,.05);--oluk2:rgba(40,28,8,.38);--dis:rgba(50,36,10,.1);--mum-cizgi:#75683F;--hale:.55;--tane:url(/_blob/0a610a23bb34b25ef2d841d4aaed7210);--isik-sol:radial-gradient(ellipse 112% 108% at 100% -4%,rgba(255,246,218,.36) 0,rgba(255,246,218,.12) 36%,rgba(60,42,10,0) 58%,rgba(46,32,8,.15) 100%);--isik-sag:radial-gradient(ellipse 112% 108% at 0% -4%,rgba(255,246,218,.36) 0,rgba(255,246,218,.12) 36%,rgba(60,42,10,0) 58%,rgba(46,32,8,.15) 100%);--top:block}
+.karanlik{--masa:radial-gradient(ellipse 80% 70% at 50% 46%,#0E1316,#050708 78%);--masa-yazi:#A9A595;--bez:#1B2C2A;--bez-kenar:#2E4743;--sayfa:#11161B;--sayfa2:#182028;--kenar-koyu:#080B0E;--murekkep:#E6DFCE;--soluk:#A9A595;--hakem:#7DB5A8;--mum:#D9A441;--cizgi:#2E3840;--oluk1:rgba(0,0,0,.2);--oluk2:rgba(0,0,0,.55);--dis:rgba(0,0,0,.16);--mum-cizgi:transparent;--hale:1;--tane:url(/_blob/43005c77d201886ee355223229834a30)}
+.gunduz{--masa:radial-gradient(ellipse 80% 70% at 50% 46%,#333D3A,#1F2624 80%);--masa-yazi:#D5D0C0;--bez:#2D4A44;--bez-kenar:#4A6C63;--sayfa:#DCD8C8;--sayfa2:#CEC9B6;--kenar-koyu:#A8A28E;--murekkep:#26211A;--soluk:#4A4439;--hakem:#1D5145;--mum:#603F08;--cizgi:#B4AE9B;--oluk1:rgba(60,50,30,.05);--oluk2:rgba(40,32,18,.3);--dis:rgba(60,50,30,.08);--mum-cizgi:#8C846E;--hale:.3;--tane:url(/_blob/0a610a23bb34b25ef2d841d4aaed7210)}
+.uw-hale{opacity:var(--hale)}
+.cilt{position:absolute;left:30px;top:66px;width:1380px;height:806px;border-radius:9px;background:var(--bez);box-shadow:0 28px 46px -14px rgba(0,0,0,.75),0 2px 0 rgba(0,0,0,.5),inset 0 0 0 1px var(--bez-kenar),inset 0 1px 0 1px rgba(255,255,255,.05)}
+.cilt-dikis{position:absolute;left:36px;top:72px;width:1368px;height:794px;border-radius:6px;border:1px dashed var(--bez-kenar);box-sizing:border-box;opacity:.7}
+.sayfalar{position:absolute;left:44px;top:78px;width:1352px;height:778px;display:flex}
+.sayfa{flex:1 1 0;min-width:0;position:relative;box-sizing:border-box;background-color:var(--sayfa);display:flex;flex-direction:column}
+.sol{border-radius:3px 110px 110px 3px / 3px 7px 7px 3px;padding:34px 40px 36px 48px;box-shadow:-2px 2px 0 var(--sayfa2),-3px 3px 0 var(--kenar-koyu),-5px 5px 0 var(--sayfa2),-6px 6px 0 var(--kenar-koyu),-8px 8px 0 var(--sayfa2),-9px 9px 0 var(--kenar-koyu);background-image:linear-gradient(to right,var(--dis),rgba(0,0,0,0) 6%,rgba(0,0,0,0) 86%,var(--oluk1) 95%,var(--oluk2) 100%),var(--isik-sol)}
+.sag{border-radius:110px 3px 3px 110px / 7px 3px 3px 7px;padding:34px 48px 36px 40px;box-shadow:2px 2px 0 var(--sayfa2),3px 3px 0 var(--kenar-koyu),5px 5px 0 var(--sayfa2),6px 6px 0 var(--kenar-koyu),8px 8px 0 var(--sayfa2),9px 9px 0 var(--kenar-koyu);background-image:linear-gradient(to left,var(--dis),rgba(0,0,0,0) 6%,rgba(0,0,0,0) 86%,var(--oluk1) 95%,var(--oluk2) 100%),var(--isik-sag)}
+.fener{position:absolute;left:671px;top:0;z-index:6;display:var(--top);pointer-events:none}
+.telefon .fener,.telefon .isik-topu{display:none}
+.isik-topu{position:absolute;left:660px;top:-18px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#FFF3CF 0,#FFE09A 4%,rgba(255,206,112,.5) 9%,rgba(255,196,96,.2) 22%,rgba(255,190,90,.07) 42%,rgba(255,190,90,0) 66%);pointer-events:none;z-index:5;display:var(--top);animation:uw-nefes 5s ease-in-out infinite}
+@keyframes uw-nefes{0%,100%{opacity:.86}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.isik-topu{animation:none}}
+.tane{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background-image:var(--tane);background-size:256px 256px;border-radius:inherit}
+.karanlik .tane{opacity:.6}
+.ic{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.bas{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--cizgi);padding-bottom:10px;flex:0 0 auto}
+.baslik{margin:0;font-size:27px;font-weight:500;font-style:italic;line-height:1.2}
+.kucuk{margin:0;font-size:15px;color:var(--soluk)}
+.akis{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--cizgi) transparent;display:flex;flex-direction:column;gap:11px;padding:20px 0 10px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 3px,#000 20px);mask-image:linear-gradient(to bottom,transparent 0,transparent 3px,#000 20px)}
+.satir{display:grid;grid-template-columns:minmax(0,1fr) 150px;column-gap:20px;align-items:start;flex:0 0 auto}
+.p{margin:0;font-size:var(--govde);line-height:1.55;text-wrap:pretty}
+.ilk::first-letter{float:left;font-size:2.95em;line-height:.8;font-weight:600;padding:6px 6px 0 0}
+.soz{margin:0;padding-left:26px;font-family:var(--el-aile),cursive;font-size:var(--el);line-height:1.34}
+.kenar{margin:0;font-style:italic;font-size:15px;line-height:1.4;color:var(--hakem);display:flex;gap:7px;align-items:flex-start}
+.kenar svg{flex:0 0 auto;margin-top:3px}
+.kenar.yeni{color:var(--mum)}
+.kenar.silik{color:var(--soluk)}
+.ad{border-bottom:1px dotted var(--soluk)}
+.el{font-family:var(--el-aile),cursive;line-height:1}
+.el-sayi{font-size:calc(var(--el)*1.35);line-height:1.12}
+.el-kese{font-size:calc(var(--el)*1.48)}
+.el-tur{font-size:calc(var(--el)*1.26);line-height:34px;color:var(--murekkep);white-space:nowrap}
+.el-not{margin:0;font-size:var(--el);line-height:35px;border-bottom:1px solid var(--cizgi)}
+.etiket{margin:0;font-size:14px;color:var(--soluk)}
+.yaz{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--cizgi);padding-top:10px}
+.yaz-sira{display:flex;align-items:center;gap:10px}
+.girdi{flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;background:none;border:none;border-bottom:1px solid var(--mum);color:var(--murekkep);font-family:var(--el-aile),cursive;font-size:calc(var(--el)*1.09);padding:0 2px;outline-offset:4px}
+.girdi::placeholder{color:var(--soluk);opacity:1}
+.kare{width:44px;height:44px;box-sizing:border-box;border-radius:3px;border:1px solid var(--cizgi);background:none;color:var(--murekkep);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto}
+.kare:hover{border-color:var(--soluk)}
+.kare.acik{background:var(--murekkep);color:var(--sayfa);border-color:var(--murekkep)}
+.ana{font:inherit;font-size:16px;height:44px;padding:0 18px;border:1px solid var(--murekkep);border-radius:3px;background:var(--murekkep);color:var(--sayfa);cursor:pointer;flex:0 0 auto}
+.ikinci{font:inherit;font-size:16px;height:44px;padding:0 16px;border:1px solid var(--cizgi);border-radius:3px;background:none;color:var(--murekkep);cursor:pointer;display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.ikinci:hover{border-color:var(--soluk)}
+.mod{font:inherit;font-size:15px;height:44px;padding:0 10px;background:none;border:none;border-bottom:2px solid transparent;color:var(--soluk);cursor:pointer}
+.mod:hover{color:var(--murekkep)}
+.mod.acik{color:var(--murekkep);border-bottom-color:var(--murekkep)}
+.no{position:absolute;bottom:11px;margin:0;font-size:13px;color:var(--soluk)}
+.ayraclar{position:absolute;top:34px;right:92px;display:flex;gap:3px;align-items:flex-end}
+.ayrac{font:inherit;font-size:15px;height:44px;box-sizing:border-box;padding:0 15px;border:1px solid var(--cizgi);border-bottom:none;border-radius:7px 7px 0 0;background:var(--sayfa2);color:var(--soluk);cursor:pointer;box-shadow:inset 0 -9px 8px -8px rgba(0,0,0,.45)}
+.ayrac:hover{color:var(--murekkep)}
+.ayrac.acik{background:var(--sayfa);color:var(--murekkep);box-shadow:none}
+.masaustu{position:absolute;left:44px;top:11px;display:flex;gap:4px}
+.masa-dugme{font:inherit;font-size:14px;height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;color:var(--masa-yazi);background:none;border:1px solid transparent;border-radius:4px;cursor:pointer}
+.masa-dugme:hover{border-color:var(--masa-yazi)}
+.pusula{position:absolute;left:44px;top:60px;width:304px;box-sizing:border-box;padding:16px 18px 18px;background:var(--sayfa);border:1px solid var(--cizgi);border-radius:2px;box-shadow:0 14px 30px -8px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:10px;z-index:6}
+.secenek{font:inherit;font-size:15px;height:44px;padding:0 6px;border:1px solid var(--cizgi);border-radius:3px;background:none;color:var(--murekkep);cursor:pointer;flex:1 1 0}
+.secenek.acik{background:var(--murekkep);color:var(--sayfa);border-color:var(--murekkep)}
+.cizgili{flex:1 1 0;min-height:36px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,var(--cizgi) 35px,var(--cizgi) 36px)}
+.altbaslik{margin:0;font-size:14px;font-weight:400;color:var(--soluk)}
+.defter{display:flex;align-items:baseline;gap:8px;font-size:17px;line-height:1.5}
+.defter .nokta{flex:1 1 auto;border-bottom:1px dotted var(--soluk);transform:translateY(-4px);min-width:24px}
+.yetenekler{display:flex;justify-content:space-between;gap:16px;flex:0 0 auto}
+.ikili{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;flex:0 0 auto}
+.can-sayi{font-size:calc(var(--el)*1.65);white-space:nowrap;line-height:1.12}
+.raf{display:flex;gap:9px;align-items:flex-end;border-bottom:1px solid var(--cizgi);padding:0 5px}
+.tur{font:inherit;color:var(--murekkep);background:none;border:none;border-bottom:1px solid var(--cizgi);min-height:58px;padding:8px 0;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px;width:100%;position:relative}
+.tur:hover{border-bottom-color:var(--soluk)}
+.tur.acik{border-bottom-color:var(--murekkep);gap:7px;padding-bottom:13px}
+.turad{font-size:21px;font-weight:600}
+.turnot{font-size:15px;color:var(--soluk)}
+.tur.acik .turnot{color:var(--murekkep)}
+.bos{border-bottom:1px solid var(--cizgi);height:36px}
+.alan{display:flex;flex-direction:column;gap:2px;min-width:64px}
+.dolu{border-bottom:1px solid var(--mum);height:36px;display:flex;align-items:flex-end}
+.telefon{width:390px;height:844px;--govde:17px;--elo:.92}
+.telefon.buyuk{--govde:19px;--elo:1}
+.telefon .cilt{left:5px;top:56px;width:380px;height:783px}
+.telefon .sayfalar{left:13px;top:64px;width:364px;height:764px}
+.tek{border-radius:90px 3px 3px 90px / 6px 3px 3px 6px;padding:20px 20px 30px 24px;box-shadow:2px 2px 0 var(--sayfa2),3px 3px 0 var(--kenar-koyu),5px 5px 0 var(--sayfa2),6px 6px 0 var(--kenar-koyu);background-image:linear-gradient(to left,rgba(0,0,0,0) 0,rgba(0,0,0,0) 86%,var(--oluk1) 95%,var(--oluk2) 100%),var(--isik-sag)}
+.telefon .ayraclar{top:12px;left:13px;right:auto;gap:2px}
+.telefon .ayrac{padding:0 8px;font-size:14px}
+.telefon .baslik{font-size:22px}
+.telefon .kucuk{font-size:14px}
+.telefon .satir{grid-template-columns:minmax(0,1fr);row-gap:3px}
+.telefon .satir>div:empty{display:none}
+.telefon .akis .kenar,.telefon .gunluk .kenar{padding-left:26px}
+.telefon .akis{gap:10px}
+.telefon .girdi{font-size:calc(var(--el)*1.05)}
+.telefon .ic.kayar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--cizgi) transparent}
+.telefon .muhur-buyuk{width:58px;height:58px}
+.telefon .can-sayi{font-size:calc(var(--el)*1.38)}
+.telefon .yetenekler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+.telefon .ikili{grid-template-columns:minmax(0,1fr);gap:16px}
+.telefon .cizgili{min-height:72px}
+</style>
+</helmet>
+<div class="kok {{tema}}">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<defs>
+<radialGradient id="uw-mum-kirmizi" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#C9483F"></stop><stop offset=".5" stop-color="#A8332E"></stop><stop offset="1" stop-color="#701A18"></stop></radialGradient>
+<radialGradient id="uw-cukur" cx="62%" cy="68%" r="75%"><stop offset="0" stop-color="#B13A34"></stop><stop offset="1" stop-color="#8A2622"></stop></radialGradient>
+<linearGradient id="uw-fildisi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#CFC6AC"></stop><stop offset=".32" stop-color="#F4EEDC"></stop><stop offset=".62" stop-color="#E7DEC7"></stop><stop offset="1" stop-color="#B0A68C"></stop></linearGradient>
+<linearGradient id="uw-alev" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E8892B"></stop><stop offset=".45" stop-color="#F7BE4A"></stop><stop offset="1" stop-color="#FFE9A8"></stop></linearGradient>
+<radialGradient id="uw-hale" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#FFD27A" stop-opacity=".55"></stop><stop offset="1" stop-color="#FFD27A" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="uw-pirinc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2A05C"></stop><stop offset=".5" stop-color="#7A5F2C"></stop><stop offset="1" stop-color="#33260F"></stop></linearGradient>
+<radialGradient id="uw-oz" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#FFF8DE"></stop><stop offset=".55" stop-color="#FFD271"></stop><stop offset="1" stop-color="#E0942A"></stop></radialGradient>
+<linearGradient id="uw-demir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A4F43"></stop><stop offset="1" stop-color="#1C1814"></stop></linearGradient>
+<radialGradient id="uw-fener-cam" cx="50%" cy="62%" r="62%"><stop offset="0" stop-color="#FFF3C8"></stop><stop offset=".34" stop-color="#FFCB66"></stop><stop offset=".72" stop-color="#D98A22"></stop><stop offset="1" stop-color="#8A4E10"></stop></radialGradient>
+<linearGradient id="uw-kurdele" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A1714"></stop><stop offset=".45" stop-color="#96302B"></stop><stop offset="1" stop-color="#671C19"></stop></linearGradient>
+<filter id="uw-yumusak" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"></feGaussianBlur></filter>
+<filter id="uw-balmumu" x="-12%" y="-12%" width="124%" height="124%">
+<feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap>
+<feGaussianBlur in="d" stdDeviation="2.4" result="b"></feGaussianBlur>
+<feSpecularLighting in="b" surfaceScale="5" specularConstant=".75" specularExponent="16" lighting-color="#FFD6CF" result="s"><feDistantLight azimuth="225" elevation="46"></feDistantLight></feSpecularLighting>
+<feComposite in="s" in2="d" operator="in" result="s2"></feComposite>
+<feComposite in="d" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".6" k4="0"></feComposite>
+</filter>
+<symbol id="uw-mum" viewBox="0 0 30 90">
+<ellipse cx="15" cy="86.4" rx="10.5" ry="2.4" fill="#000" opacity=".3"></ellipse>
+<path d="M7 34C7 31.6 10.4 30.4 15 30.4C19.6 30.4 23 31.6 23 34L23 85C23 86.4 19.4 87.4 15 87.4C10.6 87.4 7 86.4 7 85Z" fill="url(#uw-fildisi)" stroke="var(--mum-cizgi)" stroke-width=".7"></path>
+<path d="M22.6 34.6C23.6 39 23.8 45 23 51C22.5 54.4 20.2 54.2 20 51C19.7 46 20.4 40 19.6 35.6Z" fill="#F7F1E0" stroke="var(--mum-cizgi)" stroke-width=".5"></path>
+<ellipse cx="15" cy="33.8" rx="8" ry="2.7" fill="#FBF7EA"></ellipse>
+<ellipse cx="15" cy="34.1" rx="4.4" ry="1.4" fill="#DDD1B2"></ellipse>
+<path d="M15 34C14.5 31 15.7 29 15 26" stroke="#2A2118" stroke-width="1.3" fill="none" stroke-linecap="round"></path>
+<circle class="uw-hale" cx="15" cy="16" r="15" fill="url(#uw-hale)"></circle>
+<path d="M15 2.5C19.4 9.5 21.4 14.2 21.4 18.6C21.4 23 18.6 26.2 15 26.2C11.4 26.2 8.6 23 8.6 18.6C8.6 14.2 10.6 9.5 15 2.5Z" fill="url(#uw-alev)"></path>
+<path d="M15 13C17 16.6 18 19 18 20.9C18 23.2 16.7 24.8 15 24.8C13.3 24.8 12 23.2 12 20.9C12 19 13 16.6 15 13Z" fill="#FFF7DC" opacity=".92"></path>
+</symbol>
+<symbol id="uw-mum-sonuk" viewBox="0 0 30 90">
+<ellipse cx="15" cy="86.4" rx="10.5" ry="2.4" fill="#000" opacity=".22"></ellipse>
+<g opacity=".5">
+<path d="M7 34C7 31.6 10.4 30.4 15 30.4C19.6 30.4 23 31.6 23 34L23 85C23 86.4 19.4 87.4 15 87.4C10.6 87.4 7 86.4 7 85Z" fill="url(#uw-fildisi)" stroke="var(--mum-cizgi)" stroke-width=".7"></path>
+<path d="M22.6 34.6C23.6 39 23.8 45 23 51C22.5 54.4 20.2 54.2 20 51C19.7 46 20.4 40 19.6 35.6Z" fill="#F7F1E0" stroke="var(--mum-cizgi)" stroke-width=".5"></path>
+<ellipse cx="15" cy="33.8" rx="8" ry="2.7" fill="#FBF7EA"></ellipse>
+<ellipse cx="15" cy="34.1" rx="4.4" ry="1.4" fill="#DDD1B2"></ellipse>
+</g>
+<path d="M15 34C14.5 31.4 15.6 29.6 15 27.4" stroke="#17120E" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+<path d="M15 24.5C12.2 20 17.8 16.6 15 12C13.2 9 16.4 6.4 15.4 3" stroke="var(--soluk)" stroke-width="1" fill="none" stroke-linecap="round" opacity=".55"></path>
+</symbol>
+</defs>
+</svg>
+<div class="cilt"></div>
+<div class="cilt-dikis"></div>
+<div class="isik-topu" aria-hidden="true"></div>
+<svg class="fener" width="64" height="80" viewBox="0 0 80 100" role="img" aria-label="Okuma ışığı yanıyor: hikâyede akşam"><path d="M21 78H35V97C35 98.4 33.9 99.4 32.6 99.4H23.4C22.1 99.4 21 98.4 21 97Z" fill="url(#uw-pirinc)"></path><path d="M21.8 78.6V96.6" stroke="#E3C98C" stroke-width=".9" fill="none" opacity=".7"></path><circle cx="28" cy="89" r="2.3" fill="#2E220E"></circle><path d="M26.6 89H29.4" stroke="#B89650" stroke-width=".8"></path><path d="M28 79C28 56 22 30 34 16C44 4.6 60 7 61 21" stroke="#3A2C12" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M28 79C28 56 22 30 34 16C44 4.6 60 7 61 21" stroke="url(#uw-pirinc)" stroke-width="3.4" fill="none" stroke-linecap="round"></path><path d="M26.9 70C26.4 52 22.6 31 33.4 17.4C39 11 46.4 9 52 10.4" stroke="#EBD49C" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".75"></path><circle cx="28" cy="77" r="3.3" fill="url(#uw-pirinc)"></circle><circle cx="61" cy="24.6" r="2.6" fill="none" stroke="#8C6F36" stroke-width="1.6"></circle><path d="M57.4 28.4H64.6L65.6 31.4H56.4Z" fill="#4A3916"></path><path d="M46.4 47.4C46.4 37.4 52.4 31 61 31C69.6 31 75.6 37.4 75.6 47.4L77.6 50.6H44.4Z" fill="url(#uw-pirinc)"></path><path d="M48.6 46.4C48.8 38.8 53.6 33.4 60 32.6" stroke="#F0DBA6" stroke-width="1" fill="none" stroke-linecap="round" opacity=".8"></path><path d="M44.4 50.6H77.6" stroke="#2E220E" stroke-width="1.6" stroke-linecap="round"></path><ellipse cx="61" cy="53.4" rx="8.4" ry="4.6" fill="url(#uw-oz)"></ellipse></svg>
+<nav class="ayraclar" aria-label="Defter bölümleri">
+<sc-for list="{{sekmeler}}" as="s" hint-placeholder-count="5">
+<button type="button" class="{{s.sinif}}" aria-pressed="{{s.basili}}" onClick="{{s.sec}}">{{s.ad}}</button>
+</sc-for>
+</nav>
+<div class="sayfalar">
+<main class="sayfa sol"><div class="tane" aria-hidden="true"></div>
+<div class="ic">
+<header class="bas">
+<h1 class="baslik">Ay Molası Hanı</h1>
+<p class="kucuk">{{zaman}}</p>
+</header>
+<div class="akis" ref="{{akisRef}}">
+<div class="satir"><p class="p ilk">Ocağın sıcağı yüzüne vuruyor. Tezgâhın ardındaki barmen bardak siliyor; gözü kapıdan ayrılmıyor.</p><div></div></div>
+<div class="satir"><p class="soz">Selam verip bir bira istiyorum.</p><div></div></div>
+<div class="satir"><p class="p">Barmen bardağı önüne koyuyor. “Dört bakır,” diyor, köpüğü taşırmadan.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"></circle><circle cx="8" cy="8" r="3.2"></circle></svg><span>Kesenden 4 bakır çıktı, 55 kaldı.</span></p></div>
+<div class="satir"><p class="soz">Adını soruyorum. İş verecek birini tanıyor mu?</p><div></div></div>
+<div class="satir"><p class="p">“<span class="ad">Keluvarel</span>,” diyor, bezi omzuna atarak. “İş ararsan <span class="ad">Yayla Tadı Peynir Evi</span>'ne uğra. Erzak nem almış; ayıklayacak el arıyorlar.”</p><p class="kenar yeni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8H12V14.2L8 11.2L4 14.2Z"></path></svg><span>Yeni iş: paket ayırma, iki gün, 46 bakır.</span></p></div>
+<div class="satir"><p class="soz" style="text-decoration: line-through; color: var(--soluk)">Kapıyı dinliyorum.</p><p class="kenar silik"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2L2.6 6.4L6 9.6"></path><path d="M2.8 6.4H9.4C11.8 6.4 13.4 8 13.4 10.2C13.4 12.4 11.8 13.8 9.6 13.8H7"></path></svg><span>Geri alındı.</span></p></div>
+<div class="satir"><p class="soz">Köşedeki yeşil şallı adamı süzüyorum.</p><div></div></div>
+<div class="satir"><p class="p">Adam başını kaldırmıyor, ama parmakları masadaki <span class="ad">mektubun</span> üstüne kapanıyor.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.4L14 4.8V11.2L8 14.6L2 11.2V4.8Z"></path><path d="M8 1.4V5.6M2 11.2L5.2 9.6M14 11.2L10.8 9.6M5.2 9.6L8 5.6L10.8 9.6Z"></path></svg><span>Algı zarı 14, zorluk 12. Fark ettin.</span></p></div>
+<div class="satir"><p class="soz">Kalkıp masasına gidiyorum.</p><div></div></div>
+<div class="satir"><p class="p">Adam mektubu yeleğinin içine sokuyor. “Yer dolu,” diyor, gözünü kaldırmadan.</p><div></div></div>
+<sc-if value="{{tekSayfa}}" hint-placeholder-val="{{false}}"><div class="satir"><p class="soz">“Peynir evine nasıl giderim?”</p><div></div></div>
+<div class="satir"><p class="p">Adam ilk kez başını kaldırıyor. “Köprüyü geç, değirmenin arkası. Bu saatte kapalıdır,” diyor; sesi yorgun.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.2H13V13.8H3Z"></path><path d="M5.6 5.4H10.4M5.6 8H10.4M5.6 10.6H8.6"></path></svg><span>Yol tarifi günlüğe yazıldı.</span></p></div>
+<div class="satir"><p class="soz">Yeleğinden görünen mühre göz ucuyla bakıyorum.</p><div></div></div>
+<div class="satir"><p class="p">Balmumunda üç başaklı bir arma seçiyorsun. Gerisini yeleğin kıvrımı örtüyor.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.4L14 4.8V11.2L8 14.6L2 11.2V4.8Z"></path><path d="M8 1.4V5.6M2 11.2L5.2 9.6M14 11.2L10.8 9.6M5.2 9.6L8 5.6L10.8 9.6Z"></path></svg><span>Algı zarı 16, zorluk 15. Armayı gördün.</span></p></div>
+<sc-for list="{{ekler}}" as="ek" hint-placeholder-count="0">
+<div class="satir"><p class="soz">{{ek.metin}}</p><p class="kenar silik"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.2H13V13.8H3Z"></path><path d="M5.6 5.4H10.4M5.6 8H10.4M5.6 10.6H8.6"></path></svg><span>Taslak: cevap burada yazılır.</span></p></div>
+</sc-for></sc-if>
+</div>
+<sc-if value="{{tekSayfa}}" hint-placeholder-val="{{true}}"><form class="yaz" onSubmit="{{gonder}}">
+<div class="yaz-sira">
+<svg width="38" height="38" viewBox="0 0 34 34" aria-hidden="true" style="flex: 0 0 auto"><path d="M30 4L20.4 13.6" stroke="var(--mum)" stroke-width="3.4" stroke-linecap="round"></path><path d="M18.6 11.4L22.6 15.4C19.4 21.6 13.6 26 4.6 29.4C8 20.4 12.4 14.6 18.6 11.4Z" fill="var(--mum)"></path><path d="M4.6 29.4L14.4 19.6" stroke="var(--sayfa)" stroke-width="1.1" stroke-linecap="round"></path><circle cx="15.2" cy="18.8" r="1.5" fill="var(--sayfa)"></circle></svg>
+<label for="hamle" style="position: absolute; left: -9999px">Hamlen</label>
+<input id="hamle" class="girdi" type="text" autocomplete="off" placeholder="{{yerTutucu}}" value="{{taslak}}" onChange="{{yaz}}">
+<button type="button" class="{{mikSinif}}" aria-label="Konuşarak yaz" aria-pressed="{{mikBasili}}" onClick="{{mikDegistir}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg></button>
+<button type="submit" class="ana">Gönder</button>
+</div>
+<div style="display: flex; gap: 4px; padding-left: 48px">
+<sc-for list="{{modlar}}" as="m" hint-placeholder-count="3">
+<button type="button" class="{{m.sinif}}" aria-pressed="{{m.basili}}" onClick="{{m.sec}}">{{m.ad}}</button>
+</sc-for>
+</div>
+</form>
+</sc-if>
+</div>
+<p class="no" style="left: 48px">51</p>
+</main>
+<aside class="sayfa sag" aria-label="Defter"><div class="tane" aria-hidden="true"></div>
+<div class="ic">
+<sc-if value="{{yayilmis}}" hint-placeholder-val="{{false}}"><div class="ic"><header class="bas" style="align-items: center">
+<p class="kucuk" style="font-style: italic">Drago, 5. seviye</p>
+<div style="display: flex; align-items: center; gap: 14px; height: 32px" role="img" aria-label="Durum: 49 candan 43. Birinci seviye dört yuvadan ikisi, ikinci seviye iki yuvadan ikisi dolu.">
+<div style="display: flex; gap: 3px; align-items: flex-end"><svg width="11" height="33" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum"></use></svg><svg width="11" height="33" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum"></use></svg><svg width="11" height="33" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum-sonuk"></use></svg><svg width="11" height="33" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum-sonuk"></use></svg></div><div style="display: flex; gap: 3px; align-items: flex-end"><svg width="11" height="33" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum"></use></svg><svg width="11" height="33" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum"></use></svg></div><svg width="38" height="38" viewBox="0 0 120 120" role="img" aria-label="Can mührü" style="flex: 0 0 auto; overflow: visible"><ellipse cx="63" cy="69" rx="47" ry="44" fill="#000" opacity=".42" filter="url(#uw-yumusak)"></ellipse><g filter="url(#uw-balmumu)"><path d="M109.7 60.0 C108.7 62.6 106.9 64.8 106.2 67.3 C105.6 69.8 106.0 72.3 105.7 74.9 C105.5 77.4 105.4 80.3 104.7 82.8 C104.0 85.3 102.7 87.7 101.4 90.1 C100.1 92.4 98.7 94.9 96.9 96.9 C95.1 98.9 92.9 100.7 90.7 102.2 C88.4 103.8 86.0 105.0 83.5 106.2 C81.1 107.4 78.7 109.0 76.1 109.5 C73.4 109.9 70.4 109.6 67.7 108.9 C65.1 108.2 62.5 106.1 60.0 105.3 C57.5 104.6 55.4 104.4 53.0 104.5 C50.5 104.5 47.8 105.5 45.1 105.7 C42.4 105.9 39.5 106.1 36.7 105.7 C34.0 105.3 30.9 104.7 28.6 103.3 C26.2 101.9 24.3 99.5 22.8 97.2 C21.4 94.8 20.9 91.7 19.7 89.2 C18.6 86.8 17.1 84.8 15.8 82.5 C14.5 80.3 12.7 78.1 11.9 75.6 C11.2 73.1 11.3 70.3 11.1 67.7 C10.9 65.1 10.9 62.6 10.8 60.0 C10.7 57.4 10.3 54.8 10.4 52.1 C10.5 49.5 10.8 46.8 11.3 44.2 C11.8 41.5 12.2 38.6 13.4 36.2 C14.6 33.9 16.4 31.5 18.6 29.9 C20.9 28.4 24.5 28.0 27.0 27.0 C29.5 25.9 31.7 25.3 33.6 23.7 C35.6 22.2 36.7 19.7 38.5 17.8 C40.3 15.8 42.2 13.6 44.4 12.0 C46.6 10.3 49.1 8.8 51.7 7.8 C54.3 6.9 57.3 6.3 60.0 6.4 C62.7 6.6 65.5 7.8 68.1 8.7 C70.8 9.5 73.3 10.4 75.8 11.3 C78.3 12.3 81.1 12.8 83.3 14.3 C85.4 15.8 87.1 18.3 88.7 20.5 C90.3 22.6 91.2 25.3 92.8 27.2 C94.4 29.2 96.3 30.5 98.2 32.2 C100.1 33.9 102.4 35.5 104.2 37.5 C106.1 39.4 108.1 41.5 109.5 43.9 C110.8 46.3 112.1 49.1 112.1 51.7 C112.2 54.4 110.7 57.4 109.7 60.0Z" fill="url(#uw-mum-kirmizi)"></path></g><circle cx="60" cy="60" r="32" fill="url(#uw-cukur)"></circle><path d="M37.4 37.4A32 32 0 0 1 82.6 37.4" stroke="#4F110F" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"></path><path d="M82.6 82.6A32 32 0 0 1 37.4 82.6" stroke="#EE8E86" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"></path><circle cx="60" cy="60" r="25.5" fill="none" stroke="#7A1F1C" stroke-width="1" opacity=".8"></circle><text x="61.4" y="76.4" text-anchor="middle" font-family="Literata, Georgia, serif" font-style="italic" font-weight="600" font-size="44" fill="#5A1512">D</text><text x="59" y="74" text-anchor="middle" font-family="Literata, Georgia, serif" font-style="italic" font-weight="600" font-size="44" fill="#E9857D">D</text><text x="60" y="75.2" text-anchor="middle" font-family="Literata, Georgia, serif" font-style="italic" font-weight="600" font-size="44" fill="#B23A34">D</text><path d="M97 24L91.5 31L93 36.5L87.5 43L89 48.5L84.5 54" stroke="#3A0B09" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M93 36.5L97.5 39" stroke="#3A0B09" stroke-width=".9" fill="none" stroke-linecap="round"></path><path d="M98 25L92.6 31.6L94 36.6" stroke="#F09A92" stroke-width=".55" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"></path></svg><span class="el el-sayi" style="white-space: nowrap">43 / 49</span>
+</div>
+</header>
+<div class="akis" ref="{{akisSagRef}}">
+<div class="satir"><p class="soz">“Peynir evine nasıl giderim?”</p><div></div></div>
+<div class="satir"><p class="p">Adam ilk kez başını kaldırıyor. “Köprüyü geç, değirmenin arkası. Bu saatte kapalıdır,” diyor; sesi yorgun.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.2H13V13.8H3Z"></path><path d="M5.6 5.4H10.4M5.6 8H10.4M5.6 10.6H8.6"></path></svg><span>Yol tarifi günlüğe yazıldı.</span></p></div>
+<div class="satir"><p class="soz">Yeleğinden görünen mühre göz ucuyla bakıyorum.</p><div></div></div>
+<div class="satir"><p class="p">Balmumunda üç başaklı bir arma seçiyorsun. Gerisini yeleğin kıvrımı örtüyor.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.4L14 4.8V11.2L8 14.6L2 11.2V4.8Z"></path><path d="M8 1.4V5.6M2 11.2L5.2 9.6M14 11.2L10.8 9.6M5.2 9.6L8 5.6L10.8 9.6Z"></path></svg><span>Algı zarı 16, zorluk 15. Armayı gördün.</span></p></div>
+<sc-for list="{{ekler}}" as="ek" hint-placeholder-count="0">
+<div class="satir"><p class="soz">{{ek.metin}}</p><p class="kenar silik"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.2H13V13.8H3Z"></path><path d="M5.6 5.4H10.4M5.6 8H10.4M5.6 10.6H8.6"></path></svg><span>Taslak: cevap burada yazılır.</span></p></div>
+</sc-for>
+</div>
+<form class="yaz" onSubmit="{{gonder}}">
+<div class="yaz-sira">
+<svg width="38" height="38" viewBox="0 0 34 34" aria-hidden="true" style="flex: 0 0 auto"><path d="M30 4L20.4 13.6" stroke="var(--mum)" stroke-width="3.4" stroke-linecap="round"></path><path d="M18.6 11.4L22.6 15.4C19.4 21.6 13.6 26 4.6 29.4C8 20.4 12.4 14.6 18.6 11.4Z" fill="var(--mum)"></path><path d="M4.6 29.4L14.4 19.6" stroke="var(--sayfa)" stroke-width="1.1" stroke-linecap="round"></path><circle cx="15.2" cy="18.8" r="1.5" fill="var(--sayfa)"></circle></svg>
+<label for="hamle" style="position: absolute; left: -9999px">Hamlen</label>
+<input id="hamle" class="girdi" type="text" autocomplete="off" placeholder="{{yerTutucu}}" value="{{taslak}}" onChange="{{yaz}}">
+<button type="button" class="{{mikSinif}}" aria-label="Konuşarak yaz" aria-pressed="{{mikBasili}}" onClick="{{mikDegistir}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg></button>
+<button type="submit" class="ana">Gönder</button>
+</div>
+<div style="display: flex; gap: 4px; padding-left: 48px">
+<sc-for list="{{modlar}}" as="m" hint-placeholder-count="3">
+<button type="button" class="{{m.sinif}}" aria-pressed="{{m.basili}}" onClick="{{m.sec}}">{{m.ad}}</button>
+</sc-for>
+</div>
+</form>
+</div></sc-if>
+<sc-if value="{{karakterAcik}}" hint-placeholder-val="{{true}}"><div class="ic" style="gap: 20px"><header class="bas" style="align-items: center; padding-bottom: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 class="baslik" style="font-style: normal; font-weight: 600; font-size: 31px">Drago</h2>
+<p class="kucuk">Ejderhasoyu Şövalye, 5. seviye</p>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<svg class="muhur-buyuk" width="84" height="84" viewBox="0 0 120 120" role="img" aria-label="Can mührü: 49 candan 43, bir çatlak" style="flex: 0 0 auto; overflow: visible"><ellipse cx="63" cy="69" rx="47" ry="44" fill="#000" opacity=".42" filter="url(#uw-yumusak)"></ellipse><g filter="url(#uw-balmumu)"><path d="M109.7 60.0 C108.7 62.6 106.9 64.8 106.2 67.3 C105.6 69.8 106.0 72.3 105.7 74.9 C105.5 77.4 105.4 80.3 104.7 82.8 C104.0 85.3 102.7 87.7 101.4 90.1 C100.1 92.4 98.7 94.9 96.9 96.9 C95.1 98.9 92.9 100.7 90.7 102.2 C88.4 103.8 86.0 105.0 83.5 106.2 C81.1 107.4 78.7 109.0 76.1 109.5 C73.4 109.9 70.4 109.6 67.7 108.9 C65.1 108.2 62.5 106.1 60.0 105.3 C57.5 104.6 55.4 104.4 53.0 104.5 C50.5 104.5 47.8 105.5 45.1 105.7 C42.4 105.9 39.5 106.1 36.7 105.7 C34.0 105.3 30.9 104.7 28.6 103.3 C26.2 101.9 24.3 99.5 22.8 97.2 C21.4 94.8 20.9 91.7 19.7 89.2 C18.6 86.8 17.1 84.8 15.8 82.5 C14.5 80.3 12.7 78.1 11.9 75.6 C11.2 73.1 11.3 70.3 11.1 67.7 C10.9 65.1 10.9 62.6 10.8 60.0 C10.7 57.4 10.3 54.8 10.4 52.1 C10.5 49.5 10.8 46.8 11.3 44.2 C11.8 41.5 12.2 38.6 13.4 36.2 C14.6 33.9 16.4 31.5 18.6 29.9 C20.9 28.4 24.5 28.0 27.0 27.0 C29.5 25.9 31.7 25.3 33.6 23.7 C35.6 22.2 36.7 19.7 38.5 17.8 C40.3 15.8 42.2 13.6 44.4 12.0 C46.6 10.3 49.1 8.8 51.7 7.8 C54.3 6.9 57.3 6.3 60.0 6.4 C62.7 6.6 65.5 7.8 68.1 8.7 C70.8 9.5 73.3 10.4 75.8 11.3 C78.3 12.3 81.1 12.8 83.3 14.3 C85.4 15.8 87.1 18.3 88.7 20.5 C90.3 22.6 91.2 25.3 92.8 27.2 C94.4 29.2 96.3 30.5 98.2 32.2 C100.1 33.9 102.4 35.5 104.2 37.5 C106.1 39.4 108.1 41.5 109.5 43.9 C110.8 46.3 112.1 49.1 112.1 51.7 C112.2 54.4 110.7 57.4 109.7 60.0Z" fill="url(#uw-mum-kirmizi)"></path></g><circle cx="60" cy="60" r="32" fill="url(#uw-cukur)"></circle><path d="M37.4 37.4A32 32 0 0 1 82.6 37.4" stroke="#4F110F" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"></path><path d="M82.6 82.6A32 32 0 0 1 37.4 82.6" stroke="#EE8E86" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"></path><circle cx="60" cy="60" r="25.5" fill="none" stroke="#7A1F1C" stroke-width="1" opacity=".8"></circle><text x="61.4" y="76.4" text-anchor="middle" font-family="Literata, Georgia, serif" font-style="italic" font-weight="600" font-size="44" fill="#5A1512">D</text><text x="59" y="74" text-anchor="middle" font-family="Literata, Georgia, serif" font-style="italic" font-weight="600" font-size="44" fill="#E9857D">D</text><text x="60" y="75.2" text-anchor="middle" font-family="Literata, Georgia, serif" font-style="italic" font-weight="600" font-size="44" fill="#B23A34">D</text><path d="M97 24L91.5 31L93 36.5L87.5 43L89 48.5L84.5 54" stroke="#3A0B09" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M93 36.5L97.5 39" stroke="#3A0B09" stroke-width=".9" fill="none" stroke-linecap="round"></path><path d="M98 25L92.6 31.6L94 36.6" stroke="#F09A92" stroke-width=".55" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="el can-sayi">43 / 49</span><span class="etiket">can</span></div>
+</div>
+</header>
+<section style="display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto" aria-label="Büyü yuvaları">
+<p class="etiket">Büyü yuvaları</p>
+<div style="display: flex; gap: 40px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-start" role="img" aria-label="1. seviye: dört yuvadan ikisi dolu"><div class="raf"><svg width="24" height="72" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum"></use></svg><svg width="24" height="72" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum"></use></svg><svg width="24" height="72" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum-sonuk"></use></svg><svg width="24" height="72" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum-sonuk"></use></svg></div><span class="etiket">1. seviye</span></div>
+<div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-start" role="img" aria-label="2. seviye: iki yuvadan ikisi dolu"><div class="raf"><svg width="24" height="72" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum"></use></svg><svg width="24" height="72" viewBox="0 0 30 90" aria-hidden="true" style="flex: 0 0 auto; overflow: visible"><use href="#uw-mum"></use></svg></div><span class="etiket">2. seviye</span></div>
+</div>
+</section>
+<section class="yetenekler" aria-label="Yetenekler">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span class="el el-sayi" style="border-bottom: 1px solid var(--murekkep); padding: 0 8px 3px 2px">15</span><span class="etiket">Kuvvet</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span class="el el-sayi" style="border-bottom: 1px solid var(--murekkep); padding: 0 8px 3px 2px">14</span><span class="etiket">Çeviklik</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span class="el el-sayi" style="border-bottom: 1px solid var(--murekkep); padding: 0 8px 3px 2px">16</span><span class="etiket">Dayanıklılık</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span class="el el-sayi" style="border-bottom: 1px solid var(--murekkep); padding: 0 8px 3px 2px">10</span><span class="etiket">Zekâ</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span class="el el-sayi" style="border-bottom: 1px solid var(--murekkep); padding: 0 8px 3px 2px">13</span><span class="etiket">Bilgelik</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span class="el el-sayi" style="border-bottom: 1px solid var(--murekkep); padding: 0 8px 3px 2px">9</span><span class="etiket">Karizma</span></div>
+</section>
+<section class="ikili">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p class="etiket">Yanında</p>
+<p class="p" style="font-size: 17px"><span class="ad">Keluvarel</span>, barmen</p>
+<p class="p" style="font-size: 17px">Yeşil şallı biri</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p class="etiket">Açık işler</p>
+<p class="p" style="font-size: 17px">Peynir evinde paket ayırma</p>
+<p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8H12V14.2L8 11.2L4 14.2Z"></path></svg><span>İki gün, 46 bakır. Henüz kabul etmedin.</span></p>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0">
+<p class="etiket" style="margin-bottom: 4px">Notların</p>
+<p class="el el-not">Yeşil şallı adam mektubu saklıyor. Kime yazılmış?</p>
+<div class="cizgili" role="img" aria-label="Yazılmamış satırlar"></div>
+</section></div></sc-if>
+<sc-if value="{{cantaAcik}}" hint-placeholder-val="{{false}}"><div class="ic" style="gap: 20px"><header class="bas"><h2 class="baslik">Çanta</h2><p class="kucuk">Taşıdığın her şey</p></header>
+<section style="display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto"><h3 class="altbaslik">Üstünde</h3><div class="defter"><span>Uzun kılıç</span><span class="nokta"></span><span>kuşanılı</span></div><div class="defter"><span>Kalkan</span><span class="nokta"></span><span>kuşanılı</span></div><div class="defter"><span>Zincir zırh</span><span class="nokta"></span><span>giyili</span></div></section>
+<section style="display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto"><h3 class="altbaslik">Çantada</h3><div class="defter"><span>Şifa iksiri</span><span class="nokta"></span><span>2</span></div><div class="defter"><span>Meşale</span><span class="nokta"></span><span>3</span></div><div class="defter"><span>Erzak</span><span class="nokta"></span><span>4 günlük</span></div><div class="defter"><span>Kenevir ip</span><span class="nokta"></span><span>15 metre</span></div></section>
+<section style="display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto"><h3 class="altbaslik">Kese</h3>
+<div style="display: flex; align-items: baseline; gap: 18px"><span class="el el-kese">55 bakır</span><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"></circle><circle cx="8" cy="8" r="3.2"></circle></svg><span>Son değişiklik: bira, 4 bakır.</span></p></div></section>
+<div class="cizgili" role="img" aria-label="Yazılmamış satırlar"></div></div></sc-if>
+<sc-if value="{{dunyaAcik}}" hint-placeholder-val="{{false}}"><div class="ic" style="gap: 20px"><header class="bas"><h2 class="baslik">Dünya</h2><p class="kucuk">Şimdiye dek öğrendiklerin</p></header>
+<section style="display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto"><h3 class="altbaslik">Bildiğin yerler</h3>
+<div class="satir"><p class="p" style="font-size: 17px"><span class="ad">Ay Molası Hanı</span></p><p class="kenar"><span>Buradasın.</span></p></div>
+<div class="satir"><p class="p" style="font-size: 17px"><span class="ad">Yayla Tadı Peynir Evi</span></p><p class="kenar silik"><span>Adını duydun, gitmedin.</span></p></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto"><h3 class="altbaslik">Tanıdıkların</h3>
+<div class="satir"><p class="p" style="font-size: 17px"><span class="ad">Keluvarel</span>, barmen. İş verecek yeri söyledi.</p><p class="kenar"><span>Ay Molası Hanı'nda.</span></p></div>
+<div class="satir"><p class="p" style="font-size: 17px">Yeşil şallı biri. Bir mektup saklıyor.</p><p class="kenar silik"><span>Adını bilmiyorsun.</span></p></div>
+</section>
+<section style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0"><p class="etiket" style="margin-bottom: 4px">Gerisi henüz yazılmadı</p><div class="cizgili" role="img" aria-label="Yazılmamış satırlar"></div></section></div></sc-if>
+<sc-if value="{{gunlukAcik}}" hint-placeholder-val="{{false}}"><div class="ic" style="gap: 20px"><header class="bas"><h2 class="baslik">Günlük</h2><p class="kucuk">Olanların kaydı</p></header>
+<section style="display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto"><h3 class="altbaslik">1 Mirtul 1501, akşam</h3>
+<div class="satir"><p class="p" style="font-size: 17px">Ay Molası Hanı'na girdin ve bir bira içtin.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"></circle><circle cx="8" cy="8" r="3.2"></circle></svg><span>4 bakır ödedin.</span></p></div>
+<div class="satir"><p class="p" style="font-size: 17px">Keluvarel, Yayla Tadı Peynir Evi'nde iş olduğunu söyledi.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8H12V14.2L8 11.2L4 14.2Z"></path></svg><span>İş kabul edilmedi.</span></p></div>
+<div class="satir"><p class="p" style="font-size: 17px">Köşedeki yeşil şallı adamın bir mektup sakladığını fark ettin.</p><p class="kenar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.4L14 4.8V11.2L8 14.6L2 11.2V4.8Z"></path><path d="M8 1.4V5.6M2 11.2L5.2 9.6M14 11.2L10.8 9.6M5.2 9.6L8 5.6L10.8 9.6Z"></path></svg><span>Algı 14, zorluk 12.</span></p></div>
+</section>
+<section style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0"><p class="etiket" style="margin-bottom: 4px">Yarın henüz yazılmadı</p><div class="cizgili" role="img" aria-label="Yazılmamış satırlar"></div></section></div></sc-if>
+</div>
+<p class="no" style="right: 48px">52</p>
+</aside>
+</div>
+<svg width="20" height="818" viewBox="0 0 20 818" role="img" aria-label="Kurdele ayraç: macera 15.30&#39;da kaydedildi" style="position: absolute; left: 714px; top: 76px; z-index: 3; pointer-events: none"><path d="M7.4 0C6.2 120 9 260 7.5 400C6.4 540 8.6 680 7.3 782L6 817L10.6 812L15.2 817L14.6 782C15.6 680 13.8 540 14.8 400C16.1 260 13.4 120 14.6 0Z" fill="#000" opacity=".35" transform="translate(1.8 1)"></path><path d="M7.4 0C6.2 120 9 260 7.5 400C6.4 540 8.6 680 7.3 782L6 817L10.6 812L15.2 817L14.6 782C15.6 680 13.8 540 14.8 400C16.1 260 13.4 120 14.6 0Z" fill="url(#uw-kurdele)"></path></svg>
+<div class="masaustu">
+<button type="button" class="masa-dugme" onClick="{{temaDegistir}}"><sc-if value="{{gece}}" hint-placeholder-val="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path></svg></sc-if><sc-if value="{{gunduz}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"></path></svg></sc-if>{{temaEtiketi}}</button>
+<button type="button" class="masa-dugme" onClick="{{ayarDegistir}}" aria-expanded="{{ayarAcikYazi}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg> Ayarlar</button>
+</div>
+<sc-if value="{{ayarAcik}}" hint-placeholder-val="{{false}}">
+<div class="pusula" role="group" aria-label="Arayüz ayarları">
+<p style="margin: 0 0 2px; font-size: 19px; font-style: italic; border-bottom: 3px double var(--cizgi); padding-bottom: 6px">Arayüz</p>
+<p class="etiket">Görünüm</p>
+<div style="display: flex"><button type="button" class="{{izleSinif}}" onClick="{{izleYap}}">Hikâyedeki saati izle</button></div>
+<div style="display: flex; gap: 6px"><button type="button" class="{{gunduzSinif}}" onClick="{{gunduzYap}}">Gündüz</button><button type="button" class="{{geceSinif}}" onClick="{{geceYap}}">Gece</button><button type="button" class="{{karanlikSinif}}" onClick="{{karanlikYap}}">Karanlık</button></div>
+<p class="etiket">Sayfa düzeni</p>
+<div style="display: flex; gap: 6px"><button type="button" class="{{ikiSinif}}" onClick="{{ikiYap}}">İki sayfa hikâye</button><button type="button" class="{{tekSinif}}" onClick="{{tekYap}}">Karakter açık</button></div>
+<p class="etiket">El yazısı</p>
+<div style="display: flex; gap: 6px"><button type="button" class="{{elASinif}}" style="font-family: 'Charm', cursive; font-size: 20px" onClick="{{elAYap}}">A</button><button type="button" class="{{elBSinif}}" style="font-family: 'Kalam', cursive; font-size: 18px" onClick="{{elBYap}}">B</button><button type="button" class="{{elCSinif}}" style="font-family: 'Bad Script', cursive; font-size: 19px" onClick="{{elCYap}}">C</button></div>
+<p class="etiket">Yazı boyu</p>
+<div style="display: flex; gap: 6px"><button type="button" class="{{normalSinif}}" onClick="{{normalYap}}">Normal</button><button type="button" class="{{buyukSinif}}" onClick="{{buyukYap}}">Büyük</button></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"gece": {"editor": "boolean", "default": false}, "$preview": {"width": 1440, "height": 900}}'>
+class Component extends DCLogic {
+state = { tema: null, el: 'b', buyuk: false, ayar: false, sekme: 'hikaye', duzen: 'iki', mod: 'yap', taslak: '', ekler: [], mik: false };
+
+tema0() { const t = this.state.tema; if (t) return t; return (this.props.gece ?? false) ? 'gece' : 'gunduz'; }
+temaVals() {
+const tema = this.tema0(); const s = this.state; const el = s.el || 'b';
+const sec = (on) => 'secenek' + (on ? ' acik' : '');
+return {
+tema: tema + ' el-' + el + (s.buyuk ? ' buyuk' : ''),
+gece: tema !== 'gunduz', gunduz: tema === 'gunduz',
+temaEtiketi: tema === 'gunduz' ? 'Geceye çevir' : 'Gündüze çevir',
+temaDegistir: () => this.setState({ tema: tema === 'gunduz' ? 'gece' : 'gunduz' }),
+ayarAcik: !!s.ayar, ayarAcikYazi: s.ayar ? 'true' : 'false',
+ayarDegistir: () => this.setState({ ayar: !s.ayar }),
+izleSinif: sec(!s.tema), izleYap: () => this.setState({ tema: null }),
+gunduzSinif: sec(s.tema === 'gunduz'), geceSinif: sec(s.tema === 'gece'), karanlikSinif: sec(s.tema === 'karanlik'),
+gunduzYap: () => this.setState({ tema: 'gunduz' }), geceYap: () => this.setState({ tema: 'gece' }), karanlikYap: () => this.setState({ tema: 'karanlik' }),
+elASinif: sec(el === 'a'), elBSinif: sec(el === 'b'), elCSinif: sec(el === 'c'),
+elAYap: () => this.setState({ el: 'a' }), elBYap: () => this.setState({ el: 'b' }), elCYap: () => this.setState({ el: 'c' }),
+normalSinif: sec(!s.buyuk), buyukSinif: sec(!!s.buyuk),
+normalYap: () => this.setState({ buyuk: false }), buyukYap: () => this.setState({ buyuk: true })
+};
+}
+
+dibeIn() { if (this.akis) { this.akis.scrollTop = this.akis.scrollHeight; } if (this.akisSag) { this.akisSag.scrollTop = this.akisSag.scrollHeight; } }
+componentDidMount() { this.sonBoy = 0; this.dibeIn(); if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => this.dibeIn()); } this.zaman = setTimeout(() => this.dibeIn(), 600); }
+componentWillUnmount() { clearTimeout(this.zaman); }
+componentDidUpdate() { const n = this.state.ekler.length + (this.state.buyuk ? 1000 : 0) + (this.state.el || 'b').charCodeAt(0) * 10000 + (this.state.sekme === 'hikaye' ? 500 : 0) + (this.state.duzen === 'tek' ? 250 : 0); if (n !== this.sonBoy) { this.sonBoy = n; this.dibeIn(); } }
+renderVals() {
+const s = this.state;
+const YAYIL = true;
+const tekDuzen = YAYIL && s.duzen === 'tek';
+const yayik = YAYIL && !tekDuzen && s.sekme === 'hikaye';
+const sekmeler = [['hikaye', 'Hikâye'], ['karakter', 'Karakter'], ['canta', 'Çanta'], ['dunya', 'Dünya'], ['gunluk', 'Günlük']].filter((x) => !(tekDuzen && x[0] === 'hikaye')).map((x) => ({ ad: x[1], sinif: 'ayrac' + (s.sekme === x[0] ? ' acik' : ''), basili: s.sekme === x[0] ? 'true' : 'false', sec: () => this.setState({ sekme: x[0] }) }));
+const modlar = [['yap', 'yap'], ['soyle', 'söyle'], ['sor', 'anlatıcıya sor']].map((x) => ({ ad: x[1], sinif: 'mod' + (s.mod === x[0] ? ' acik' : ''), basili: s.mod === x[0] ? 'true' : 'false', sec: () => this.setState({ mod: x[0] }) }));
+const yer = s.mik ? 'Dinliyorum, konuş…' : (s.mod === 'yap' ? 'Ne yapıyorsun?' : (s.mod === 'soyle' ? 'Ne diyorsun?' : 'Anlatıcıya ne soruyorsun?'));
+return Object.assign(this.temaVals(), {
+sekmeler: sekmeler, modlar: modlar, yerTutucu: yer, taslak: s.taslak, ekler: s.ekler,
+hikayeAcik: s.sekme === 'hikaye', yayilmis: yayik, tekSayfa: !yayik,
+ikiSinif: 'secenek' + (tekDuzen ? '' : ' acik'), tekSinif: 'secenek' + (tekDuzen ? ' acik' : ''),
+ikiYap: () => this.setState({ duzen: 'iki', sekme: 'hikaye' }), tekYap: () => this.setState({ duzen: 'tek', sekme: s.sekme === 'hikaye' ? 'karakter' : s.sekme }), zaman: (this.props.gece ?? false) ? '1 Mirtul 1501, akşam' : '2 Mirtul 1501, öğle',
+akisSagRef: (el) => { this.akisSag = el; },
+karakterAcik: s.sekme === 'karakter', cantaAcik: s.sekme === 'canta', dunyaAcik: s.sekme === 'dunya', gunlukAcik: s.sekme === 'gunluk',
+mikSinif: 'kare' + (s.mik ? ' acik' : ''), mikBasili: s.mik ? 'true' : 'false', mikDegistir: () => this.setState({ mik: !s.mik }),
+akisRef: (el) => { this.akis = el; },
+yaz: (e) => this.setState({ taslak: e.target.value }),
+gonder: (e) => { e.preventDefault(); const t = s.taslak.trim(); if (!t) return; const metin = s.mod === 'soyle' ? '“' + t + '”' : t; this.setState({ ekler: s.ekler.concat([{ metin: metin }]), taslak: '', mik: false }); }
+});
+}
+}
+</script>
+</body>
+</html>

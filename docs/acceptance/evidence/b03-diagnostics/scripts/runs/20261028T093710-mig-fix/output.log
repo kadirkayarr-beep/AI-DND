@@ -1,0 +1,7 @@
+......................Engine save rejected (code=ValueError)
+..Engine save rejected (code=EquipmentError)
+.....
+----------------------------------------------------------------------
+Ran 29 tests in 2.255s
+
+OK

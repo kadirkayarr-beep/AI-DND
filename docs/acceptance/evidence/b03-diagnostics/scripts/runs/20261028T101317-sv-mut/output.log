@@ -1,0 +1,15 @@
+...F...
+======================================================================
+FAIL: test_numeric_rules_match_source_oracles (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_numeric_rules_match_source_oracles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut2\ai-dnd\api\tests\test_roadmap_k07.py", line 32, in test_numeric_rules_match_source_oracles
+    self.assertEqual(obs["numeric_results"], obs["independent_rule_oracles"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'K07[3306 chars]s': 'dexterity', 'Deception': 'charisma', 'His[1608 chars] -1}} != {'K07[3306 chars]s': 'strength', 'Deception': 'charisma', 'Hist[1610 chars] -1}}
+Diff is 9228 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 7 tests in 8.822s
+
+FAILED (failures=1)

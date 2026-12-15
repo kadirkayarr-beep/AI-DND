@@ -1,0 +1,34 @@
+FF.
+======================================================================
+FAIL: test_a_dead_or_other_scene_creature_is_not_damaged (api.tests.test_roadmap_k02.SharedMitigationTests.test_a_dead_or_other_scene_creature_is_not_damaged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k02.py", line 85, in test_a_dead_or_other_scene_creature_is_not_damaged
+    self.assertEqual((dead["current_hp"], elsewhere["current_hp"]), (0, 10))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 6) != (0, 10)
+
+First differing element 1:
+6
+10
+
+- (0, 6)
+?     ^
+
++ (0, 10)
+?     ^^
+
+
+======================================================================
+FAIL: test_all_damage_producers_share_mitigation (api.tests.test_roadmap_k02.SharedMitigationTests.test_all_damage_producers_share_mitigation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k02.py", line 66, in test_all_damage_producers_share_mitigation
+    self.assertEqual(obs["radiant_immune_hp_after"], 10)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 6 != 10
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+FAILED (failures=2)

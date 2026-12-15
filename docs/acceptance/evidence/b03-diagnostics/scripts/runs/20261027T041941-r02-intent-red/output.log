@@ -1,0 +1,363 @@
+test_a_different_body_under_an_open_id_is_an_id_conflict (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_a_different_body_under_an_open_id_is_an_id_conflict) ... Executing <Task pending name='Task-1' coro=<RoadmapR02IntentTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py:53> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.123 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1190, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FAIL
+test_a_different_uuid_is_refused_atomically_while_the_first_is_in_flight (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_a_different_uuid_is_refused_atomically_while_the_first_is_in_flight) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FAIL
+test_abandon_closes_an_open_intent_and_a_late_original_can_never_apply (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_abandon_closes_an_open_intent_and_a_late_original_can_never_apply) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1190, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+FAIL
+test_abandon_during_a_running_turn_keeps_identity_and_does_not_guess (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_abandon_during_a_running_turn_keeps_identity_and_does_not_guess) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1190, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR
+test_another_principal_cannot_read_or_close_the_intents (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_another_principal_cannot_read_or_close_the_intents) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1190, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+ERROR
+test_effect_then_lost_terminal_is_reconciled_from_the_stored_receipt (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_effect_then_lost_terminal_is_reconciled_from_the_stored_receipt) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ERROR
+test_intent_without_effect_survives_a_restart_and_blocks_another_uuid (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_intent_without_effect_survives_a_restart_and_blocks_another_uuid) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1190, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+ERROR
+test_nothing_expires_by_age (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_nothing_expires_by_age) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1190, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+ERROR
+test_nothing_expires_by_age (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_nothing_expires_by_age) ... ERROR
+test_other_campaigns_are_never_blocked (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_other_campaigns_are_never_blocked) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1190, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ok
+test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FAIL
+test_the_same_uuid_may_always_retry_while_open (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_the_same_uuid_may_always_retry_while_open) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1190, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ERROR
+test_unknown_id_is_not_evidence_but_abandon_makes_the_late_arrival_harmless (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_unknown_id_is_not_evidence_but_abandon_makes_the_late_arrival_harmless) ... ERROR
+
+======================================================================
+ERROR: test_abandon_during_a_running_turn_keeps_identity_and_does_not_guess (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_abandon_during_a_running_turn_keeps_identity_and_does_not_guess)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 237, in test_abandon_during_a_running_turn_keeps_identity_and_does_not_guess
+    self.assertEqual(held["state"], "processing")
+                     ~~~~^^^^^^^^^
+KeyError: 'state'
+
+======================================================================
+ERROR: test_another_principal_cannot_read_or_close_the_intents (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_another_principal_cannot_read_or_close_the_intents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 279, in test_another_principal_cannot_read_or_close_the_intents
+    other.unresolved_action(self.campaign_id)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'CampaignStore' object has no attribute 'unresolved_action'
+
+======================================================================
+ERROR: test_effect_then_lost_terminal_is_reconciled_from_the_stored_receipt (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_effect_then_lost_terminal_is_reconciled_from_the_stored_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 192, in test_effect_then_lost_terminal_is_reconciled_from_the_stored_receipt
+    self.assertEqual(status["state"], "applied")
+                     ~~~~~~^^^^^^^^^
+KeyError: 'state'
+
+======================================================================
+ERROR: test_intent_without_effect_survives_a_restart_and_blocks_another_uuid (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_intent_without_effect_survives_a_restart_and_blocks_another_uuid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 175, in test_intent_without_effect_survives_a_restart_and_blocks_another_uuid
+    found = (await self.unresolved(http, session_id)).json()["unresolved"]
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'unresolved'
+
+======================================================================
+ERROR: test_nothing_expires_by_age (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_nothing_expires_by_age)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 256, in test_nothing_expires_by_age
+    connection.execute("UPDATE campaign_action_intents SET created_at = '2001-01-01T00:00:00+00:00'")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: campaign_action_intents
+
+======================================================================
+ERROR: test_nothing_expires_by_age (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_nothing_expires_by_age)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] Dosya başka bir işlem tarafından kullanıldığından bu işlem dosyaya erişemiyor: 'C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T041941-r02-intent-red\\tmp\\tmpb7lnnro0\\campaigns.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 79, in asyncTearDown
+    self.temporary_directory.cleanup()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 975, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 955, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 930, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] Dosya başka bir işlem tarafından kullanıldığından bu işlem dosyaya erişemiyor: 'C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T041941-r02-intent-red\\tmp\\tmpb7lnnro0\\campaigns.sqlite3'
+
+======================================================================
+ERROR: test_the_same_uuid_may_always_retry_while_open (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_the_same_uuid_may_always_retry_while_open)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 149, in test_the_same_uuid_may_always_retry_while_open
+    self.assertEqual((await self.unresolved()).json()["unresolved"], None)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'unresolved'
+
+======================================================================
+ERROR: test_unknown_id_is_not_evidence_but_abandon_makes_the_late_arrival_harmless (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_unknown_id_is_not_evidence_but_abandon_makes_the_late_arrival_harmless)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 245, in test_unknown_id_is_not_evidence_but_abandon_makes_the_late_arrival_harmless
+    self.assertEqual(status["state"], "unknown", "never seen is not proof that it never will arrive")
+                     ~~~~~~^^^^^^^^^
+KeyError: 'state'
+
+======================================================================
+FAIL: test_a_different_body_under_an_open_id_is_an_id_conflict (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_a_different_body_under_an_open_id_is_an_id_conflict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 155, in test_a_different_body_under_an_open_id_is_an_id_conflict
+    self.assertEqual(changed.status_code, 409, changed.text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 != 409 : {"session_id":"4eb24388-3589-45de-aace-b76c1adabe2a","action_id":"9d40adb5-c013-41b7-a1a0-3fe78bb91f63","narration":"Kapıdan hafif bir ses geliyor.","state":{"location":"Henüz belirlenmedi","campaign_time":null,"known_scheduled_events":[],"pending_event_decisions":[],"journey":null,"expedition":{"walking_seconds":0,"hours_beyond_eight":0,"extended_travel_saves":[],"exhaustion":0,"supplies_enabled":false,"tracking_status":null,"tracking_seconds":0,"tracking_required_seconds":3600,"actions":[{"label":"Erzak takibi: aç","message":"/travel supplies enabled"}]},"scene":null,"conversation":{"active":false,"interlocutor":null},"world":{"environment":"unknown","time_of_day":"day","weather":"clear"},"journal":{"schema_version":1,"discovered_locations":[],"known_npcs":[],"notable_events":[],"quests":[]},"locations":{"tavern":{"id":"tavern","name":"Taverna","type":"building","description":""},"forest":{"id":"forest","name":"Orman","type":"wilderness","description":""},"castle":{"id":"castle","name":"Kale","type":"building","description":""}},"character":{"name":"TestHero","race":"Human","species":"Human","giant_ancestry":null,"species_trait_state":null,"speed_ft":30,"class":"Fighter","origin":null,"appearance":null,"personality":null,"backstory":null,"strength":16,"dexterity":14,"constitution":14,"intelligence":10,"wisdom":12,"charisma":10,"proficient_skills":["Athletics","Perception"],"expertise_skills":[],"species_bonus_skills":[],"level":1,"proficiency_bonus":2,"max_hp":12,"current_hp":12,"armor_class":12,"cantrips":[],"spells":[],"spell_slots_remaining":{"1":0},"xp":0,"origin_feat":null,"species_bonus_feat":null,"origin_feats":[]},"inventory":["Macera çantası","Kılıç"],"spellcasting":null,"npcs":[],"shops":[],"features":[],"doors":[],"combat":{"active":false,"combat_id":null,"status":"ended","round":0,"initiative_order":[],"current_turn_index":0,"current_actor_id":null,"turn_owner":null,"participants":[],"participant_records":[],"target_id":null,"end_reason":null,"action_economy":null},"player_combat_status":"active","death_state":{"mode":"NORMAL","status":"active","successes":0,"failures":0,"stable":false,"dead":false,"terminal":false,"prone":false},"turn_index":0,"quests":[],"quest_offers":[],"adventure":{"threads":[],"commitments":[],"plan":null,"recent_events":[]},"campaign_adventures":{"rumors":[],"active":[],"completed":[],"failed":[],"timeline":[],"affordances":[]},"known_lore":[],"known_factions":[],"exploration":null,"scene_incidents":[]},"combat_result":null,"combat_history_entry":null,"skill_check_result":null,"quest_outcomes":[],"level_up":null,"turn_outcome":{"action":"world_interaction","status":"resolved","kind":null,"target_name":null,"found":null,"place_created":null}}
+
+======================================================================
+FAIL: test_a_different_uuid_is_refused_atomically_while_the_first_is_in_flight (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_a_different_uuid_is_refused_atomically_while_the_first_is_in_flight)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 126, in test_a_different_uuid_is_refused_atomically_while_the_first_is_in_flight
+    self.assertEqual(second.status_code, 409, second.text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 != 409 : {"session_id":"143516e3-f8ab-4543-9299-6200a6f136da","action_id":"00edab87-efc0-4dfe-9f05-9b34daa74b90","narration":"Kapıdan hafif bir ses geliyor.","state":{"location":"Henüz belirlenmedi","campaign_time":null,"known_scheduled_events":[],"pending_event_decisions":[],"journey":null,"expedition":{"walking_seconds":0,"hours_beyond_eight":0,"extended_travel_saves":[],"exhaustion":0,"supplies_enabled":false,"tracking_status":null,"tracking_seconds":0,"tracking_required_seconds":3600,"actions":[{"label":"Erzak takibi: aç","message":"/travel supplies enabled"}]},"scene":null,"conversation":{"active":false,"interlocutor":null},"world":{"environment":"unknown","time_of_day":"day","weather":"clear"},"journal":{"schema_version":1,"discovered_locations":[],"known_npcs":[],"notable_events":[],"quests":[]},"locations":{"tavern":{"id":"tavern","name":"Taverna","type":"building","description":""},"forest":{"id":"forest","name":"Orman","type":"wilderness","description":""},"castle":{"id":"castle","name":"Kale","type":"building","description":""}},"character":{"name":"TestHero","race":"Human","species":"Human","giant_ancestry":null,"species_trait_state":null,"speed_ft":30,"class":"Fighter","origin":null,"appearance":null,"personality":null,"backstory":null,"strength":16,"dexterity":14,"constitution":14,"intelligence":10,"wisdom":12,"charisma":10,"proficient_skills":["Athletics","Perception"],"expertise_skills":[],"species_bonus_skills":[],"level":1,"proficiency_bonus":2,"max_hp":12,"current_hp":12,"armor_class":12,"cantrips":[],"spells":[],"spell_slots_remaining":{"1":0},"xp":0,"origin_feat":null,"species_bonus_feat":null,"origin_feats":[]},"inventory":["Macera çantası","Kılıç"],"spellcasting":null,"npcs":[],"shops":[],"features":[],"doors":[],"combat":{"active":false,"combat_id":null,"status":"ended","round":0,"initiative_order":[],"current_turn_index":0,"current_actor_id":null,"turn_owner":null,"participants":[],"participant_records":[],"target_id":null,"end_reason":null,"action_economy":null},"player_combat_status":"active","death_state":{"mode":"NORMAL","status":"active","successes":0,"failures":0,"stable":false,"dead":false,"terminal":false,"prone":false},"turn_index":0,"quests":[],"quest_offers":[],"adventure":{"threads":[],"commitments":[],"plan":null,"recent_events":[]},"campaign_adventures":{"rumors":[],"active":[],"completed":[],"failed":[],"timeline":[],"affordances":[]},"known_lore":[],"known_factions":[],"exploration":null,"scene_incidents":[]},"combat_result":null,"combat_history_entry":null,"skill_check_result":null,"quest_outcomes":[],"level_up":null,"turn_outcome":{"action":"world_interaction","status":"resolved","kind":null,"target_name":null,"found":null,"place_created":null}}
+
+======================================================================
+FAIL: test_abandon_closes_an_open_intent_and_a_late_original_can_never_apply (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_abandon_closes_an_open_intent_and_a_late_original_can_never_apply)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 207, in test_abandon_closes_an_open_intent_and_a_late_original_can_never_apply
+    self.assertEqual(result.status_code, 200, result.text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 404 != 200 : {"detail":"Not Found"}
+
+======================================================================
+FAIL: test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 267, in test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session
+    self.assertIn(stale.status_code, (404, 409), stale.text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (404, 409) : {"session_id":"5c047c8b-1a7a-4c3e-8d04-f3383672c4d9","action_id":"8fcfaf02-79a2-47db-b66c-15aa2166c3ec","narration":"Kapıdan hafif bir ses geliyor.","state":{"location":"Henüz belirlenmedi","campaign_time":null,"known_scheduled_events":[],"pending_event_decisions":[],"journey":null,"expedition":{"walking_seconds":0,"hours_beyond_eight":0,"extended_travel_saves":[],"exhaustion":0,"supplies_enabled":false,"tracking_status":null,"tracking_seconds":0,"tracking_required_seconds":3600,"actions":[{"label":"Erzak takibi: aç","message":"/travel supplies enabled"}]},"scene":null,"conversation":{"active":false,"interlocutor":null},"world":{"environment":"unknown","time_of_day":"day","weather":"clear"},"journal":{"schema_version":1,"discovered_locations":[],"known_npcs":[],"notable_events":[],"quests":[]},"locations":{"tavern":{"id":"tavern","name":"Taverna","type":"building","description":""},"forest":{"id":"forest","name":"Orman","type":"wilderness","description":""},"castle":{"id":"castle","name":"Kale","type":"building","description":""}},"character":{"name":"TestHero","race":"Human","species":"Human","giant_ancestry":null,"species_trait_state":null,"speed_ft":30,"class":"Fighter","origin":null,"appearance":null,"personality":null,"backstory":null,"strength":16,"dexterity":14,"constitution":14,"intelligence":10,"wisdom":12,"charisma":10,"proficient_skills":["Athletics","Perception"],"expertise_skills":[],"species_bonus_skills":[],"level":1,"proficiency_bonus":2,"max_hp":12,"current_hp":12,"armor_class":12,"cantrips":[],"spells":[],"spell_slots_remaining":{"1":0},"xp":0,"origin_feat":null,"species_bonus_feat":null,"origin_feats":[]},"inventory":["Macera çantası","Kılıç"],"spellcasting":null,"npcs":[],"shops":[],"features":[],"doors":[],"combat":{"active":false,"combat_id":null,"status":"ended","round":0,"initiative_order":[],"current_turn_index":0,"current_actor_id":null,"turn_owner":null,"participants":[],"participant_records":[],"target_id":null,"end_reason":null,"action_economy":null},"player_combat_status":"active","death_state":{"mode":"NORMAL","status":"active","successes":0,"failures":0,"stable":false,"dead":false,"terminal":false,"prone":false},"turn_index":0,"quests":[],"quest_offers":[],"adventure":{"threads":[],"commitments":[],"plan":null,"recent_events":[]},"campaign_adventures":{"rumors":[],"active":[],"completed":[],"failed":[],"timeline":[],"affordances":[]},"known_lore":[],"known_factions":[],"exploration":null,"scene_incidents":[]},"combat_result":null,"combat_history_entry":null,"skill_check_result":null,"quest_outcomes":[],"level_up":null,"turn_outcome":{"action":"world_interaction","status":"resolved","kind":null,"target_name":null,"found":null,"place_created":null}}
+
+----------------------------------------------------------------------
+Ran 12 tests in 23.379s
+
+FAILED (failures=4, errors=8)
+NEW suite evidence: C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\docs\evidence\suite-runs\20261027T011943Z-68d4ce468ab443b48faf06300b700a15\run.json
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+--- Logging error ---
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1479, in play_turn
+    manager.autosave_turn(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        record,
+        ^^^^^^^
+    ...<8 lines>...
+        },
+        ^^
+    )
+    ^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1175, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1179, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1240, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 229, in paused_autosave
+    return autosave(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\session_manager.py", line 629, in autosave_turn
+    metadata = self._require_campaign_store().save_campaign(
+        record.campaign_id,
+    ...<11 lines>...
+        principal=self._sealed_principal(record),
+    )
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\persistence\campaign_store.py", line 815, in save_campaign
+    raise CampaignStorageError("Campaign could not be saved safely.") from None
+api.persistence.campaign_models.CampaignStorageError: Campaign could not be saved safely.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\logging\__init__.py", line 1154, in emit
+    stream.write(msg + self.terminator)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\scripts\run_regression_evidence.py", line 214, in write
+    self.log.write(text)
+    ~~~~~~~~~~~~~~^^^^^^
+ValueError: I/O operation on closed file.
+Call stack:
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 1044, in _bootstrap
+    self._bootstrap_inner()
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\anyio\_backends\_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1499, in play_turn
+    _logger.error(
+Message: 'Campaign autosave failed (error_type=%s)'
+Arguments: ('CampaignStorageError',)

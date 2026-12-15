@@ -1,0 +1,17 @@
+E
+======================================================================
+ERROR: test_roadmap_r05_quarantine (unittest.loader._FailedTest.test_roadmap_r05_quarantine)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_roadmap_r05_quarantine
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 19, in <module>
+    from api import runtime_recovery
+ImportError: cannot import name 'runtime_recovery' from 'api' (C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\__init__.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

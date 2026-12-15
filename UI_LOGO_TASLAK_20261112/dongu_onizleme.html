@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo döngü önizleme</title>
+<style>
+:root{--bg:#efebdf;--fg:#17130f}
+:root[data-theme=dark]{--bg:#15120f;--fg:#e4d9bf}
+:root[data-theme=blue]{--bg:#2b3a4a;--fg:#e4d9bf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px;gap:14px}
+button{font:inherit;font-size:14px;color:var(--fg);background:transparent;border:1px solid var(--fg);padding:8px 16px;cursor:pointer}
+.bar{display:flex;gap:8px}
+video{width:min(80vw,520px);height:auto;display:block}
+.k{display:none}
+:root[data-theme=dark] .a,:root[data-theme=blue] .a{display:none}
+:root[data-theme=dark] .k,:root[data-theme=blue] .k{display:block}
+p{font-size:14px;max-width:520px;text-align:center;margin:0}
+</style></head><body>
+<div class="bar"><button data-t="light">Açık</button><button data-t="dark">Koyu</button><button data-t="blue">Mavi zemin</button></div>
+<video class="a" autoplay loop muted playsinline src="ouroboros_acik.webm"></video>
+<video class="k" autoplay loop muted playsinline src="ouroboros_koyu.webm"></video>
+<p>Gerçek saydamlık: kâğıt yok, negatif yok. Koyu temada çizgi sıcak kâğıt rengi, kömür dokusu aynı.</p>
+<script>document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.documentElement.dataset.theme=b.dataset.t)</script>
+</body></html>

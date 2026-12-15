@@ -1,0 +1,14 @@
+...........E...
+======================================================================
+ERROR: test_supported_needs_real_evidence_for_each_axis (api.tests.test_roadmap_c01.CapabilityTests.test_supported_needs_real_evidence_for_each_axis)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c01.py", line 168, in test_supported_needs_real_evidence_for_each_axis
+    "another axis's record": record_payload("use", axis="create"),
+                             ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+TypeError: record_payload() got multiple values for argument 'axis'
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.531s
+
+FAILED (errors=1)

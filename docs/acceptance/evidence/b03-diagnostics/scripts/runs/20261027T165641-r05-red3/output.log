@@ -1,0 +1,41 @@
+Executing <Task pending name='Task-1' coro=<DoubleFaultQuarantineTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py:82> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.120 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+CRITICAL: Session restore could not be verified; session closed
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=RuntimeError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1332, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 94, in failing_turn
+    raise RuntimeError("synthetic engine failure after mutation")
+RuntimeError: synthetic engine failure after mutation
+FFINFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+CRITICAL: Session restore could not be verified; session closed
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+CRITICAL: Session restore could not be verified; session closed
+....
+======================================================================
+FAIL: test_a_request_queued_behind_the_failing_one_is_refused_when_the_lock_is_released (api.tests.test_roadmap_r05_quarantine.DoubleFaultQuarantineTests.test_a_request_queued_behind_the_failing_one_is_refused_when_the_lock_is_released) (route='turn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 187, in test_a_request_queued_behind_the_failing_one_is_refused_when_the_lock_is_released
+    self.assertEqual(response.status_code, 409, f"{name}: {response.text}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 500 != 409 : turn: {"detail":{"code":"engine_error","message":"The game turn could not be completed.","not_applied":true}}
+
+======================================================================
+FAIL: test_a_request_queued_behind_the_failing_one_is_refused_when_the_lock_is_released (api.tests.test_roadmap_r05_quarantine.DoubleFaultQuarantineTests.test_a_request_queued_behind_the_failing_one_is_refused_when_the_lock_is_released) (route='undo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r05_quarantine.py", line 188, in test_a_request_queued_behind_the_failing_one_is_refused_when_the_lock_is_released
+    self.assertEqual(response.json()["detail"]["code"], "session_restore_failed", name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'undo_unavailable' != 'session_restore_failed'
+- undo_unavailable
++ session_restore_failed
+ : undo
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.257s
+
+FAILED (failures=2)

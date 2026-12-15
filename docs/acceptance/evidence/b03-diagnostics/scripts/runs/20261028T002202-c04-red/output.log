@@ -1,0 +1,108 @@
+FFF.FF.F
+======================================================================
+FAIL: test_armor_class_follows_the_table_for_every_armor (api.tests.test_roadmap_c04.ArmorTableTests.test_armor_class_follows_the_table_for_every_armor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c04.py", line 92, in test_armor_class_follows_the_table_for_every_armor
+    self.assertEqual(stats["armor_class"], book["base_ac"] + bonus, name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 13 != 14 : Padded Armor
+
+======================================================================
+FAIL: test_every_armor_has_its_book_rule (api.tests.test_roadmap_c04.ArmorTableTests.test_every_armor_has_its_book_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c04.py", line 77, in test_every_armor_has_its_book_rule
+    self.assertIsNotNone(rule, f"{name}: no armor class rule")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Padded Armor: no armor class rule
+
+======================================================================
+FAIL: test_names_resolve_to_the_most_specific_armor_and_legacy_names_stay (api.tests.test_roadmap_c04.ArmorTableTests.test_names_resolve_to_the_most_specific_armor_and_legacy_names_stay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c04.py", line 106, in test_names_resolve_to_the_most_specific_armor_and_legacy_names_stay
+    self.assertEqual(get_equipment_armor_and_shield([f"1x {label}"])[0], expected, label)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Leather Armor' != 'Studded Leather Armor'
+- Leather Armor
++ Studded Leather Armor
+? ++++++++
+ : Studded Leather Armor
+
+======================================================================
+FAIL: test_the_oracle_has_the_12_armors_and_shield_of_the_manifest (api.tests.test_roadmap_c04.ArmorTableTests.test_the_oracle_has_the_12_armors_and_shield_of_the_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c04.py", line 70, in test_the_oracle_has_the_12_armors_and_shield_of_the_manifest
+    self.assertTrue(set(ORACLE["armor"]) <= rows | {"Shield"}, sorted(set(ORACLE["armor"]) - rows))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ['Breastplate', 'Chain Mail', 'Chain Shirt', 'Half Plate Armor', 'Hide Armor', 'Leather Armor', 'Padded Armor', 'Plate Armor', 'Ring Mail', 'Scale Mail', 'Splint Armor', 'Studded Leather Armor']
+
+======================================================================
+FAIL: test_every_book_weapon_exists_with_the_book_values (api.tests.test_roadmap_c04.WeaponTableTests.test_every_book_weapon_exists_with_the_book_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c04.py", line 59, in test_every_book_weapon_exists_with_the_book_values
+    self.assertEqual(problems, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Sling.cost_cp: engine 10.0 != book 100'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'Sling.cost_cp: engine 10.0 != book 100'
+
+- ['Sling.cost_cp: engine 10.0 != book 100']
++ []
+
+======================================================================
+FAIL: test_the_oracle_has_the_38_weapons_of_the_manifest (api.tests.test_roadmap_c04.WeaponTableTests.test_the_oracle_has_the_38_weapons_of_the_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c04.py", line 31, in test_the_oracle_has_the_38_weapons_of_the_manifest
+    self.assertEqual(rows, set(ORACLE["weapons"]))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'Whip'
+'Pike'
+'Heavy Crossbow'
+'Club'
+'Greatclub'
+'Light Crossbow'
+'Dart'
+'Longbow'
+'Handaxe'
+'Shortsword'
+'Mace'
+'Light Hammer'
+'Spear'
+'Pistol'
+'Hand Crossbow'
+'Blowgun'
+'Warhammer'
+'Trident'
+'Rapier'
+'Sickle'
+'Shortbow'
+'Greataxe'
+'Greatsword'
+'Maul'
+'Quarterstaff'
+'Battleaxe'
+'Sling'
+'Morningstar'
+'Javelin'
+'Glaive'
+'Scimitar'
+'Dagger'
+'Flail'
+'Musket'
+'Longsword'
+'Halberd'
+'Lance'
+'War Pick'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.004s
+
+FAILED (failures=6)

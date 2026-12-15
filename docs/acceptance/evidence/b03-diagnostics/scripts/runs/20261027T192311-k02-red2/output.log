@@ -1,0 +1,52 @@
+E...FF.
+======================================================================
+ERROR: test_a_combat_participant_in_another_scene_is_not_damaged (api.tests.test_roadmap_k02.SharedMitigationTests.test_a_combat_participant_in_another_scene_is_not_damaged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k02.py", line 110, in test_a_combat_participant_in_another_scene_is_not_damaged
+    session._finish_species_player_turn()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19215, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 4067, in _finish_species_player_turn
+    combat = ensure_combat_state()
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19215, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 3240, in ensure_combat_state
+    _validate_combat_v3_payload(combat)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19215, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 1942, in _validate_combat_v3_payload
+    raise ValueError("Kayıt çatışma durumu geçersiz.")
+ValueError: Kayıt çatışma durumu geçersiz.
+
+======================================================================
+FAIL: test_inner_radiance_reaches_only_creatures_within_ten_feet (api.tests.test_roadmap_k02.SharedMitigationTests.test_inner_radiance_reaches_only_creatures_within_ten_feet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k02.py", line 104, in test_inner_radiance_reaches_only_creatures_within_ten_feet
+    self.assertEqual((far["current_hp"], unknown["current_hp"]), (10, 10))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (6, 6) != (10, 10)
+
+First differing element 0:
+6
+10
+
+- (6, 6)
++ (10, 10)
+
+======================================================================
+FAIL: test_odd_amounts_pin_the_order_of_application (api.tests.test_roadmap_k02.SharedMitigationTests.test_odd_amounts_pin_the_order_of_application) (proficiency=6)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k02.py", line 90, in test_odd_amounts_pin_the_order_of_application
+    self.assertEqual(10 - npc["current_hp"], oracle(proficiency, **self.FLAGS[name]), name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10 != 12 : vulnerable
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.056s
+
+FAILED (failures=2, errors=1)

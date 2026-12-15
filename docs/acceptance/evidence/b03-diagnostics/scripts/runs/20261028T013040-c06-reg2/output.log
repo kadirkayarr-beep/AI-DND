@@ -1,0 +1,7 @@
+........................Engine save rejected (code=ValueError)
+................................................................................................
+----------------------------------------------------------------------
+Ran 120 tests in 6.105s
+
+OK
+LR00_SHORT_REST_SLOT_EVIDENCE slot_before=1 slot_after=1 elapsed_before=0 elapsed_after=3600 hp_before=13 hp_after=13

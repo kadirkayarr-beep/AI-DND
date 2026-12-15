@@ -1,0 +1,12 @@
+{"at": "2026-11-12T08:37:44.539110+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:38:09.991448+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:38:14.322574+00:00", "turn": 2, "route": "front:attempt", "reached_model": true, "owner": "narrative", "status": "attempted"}
+{"at": "2026-11-12T08:38:15.752932+00:00", "turn": 3, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "unsupported"}
+{"at": "2026-11-12T08:38:35.680184+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:38:53.412182+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:39:03.880297+00:00", "turn": 2, "route": "front:attempt", "reached_model": true, "owner": "narrative", "status": "attempted"}
+{"at": "2026-11-12T08:39:10.511593+00:00", "turn": 3, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "unsupported"}
+{"at": "2026-11-12T08:39:40.952848+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:39:45.335139+00:00", "turn": 1, "route": "front:attempt", "reached_model": true, "owner": "narrative_spell", "status": "resolved"}
+{"at": "2026-11-12T08:39:47.352042+00:00", "turn": 2, "route": "front:take", "reached_model": true, "owner": "theft", "status": "caught"}
+{"at": "2026-11-12T08:39:49.862703+00:00", "turn": 3, "route": "front:unclear", "reached_model": true, "owner": "narrative_spell", "status": "unsupported"}

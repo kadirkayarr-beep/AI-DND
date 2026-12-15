@@ -1,0 +1,32 @@
+FEF
+======================================================================
+ERROR: test_profile_double_obeys_current_packet (api.tests.test_roadmap_w02.ProfileDoubleContractTests.test_profile_double_obeys_current_packet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w02.py", line 56, in test_profile_double_obeys_current_packet
+    obs["fake_result_labeled_real_model"] = client.model_provenance != "scripted_test_double"
+                                            ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'CapturingConversationContextClient' object has no attribute 'model_provenance'
+
+======================================================================
+FAIL: test_a_question_with_no_matching_topic_gets_no_stale_profile_line (api.tests.test_roadmap_w02.ProfileDoubleContractTests.test_a_question_with_no_matching_topic_gets_no_stale_profile_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w02.py", line 66, in test_a_question_with_no_matching_topic_gets_no_stale_profile_line
+    self.assertFalse(any(value in spoken for value in PROFILE.values()), "no stale profile fact for an unrelated topic")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : no stale profile fact for an unrelated topic
+
+======================================================================
+FAIL: test_topic_relevance_is_asserted_apart_from_call_counts (api.tests.test_roadmap_w02.ProfileDoubleContractTests.test_topic_relevance_is_asserted_apart_from_call_counts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w02.py", line 73, in test_topic_relevance_is_asserted_apart_from_call_counts
+    self.assertIn(PROFILE["occupation"], answer(client, "Marek, mesleğin nedir?"), "topic relevance is its own assertion")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Şehir arşivinde geçici kâtiplik yapıyorum.' not found in 'Bu konuda doğrulanmış bir bilgi yok.' : topic relevance is its own assertion
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+FAILED (failures=2, errors=1)

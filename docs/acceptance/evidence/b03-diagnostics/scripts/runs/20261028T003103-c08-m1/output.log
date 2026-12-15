@@ -1,0 +1,58 @@
+.FEF..EE.
+======================================================================
+ERROR: test_npc_gift_needs_consent_and_consent_is_spent_once (api.tests.test_roadmap_c08.TransferTests.test_npc_gift_needs_consent_and_consent_is_spent_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c08.py", line 64, in test_npc_gift_needs_consent_and_consent_is_spent_once
+    self.assertEqual(w["npcs"][0]["item_consents"], {})
+                     ~^^^^^^^^
+KeyError: 'npcs'
+
+======================================================================
+ERROR: test_dropping_an_equipped_item_clears_the_hand (api.tests.test_roadmap_c08.UseTests.test_dropping_an_equipped_item_clears_the_hand)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c08.py", line 100, in test_dropping_an_equipped_item_clears_the_hand
+    self.assertIsNone(w["equipment"]["main_hand"])
+                      ~^^^^^^^^^^^^^
+KeyError: 'equipment'
+
+======================================================================
+ERROR: test_equip_unequip_use_the_owner_rules (api.tests.test_roadmap_c08.UseTests.test_equip_unequip_use_the_owner_rules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c08.py", line 88, in test_equip_unequip_use_the_owner_rules
+    self.assertEqual(w["equipment"]["main_hand"], "item_000002")
+                     ~^^^^^^^^^^^^^
+KeyError: 'equipment'
+
+======================================================================
+FAIL: test_item_kernel_preserves_existing_use_and_transfer (api.tests.test_roadmap_c08.TransferTests.test_item_kernel_preserves_existing_use_and_transfer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c08.py", line 40, in test_item_kernel_preserves_existing_use_and_transfer
+    self.assertEqual(mine, owner, "the same result as the owner's own command")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {} != {'location': 'inn', 'flags': {'turn_index'[494 chars]'}]}}
+Diff is 793 characters long. Set self.maxDiff to None to see it. : the same result as the owner's own command
+
+======================================================================
+FAIL: test_repeating_an_applied_action_has_no_second_effect (api.tests.test_roadmap_c08.TransferTests.test_repeating_an_applied_action_has_no_second_effect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c08.py", line 52, in test_repeating_an_applied_action_has_no_second_effect
+    self.assertEqual((again["status"], again["reason"]), ("rejected", "item_not_owned"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('rejected', 'invalid_economic_state') != ('rejected', 'item_not_owned')
+
+First differing element 1:
+'invalid_economic_state'
+'item_not_owned'
+
+- ('rejected', 'invalid_economic_state')
++ ('rejected', 'item_not_owned')
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.313s
+
+FAILED (failures=2, errors=3)

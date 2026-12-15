@@ -1,0 +1,14 @@
+..F..
+======================================================================
+FAIL: test_every_leaf_carries_a_boundary_case_and_a_source_page (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_every_leaf_carries_a_boundary_case_and_a_source_page)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k07.py", line 38, in test_every_leaf_carries_a_boundary_case_and_a_source_page
+    self.assertIn("boundary", kinds, f"{leaf['leaf_id']} needs a boundary case")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'boundary' not found in {'normal', 'interaction'} : K07.advantage_disadvantage needs a boundary case
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.096s
+
+FAILED (failures=1)

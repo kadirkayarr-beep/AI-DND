@@ -1,0 +1,29 @@
+F...............Executing <Task pending name='Task-2' coro=<TransientNarrationMemoryAcceptanceTests.test_rejected_narration_falls_back_without_poisoning_transient_memory() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_f04_transient_narration_memory.py:113> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.135 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=answered_smalltalk, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=conversation, narrative_tokens=1378, narrative_estimated_total=9570, narrative_budget=32768/40960, narrative_context_bytes=2755, narrative_selected={'recent_turns': 0, 'npcs': 0, 'npc_interactions': 0, 'locations': 0, 'location_continuity': 0, 'threads': 0}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=answered_smalltalk, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=conversation, narrative_tokens=1379, narrative_estimated_total=9571, narrative_budget=32768/40960, narrative_context_bytes=2757, narrative_selected={'recent_turns': 0, 'npcs': 0, 'npc_interactions': 0, 'locations': 0, 'location_continuity': 0, 'threads': 0}, narrative_ambiguities=0)
+Executing <Task pending name='Task-10' coro=<TransientNarrationMemoryAcceptanceTests.test_rejected_narration_stays_noncanonical_after_campaign_restart() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_f04_transient_narration_memory.py:381> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181, WorkerThread.stop()] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.180 seconds
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=answered_smalltalk, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=conversation, narrative_tokens=1799, narrative_estimated_total=9991, narrative_budget=32768/40960, narrative_context_bytes=3597, narrative_selected={'recent_turns': 1, 'npcs': 1, 'npc_interactions': 1, 'locations': 1, 'location_continuity': 1, 'threads': 0}, narrative_ambiguities=0)
+...........................
+======================================================================
+FAIL: test_high_memory_survives_entity_overflow (api.tests.test_roadmap_w06.OverflowRetentionTests.test_high_memory_survives_entity_overflow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w06.py", line 60, in test_high_memory_survives_entity_overflow
+    assert obs["retrieved_promise_id"] == obs["expected_promise_id"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+----------------------------------------------------------------------
+Ran 44 tests in 2.432s
+
+FAILED (failures=1)
+F04_NARRATION_MEMORY_EVIDENCE={"journal_event_types_after": ["npc_met"], "journal_notable_event_count_after": 1, "journal_notable_event_count_before": 0, "model_chat_calls": 1, "narrative_recent_turns_after": 1, "narrative_recent_turns_before": 0, "npc_knowledge_after": [], "npc_knowledge_before": [], "npc_memory_count_after": 3, "npc_memory_count_before": 0, "relationship_after": "neutral", "relationship_before": "neutral"}

@@ -1,0 +1,30 @@
+..F........F...
+======================================================================
+FAIL: test_closing_the_counting_leaf_does_not_close_open_scope (api.tests.test_roadmap_c01.CapabilityTests.test_closing_the_counting_leaf_does_not_close_open_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c01.py", line 197, in test_closing_the_counting_leaf_does_not_close_open_scope
+    self.assertTrue(all(capabilities.can_complete_leaf(leaf["leaf_id"], leaves, completed)["allowed"] for leaf in leaves))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_supported_needs_real_evidence_for_each_axis (api.tests.test_roadmap_c01.CapabilityTests.test_supported_needs_real_evidence_for_each_axis)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c01.py", line 150, in test_supported_needs_real_evidence_for_each_axis
+    self.assertEqual(with_use(evidence)["missing_axes"], ["use"], label)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['use']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'use'
+
+- []
++ ['use'] : absolute
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.561s
+
+FAILED (failures=2)

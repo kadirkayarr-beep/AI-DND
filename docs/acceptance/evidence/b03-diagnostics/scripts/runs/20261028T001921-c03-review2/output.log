@@ -1,0 +1,41 @@
+.F...............F................Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+.................
+======================================================================
+FAIL: test_a_valid_choice_is_really_applied_for_known_feats (api.tests.test_roadmap_c03.AbilityIncreaseTests.test_a_valid_choice_is_really_applied_for_known_feats)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c03.py", line 199, in test_a_valid_choice_is_really_applied_for_known_feats
+    self.assertEqual(delta["status"], "applied", f"{name}: {delta}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'applied'
+- rejected
++ applied
+ : Boon of Fate: {'status': 'rejected', 'feat': 'Boon of Fate', 'reason': 'ability_choice_required', 'changes': [], 'effects_pending': []}
+
+======================================================================
+FAIL: test_ability_boundaries_are_pinned (api.tests.test_roadmap_c03.ReviewHardeningTests.test_ability_boundaries_are_pinned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c03.py", line 251, in test_ability_boundaries_are_pinned
+    self.assertEqual((delta["status"], delta["changes"]), ("applied", []))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('rejected', []) != ('applied', [])
+
+First differing element 0:
+'rejected'
+'applied'
+
+- ('rejected', [])
++ ('applied', [])
+
+----------------------------------------------------------------------
+Ran 51 tests in 2.864s
+
+FAILED (failures=2)

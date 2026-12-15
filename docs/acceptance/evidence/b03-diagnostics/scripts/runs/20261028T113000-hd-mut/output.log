@@ -1,0 +1,38 @@
+Executing <Task pending name='Task-1' coro=<ClockApiTests.asyncSetUp() running at C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut3\ai-dnd\api\tests\test_campaign_time.py:255> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.147 seconds
+...F...Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+.........F
+======================================================================
+FAIL: test_a_long_rest_regains_all_spent_dice_not_half (api.tests.test_roadmap_k07_hit_dice.LongRestTests.test_a_long_rest_regains_all_spent_dice_not_half)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut3\ai-dnd\api\tests\test_roadmap_k07_hit_dice.py", line 144, in test_a_long_rest_regains_all_spent_dice_not_half
+    self.assertEqual((hit_dice.spent(s.character), hit_dice.remaining(s.character)), (0, 2))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, 1) != (0, 2)
+
+First differing element 0:
+1
+0
+
+- (1, 1)
++ (0, 2)
+
+======================================================================
+FAIL: test_the_window_closes_when_the_campaign_clock_moves_on (api.tests.test_roadmap_k07_hit_dice.ShortRestTests.test_the_window_closes_when_the_campaign_clock_moves_on)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut3\ai-dnd\api\tests\test_roadmap_k07_hit_dice.py", line 113, in test_the_window_closes_when_the_campaign_clock_moves_on
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.218s
+
+FAILED (failures=2)

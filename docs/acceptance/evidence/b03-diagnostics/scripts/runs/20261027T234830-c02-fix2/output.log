@@ -1,0 +1,23 @@
+..........F.....................................................
+======================================================================
+FAIL: test_origin_choices_are_saved_loaded_cleared_and_validated (api.tests.test_roadmap_c02.SingleBonusSourceTests.test_origin_choices_are_saved_loaded_cleared_and_validated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c02.py", line 189, in test_origin_choices_are_saved_loaded_cleared_and_validated
+    self.assertEqual(saved["languages"], ["Common", "Dwarvish", "Giant"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Common', 'Dwarvish', 'Giant', "Thieves' Cant"] != ['Common', 'Dwarvish', 'Giant']
+
+First list contains 1 additional elements.
+First extra element 3:
+"Thieves' Cant"
+
+- ['Common', 'Dwarvish', 'Giant', "Thieves' Cant"]
+?                               -----------------
+
++ ['Common', 'Dwarvish', 'Giant']
+
+----------------------------------------------------------------------
+Ran 64 tests in 2.390s
+
+FAILED (failures=1)

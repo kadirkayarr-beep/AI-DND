@@ -1,0 +1,29 @@
+Executing <Task pending name='Task-1' coro=<ClockApiTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_campaign_time.py:255> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.308 seconds
+.......Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+...F..........
+======================================================================
+FAIL: test_a_fight_that_ends_before_the_clock_moves_does_not_reopen_the_window_for_its_damage (api.tests.test_roadmap_k07_hit_dice.ShortRestTests.test_a_fight_that_ends_before_the_clock_moves_does_not_reopen_the_window_for_its_damage)
+----------------------------------------------------------------------
+ValueError: Kayıt çatışma durumu geçersiz.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k07_hit_dice.py", line 146, in test_a_fight_that_ends_before_the_clock_moves_does_not_reopen_the_window_for_its_damage
+    with self.assertRaisesRegex(ValueError, "yeni bitirmiş"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "yeni bitirmiş" does not match "Kayıt çatışma durumu geçersiz."
+
+----------------------------------------------------------------------
+Ran 21 tests in 1.486s
+
+FAILED (failures=1)

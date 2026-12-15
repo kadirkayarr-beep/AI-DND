@@ -1,0 +1,17 @@
+...E...
+======================================================================
+ERROR: test_numeric_rules_match_source_oracles (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_numeric_rules_match_source_oracles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k07.py", line 22, in test_numeric_rules_match_source_oracles
+    results[case_id] = rule_oracles.evaluate_rule_case(case_id, ORACLES)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\rule_oracles.py", line 115, in evaluate_rule_case
+    actual = DISPATCH[leaf["leaf_id"]](case)
+             ~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'K07.turn_resource_budgets'
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.807s
+
+FAILED (errors=1)

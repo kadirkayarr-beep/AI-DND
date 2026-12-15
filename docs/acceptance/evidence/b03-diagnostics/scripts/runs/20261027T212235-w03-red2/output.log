@@ -1,0 +1,14 @@
+....E
+======================================================================
+ERROR: test_the_player_learns_a_lock_by_being_turned_back_at_the_door (api.tests.test_roadmap_w03.AttributedClaimTests.test_the_player_learns_a_lock_by_being_turned_back_at_the_door)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w03.py", line 78, in test_the_player_learns_a_lock_by_being_turned_back_at_the_door
+    self.assertIs(door["lock_known_to_player"], True)
+                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+FAILED (errors=1)

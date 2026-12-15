@@ -1,0 +1,21 @@
+...F...
+======================================================================
+FAIL: test_spell_kernel_preserves_existing_resolvers (api.tests.test_roadmap_c09.DispatchTests.test_spell_kernel_preserves_existing_resolvers) (spell='Magic Missile')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c09.py", line 41, in test_spell_kernel_preserves_existing_resolvers
+    self.assertEqual(s2.world_state["spellcasting_v1"], s1.world_state["spellcasting_v1"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'ver[162 chars]}, 'slot_turn': ['422389dc-0878-492d-9169-212a667de6c2', 1, 1]} != {'ver[162 chars]}, 'slot_turn': ['9badf111-7afb-4c88-aebf-aa65ea69166b', 1, 1]}
+  {'cantrips': ['Fire Bolt', 'Ray of Frost', 'Mage Hand', 'Minor Illusion'],
+   'class': 'Sorcerer',
+   'prepared': ['Magic Missile', 'Shield'],
+-  'slot_turn': ['422389dc-0878-492d-9169-212a667de6c2', 1, 1],
++  'slot_turn': ['9badf111-7afb-4c88-aebf-aa65ea69166b', 1, 1],
+   'slots': {'1': 1},
+   'version': 1}
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.048s
+
+FAILED (failures=1)

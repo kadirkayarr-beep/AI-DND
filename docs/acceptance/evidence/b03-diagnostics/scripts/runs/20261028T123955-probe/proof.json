@@ -1,0 +1,59 @@
+{
+  "label": "probe",
+  "cwd": "ai-dnd",
+  "command": [
+    "C:\\Users\\Kadir\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-c",
+    "import sys\nm=sys.modules.get('sitecustomize')\nprint('LOADED', bool(m) and m.__file__)\ntry:\n    open('C:/Users/Kadir/.claude/b03_probe_nonexistent.txt')\nexcept PermissionError:\n    print('BLOCKED')\nexcept Exception as e:\n    print('NOT_BLOCKED', type(e).__name__)\n"
+  ],
+  "exit_code": 0,
+  "seconds": 1.4,
+  "run_dir": "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261028T123955-probe",
+  "env_names": [
+    "AI_DND_CAMPAIGN_DB",
+    "AI_DND_DISABLE_DEFAULT_APP",
+    "APPDATA",
+    "B03_FORBIDDEN",
+    "B03_GUARD_LOG",
+    "B03_WORKTREE",
+    "COMSPEC",
+    "GIT_OPTIONAL_LOCKS",
+    "HOME",
+    "LOCALAPPDATA",
+    "NUMBER_OF_PROCESSORS",
+    "OS",
+    "PATH",
+    "PATHEXT",
+    "PROCESSOR_ARCHITECTURE",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONIOENCODING",
+    "PYTHONPATH",
+    "PYTHONUTF8",
+    "SYSTEMROOT",
+    "SystemRoot",
+    "TEMP",
+    "TMP",
+    "TMPDIR",
+    "USERPROFILE",
+    "windir"
+  ],
+  "token_like_names": [],
+  "campaign_db": "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261028T123955-probe\\db\\campaigns.sqlite3",
+  "campaign_db_created": false,
+  "guard_name": "C:\\Users\\Kadir\\AppData\\Local\\Temp\\claude\\C--Users-Kadir-Desktop-AI-DND-b01-isolated\\641ea3f1-ab15-4422-b72e-9e421beee61b\\scratchpad\\guard",
+  "guard_blocked_events": [
+    {
+      "kind": "open",
+      "target": "c:\\users\\kadir\\.claude\\b03_probe_nonexistent.txt",
+      "blocked": true
+    }
+  ],
+  "guard_recorded_only_events": 0,
+  "worktree_status_changed": true,
+  "worktree_status_new_lines": [
+    "?? docs/acceptance/evidence/b03-diagnostics/scripts/runs/20261028T123955-probe/guard.log",
+    "?? docs/acceptance/evidence/b03-diagnostics/scripts/runs/20261028T123955-probe/output.log"
+  ],
+  "tracked_diff_empty": false,
+  "worktree_head": "8537f20f61f192aa6ceda2197c7a02288bcf00c2"
+}

@@ -1,0 +1,51 @@
+.FF
+======================================================================
+FAIL: test_overlapping_necrotic_shroud_saves_and_fear_stay_in_own_campaign (test_sessions.SessionTests.test_overlapping_necrotic_shroud_saves_and_fear_stay_in_own_campaign) (eligible_index=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_sessions.py", line 2664, in test_overlapping_necrotic_shroud_saves_and_fear_stay_in_own_campaign
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        [(save["target_id"], save["save_roll"], save["save_bonus"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+         ("npc_002", 19, 0, 13, False)],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Lists differ: [('npc_001', 5, 0, 13, True)] != [('npc_001', 5, 0, 13, True), ('npc_002', 19, 0, 13, False)]
+
+Second list contains 1 additional elements.
+First extra element 1:
+('npc_002', 19, 0, 13, False)
+
+- [('npc_001', 5, 0, 13, True)]
++ [('npc_001', 5, 0, 13, True), ('npc_002', 19, 0, 13, False)]
+
+======================================================================
+FAIL: test_overlapping_necrotic_shroud_saves_and_fear_stay_in_own_campaign (test_sessions.SessionTests.test_overlapping_necrotic_shroud_saves_and_fear_stay_in_own_campaign) (eligible_index=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_sessions.py", line 2664, in test_overlapping_necrotic_shroud_saves_and_fear_stay_in_own_campaign
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        [(save["target_id"], save["save_roll"], save["save_bonus"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+         ("npc_002", 19, 0, 13, False)],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Lists differ: [('npc_001', 5, 0, 13, True)] != [('npc_001', 5, 0, 13, True), ('npc_002', 19, 0, 13, False)]
+
+Second list contains 1 additional elements.
+First extra element 1:
+('npc_002', 19, 0, 13, False)
+
+- [('npc_001', 5, 0, 13, True)]
++ [('npc_001', 5, 0, 13, True), ('npc_002', 19, 0, 13, False)]
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.215s
+
+FAILED (failures=2)

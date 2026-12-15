@@ -1,0 +1,23 @@
+.....Engine save rejected (code=ValueError)
+E........
+======================================================================
+ERROR: test_applied_level_two_survives_save_and_load_and_pending_xp_level_loads_too (api.tests.test_roadmap_c06.CastabilityAndSaveLoadTests.test_applied_level_two_survives_save_and_load_and_pending_xp_level_loads_too)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 232, in test_applied_level_two_survives_save_and_load_and_pending_xp_level_loads_too
+    restore_campaign_session(game.create_session(seed=8), tampered)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\persistence\campaign_validation.py", line 352, in restore_campaign_session
+    validate_campaign_payload(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\persistence\campaign_validation.py", line 224, in validate_campaign_payload
+    _validate_engine_save(payload["engine_save"], error_type)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\persistence\campaign_validation.py", line 91, in _validate_engine_save
+    raise error_type("Campaign engine state failed validation.") from None
+api.persistence.campaign_models.CampaignCorruptError: Campaign engine state failed validation.
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.046s
+
+FAILED (errors=1)

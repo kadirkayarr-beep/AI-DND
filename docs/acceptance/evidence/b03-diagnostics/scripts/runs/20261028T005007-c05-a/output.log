@@ -1,0 +1,14 @@
+..F....
+======================================================================
+FAIL: test_cantrips_are_level_zero_and_never_ritual_slots (api.tests.test_roadmap_c05.OracleShapeTests.test_cantrips_are_level_zero_and_never_ritual_slots)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c05.py", line 67, in test_cantrips_are_level_zero_and_never_ritual_slots
+    self.assertTrue(s["level"] is None or s["level"] >= 1, name)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Silence
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+FAILED (failures=1)

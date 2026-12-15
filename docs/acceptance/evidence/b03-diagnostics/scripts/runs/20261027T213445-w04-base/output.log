@@ -1,0 +1,38 @@
+FFF
+======================================================================
+FAIL: test_ruler_question_answers_from_lore_without_scene_writes (api.tests.test_stability_repairs.TurnIntegrityTests.test_ruler_question_answers_from_lore_without_scene_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_stability_repairs.py", line 460, in test_ruler_question_answers_from_lore_without_scene_writes
+    self.assertEqual(result["action_result"]["status"], "answered_from_loaded_lore")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'unverified' != 'answered_from_loaded_lore'
+- unverified
++ answered_from_loaded_lore
+
+
+======================================================================
+FAIL: test_attack_lore_and_reload_do_not_cross_write (api.tests.test_stability_repairs.CrossSessionTests.test_attack_lore_and_reload_do_not_cross_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_stability_repairs.py", line 725, in test_attack_lore_and_reload_do_not_cross_write
+    self.assertEqual(ruler["action_result"]["status"], "answered_from_loaded_lore")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'unverified' != 'answered_from_loaded_lore'
+- unverified
++ answered_from_loaded_lore
+
+
+======================================================================
+FAIL: test_texture_and_feature_names_are_not_people (api.tests.test_stability_repairs.NarrationAndCoreTests.test_texture_and_feature_names_are_not_people)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_stability_repairs.py", line 557, in test_texture_and_feature_names_are_not_people
+    self.assertFalse(safe_texture)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.151s
+
+FAILED (failures=3)

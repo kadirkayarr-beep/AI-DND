@@ -1,0 +1,26 @@
+.FF.
+======================================================================
+FAIL: test_an_unknown_lock_is_not_revealed_as_a_correction (api.tests.test_roadmap_w03.AttributedClaimTests.test_an_unknown_lock_is_not_revealed_as_a_correction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w03.py", line 78, in test_an_unknown_lock_is_not_revealed_as_a_correction
+    self.assertEqual(view["speaker_text"], QUOTE)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Kızıl Ejder Hanı şu anda kilitli; açıldığını doğrulamadan o[17 chars]mem.' != 'Kızıl Ejder Hanı şehir merkezindedir; uğramaya değer.'
+- Kızıl Ejder Hanı şu anda kilitli; açıldığını doğrulamadan oraya gitmeni önermem.
++ Kızıl Ejder Hanı şehir merkezindedir; uğramaya değer.
+
+
+======================================================================
+FAIL: test_claim_keeps_speaker_and_known_correction (api.tests.test_roadmap_w03.AttributedClaimTests.test_claim_keeps_speaker_and_known_correction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w03.py", line 64, in test_claim_keeps_speaker_and_known_correction
+    assert obs["speaker_text"] == obs["original_npc_claim"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+FAILED (failures=2)

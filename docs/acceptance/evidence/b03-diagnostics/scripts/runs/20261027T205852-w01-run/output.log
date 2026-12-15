@@ -1,0 +1,17 @@
+.E.
+======================================================================
+ERROR: test_knowledge_layers_never_promote_note_to_fact (api.tests.test_roadmap_w01.KnowledgeLayerTests.test_knowledge_layers_never_promote_note_to_fact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w01.py", line 48, in test_knowledge_layers_never_promote_note_to_fact
+    packet, _meta = build_narrative_context(memory, world, "Yabancıya tekrar sesleniyorum.", action)
+                    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\narrative_memory.py", line 626, in build_narrative_context
+    current_location = canonical_context.get("location_id") or canonical_context.get("location", {}).get("id")
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.119s
+
+FAILED (errors=1)

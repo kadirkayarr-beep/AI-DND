@@ -1,0 +1,259 @@
+{
+  "task": "R09",
+  "real_browser": true,
+  "browser": "Chrome/155.0.8059.84",
+  "real_http": true,
+  "real_identity": false,
+  "identity": "FixedAuthenticator(TEST_PLAYER) fixture identity; NOT Clerk",
+  "layers": {
+    "lost_reply_reload_same_owner": "PASS",
+    "account_change_old_reply_invisible": "PASS (the old account's request was aborted at the epoch change, so the late reply was never delivered; the stale-reply gate itself is covered by tests/r03-browser.test.mjs)",
+    "real_clerk_identity": "BLOCKED: no authorized external test account or token; nothing was mocked as Clerk acceptance"
+  },
+  "http_trace": [
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaign-start-options",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": "failed:net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns/c8a7b18e-5c10-4514-afed-a9af3b6f19ca/resume",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/actions/unresolved",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/turn",
+      "actionId": "3c105eea-d7da-403c-ab83-5502100328f5",
+      "status": "failed:net::ERR_CONNECTION_RESET"
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaign-start-options",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns/c8a7b18e-5c10-4514-afed-a9af3b6f19ca/resume",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/actions/unresolved",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/turn",
+      "actionId": "3c105eea-d7da-403c-ab83-5502100328f5",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns/c8a7b18e-5c10-4514-afed-a9af3b6f19ca",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaign-start-options",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns/c8a7b18e-5c10-4514-afed-a9af3b6f19ca/resume",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/actions/unresolved",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/turn",
+      "actionId": "e6e41ef2-03ea-4b5d-8d95-26b61c17032b",
+      "status": "failed:net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaign-start-options",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": "failed:net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns/c8a7b18e-5c10-4514-afed-a9af3b6f19ca/resume",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/actions/unresolved",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/game/sessions/8370a932-e697-4fdb-b679-7a072583ade1/turn",
+      "actionId": "4faba99b-180e-4a4c-aa3d-3151cc602dd3",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns/c8a7b18e-5c10-4514-afed-a9af3b6f19ca",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "host": "127.0.0.1",
+      "path": "/api/game/campaigns",
+      "status": 200
+    }
+  ]
+}

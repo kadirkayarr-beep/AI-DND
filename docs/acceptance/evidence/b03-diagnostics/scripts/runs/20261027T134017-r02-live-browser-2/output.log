@@ -1,0 +1,19 @@
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (20839.4907ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24812.0264
+
+✖ failing tests:
+
+test at tests\r02-live-browser.test.mjs:119:1
+✖ R02 live: lost reply, second tab and server-proven exits (real Chrome, real temporary backend) (20839.4907ms)
+  Error: Timed out waiting for http://127.0.0.1:54013/json/version
+      at waitFor (file:///C:/Users/Kadir/Desktop/AI-DND-b01-isolated/artifacts/ai-dnd-experience/tests/r02-live-browser.test.mjs:44:9)
+      at async TestContext.<anonymous> (file:///C:/Users/Kadir/Desktop/AI-DND-b01-isolated/artifacts/ai-dnd-experience/tests/r02-live-browser.test.mjs:156:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

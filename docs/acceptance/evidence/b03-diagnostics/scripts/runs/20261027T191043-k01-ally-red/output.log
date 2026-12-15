@@ -1,0 +1,50 @@
+..F.FF
+======================================================================
+FAIL: test_an_authoritative_pair_distance_overrides_the_creature_field (api.tests.test_roadmap_k01.TargetEligibilityTests.test_an_authoritative_pair_distance_overrides_the_creature_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k01.py", line 87, in test_an_authoritative_pair_distance_overrides_the_creature_field
+    self.assertEqual(effect_targeting.eligible_effect_targets(session, "player", spec), ["near-pass", "far-active"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['near-pass', 'far-active', 'ally'] != ['near-pass', 'far-active']
+
+First list contains 1 additional elements.
+First extra element 2:
+'ally'
+
+- ['near-pass', 'far-active', 'ally']
+?                           --------
+
++ ['near-pass', 'far-active']
+
+======================================================================
+FAIL: test_owner_returns_the_same_matrix_outside_combat_and_in_combat (api.tests.test_roadmap_k01.TargetEligibilityTests.test_owner_returns_the_same_matrix_outside_combat_and_in_combat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k01.py", line 70, in test_owner_returns_the_same_matrix_outside_combat_and_in_combat
+    self.assertEqual(effect_targeting.eligible_effect_targets(session, "player", spec), ["near-fail", "near-pass"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['near-fail', 'near-pass', 'ally'] != ['near-fail', 'near-pass']
+
+First list contains 1 additional elements.
+First extra element 2:
+'ally'
+
+- ['near-fail', 'near-pass', 'ally']
+?                          --------
+
++ ['near-fail', 'near-pass']
+
+======================================================================
+FAIL: test_shroud_only_reaches_rule_eligible_targets (api.tests.test_roadmap_k01.TargetEligibilityTests.test_shroud_only_reaches_rule_eligible_targets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k01.py", line 63, in test_shroud_only_reaches_rule_eligible_targets
+    self.assertFalse(frightened["ally"], "the source excludes the caster's allies")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : the source excludes the caster's allies
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.082s
+
+FAILED (failures=3)

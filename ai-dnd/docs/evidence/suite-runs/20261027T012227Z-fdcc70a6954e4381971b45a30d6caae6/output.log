@@ -1,0 +1,162 @@
+test_a_different_body_under_an_open_id_is_an_id_conflict (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_a_different_body_under_an_open_id_is_an_id_conflict) ... Executing <Task pending name='Task-1' coro=<RoadmapR02IntentTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py:53> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.114 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1302, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+ok
+test_a_different_uuid_is_refused_atomically_while_the_first_is_in_flight (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_a_different_uuid_is_refused_atomically_while_the_first_is_in_flight) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ok
+test_abandon_closes_an_open_intent_and_a_late_original_can_never_apply (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_abandon_closes_an_open_intent_and_a_late_original_can_never_apply) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1302, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ok
+test_abandon_during_a_running_turn_keeps_identity_and_does_not_guess (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_abandon_during_a_running_turn_keeps_identity_and_does_not_guess) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1302, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ok
+test_another_principal_cannot_read_or_close_the_intents (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_another_principal_cannot_read_or_close_the_intents) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1302, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+ok
+test_effect_then_lost_terminal_is_reconciled_from_the_stored_receipt (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_effect_then_lost_terminal_is_reconciled_from_the_stored_receipt) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ok
+test_intent_without_effect_survives_a_restart_and_blocks_another_uuid (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_intent_without_effect_survives_a_restart_and_blocks_another_uuid) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1302, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ok
+test_nothing_expires_by_age (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_nothing_expires_by_age) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1302, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+ERROR
+test_other_campaigns_are_never_blocked (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_other_campaigns_are_never_blocked) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1302, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ok
+test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+FAIL
+test_the_same_uuid_may_always_retry_while_open (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_the_same_uuid_may_always_retry_while_open) ... INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Engine turn failed (error_type=DialogueProviderError, rolled_back=true)
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\main.py", line 1302, in play_turn
+    result = run_turn(request.message, **run_kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 100, in outage
+    raise DialogueProviderError("provider down")
+dialogue_runtime.DialogueProviderError: provider down
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=resolved, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+ok
+test_unknown_id_is_not_evidence_but_abandon_makes_the_late_arrival_harmless (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_unknown_id_is_not_evidence_but_abandon_makes_the_late_arrival_harmless) ... ok
+
+======================================================================
+ERROR: test_nothing_expires_by_age (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_nothing_expires_by_age)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 701, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] Dosya başka bir işlem tarafından kullanıldığından bu işlem dosyaya erişemiyor: 'C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T042226-r02-intent-green1\\tmp\\tmpbtyqqww4\\campaigns.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 79, in asyncTearDown
+    self.temporary_directory.cleanup()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 975, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 955, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 852, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 705, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py", line 930, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] Dosya başka bir işlem tarafından kullanıldığından bu işlem dosyaya erişemiyor: 'C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T042226-r02-intent-green1\\tmp\\tmpbtyqqww4\\campaigns.sqlite3'
+
+======================================================================
+FAIL: test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session (api.tests.test_roadmap_r02_intents.RoadmapR02IntentTests.test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_r02_intents.py", line 267, in test_stale_session_refusal_is_terminal_and_does_not_block_the_current_session
+    self.assertIn(stale.status_code, (404, 409), stale.text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (404, 409) : {"session_id":"15b478cc-ddca-4fe4-9472-0b04bf0320f1","action_id":"945c1eca-eb55-4b64-85ac-291af57d5acb","narration":"Kapıdan hafif bir ses geliyor.","state":{"location":"Henüz belirlenmedi","campaign_time":null,"known_scheduled_events":[],"pending_event_decisions":[],"journey":null,"expedition":{"walking_seconds":0,"hours_beyond_eight":0,"extended_travel_saves":[],"exhaustion":0,"supplies_enabled":false,"tracking_status":null,"tracking_seconds":0,"tracking_required_seconds":3600,"actions":[{"label":"Erzak takibi: aç","message":"/travel supplies enabled"}]},"scene":null,"conversation":{"active":false,"interlocutor":null},"world":{"environment":"unknown","time_of_day":"day","weather":"clear"},"journal":{"schema_version":1,"discovered_locations":[],"known_npcs":[],"notable_events":[],"quests":[]},"locations":{"tavern":{"id":"tavern","name":"Taverna","type":"building","description":""},"forest":{"id":"forest","name":"Orman","type":"wilderness","description":""},"castle":{"id":"castle","name":"Kale","type":"building","description":""}},"character":{"name":"TestHero","race":"Human","species":"Human","giant_ancestry":null,"species_trait_state":null,"speed_ft":30,"class":"Fighter","origin":null,"appearance":null,"personality":null,"backstory":null,"strength":16,"dexterity":14,"constitution":14,"intelligence":10,"wisdom":12,"charisma":10,"proficient_skills":["Athletics","Perception"],"expertise_skills":[],"species_bonus_skills":[],"level":1,"proficiency_bonus":2,"max_hp":12,"current_hp":12,"armor_class":12,"cantrips":[],"spells":[],"spell_slots_remaining":{"1":0},"xp":0,"origin_feat":null,"species_bonus_feat":null,"origin_feats":[]},"inventory":["Macera çantası","Kılıç"],"spellcasting":null,"npcs":[],"shops":[],"features":[],"doors":[],"combat":{"active":false,"combat_id":null,"status":"ended","round":0,"initiative_order":[],"current_turn_index":0,"current_actor_id":null,"turn_owner":null,"participants":[],"participant_records":[],"target_id":null,"end_reason":null,"action_economy":null},"player_combat_status":"active","death_state":{"mode":"NORMAL","status":"active","successes":0,"failures":0,"stable":false,"dead":false,"terminal":false,"prone":false},"turn_index":0,"quests":[],"quest_offers":[],"adventure":{"threads":[],"commitments":[],"plan":null,"recent_events":[]},"campaign_adventures":{"rumors":[],"active":[],"completed":[],"failed":[],"timeline":[],"affordances":[]},"known_lore":[],"known_factions":[],"exploration":null,"scene_incidents":[]},"combat_result":null,"combat_history_entry":null,"skill_check_result":null,"quest_outcomes":[],"level_up":null,"turn_outcome":{"action":"world_interaction","status":"resolved","kind":null,"target_name":null,"found":null,"place_created":null}}
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.409s
+
+FAILED (failures=1, errors=1)

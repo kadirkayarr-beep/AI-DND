@@ -1,0 +1,68 @@
+EEFFFE
+======================================================================
+ERROR: test_a_combat_round_tick_and_the_turn_end_make_one_decrement (api.tests.test_roadmap_k03.ActualElapsedTests.test_a_combat_round_tick_and_the_turn_end_make_one_decrement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 102, in test_a_combat_round_tick_and_the_turn_end_make_one_decrement
+    self.assertEqual(state["effect_clock"]["remaining_s"]["celestial_revelation"], (before - 1) * 6)
+                     ~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'effect_clock'
+
+======================================================================
+ERROR: test_an_interrupted_long_wait_consumes_only_the_actual_time (api.tests.test_roadmap_k03.ActualElapsedTests.test_an_interrupted_long_wait_consumes_only_the_actual_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 70, in test_an_interrupted_long_wait_consumes_only_the_actual_time
+    events.register_event(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        session.world_state, event_id="visitor", window_start=100, window_end=100, location_id="tavern",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        behavior="INTERRUPTIVE", requires_decision=True, summary="Biri kapıya geldi.", effects=[])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\scheduled_events.py", line 164, in register_event
+    validate_events(events + [event], world)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\scheduled_events.py", line 32, in validate_events
+    raise ValueError("Scheduled event window is invalid.")
+ValueError: Scheduled event window is invalid.
+
+======================================================================
+ERROR: test_the_same_source_event_never_decrements_twice (api.tests.test_roadmap_k03.ActualElapsedTests.test_the_same_source_event_never_decrements_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 86, in test_the_same_source_event_never_decrements_twice
+    self.assertEqual(session.character["species_trait_state"]["effect_clock"]["remaining_s"]["celestial_revelation"], 30)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'effect_clock'
+
+======================================================================
+FAIL: test_effect_uses_actual_elapsed_once (api.tests.test_roadmap_k03.ActualElapsedTests.test_effect_uses_actual_elapsed_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 54, in test_effect_uses_actual_elapsed_once
+    self.assertIs(obs["active_at_60s"], False)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not False
+
+======================================================================
+FAIL: test_legacy_saves_without_the_effect_clock_load_and_adapt (api.tests.test_roadmap_k03.ActualElapsedTests.test_legacy_saves_without_the_effect_clock_load_and_adapt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 113, in test_legacy_saves_without_the_effect_clock_load_and_adapt
+    self.assertFalse(active(session))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_one_hour_wait_ends_every_timed_effect (api.tests.test_roadmap_k03.ActualElapsedTests.test_one_hour_wait_ends_every_timed_effect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 64, in test_one_hour_wait_ends_every_timed_effect
+    self.assertEqual(session.character["species_trait_state"]["large_form_turns_remaining"], 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 100 != 0
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.116s
+
+FAILED (failures=3, errors=3)

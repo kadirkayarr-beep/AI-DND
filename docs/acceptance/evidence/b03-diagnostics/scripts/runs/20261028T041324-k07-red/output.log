@@ -1,0 +1,37 @@
+...EE.E
+======================================================================
+ERROR: test_numeric_rules_match_source_oracles (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_numeric_rules_match_source_oracles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k07.py", line 22, in test_numeric_rules_match_source_oracles
+    results[case_id] = rule_oracles.evaluate_rule_case(case_id, ORACLES)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\rule_oracles.py", line 93, in evaluate_rule_case
+    actual = DISPATCH[leaf["leaf_id"]](case)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\rule_oracles.py", line 76, in _proficiency_bonus_by_level
+    return dnd_2024_rules.proficiency_bonus_for_level(case["input"]["level"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'api.dnd_2024_rules' has no attribute 'proficiency_bonus_for_level'
+
+======================================================================
+ERROR: test_proficiency_bonus_is_the_published_table_for_every_character_level (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_proficiency_bonus_is_the_published_table_for_every_character_level)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k07.py", line 57, in test_proficiency_bonus_is_the_published_table_for_every_character_level
+    self.assertEqual(dnd_2024_rules.proficiency_bonus_for_level(level), bonus, level)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'api.dnd_2024_rules' has no attribute 'proficiency_bonus_for_level'
+
+======================================================================
+ERROR: test_the_other_engine_owners_use_the_one_resolver (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_the_other_engine_owners_use_the_one_resolver)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k07.py", line 67, in test_the_other_engine_owners_use_the_one_resolver
+    self.assertEqual(xp.proficiency_bonus_for(level), dnd_2024_rules.proficiency_bonus_for_level(level))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'xp' has no attribute 'proficiency_bonus_for'
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.314s
+
+FAILED (errors=3)

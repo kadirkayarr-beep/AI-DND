@@ -1,0 +1,59 @@
+.F..F...F.FFF
+======================================================================
+FAIL: test_a_zero_length_step_does_not_swallow_the_next_real_step (api.tests.test_roadmap_k03.ActualElapsedTests.test_a_zero_length_step_does_not_swallow_the_next_real_step)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 126, in test_a_zero_length_step_does_not_swallow_the_next_real_step
+    self.assertEqual(session.character["species_trait_state"]["effect_clock"]["remaining_s"]["celestial_revelation"], 30)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 60 != 30
+
+======================================================================
+FAIL: test_clock_time_inside_combat_is_left_to_the_turn_boundary_owner (api.tests.test_roadmap_k03.ActualElapsedTests.test_clock_time_inside_combat_is_left_to_the_turn_boundary_owner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 137, in test_clock_time_inside_combat_is_left_to_the_turn_boundary_owner
+    self.assertEqual(session.character["species_trait_state"]["celestial_revelation_turns_remaining"], before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 8 != 10
+
+======================================================================
+FAIL: test_the_player_wait_path_really_expires_the_effect (api.tests.test_roadmap_k03.ActualElapsedTests.test_the_player_wait_path_really_expires_the_effect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 110, in test_the_player_wait_path_really_expires_the_effect
+    self.assertFalse(active(session), "a two minute wait outlasts a one minute effect")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : a two minute wait outlasts a one minute effect
+
+======================================================================
+FAIL: test_walking_and_other_timed_paths_consume_actual_time (api.tests.test_roadmap_k03.ActualElapsedTests.test_walking_and_other_timed_paths_consume_actual_time) (reason='explicit_wait')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 120, in test_walking_and_other_timed_paths_consume_actual_time
+    self.assertFalse(active(session))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_walking_and_other_timed_paths_consume_actual_time (api.tests.test_roadmap_k03.ActualElapsedTests.test_walking_and_other_timed_paths_consume_actual_time) (reason='travel_stage')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 120, in test_walking_and_other_timed_paths_consume_actual_time
+    self.assertFalse(active(session))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_walking_and_other_timed_paths_consume_actual_time (api.tests.test_roadmap_k03.ActualElapsedTests.test_walking_and_other_timed_paths_consume_actual_time) (reason='active_task')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k03.py", line 120, in test_walking_and_other_timed_paths_consume_actual_time
+    self.assertFalse(active(session))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.188s
+
+FAILED (failures=6)

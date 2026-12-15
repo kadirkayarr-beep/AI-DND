@@ -1,0 +1,53 @@
+.CRITICAL: Session restore could not be verified; session closed
+...E.......F..............
+======================================================================
+ERROR: test_attack_lore_and_reload_do_not_cross_write (api.tests.test_stability_repairs.CrossSessionTests.test_attack_lore_and_reload_do_not_cross_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_stability_repairs.py", line 713, in test_attack_lore_and_reload_do_not_cross_write
+    session.save_game(path)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19281, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 2383, in save_game
+    _validate_save_payload(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 19281, in bound
+    return __implementation(*args, **kwargs)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\game.py", line 2092, in _validate_save_payload
+    held_weapon.validate_saved(saved_world)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\held_weapon.py", line 126, in validate_saved
+    raise ValueError("Tutulan silah kaydı geçersiz.")
+ValueError: Tutulan silah kaydı geçersiz.
+
+======================================================================
+FAIL: test_texture_and_feature_names_are_not_people (api.tests.test_stability_repairs.NarrationAndCoreTests.test_texture_and_feature_names_are_not_people)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_stability_repairs.py", line 537, in test_texture_and_feature_names_are_not_people
+    self.assertFalse(safe_texture)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 27 tests in 1.673s
+
+FAILED (failures=1, errors=1)
+Qwen request failed; using deterministic fallback. (TimeoutError)
+Qwen request failed; using deterministic fallback. (TimeoutError)
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Investigation
+Difficulty: medium
+DC: 15
+D20: 5
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 5
+Result: BAŞARISIZ
+===================================
+Qwen request failed; using deterministic fallback. (TimeoutError)

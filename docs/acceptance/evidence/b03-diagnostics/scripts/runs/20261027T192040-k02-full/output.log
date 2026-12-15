@@ -1,0 +1,1215 @@
+......................EE.......................................................................................Executing <Task pending name='Task-1' coro=<IntentResponseConsistencyTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_intent_response_consistency.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.215 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=clarification, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=clarification, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=clarification, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.Executing <Task pending name='Task-17' coro=<IntentResponseConsistencyTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_intent_response_consistency.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.123 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=3 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.Executing <Task pending name='Task-43' coro=<IntentResponseConsistencyTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_intent_response_consistency.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.124 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+INFO: Lore retrieval turn=2 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.Executing <Task pending name='Task-56' coro=<IntentResponseConsistencyTests.asyncSetUp() running at C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_intent_response_consistency.py:39> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.198 seconds
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Ollama chat request started (model=qwen3:8b)
+INFO: Turn diagnostics (model_calls=1, safety_code=free_dialogue, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=1, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+ERROR: Campaign autosave failed (error_type=CampaignStorageError)
+INFO: Lore retrieval turn=1 selected_fact_count=0 selected_fact_ids=[]
+INFO: Turn diagnostics (model_calls=0, safety_code=completed, rolled_back=false)
+INFO: Game turn completed (model=qwen3:8b, model_calls=0, narrative_scene=unavailable, narrative_tokens=unavailable, narrative_estimated_total=unavailable, narrative_budget=unavailable/unavailable, narrative_context_bytes=unavailable, narrative_selected={}, narrative_ambiguities=0)
+.....................................................................................................................................................................................................................................................EEEE.......EE.EEE..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFs..EEFFF.FFFFFFFFF.FFF.sFFF................................................................................................................
+======================================================================
+ERROR: test_merchant_search_preserves_unknown_identity (test_checkpoint_blockers.CheckpointBlockers.test_merchant_search_preserves_unknown_identity) (text='Bir tüccar arıyorum.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_checkpoint_blockers.py", line 24, in test_merchant_search_preserves_unknown_identity
+    n = next(n for n in s.world_state['npcs'] if n['id'] == r['action_result']['target_id'])
+StopIteration
+
+======================================================================
+ERROR: test_merchant_search_preserves_unknown_identity (test_checkpoint_blockers.CheckpointBlockers.test_merchant_search_preserves_unknown_identity) (text='tüccar bul')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_checkpoint_blockers.py", line 24, in test_merchant_search_preserves_unknown_identity
+    n = next(n for n in s.world_state['npcs'] if n['id'] == r['action_result']['target_id'])
+StopIteration
+
+======================================================================
+ERROR: test_interruption_cleanup_is_bounded_and_restores_signal_handlers (test_runner_inventory.RunnerInventoryTests.test_interruption_cleanup_is_bounded_and_restores_signal_handlers) (exception=KeyboardInterrupt(), reap_timeout=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 330, in test_interruption_cleanup_is_bounded_and_restores_signal_handlers
+    patch.object(run_tests.os, "killpg") as kill_group, \
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'os' (frozen)> does not have the attribute 'killpg'
+
+======================================================================
+ERROR: test_interruption_cleanup_is_bounded_and_restores_signal_handlers (test_runner_inventory.RunnerInventoryTests.test_interruption_cleanup_is_bounded_and_restores_signal_handlers) (exception=KeyboardInterrupt(), reap_timeout=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 330, in test_interruption_cleanup_is_bounded_and_restores_signal_handlers
+    patch.object(run_tests.os, "killpg") as kill_group, \
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'os' (frozen)> does not have the attribute 'killpg'
+
+======================================================================
+ERROR: test_interruption_cleanup_is_bounded_and_restores_signal_handlers (test_runner_inventory.RunnerInventoryTests.test_interruption_cleanup_is_bounded_and_restores_signal_handlers) (exception=SystemExit(143), reap_timeout=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 330, in test_interruption_cleanup_is_bounded_and_restores_signal_handlers
+    patch.object(run_tests.os, "killpg") as kill_group, \
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'os' (frozen)> does not have the attribute 'killpg'
+
+======================================================================
+ERROR: test_interruption_cleanup_is_bounded_and_restores_signal_handlers (test_runner_inventory.RunnerInventoryTests.test_interruption_cleanup_is_bounded_and_restores_signal_handlers) (exception=SystemExit(143), reap_timeout=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 330, in test_interruption_cleanup_is_bounded_and_restores_signal_handlers
+    patch.object(run_tests.os, "killpg") as kill_group, \
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'os' (frozen)> does not have the attribute 'killpg'
+
+======================================================================
+ERROR: test_signal_during_spawn_is_deferred_until_child_handle_is_available (test_runner_inventory.RunnerInventoryTests.test_signal_during_spawn_is_deferred_until_child_handle_is_available)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 363, in test_signal_during_spawn_is_deferred_until_child_handle_is_available
+    for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                                                  ^^^^^^^^^^^^^
+AttributeError: module 'signal' has no attribute 'SIGHUP'
+
+======================================================================
+ERROR: test_successful_child_is_reaped_without_group_kill (test_runner_inventory.RunnerInventoryTests.test_successful_child_is_reaped_without_group_kill)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 382, in test_successful_child_is_reaped_without_group_kill
+    patch.object(run_tests.os, "killpg") as kill_group:
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'os' (frozen)> does not have the attribute 'killpg'
+
+======================================================================
+ERROR: test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails (test_runner_inventory.RunnerInventoryTests.test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails) (missing_group=False, reap_timeout=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 303, in test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails
+    patch.object(run_tests.os, "killpg") as kill_group, \
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'os' (frozen)> does not have the attribute 'killpg'
+
+======================================================================
+ERROR: test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails (test_runner_inventory.RunnerInventoryTests.test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails) (missing_group=True, reap_timeout=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 303, in test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails
+    patch.object(run_tests.os, "killpg") as kill_group, \
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'os' (frozen)> does not have the attribute 'killpg'
+
+======================================================================
+ERROR: test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails (test_runner_inventory.RunnerInventoryTests.test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails) (missing_group=False, reap_timeout=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 303, in test_timeout_group_cleanup_is_bounded_even_when_leader_exits_or_wait_fails
+    patch.object(run_tests.os, "killpg") as kill_group, \
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'os' (frozen)> does not have the attribute 'killpg'
+
+======================================================================
+ERROR: test_multiple_failed_api_gates_are_reported_before_later_script_success (test_runner_inventory.RunnerProcessTests.test_multiple_failed_api_gates_are_reported_before_later_script_success) (argv=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1564, in test_multiple_failed_api_gates_are_reported_before_later_script_success
+    (root / "order.txt").read_text(encoding="utf-8").splitlines(),
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp0qbsgxd2\\runner\\order.txt'
+
+======================================================================
+ERROR: test_multiple_failed_api_gates_are_reported_before_later_script_success (test_runner_inventory.RunnerProcessTests.test_multiple_failed_api_gates_are_reported_before_later_script_success) (argv=('--suite', 'release'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1564, in test_multiple_failed_api_gates_are_reported_before_later_script_success
+    (root / "order.txt").read_text(encoding="utf-8").splitlines(),
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp8x9y7gpk\\runner\\order.txt'
+
+======================================================================
+FAIL: test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running (test_runner_inventory.RunnerProcessTests.test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running) (argv=(), kinds=('import', 'load_tests'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1227, in test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running
+    self.assertEqual(result.stdout.splitlines()[-1],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     "RELEASE DETERMINISTIC GATES FAILED: "
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     + ", ".join(api_gates))
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[52 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py
+
+
+======================================================================
+FAIL: test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running (test_runner_inventory.RunnerProcessTests.test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running) (argv=(), kinds=('load_tests', 'import'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1227, in test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running
+    self.assertEqual(result.stdout.splitlines()[-1],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     "RELEASE DETERMINISTIC GATES FAILED: "
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     + ", ".join(api_gates))
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[52 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py
+
+
+======================================================================
+FAIL: test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running (test_runner_inventory.RunnerProcessTests.test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running) (argv=('--suite', 'release'), kinds=('import', 'load_tests'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1227, in test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running
+    self.assertEqual(result.stdout.splitlines()[-1],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     "RELEASE DETERMINISTIC GATES FAILED: "
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     + ", ".join(api_gates))
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[52 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py
+
+
+======================================================================
+FAIL: test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running (test_runner_inventory.RunnerProcessTests.test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running) (argv=('--suite', 'release'), kinds=('load_tests', 'import'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1227, in test_api_abrupt_zero_exit_blocks_release_and_keeps_later_gate_running
+    self.assertEqual(result.stdout.splitlines()[-1],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     "RELEASE DETERMINISTIC GATES FAILED: "
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     + ", ".join(api_gates))
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[52 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py
+
+
+======================================================================
+FAIL: test_api_loader_error_and_assertion_failure_keep_later_script_running (test_runner_inventory.RunnerProcessTests.test_api_loader_error_and_assertion_failure_keep_later_script_running) (argv=(), kind='import')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1653, in test_api_loader_error_and_assertion_failure_keep_later_script_running
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: mixed API import failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp988e4920\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp988e4920\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp988e4920\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_error_and_assertion_failure_keep_later_script_running (test_runner_inventory.RunnerProcessTests.test_api_loader_error_and_assertion_failure_keep_later_script_running) (argv=(), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1653, in test_api_loader_error_and_assertion_failure_keep_later_script_running
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: mixed API loading hook failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpmxgnj8my\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpmxgnj8my\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpmxgnj8my\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_error_and_assertion_failure_keep_later_script_running (test_runner_inventory.RunnerProcessTests.test_api_loader_error_and_assertion_failure_keep_later_script_running) (argv=('--suite', 'release'), kind='import')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1653, in test_api_loader_error_and_assertion_failure_keep_later_script_running
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: mixed API import failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmphd6_erfx\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmphd6_erfx\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmphd6_erfx\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_error_and_assertion_failure_keep_later_script_running (test_runner_inventory.RunnerProcessTests.test_api_loader_error_and_assertion_failure_keep_later_script_running) (argv=('--suite', 'release'), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1653, in test_api_loader_error_and_assertion_failure_keep_later_script_running
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: mixed API loading hook failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpw3oftbze\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpw3oftbze\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpw3oftbze\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_death_bounded.py', argv=(), kind='import')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1458, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: scheduler import failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpso89nwv0\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpso89nwv0\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpso89nwv0\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_death_bounded.py', argv=(), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1458, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: scheduler loading hook failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmppki7ucpp\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmppki7ucpp\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmppki7ucpp\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_death_bounded.py', argv=('--suite', 'release'), kind='import')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1458, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: scheduler import failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpsk6rqcaq\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpsk6rqcaq\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpsk6rqcaq\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_death_bounded.py', argv=('--suite', 'release'), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1458, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: scheduler loading hook failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmptt5kddr5\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmptt5kddr5\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmptt5kddr5\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_death_bounded.py', argv=('--suite', 'prototype'), kind='import')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1475, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertEqual(result.returncode, 0, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : HISTORICAL PROTOTYPE CHECKS (NOT RELEASE GATES): 2 selected
+
+=== prototype_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpqeo8vro8\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpqeo8vro8\runner\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpqeo8vro8\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_death_bounded.py', argv=('--suite', 'prototype'), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1475, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertEqual(result.returncode, 0, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : HISTORICAL PROTOTYPE CHECKS (NOT RELEASE GATES): 2 selected
+
+=== prototype_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpuerflaj3\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpuerflaj3\runner\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpuerflaj3\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_initiative.py', argv=(), kind='import')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1458, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: scheduler import failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp_xqwc7ez\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp_xqwc7ez\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp_xqwc7ez\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_initiative.py', argv=(), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1458, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: scheduler loading hook failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp4jl5t5k4\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp4jl5t5k4\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp4jl5t5k4\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_initiative.py', argv=('--suite', 'release'), kind='import')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1458, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: scheduler import failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpwpfh8seh\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpwpfh8seh\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpwpfh8seh\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_initiative.py', argv=('--suite', 'release'), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1458, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertIn(f"RuntimeError: {diagnostic}", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RuntimeError: scheduler loading hook failure' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpx8q7spwk\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpx8q7spwk\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpx8q7spwk\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_initiative.py', argv=('--suite', 'prototype'), kind='import')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1475, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertEqual(result.returncode, 0, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : HISTORICAL PROTOTYPE CHECKS (NOT RELEASE GATES): 2 selected
+
+=== prototype_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdyr83aej\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdyr83aej\runner\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdyr83aej\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_api_loader_errors_block_release_but_not_prototype_selection (test_runner_inventory.RunnerProcessTests.test_api_loader_errors_block_release_but_not_prototype_selection) (name='api/tests/test_initiative.py', argv=('--suite', 'prototype'), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1475, in test_api_loader_errors_block_release_but_not_prototype_selection
+    self.assertEqual(result.returncode, 0, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : HISTORICAL PROTOTYPE CHECKS (NOT RELEASE GATES): 2 selected
+
+=== prototype_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp4wt6jkn7\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp4wt6jkn7\runner\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp4wt6jkn7\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running (test_runner_inventory.RunnerProcessTests.test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running) (argv=(), kinds=('import', 'load_tests'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1149, in test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        result.stdout.splitlines()[-1],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"RELEASE DETERMINISTIC GATES FAILED: {', '.join(api_gates)}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[52 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py
+
+
+======================================================================
+FAIL: test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running (test_runner_inventory.RunnerProcessTests.test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running) (argv=(), kinds=('load_tests', 'import'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1149, in test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        result.stdout.splitlines()[-1],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"RELEASE DETERMINISTIC GATES FAILED: {', '.join(api_gates)}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[52 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py
+
+
+======================================================================
+FAIL: test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running (test_runner_inventory.RunnerProcessTests.test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running) (argv=('--suite', 'release'), kinds=('import', 'load_tests'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1149, in test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        result.stdout.splitlines()[-1],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"RELEASE DETERMINISTIC GATES FAILED: {', '.join(api_gates)}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[52 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py
+
+
+======================================================================
+FAIL: test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running (test_runner_inventory.RunnerProcessTests.test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running) (argv=('--suite', 'release'), kinds=('load_tests', 'import'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1149, in test_api_zero_exit_before_tests_blocks_release_and_keeps_later_gate_running
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        result.stdout.splitlines()[-1],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"RELEASE DETERMINISTIC GATES FAILED: {', '.join(api_gates)}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[52 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py
+
+
+======================================================================
+FAIL: test_empty_api_suite_and_assertion_failure_keep_later_script_running (test_runner_inventory.RunnerProcessTests.test_empty_api_suite_and_assertion_failure_keep_later_script_running) (argv=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1368, in test_empty_api_suite_and_assertion_failure_keep_later_script_running
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp6prvhrkx\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp6prvhrkx\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp6prvhrkx\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_suite_and_assertion_failure_keep_later_script_running (test_runner_inventory.RunnerProcessTests.test_empty_api_suite_and_assertion_failure_keep_later_script_running) (argv=('--suite', 'release'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1368, in test_empty_api_suite_and_assertion_failure_keep_later_script_running
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpccekuwt0\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpccekuwt0\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpccekuwt0\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_unittest_gate_cannot_pass_release (test_runner_inventory.RunnerProcessTests.test_empty_api_unittest_gate_cannot_pass_release) (name='api/tests/test_death_bounded.py', argv=(), kind='plain_function')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1295, in test_empty_api_unittest_gate_cannot_pass_release
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpm20u8w3v\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpm20u8w3v\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpm20u8w3v\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_unittest_gate_cannot_pass_release (test_runner_inventory.RunnerProcessTests.test_empty_api_unittest_gate_cannot_pass_release) (name='api/tests/test_death_bounded.py', argv=(), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1295, in test_empty_api_unittest_gate_cannot_pass_release
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpgrzzag89\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpgrzzag89\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpgrzzag89\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_unittest_gate_cannot_pass_release (test_runner_inventory.RunnerProcessTests.test_empty_api_unittest_gate_cannot_pass_release) (name='api/tests/test_death_bounded.py', argv=('--suite', 'release'), kind='plain_function')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1295, in test_empty_api_unittest_gate_cannot_pass_release
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpsjyaj8z4\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpsjyaj8z4\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpsjyaj8z4\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_unittest_gate_cannot_pass_release (test_runner_inventory.RunnerProcessTests.test_empty_api_unittest_gate_cannot_pass_release) (name='api/tests/test_death_bounded.py', argv=('--suite', 'release'), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1295, in test_empty_api_unittest_gate_cannot_pass_release
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpaebku2o0\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpaebku2o0\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpaebku2o0\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_unittest_gate_cannot_pass_release (test_runner_inventory.RunnerProcessTests.test_empty_api_unittest_gate_cannot_pass_release) (name='api/tests/test_initiative.py', argv=(), kind='plain_function')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1295, in test_empty_api_unittest_gate_cannot_pass_release
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpvcp3ugfx\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpvcp3ugfx\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpvcp3ugfx\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_unittest_gate_cannot_pass_release (test_runner_inventory.RunnerProcessTests.test_empty_api_unittest_gate_cannot_pass_release) (name='api/tests/test_initiative.py', argv=(), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1295, in test_empty_api_unittest_gate_cannot_pass_release
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpytxkrv98\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpytxkrv98\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpytxkrv98\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_unittest_gate_cannot_pass_release (test_runner_inventory.RunnerProcessTests.test_empty_api_unittest_gate_cannot_pass_release) (name='api/tests/test_initiative.py', argv=('--suite', 'release'), kind='plain_function')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1295, in test_empty_api_unittest_gate_cannot_pass_release
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp257sb4e6\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp257sb4e6\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmp257sb4e6\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_empty_api_unittest_gate_cannot_pass_release (test_runner_inventory.RunnerProcessTests.test_empty_api_unittest_gate_cannot_pass_release) (name='api/tests/test_initiative.py', argv=('--suite', 'release'), kind='load_tests')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1295, in test_empty_api_unittest_gate_cannot_pass_release
+    self.assertIn("Ran 0 tests", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 0 tests' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpguj2bhnp\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpguj2bhnp\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpguj2bhnp\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_failed_real_gate_keeps_later_gate_running_and_reports_failure (test_runner_inventory.RunnerProcessTests.test_failed_real_gate_keeps_later_gate_running_and_reports_failure) (argv=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1041, in test_failed_real_gate_keeps_later_gate_running_and_reports_failure
+    self.assertEqual(result.stderr, "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[899 chars]me\n' != ''
+Diff is 912 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_failed_real_gate_keeps_later_gate_running_and_reports_failure (test_runner_inventory.RunnerProcessTests.test_failed_real_gate_keeps_later_gate_running_and_reports_failure) (argv=('--suite', 'release'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1041, in test_failed_real_gate_keeps_later_gate_running_and_reports_failure
+    self.assertEqual(result.stderr, "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[899 chars]me\n' != ''
+Diff is 912 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_failed_real_gate_keeps_later_gate_running_and_reports_failure (test_runner_inventory.RunnerProcessTests.test_failed_real_gate_keeps_later_gate_running_and_reports_failure) (argv=('--suite', 'prototype'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1041, in test_failed_real_gate_keeps_later_gate_running_and_reports_failure
+    self.assertEqual(result.stderr, "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[899 chars]me\n' != ''
+Diff is 912 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_multiple_failed_real_gates_are_reported_in_inventory_order (test_runner_inventory.RunnerProcessTests.test_multiple_failed_real_gates_are_reported_in_inventory_order) (argv=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1505, in test_multiple_failed_real_gates_are_reported_in_inventory_order
+    self.assertEqual(result.stderr, "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[899 chars]me\n' != ''
+Diff is 912 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_multiple_failed_real_gates_are_reported_in_inventory_order (test_runner_inventory.RunnerProcessTests.test_multiple_failed_real_gates_are_reported_in_inventory_order) (argv=('--suite', 'release'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1505, in test_multiple_failed_real_gates_are_reported_in_inventory_order
+    self.assertEqual(result.stderr, "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[899 chars]me\n' != ''
+Diff is 912 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_multiple_failed_real_gates_are_reported_in_inventory_order (test_runner_inventory.RunnerProcessTests.test_multiple_failed_real_gates_are_reported_in_inventory_order) (argv=('--suite', 'prototype'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1505, in test_multiple_failed_real_gates_are_reported_in_inventory_order
+    self.assertEqual(result.stderr, "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[899 chars]me\n' != ''
+Diff is 912 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_nested_unittest_gate_really_runs_and_failure_blocks_release (test_runner_inventory.RunnerProcessTests.test_nested_unittest_gate_really_runs_and_failure_blocks_release) (argv=(), fail=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1085, in test_nested_unittest_gate_really_runs_and_failure_blocks_release
+    self.assertEqual(result.returncode, int(fail), output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : RELEASE DETERMINISTIC GATES: 2 selected
+Excluded historical prototypes: prototype_first.py, prototype_later.py
+
+=== api/tests/test_scheduler.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp45fw2slj\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp45fw2slj\runner\run_tests.py", line 179, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp45fw2slj\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_nested_unittest_gate_really_runs_and_failure_blocks_release (test_runner_inventory.RunnerProcessTests.test_nested_unittest_gate_really_runs_and_failure_blocks_release) (argv=(), fail=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1086, in test_nested_unittest_gate_really_runs_and_failure_blocks_release
+    self.assertIn("Ran 1 test", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 1 test' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpxzlir0rj\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpxzlir0rj\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpxzlir0rj\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_nested_unittest_gate_really_runs_and_failure_blocks_release (test_runner_inventory.RunnerProcessTests.test_nested_unittest_gate_really_runs_and_failure_blocks_release) (argv=('--suite', 'release'), fail=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1085, in test_nested_unittest_gate_really_runs_and_failure_blocks_release
+    self.assertEqual(result.returncode, int(fail), output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : RELEASE DETERMINISTIC GATES: 2 selected
+Excluded historical prototypes: prototype_first.py, prototype_later.py
+
+=== api/tests/test_scheduler.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdte9w5up\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdte9w5up\runner\run_tests.py", line 179, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdte9w5up\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_nested_unittest_gate_really_runs_and_failure_blocks_release (test_runner_inventory.RunnerProcessTests.test_nested_unittest_gate_really_runs_and_failure_blocks_release) (argv=('--suite', 'release'), fail=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1086, in test_nested_unittest_gate_really_runs_and_failure_blocks_release
+    self.assertIn("Ran 1 test", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ran 1 test' not found in 'Traceback (most recent call last):\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpnx3kdo9o\\runner\\run_tests.py", line 215, in <module>\n    raise SystemExit(main(sys.argv[1:]))\n                     ~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpnx3kdo9o\\runner\\run_tests.py", line 179, in main\n    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)\n  File "C:\\Users\\Kadir\\Desktop\\AI-DND-b01-isolated\\docs\\acceptance\\evidence\\b03-diagnostics\\scripts\\runs\\20261027T192040-k02-full\\tmp\\tmpnx3kdo9o\\runner\\run_tests.py", line 79, in run_child_gate\n    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")\nRuntimeError: Gate process-tree cleanup requires a POSIX runtime\n'
+
+======================================================================
+FAIL: test_real_api_import_and_loading_timeouts_preserve_failure_order_and_continue (test_runner_inventory.RunnerProcessTests.test_real_api_import_and_loading_timeouts_preserve_failure_order_and_continue) (argv=(), kinds=('import', 'load_tests'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 784, in test_real_api_import_and_loading_timeouts_preserve_failure_order_and_continue
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        result.stdout.splitlines()[-1],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "RELEASE DETERMINISTIC GATES FAILED: "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        + ", ".join((*api_gates, failed_script)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[71 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py, release_failed.py
+
+
+======================================================================
+FAIL: test_real_api_import_and_loading_timeouts_preserve_failure_order_and_continue (test_runner_inventory.RunnerProcessTests.test_real_api_import_and_loading_timeouts_preserve_failure_order_and_continue) (argv=('--suite', 'release'), kinds=('load_tests', 'import'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 784, in test_real_api_import_and_loading_timeouts_preserve_failure_order_and_continue
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        result.stdout.splitlines()[-1],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "RELEASE DETERMINISTIC GATES FAILED: "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        + ", ".join((*api_gates, failed_script)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: '=== api/tests/test_initiative.py ===' != 'RELEASE DETERMINISTIC GATES FAILED: api/t[71 chars]d.py'
+- === api/tests/test_initiative.py ===
++ RELEASE DETERMINISTIC GATES FAILED: api/tests/test_initiative.py, api/tests/test_death_bounded.py, release_failed.py
+
+
+======================================================================
+FAIL: test_real_gates_use_launcher_interpreter_and_copied_runner_directory (test_runner_inventory.RunnerProcessTests.test_real_gates_use_launcher_interpreter_and_copied_runner_directory) (argv=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 924, in test_real_gates_use_launcher_interpreter_and_copied_runner_directory
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : RELEASE DETERMINISTIC GATES: 2 selected
+Excluded historical prototypes: prototype_first.py, prototype_later.py
+
+=== release_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp67m3o98m\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp67m3o98m\runner\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp67m3o98m\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_real_gates_use_launcher_interpreter_and_copied_runner_directory (test_runner_inventory.RunnerProcessTests.test_real_gates_use_launcher_interpreter_and_copied_runner_directory) (argv=('--suite', 'release'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 924, in test_real_gates_use_launcher_interpreter_and_copied_runner_directory
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : RELEASE DETERMINISTIC GATES: 2 selected
+Excluded historical prototypes: prototype_first.py, prototype_later.py
+
+=== release_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdm6yxs7k\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdm6yxs7k\runner\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpdm6yxs7k\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_real_gates_use_launcher_interpreter_and_copied_runner_directory (test_runner_inventory.RunnerProcessTests.test_real_gates_use_launcher_interpreter_and_copied_runner_directory) (argv=('--suite', 'prototype'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 924, in test_real_gates_use_launcher_interpreter_and_copied_runner_directory
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : HISTORICAL PROTOTYPE CHECKS (NOT RELEASE GATES): 2 selected
+
+=== prototype_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmplbzv7v9m\runner\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmplbzv7v9m\runner\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmplbzv7v9m\runner\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_real_script_timeout_keeps_later_gate_running_in_each_selection (test_runner_inventory.RunnerProcessTests.test_real_script_timeout_keeps_later_gate_running_in_each_selection) (argv=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 825, in test_real_script_timeout_keeps_later_gate_running_in_each_selection
+    self.assertEqual(result.stderr.strip(),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+                     f"GATE TIMED OUT: {first} exceeded 1 seconds")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[897 chars]time' != 'GATE TIMED OUT: release_first.py exceeded 1 seconds'
+Diff is 966 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_real_script_timeout_keeps_later_gate_running_in_each_selection (test_runner_inventory.RunnerProcessTests.test_real_script_timeout_keeps_later_gate_running_in_each_selection) (argv=('--suite', 'release'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 825, in test_real_script_timeout_keeps_later_gate_running_in_each_selection
+    self.assertEqual(result.stderr.strip(),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+                     f"GATE TIMED OUT: {first} exceeded 1 seconds")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[897 chars]time' != 'GATE TIMED OUT: release_first.py exceeded 1 seconds'
+Diff is 966 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_real_script_timeout_keeps_later_gate_running_in_each_selection (test_runner_inventory.RunnerProcessTests.test_real_script_timeout_keeps_later_gate_running_in_each_selection) (argv=('--suite', 'prototype'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 825, in test_real_script_timeout_keeps_later_gate_running_in_each_selection
+    self.assertEqual(result.stderr.strip(),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+                     f"GATE TIMED OUT: {first} exceeded 1 seconds")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback (most recent call last):\n  Fil[897 chars]time' != 'GATE TIMED OUT: prototype_first.py exceeded 1 seconds'
+Diff is 968 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_valid_aliases_and_decorators_run_real_gates_in_order (test_runner_inventory.RunnerProcessTests.test_valid_aliases_and_decorators_run_real_gates_in_order) (argv=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1710, in test_valid_aliases_and_decorators_run_real_gates_in_order
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : RELEASE DETERMINISTIC GATES: 2 selected
+Excluded historical prototypes: prototype_first.py, prototype_later.py
+
+=== release_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp35vv4x0a\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp35vv4x0a\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp35vv4x0a\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_valid_aliases_and_decorators_run_real_gates_in_order (test_runner_inventory.RunnerProcessTests.test_valid_aliases_and_decorators_run_real_gates_in_order) (argv=('--suite', 'release'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1710, in test_valid_aliases_and_decorators_run_real_gates_in_order
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : RELEASE DETERMINISTIC GATES: 2 selected
+Excluded historical prototypes: prototype_first.py, prototype_later.py
+
+=== release_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp4hp_rgwc\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp4hp_rgwc\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmp4hp_rgwc\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+======================================================================
+FAIL: test_valid_aliases_and_decorators_run_real_gates_in_order (test_runner_inventory.RunnerProcessTests.test_valid_aliases_and_decorators_run_real_gates_in_order) (argv=('--suite', 'prototype'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\test_runner_inventory.py", line 1710, in test_valid_aliases_and_decorators_run_real_gates_in_order
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : HISTORICAL PROTOTYPE CHECKS (NOT RELEASE GATES): 2 selected
+
+=== prototype_first.py ===
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpxiuzqknb\run_tests.py", line 215, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpxiuzqknb\run_tests.py", line 199, in main
+    result = run_child_gate(command, test_name=test_name, timeout=args.gate_timeout)
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\docs\acceptance\evidence\b03-diagnostics\scripts\runs\20261027T192040-k02-full\tmp\tmpxiuzqknb\run_tests.py", line 79, in run_child_gate
+    raise RuntimeError("Gate process-tree cleanup requires a POSIX runtime")
+RuntimeError: Gate process-tree cleanup requires a POSIX runtime
+
+
+----------------------------------------------------------------------
+Ran 506 tests in 53.924s
+
+FAILED (failures=55, errors=13, skipped=2)
+PASS: 87 semantic, 24 query-grounding, and 18 narrator-safety checks
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Persuasion
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +2
+Total Bonus: +4
+Total: 16
+Result: BAŞARILI
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Persuasion
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +0
+Total Bonus: +2
+Total: 14
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Deception
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +2
+Total Bonus: +4
+Total: 16
+Result: BAŞARILI
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Deception
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +0
+Total Bonus: +2
+Total: 14
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Acrobatics
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +2
+Total Bonus: +4
+Total: 16
+Result: BAŞARILI
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Acrobatics
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +0
+Total Bonus: +2
+Total: 14
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Survival
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +2
+Total Bonus: +4
+Total: 16
+Result: BAŞARILI
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Survival
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +0
+Total Bonus: +2
+Total: 14
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Survival
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +2
+Total Bonus: +4
+Total: 16
+Result: BAŞARILI
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Survival
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +2
+Proficiency: +0
+Total Bonus: +2
+Total: 14
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Persuasion
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 12
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Deception
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 12
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Acrobatics
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 12
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Survival
+Difficulty: medium
+DC: 15
+D20: 12
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 12
+Result: BAŞARISIZ
+===================================
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Persuasion
+Difficulty: medium
+DC: 15
+D20: 8
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 8
+Result: BAŞARISIZ
+===================================
+Qwen request failed; using deterministic fallback. (AssertionError)
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Athletics
+Difficulty: medium
+DC: 15
+D20: 1
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 1
+Result: BAŞARISIZ
+===================================
+Qwen request failed; using deterministic fallback. (AssertionError)
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Athletics
+Difficulty: medium
+DC: 15
+D20: 19
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 19
+Result: BAŞARILI
+===================================
+LR00_SHORT_REST_SLOT_EVIDENCE slot_before=1 slot_after=1 elapsed_before=0 elapsed_after=3600 hp_before=13 hp_after=13

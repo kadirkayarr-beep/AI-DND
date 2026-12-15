@@ -1,0 +1,110 @@
+.E.F....F....FF.FFFFF
+======================================================================
+ERROR: test_an_open_rule_family_cannot_be_evaluated_as_if_it_passed (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_an_open_rule_family_cannot_be_evaluated_as_if_it_passed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07.py", line 78, in test_an_open_rule_family_cannot_be_evaluated_as_if_it_passed
+    rule_oracles.evaluate_rule_case("K07.conditions#01", ORACLES)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\rule_oracles.py", line 241, in evaluate_rule_case
+    leaf, case = _case(oracles, case_id)
+                 ~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\rule_oracles.py", line 33, in _case
+    raise KeyError(case_id)
+KeyError: 'K07.conditions#01'
+
+======================================================================
+FAIL: test_numeric_rules_match_source_oracles (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_numeric_rules_match_source_oracles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07.py", line 32, in test_numeric_rules_match_source_oracles
+    self.assertEqual(obs["numeric_results"], obs["independent_rule_oracles"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'K07[5487 chars]1': [0, 'movement_unavailable', 'actor_cannot_[1051 chars]SS']} != {'K07[5487 chars]1': [30, 'ok', 'actor_cannot_act'], 'K07.condi[1017 chars]SS']}
+Diff is 12535 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_restrained_has_disadvantage_on_dexterity_saves_only (api.tests.test_roadmap_k07_conditions.AttackAndSaveTests.test_restrained_has_disadvantage_on_dexterity_saves_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07_conditions.py", line 132, in test_restrained_has_disadvantage_on_dexterity_saves_only
+    self.assertEqual(dex["outcome"], "FAILURE")  # the lower of two rolls counts
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'SUCCESS' != 'FAILURE'
+- SUCCESS
++ FAILURE
+
+
+======================================================================
+FAIL: test_incapacitated_and_stunned_creatures_can_still_move_but_cannot_act (api.tests.test_roadmap_k07_conditions.MovementAndActionsTests.test_incapacitated_and_stunned_creatures_can_still_move_but_cannot_act) (name='incapacitated')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07_conditions.py", line 80, in test_incapacitated_and_stunned_creatures_can_still_move_but_cannot_act
+    self.assertEqual(code_of(ae.move, session, "player", 10), "ok")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'movement_unavailable' != 'ok'
+- movement_unavailable
++ ok
+
+
+======================================================================
+FAIL: test_incapacitated_plus_grappled_cannot_move_because_of_grappled_not_incapacitated (api.tests.test_roadmap_k07_conditions.MovementAndActionsTests.test_incapacitated_plus_grappled_cannot_move_because_of_grappled_not_incapacitated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07_conditions.py", line 100, in test_incapacitated_plus_grappled_cannot_move_because_of_grappled_not_incapacitated
+    self.assertEqual(code_of(ae.move, session, "player", 30), "ok")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'movement_unavailable' != 'ok'
+- movement_unavailable
++ ok
+
+
+======================================================================
+FAIL: test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated (api.tests.test_roadmap_k07_conditions.SpeedTests.test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated) (levels=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07_conditions.py", line 65, in test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated
+    self.assertEqual(ae.speed(fighter_with("incapacitated", exhaustion=levels)[0], "player"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 25
+
+======================================================================
+FAIL: test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated (api.tests.test_roadmap_k07_conditions.SpeedTests.test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated) (levels=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07_conditions.py", line 65, in test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated
+    self.assertEqual(ae.speed(fighter_with("incapacitated", exhaustion=levels)[0], "player"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 20
+
+======================================================================
+FAIL: test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated (api.tests.test_roadmap_k07_conditions.SpeedTests.test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated) (levels=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07_conditions.py", line 65, in test_exhaustion_lowers_speed_by_five_feet_per_level_with_or_without_incapacitated
+    self.assertEqual(ae.speed(fighter_with("incapacitated", exhaustion=levels)[0], "player"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 15
+
+======================================================================
+FAIL: test_speed_is_zero_only_for_the_five_conditions_that_say_so (api.tests.test_roadmap_k07_conditions.SpeedTests.test_speed_is_zero_only_for_the_five_conditions_that_say_so) (name='incapacitated')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07_conditions.py", line 53, in test_speed_is_zero_only_for_the_five_conditions_that_say_so
+    self.assertEqual(ae.speed(session, "player"), SPEED)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 30
+
+======================================================================
+FAIL: test_the_same_rule_holds_outside_combat (api.tests.test_roadmap_k07_conditions.SpeedTests.test_the_same_rule_holds_outside_combat) (name='incapacitated')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut5\ai-dnd\api\tests\test_roadmap_k07_conditions.py", line 72, in test_the_same_rule_holds_outside_combat
+    self.assertEqual(ae.speed(session, "player"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 30
+
+----------------------------------------------------------------------
+Ran 19 tests in 1.017s
+
+FAILED (failures=9, errors=1)

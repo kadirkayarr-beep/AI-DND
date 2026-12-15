@@ -1,0 +1,99 @@
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Stealth
+Difficulty: medium
+DC: 15
+D20: 1
+Ability Modifier: +2
+Proficiency: +0
+Total Bonus: +2
+Total: 3
+Result: BAŞARISIZ
+===================================
+PASS: test_failed_stealth_narrator_contradiction
+PASS: test_unlocked_door_normal_open
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Athletics
+Difficulty: medium
+DC: 15
+D20: 15
+Ability Modifier: +3
+Proficiency: +2
+Total Bonus: +5
+Total: 20
+Result: BAŞARILI
+===================================
+PASS: test_locked_door_requires_check
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Athletics
+Difficulty: medium
+DC: 15
+D20: 15
+Ability Modifier: +3
+Proficiency: +2
+Total Bonus: +5
+Total: 20
+Result: BAŞARILI
+===================================
+PASS: test_force_door_requires_check
+PASS: test_enter_through_door
+PASS: test_location_name_vs_character_name
+PASS: test_who_is_here
+PASS: test_exit_location
+PASS: test_return_travel
+PASS: test_named_location_return
+PASS: test_ground_item_same_location
+PASS: test_ground_item_different_location
+PASS: test_player_said_memory
+PASS: test_false_memory_claim
+PASS: test_draw_weapon
+PASS: test_sheathe_weapon
+PASS: test_unsupported_attack
+PASS: test_ordinary_environment_look
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Investigation
+Difficulty: medium
+DC: 15
+D20: 20
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 20
+Result: BAŞARILI
+===================================
+PASS: test_successful_investigation
+
+===================================
+D&D SKILL CHECK
+===================================
+Skill: Investigation
+Difficulty: medium
+DC: 15
+D20: 1
+Ability Modifier: +0
+Proficiency: +0
+Total Bonus: +0
+Total: 1
+Result: BAŞARISIZ
+===================================
+PASS: test_failed_investigation
+PASS: test_malformed_intent_json
+Qwen request failed; using deterministic fallback. (Exception)
+PASS: test_ollama_unavailable
+PASS: test_terminal_skill_command
+
+==================================================
+Results: 30 passed, 0 failed out of 30
+==================================================
+exit=0

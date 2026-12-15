@@ -1,0 +1,44 @@
+.....Engine save rejected (code=ValueError)
+.........FF.FE.
+======================================================================
+ERROR: test_the_version_five_advancement_check_accepts_applied_levels_only_with_progression (api.tests.test_roadmap_c06.ReviewHardeningTests.test_the_version_five_advancement_check_accepts_applied_levels_only_with_progression)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 288, in test_the_version_five_advancement_check_accepts_applied_levels_only_with_progression
+    xp.validate_saved_advancement({**base, "level": 2, "progression_level": 2, "proficiency_bonus": 2}, world)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\xp.py", line 224, in validate_saved_advancement
+    raise ValueError("Kayıt seviyesi deneyim puanıyla uyuşmuyor.")
+ValueError: Kayıt seviyesi deneyim puanıyla uyuşmuyor.
+
+======================================================================
+FAIL: test_a_save_cannot_claim_a_level_whose_choices_were_never_made (api.tests.test_roadmap_c06.ReviewHardeningTests.test_a_save_cannot_claim_a_level_whose_choices_were_never_made)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 276, in test_a_save_cannot_claim_a_level_whose_choices_were_never_made
+    with self.assertRaises(CampaignCorruptError):  # level 2 needs 4 prepared spells and 2 Metamagic options
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CampaignCorruptError not raised
+
+======================================================================
+FAIL: test_apply_replaces_only_the_spell_state_and_keeps_other_world_references (api.tests.test_roadmap_c06.ReviewHardeningTests.test_apply_replaces_only_the_spell_state_and_keeps_other_world_references)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 299, in test_apply_replaces_only_the_spell_state_and_keeps_other_world_references
+    self.assertIs(session.world_state["combat"], combat)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'schema_version': 3, 'active': False, 'status': 'ended', 'combat_id': None, 'round': 0, 'initiative_order': [], 'current_turn_index': 0, 'current_actor_id': None, 'participants': [], 'participant_records': [], 'actions_used': [], 'target_id': None, 'end_reason': None} is not {'schema_version': 3, 'active': False, 'status': 'ended', 'combat_id': None, 'round': 0, 'initiative_order': [], 'current_turn_index': 0, 'current_actor_id': None, 'participants': [], 'participant_records': [], 'actions_used': [], 'target_id': None, 'end_reason': None}
+
+======================================================================
+FAIL: test_progression_level_above_the_supported_slice_is_refused_on_load (api.tests.test_roadmap_c06.ReviewHardeningTests.test_progression_level_above_the_supported_slice_is_refused_on_load)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_c06.py", line 282, in test_progression_level_above_the_supported_slice_is_refused_on_load
+    with self.assertRaises(CampaignCorruptError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CampaignCorruptError not raised
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.086s
+
+FAILED (failures=3, errors=1)

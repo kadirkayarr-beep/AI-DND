@@ -1,0 +1,41 @@
+EEEF
+======================================================================
+ERROR: test_a_promise_made_again_after_closing_is_new (api.tests.test_roadmap_w07.CommitmentIdentityTests.test_a_promise_made_again_after_closing_is_new)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w07.py", line 80, in test_a_promise_made_again_after_closing_is_new
+    npc_statements.transition_commitment(w, open_ids(w)[0], "fulfilled", "event:done")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'npc_statements' has no attribute 'transition_commitment'
+
+======================================================================
+ERROR: test_commitment_dedup_preserves_genuinely_new_promise (api.tests.test_roadmap_w07.CommitmentIdentityTests.test_commitment_dedup_preserves_genuinely_new_promise)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w07.py", line 40, in test_commitment_dedup_preserves_genuinely_new_promise
+    original = first_ids[0]
+               ~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_every_status_keeps_its_reason_and_closed_is_final (api.tests.test_roadmap_w07.CommitmentIdentityTests.test_every_status_keeps_its_reason_and_closed_is_final)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w07.py", line 65, in test_every_status_keeps_its_reason_and_closed_is_final
+    npc_statements.transition_commitment(w, commitment_id, status, f"event:{status}")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'npc_statements' has no attribute 'transition_commitment'
+
+======================================================================
+FAIL: test_many_restatements_stay_bounded_and_many_distinct_promises_survive (api.tests.test_roadmap_w07.CommitmentIdentityTests.test_many_restatements_stay_bounded_and_many_distinct_promises_survive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w07.py", line 89, in test_many_restatements_stay_bounded_and_many_distinct_promises_survive
+    self.assertEqual(len(open_ids(w)), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000 != 1
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.060s
+
+FAILED (failures=1, errors=3)

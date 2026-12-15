@@ -1,0 +1,14 @@
+F...
+======================================================================
+FAIL: test_a_removed_npc_does_not_fall_back_to_its_raw_name_in_a_combat_projection (api.tests.test_roadmap_w01.KnowledgeLayerTests.test_a_removed_npc_does_not_fall_back_to_its_raw_name_in_a_combat_projection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_w01.py", line 111, in test_a_removed_npc_does_not_fall_back_to_its_raw_name_in_a_combat_projection
+    self.assertNotIn(HIDDEN_NAME, projected, "a removed NPC id must not reopen the raw-name fallback")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Kara Vexmoor' unexpectedly found in '{"action": "attack", "outcome": "hit", "target_id": "npc_gone", "target_name": "Kara Vexmoor", "combat_started": true, "enemy_actions": [{"outcome": "miss", "actor": "npc_gone", "actor_name": "Kara Vexmoor", "damage": 0}]}' : a removed NPC id must not reopen the raw-name fallback
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.108s
+
+FAILED (failures=1)

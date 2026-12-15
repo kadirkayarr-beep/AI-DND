@@ -1,0 +1,19 @@
+.E.....
+======================================================================
+ERROR: test_an_open_rule_family_cannot_be_evaluated_as_if_it_passed (api.tests.test_roadmap_k07.NumericRuleOracleTests.test_an_open_rule_family_cannot_be_evaluated_as_if_it_passed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k07.py", line 78, in test_an_open_rule_family_cannot_be_evaluated_as_if_it_passed
+    rule_oracles.evaluate_rule_case("K07.conditions#01", ORACLES)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\rule_oracles.py", line 241, in evaluate_rule_case
+    leaf, case = _case(oracles, case_id)
+                 ~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\rule_oracles.py", line 33, in _case
+    raise KeyError(case_id)
+KeyError: 'K07.conditions#01'
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.837s
+
+FAILED (errors=1)

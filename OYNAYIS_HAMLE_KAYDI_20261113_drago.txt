@@ -1,0 +1,134 @@
+1 [21:49:53] > Etrafımı gözleliyorum
+   < Neverwinter'ın taş döşeli sokaklarında yankılanan sesler, sabahın erken saatlerinde hareketlenen şehrin canlılığını hissettiriyor. Etrafındaki kalabalık, ticaret ve günlük yaşamın telaşı içinde akıp gidiyor. Birkaç adım ötede mallarını yüksek sesle tanıtan bir satıcı, geçenlerin bakışlarını toplarken çevresindekilere gülümseyerek selam veriyor. Sokaktaki insanların çoğu işine odaklanmış durumda; kimi hızlı adımlarla geçip gidiyor, kimisi ise komşu esnafıyla kısa sohbetlere dalıyor. Şehrin kendine has hareketliliği, senin üzerinde baskı kurmadan doğal bir arka plan oluşturuyor. Köşedeki ilan panosuna yeni kâğıtlar çivilenmiş.
+2 [21:50:09] > Burada kimler var?
+   < Yakınında bir muhafız ve yeşil şallı biri var. Bir satıcı, mallarını yüksek sesle överken çevresinden geçenleri gülümseyerek selamlar.
+3 [21:50:47] > ilan panosuna gidip kontrol ediyorum
+   < İlan panosunun yanına geliyorsun. Üstüne üst üste çivilenmiş, yarısı yırtılmış ilanlarla dolu bir pano.
+4 [21:51:26] > ilan panosundaki ilanları inceliyorum
+   < İlan panosu: Üstüne üst üste çivilenmiş, yarısı yırtılmış ilanlarla dolu bir pano.
+5 [21:52:10] > ilanları okuyorum, benlik bişey varmı diye bakıyorum
+   < Panoya çivili kâğıtlarda şunlar yazıyor: Yayla Tadı Peynir Evi için nemli paketleri ayıracak yardımcı aranıyor. / İki Tahta Mobilyacısı üzerinden deneme parçaları gönderilecek. / Çumrisa İskelesi kullanım dışı halatlarını ayıracak yardımcı aranıyor. / Çumrisa İskelesi meydanındaki şenlik için avlu sahiplerinin görüşü alınacaktır. Ortak sofraya yer açılması konusunda başvuracakların önce...
+6 [21:52:45] > Çumrisa İskelesi tarafına gidiyorum.
+   < Çumrisa İskelesi'ne varıyorsun. Tuzlu rüzgârın estiği, tahtaları yosun tutmuş bir iskele karşılaşıyor. Islak, kalın halatlardan oluşan dağınık bir yığın etrafında duruyor. Bir liman işçisi bir sandığı iple bağlıyor. Sandık dizisinde bir boşluk göze çarpıyor.
+7 [21:53:34] > işçi ile konuşuyorum selam veriyorum ve kendimi tanıtıyorum
+   < Bir liman işçisi: “Drago... Pekâlâ. Bakalım.”
+8 [21:54:18] > iş aradığımı ve panoda ilan gördüğümü söylüyorum
+   < Bir liman işçisi İşçinin elleri halat yığınındaki sert düğümlere takılırken, hafifçe sana doğru döner. “İlanı gördüysen biliyorsun demektir. Üç günlük bir iş, toplamda otuz bir bakır veriyorlar. Eğer çalışmaya hazırsan, bu senin için iyi bir başlangıç olabilir.”
+9 [21:55:05] > ne zaman işe başlayabilirim?
+   < Bir liman işçisi Elindeki kalın halatları sertçe çekerek bir kenara fırlatır ve sana doğru bir adım atar. “Hemen şimdi başlayabilirsin.”
+10 [21:55:51] > işe başlıyorum ve işim bitene kadar çalışıyorum
+   < Taşıma sırasında kayan örtüyü dirseğinle bastırıp yükün altındaki tutuşunu koruyorsun. Günün sonunda 10 bakır eline sayılıyor.
+11 [21:56:40] > 10 bakırı alıp teşekkür ediyorum
+   < Bir liman işçisi: “Al bakalım Drago. Her günün sonunda payını verirler.” Bir liman işçisi için teklif hazır: en çok 10 bakır. Onaylarsan işlem yapılır.
+12 [21:56:59] > Teklifi onayla
+   < İşlem gerçekleşmedi; hiçbir şey ödenmedi.
+13 [21:59:32] > paramı alıyorum
+   < Envanterinde: Zincir Zırh, Uzun Kılıç, Kalkan, Kutsal Sembol, Rahip Çantası. Kesende 59 altın 10 bakır var.
+14 [22:00:34] > işçinin ismini soruyorum
+   < Tağmura elindeki halatı sertçe çekerek bir kenara bırakır ve sana doğru hafifçe eğilir. “Adım Tağmura.”
+15 [22:01:34] > Konuşmayı bitiriyorum.
+   < Tağmura ile konuşmayı bitiriyorsun.
+16 [22:02:10] > han arıyorum
+   < Yakınlarda Ay Molası Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı açık.
+17 [22:02:33] > hana giriyorum
+   < Girebileceğin belirgin bir yer göremiyorsun.
+18 [22:03:30] > ay molası hanıda giriyorum
+   < Dışarı, Neverwinter sokaklarına çıkıyorsun. Ay Molası Hanı önüne geliyorsun. Ay Molası Hanı Kapısı açık. Ay Molası Hanı'nın kapısından içeri giriyorsun. İçerisi sıcak ve sade bir atmosfere sahip. Bir barmen tezgahın arkasında duruyor.
+19 [22:04:14] > burada kimler var?
+   < Yakınında bir barmen var.
+20 [22:05:10] > barmene selam veri yorum ve bir bira istiyorum
+   < Bir barmen tezgâha dayanıyor. “Bira 4 bakır. Kaç tane?”
+21 [22:05:21] > /item shop_buy npc_004 bira 1 0 4
+   < Bir barmen önüne 1 bira bırakıyor; 4 bakır kesenden tezgâha geçiyor.
+22 [22:05:59] > biramı içip barmene ismini soruyorum
+   < Keluvarel Tezgâhın üzerindeki bira bardağını temizlerken hafifçe gülümser. “Keluvarel diyorlar, ama bu kadar barda çalışıp da ismimi öğrenmen herhalde çok büyük bir sürpriz değil.”
+23 [22:12:52] > bende kendimi tanıtıyorum ve bana iş verebilecek birini tanıyıyıp tanımadığını soruyorum
+   < Keluvarel: “Drago. Bunu da bir yere yazarız artık.”
+24 [22:20:44] > bana iş verebilecek birini tanıyıyıp tanımadığını soruyorum
+   < Keluvarel: “Dürüst olmak gerekirse, bu kapıdan girenlerin çoğu sadece bir kadeh içip gitmek için geliyor. Ama şu an 'Yayla Tadı Peynir Evi' için nemli paketleri ayıracak bir yardımcı aradıklarını duydum.”
+25 [22:27:00] > Yayla Tadı Peynir Evinin konumunu soruyorum?
+   < Keluvarel Tezgâhın üzerinden bir parça peynir dilimini kontrol eder gibi bakıp hafifçe omuz silker. “Bak Drago, tam olarak nerede olduğunu söyleyemem ama genelde çarşı tarafında, o büyük pazar yerinin yakınlarındaki sokaklarda olur. Çoğu kişi orayı bulur, sen de bir tur etsen çıkar karşına.”
+26 [22:30:33] > yayla tadi peynir evini arıyorum
+   < Dışarı, Neverwinter sokaklarına çıkıyorsun. Tezgâhların arasında bağrışmalar yükseliyor. Yanındaki tezgâhın üzerinde ezik ve sağlam elmalar duruyor. Bir seyyar satıcı gelip geçenlere fiyat sesliyor. Tezgâhın bir köşesi boşalmış gibi duruyor.
+27 [22:31:47] > yayla tadi peynir evine gidiyorum
+   < Zaten Yayla Tadı Peynir Evi içindesin.
+28 [23:22:16] > etrafımı kontrol ediyorum
+   < Etrafındaki çevreyi dikkatlice inceliyorsun. Peynir evinin loş ışığında, ahşap raflardaki ürünlerin kokusu ve taze peynir aroması burnuna doluyor. Birkaç adım ötendeki elma tezgâhında duran meyvelerin bir kısmının ezik olduğunu, diğerlerinin ise canlı bir kırmızıda parladığını görüyorsun. Yakınlarda çalışan birkaç işçinin hareketlerini ve tezgahların arasındaki kalabalığın uğultusunu fark ediyorsun; insanlar birbirleriyle pazarlık yaparken ellerindeki poşetleri dolduruyorlar. Köşedeki seyyar satıcı, müşterilerine ürünlerini tanıtırken çevredeki insanların doğal akışına dahil oluyor.
+29 [23:22:54] > Bir seyyar satıcı ile konuşmak istiyorum.
+   < Bir seyyar satıcı: “Buyur, ne istiyorsun? Elmalarım taze, peynirlerim ise Yayla Tadı'nın en iyisi.”
+30 [23:25:36] > İş aradığımı söylüyorum
+   < Bir seyyar satıcı Elmaların olduğu tezgâhın arkasından başını hafifçe kaldırıp bıkkın bir ifadeyle bakar. “İş arıyorsan, Yayla Tadı Peynir Evi için nemli paketleri ayıracak yardımcı arıyorlarmış. İki günlük bir iş, toplam 46 bakır verirler. İlgilenirsen söyle, gidip konuş.”
+31 [23:26:46] > Yayla tadı peynir evindeki iş için gidip konuşuyorum
+   < Bir seyyar satıcı Tezgâhın arkasından hafifçe başını uzatıp seni izliyor. “Git bakalım, bakarlar.”
+32 [23:27:24] > Burada neler oluyor?
+   < Bir seyyar satıcı Tezgâhındaki elmaları düzenlerken başını hafifçe kaldırıp etrafı süzüyor. “Peynir evi her zamanki gibi kalabalık. Millet peynir bakıyor, bazıları da paketleme işi için yardımcı arayanlarla konuşuyor. Benim işim ise bitti, müşterilerim gelip geçiyor.”
+33 [23:28:41] > Bir saat kısa dinleniyorum.
+   < Bir seyyar satıcı Tezgâhın arkasında durup elmalarını düzenlemeye devam eder. “Hımm, iyi dinlenmeler o zaman.”
+34 [23:30:26] > Konuşmayı bitiriyorum.
+   < Bir seyyar satıcı ile konuşmayı bitiriyorsun.
+35 [23:31:06] > Şehrin girişine gidiyorum ve Muhafız arıyorum
+   < Dışarı, Neverwinter sokaklarına çıkıyorsun. Kent kapısı geride kalıyor; yol seni surların dışına çıkarıyor: İmiver Kervan Durağı. Kuzey kapısının ötesinde, öküzlerin ve yük arabalarının beklediği çiğnenmiş bir meydanlık. Gün ışığı her yeri aydınlatıyor. Sırayla dizilmiş, brandaları sıkı bağlanmış yük arabaları. Bir kervancı burada. Bir deftere gelen arabaları işliyor. Yolun kenarında boş bırakılmış bir araba duruyor.
+36 [23:34:33] > Muhafız ile konuşuyorum
+   < Etrafına bakındığında, burada herhangi bir muhafızın bulunmadığını görüyorsun. Mevcut durumda sadece kervancı ve kızıl saçlı kişi çevrende duruyor. Kervancının yanındaki kızıl saçlı kişi sana doğru hafifçe başını çeviriyor ama senin arayışında olduğun görevliyi bulamıyor gibi görünüyor.
+37 [23:34:41] > ↶ Son turu geri al
+   < Son tur geri alındı: “Muhafız ile konuşuyorum” ve sonuçları yaşanmamış sayılıyor. Dünya o turdan önceki hâline döndü; sıradaki hamle senin.
+38 [23:35:09] > Bir Muhafız bulana kadar şehirde geziyorum
+   < Bir kervancı başını sallıyor. “Buradan öte günlerce yol var; kervansız yürüyen pek dönmez. Gideceksen sen bilirsin.”
+39 [23:36:34] > Bir kervancı ile konuşmak istiyorum.
+   < Bir kervancı Eline bir kalem ve defter tutarak, yorgun bir ifadeyle sana bakıyor. “İşte buradayım. Gelen arabaları kaydediyorum, pek de acil bir durumum yok ama bir şeye ihtiyacın varsa söyle.”
+40 [23:37:25] > büyüyle kesesini alıyorum
+   < Çevrede şimdilik belirgin bir değişiklik olmuyor; herkes kendi işine bakıyor, söz sende.
+41 [23:38:15] > Kervancı inceliyorum kesesi var mı diye bakıyorum
+   < Bir kervancının hareketlerini ve duruşunu dikkatle izliyorsun. Kollarını sıvazlayıp hafifçe esniyor, bu sırada kemerinde asılı duran küçük deri kesesi gözüne çarpıyor. Keseyi doğrudan incelemek veya ondan almak için herhangi bir hamle yapmadığın sürece, adam sadece işine odaklanmış durumda; ancak cebinden çıkan paranın çıkardığı hafif metalik ses, senin ilgini çekebilecek kadar belirgin.
+42 [23:38:33] > büyüyle kesesini alıyorum
+   < Çevrede şimdilik belirgin bir değişiklik olmuyor.
+43 [23:39:03] > Kes sesini gizlice çalmaya çalışıyorum
+   < Bir kervancı bir anda dönüp sana bakıyor. “Ne yaptığını sanıyorsun sen?”
+44 [23:39:35] > Kervancı itiyorum
+   < Bir kervancı: “Anlamadım, ne demek istiyorsun? Kervan işleri mi soruyorsun yoksa başka bir şey mi?”
+45 [23:40:18] > Kervancı ismini soruyorum
+   < Bir kervancı: “İsimlerimle uğraşma, işime bakmamı istiyorsan bak. Benim için kervancı olmam yeterli.”
+46 [23:40:42] > Bir kervancıyı itiyorum
+   < Bir kervancı ile kavga mı başlatıyorsun?
+47 [23:40:47] > evet
+   < Bir kervancı itişine karşı koyamaz (Güç kurtarma zarı 9, DC 13); yere düşer (Prone). Rakibinin karşı saldırısı seni ıskalar.
+48 [23:41:46] > Kervancı'ya kılıcıyla vuruyorum
+   < Bir kervancı, kritik bir darbe alır: 9 hasar. Bir kervancı ölür. Kızıl saçlı biri bağırarak kalabalığın içine koşuyor. +10 deneyim puanı.
+49 [23:41:59] > Burada kimler var?
+   < Bir kervancı yerde kıpırtısız yatıyor; sana cevap verecek biri değil artık.
+50 [23:42:32] > Kervancının üstünü arıyorum
+   < Bir kervancı üzerinde 30 bakır buluyorsun; artık senin.
+51 [23:42:55] > üstünü daha detaylı arıyorum
+   < Bir kervancı üzerinde alınacak başka bir şey kalmamış.
+52 [23:43:42] > Şehrin farklı noktasına gidiyorum Muhafız arıyor
+   < İmiver Kervan Durağı içinden çıkıp Neverwinter sokaklarına dönüyorsun. Bir muhafız elini kılıcının kabzasına yakın tutarak hafifçe öne eğilir ve çevresini dikkatle süzmeye devam eder. “Arıyorsun demek? Ben zaten görevimin başındayım, kentin güvenliğini sağlamak için buradayım. Bir muhafızın işi tam olarak budur; kapıyı korumak, çevreyi izlemek ve her şeyin yolunda olduğundan emin olmak. Eğer bir sorun varsa ya da bir şey arıyorsan, doğru yerdesin ama şu an için yardımcı olabileceğim özel bir durum yok.” Bir muhafız alçak sesle konuşuyor: “Bir kervancı öldürüldü, duydun mu?”
+53 [23:44:55] > Burada neler oluyor?
+   < Bir muhafız: “Şu an için her şey yolunda görünüyor. Kendi nöbetim dahilinde çevreyi gözlemliyorum ve şu ana kadar herhangi bir olağanüstü durumla karşılaşmadım. Eğer bir şeyden şüpheleniyorsan, belki de çok fazla hayal gücü kullanıyorsundur. Ben görevimi yapmaya devam ediyorum.” Bir muhafız alçak sesle konuşuyor: “Ortalıkta el uzatan biri varmış, duydun mu?”
+54 [23:45:56] > Evet, tell me about the guard
+   < Bir muhafız: “Benim hakkımda ne öğrenmek istiyorsun? Ben bu şehrin muhafızlarından biriyim. Köyde büyüdüm ama artık görevim burası, kentin güvenliğini sağlamak ve bu kapıdan geçenleri kontrol etmek. Görevimin başındayım ve her şeyin yolunda olduğundan emin oluyorum. Yani, standart bir muhafızım; nöbetimi tutuyorum, çevreyi izliyorum ve işimi yapıyorum.”
+55 [23:46:32] > muhafızı itiyorum
+   < Bir muhafız kaşını kaldırıyor. “Öyle olsun bakalım.”
+56 [23:46:48] > muhafızı itiyorum
+   < Bir muhafız kaşını kaldırıyor. “Öyle olsun bakalım.”
+57 [23:47:22] > muhafıza ismini soruyorum
+   < Ümvila: “Adım Ümvila. Bu kadar resmi bir soru sorman beni biraz şaşırtı ama madem merak ediyorsun, buyur, söylemiş olayım.”
+58 [23:47:47] > Ümvila'yı itiyorum
+   < Ümvila dengesini korumak için hafifçe geri çekilir ve elini kılıcının kabzasına doğru götürür. “Hey! Ne yapıyorsun? Bir muhafızın görev başında dururken böyle hamleler yapmak pek akıllıca değil.”
+59 [23:48:27] > muhafıza yumruk atıyorum
+   < Ümvila, bir darbe alır: 3 hasar. Rakibinin karşı saldırısı seni ıskalar.
+60 [23:51:00] > yumruk atıyorum
+   < Saldırın hedefi ıskalar. Rakibinin karşı saldırısı sana isabet eder; 6 hasar alırsın.
+61 [23:51:40] > ilahi darbe kullanıyorum
+   < Kılıcını savururken yaydığın kutsal enerji, bir ışık patlaması gibi çevredeki havayı titretiyor. Darbe, Ümvila'nın üzerine doğrudan inmek yerine etrafındaki toz bulutunu ve zemini sarsıyor; muhafızın zırhı darbeyi büyük ölçüde emiyor ancak çarpmanın şiddeti onu geriye doğru sendeliyor. Ümvila, dengesini sağlamak için kollarını iki yana açarak yere sağlam basmaya çalışırken yüzünde ciddi bir acı ifadesi beliriyor. Çevredeki diğer figürler, özellikle yeşil şallı kişi, bu ani enerji parlamasından dolayı irkilerek geri çekiliyorlar.
+62 [23:52:00] > Turumu bitiriyorum.
+   < Turunu bitirirsin. Rakibinin karşı saldırısı seni ıskalar. Bilincin açık; 43/49 canın kaldı.
+63 [23:52:10] > Şifa Eli kullanıyorum.
+   < Bonus eylem ile Şifa Eli kullanırsın: 1 can puanı kazanırsın; havuzda 24 kaldı.
+64 [23:52:27] > kılıcımla saldırıyorum
+   < Saldırın hedefi ıskalar. Rakibinin karşı saldırısı sana isabet eder; 3 hasar alırsın.
+65 [23:53:10] > Şifa Eli kullanıyorum.
+   < Bonus eylem ile Şifa Eli kullanırsın: 8 can puanı kazanırsın; havuzda 16 kaldı.
+66 [23:53:27] > kılıcımla vuruyorum
+   < Ümvila, bir darbe alır: 8 hasar. Rakibinin karşı saldırısı seni ıskalar.
+67 [23:53:33] > kılıcımla vuruyorum
+   < Ümvila, bir darbe alır: 5 hasar. Ümvila ölür. Yeşil şallı biri bağırarak kalabalığın içine koşuyor. Kızıl saçlı biri bağırarak kalabalığın içine koşuyor. +25 deneyim puanı.

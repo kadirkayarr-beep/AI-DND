@@ -1,0 +1,23 @@
+test_a_malformed_spec_is_refused_not_guessed (api.tests.test_roadmap_k01.TargetEligibilityTests.test_a_malformed_spec_is_refused_not_guessed) ... ok
+test_a_rule_without_a_range_keeps_every_other_requirement (api.tests.test_roadmap_k01.TargetEligibilityTests.test_a_rule_without_a_range_keeps_every_other_requirement) ... ok
+test_an_authoritative_pair_distance_overrides_the_creature_field (api.tests.test_roadmap_k01.TargetEligibilityTests.test_an_authoritative_pair_distance_overrides_the_creature_field) ... ok
+test_combat_path_through_the_game_uses_the_same_matrix (api.tests.test_roadmap_k01.TargetEligibilityTests.test_combat_path_through_the_game_uses_the_same_matrix) ... ok
+test_owner_returns_the_same_matrix_outside_combat_and_in_combat (api.tests.test_roadmap_k01.TargetEligibilityTests.test_owner_returns_the_same_matrix_outside_combat_and_in_combat) ... ok
+test_shroud_only_reaches_rule_eligible_targets (api.tests.test_roadmap_k01.TargetEligibilityTests.test_shroud_only_reaches_rule_eligible_targets) ... ok
+test_celestial_revelation_adds_server_sourced_attack_damage (api.tests.test_species_traits.SpeciesTraitTests.test_celestial_revelation_adds_server_sourced_attack_damage) ... ok
+test_goliath_ancestry_adds_server_rolled_fire_damage_once (api.tests.test_species_traits.SpeciesTraitTests.test_goliath_ancestry_adds_server_rolled_fire_damage_once) ... ok
+test_goliath_large_form_reports_strength_advantage_and_speed (api.tests.test_species_traits.SpeciesTraitTests.test_goliath_large_form_reports_strength_advantage_and_speed) ... ok
+test_goliath_stone_ancestry_reduces_incoming_damage_with_server_roll (api.tests.test_species_traits.SpeciesTraitTests.test_goliath_stone_ancestry_reduces_incoming_damage_with_server_roll) ... ok
+test_healing_hands_rolls_and_consumes_long_rest_use (api.tests.test_species_traits.SpeciesTraitTests.test_healing_hands_rolls_and_consumes_long_rest_use) ... ok
+test_legacy_save_without_trait_fields_initializes_compatible_state (api.tests.test_species_traits.SpeciesTraitTests.test_legacy_save_without_trait_fields_initializes_compatible_state) ... ok
+test_long_rest_and_save_resume_preserve_species_resources (api.tests.test_species_traits.SpeciesTraitTests.test_long_rest_and_save_resume_preserve_species_resources) ... ok
+test_necrotic_shroud_frightens_until_the_end_of_the_next_player_turn (api.tests.test_species_traits.SpeciesTraitTests.test_necrotic_shroud_frightens_until_the_end_of_the_next_player_turn) ... ok
+test_orc_adrenaline_rush_and_short_rest_recharge (api.tests.test_species_traits.SpeciesTraitTests.test_orc_adrenaline_rush_and_short_rest_recharge) ... ok
+test_orc_temporary_hit_points_absorb_damage_before_hit_points (api.tests.test_species_traits.SpeciesTraitTests.test_orc_temporary_hit_points_absorb_damage_before_hit_points) ... ok
+test_relentless_endurance_does_not_prevent_instant_death (api.tests.test_species_traits.SpeciesTraitTests.test_relentless_endurance_does_not_prevent_instant_death) ... ok
+test_relentless_endurance_prevents_dropping_to_zero_once (api.tests.test_species_traits.SpeciesTraitTests.test_relentless_endurance_prevents_dropping_to_zero_once) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.181s
+
+OK

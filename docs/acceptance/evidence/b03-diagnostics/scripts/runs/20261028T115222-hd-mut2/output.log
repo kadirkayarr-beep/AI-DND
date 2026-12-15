@@ -1,0 +1,52 @@
+Executing <Task pending name='Task-1' coro=<ClockApiTests.asyncSetUp() running at C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut4\ai-dnd\api\tests\test_campaign_time.py:255> cb=[_run_until_complete_cb() at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py:181] created at C:\Users\Kadir\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py:109> took 0.123 seconds
+.......Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+Engine save rejected (code=ValueError)
+...FE.FF.......
+======================================================================
+ERROR: test_a_long_rest_interrupted_after_an_hour_gives_short_rest_dice_but_not_before (api.tests.test_roadmap_k07_hit_dice.ShortRestTests.test_a_long_rest_interrupted_after_an_hour_gives_short_rest_dice_but_not_before)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut4\ai-dnd\api\tests\test_roadmap_k07_hit_dice.py", line 155, in test_a_long_rest_interrupted_after_an_hour_gives_short_rest_dice_but_not_before
+    self.assertTrue(result["effects"]["short_rest_benefits"])
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'short_rest_benefits'
+
+======================================================================
+FAIL: test_a_fight_that_ends_before_the_clock_moves_does_not_reopen_the_window_for_its_damage (api.tests.test_roadmap_k07_hit_dice.ShortRestTests.test_a_fight_that_ends_before_the_clock_moves_does_not_reopen_the_window_for_its_damage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut4\ai-dnd\api\tests\test_roadmap_k07_hit_dice.py", line 147, in test_a_fight_that_ends_before_the_clock_moves_does_not_reopen_the_window_for_its_damage
+    with self.assertRaisesRegex(ValueError, "yeni bitirmiş"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_damage_or_other_healing_after_the_rest_closes_the_window_even_if_the_clock_did_not_move (api.tests.test_roadmap_k07_hit_dice.ShortRestTests.test_damage_or_other_healing_after_the_rest_closes_the_window_even_if_the_clock_did_not_move) (delta=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut4\ai-dnd\api\tests\test_roadmap_k07_hit_dice.py", line 135, in test_damage_or_other_healing_after_the_rest_closes_the_window_even_if_the_clock_did_not_move
+    with self.assertRaisesRegex(ValueError, "yeni bitirmiş"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_damage_or_other_healing_after_the_rest_closes_the_window_even_if_the_clock_did_not_move (api.tests.test_roadmap_k07_hit_dice.ShortRestTests.test_damage_or_other_healing_after_the_rest_closes_the_window_even_if_the_clock_did_not_move) (delta=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\AppData\Local\Temp\claude\C--Users-Kadir-Desktop-AI-DND-b01-isolated\641ea3f1-ab15-4422-b72e-9e421beee61b\scratchpad\mut4\ai-dnd\api\tests\test_roadmap_k07_hit_dice.py", line 135, in test_damage_or_other_healing_after_the_rest_closes_the_window_even_if_the_clock_did_not_move
+    with self.assertRaisesRegex(ValueError, "yeni bitirmiş"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 21 tests in 1.148s
+
+FAILED (failures=3, errors=1)

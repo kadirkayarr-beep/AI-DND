@@ -1,0 +1,30 @@
+F.F......
+======================================================================
+FAIL: test_an_incomplete_rule_table_is_refused_before_the_clock_moves (api.tests.test_roadmap_k04.NonTimedViewsTests.test_an_incomplete_rule_table_is_refused_before_the_clock_moves)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 152, in test_an_incomplete_rule_table_is_refused_before_the_clock_moves
+    self.assertEqual(session.world_state["campaign_time"]["elapsed_seconds"], before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 7200 != 0
+
+======================================================================
+FAIL: test_the_supplies_condition_death_return_still_settles_deferred_effects (api.tests.test_roadmap_k04.NonTimedViewsTests.test_the_supplies_condition_death_return_still_settles_deferred_effects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kadir\Desktop\AI-DND-b01-isolated\ai-dnd\api\tests\test_roadmap_k04.py", line 143, in test_the_supplies_condition_death_return_still_settles_deferred_effects
+    self.assertEqual([event["trait"] for event in result["effect_events"]], ["celestial_revelation"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['celestial_revelation']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'celestial_revelation'
+
+- []
++ ['celestial_revelation']
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.234s
+
+FAILED (failures=2)
