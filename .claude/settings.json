@@ -62,18 +62,7 @@
       "Bash(gh pr checks *)",
       "Bash(bash /c/Users/Kadir/Desktop/AI-DND-TOOLS/slot.sh *)"
     ],
-    "ask": [
-      "Bash(git push *)",
-      "Bash(git merge *)",
-      "Bash(gh pr create *)",
-      "Bash(gh pr merge *)",
-      "Bash(git reset --hard*)",
-      "Bash(git clean *)",
-      "Bash(git worktree remove *)",
-      "Bash(rm -r *)",
-      "Bash(rm -rf *)",
-      "PowerShell(Remove-Item *)"
-    ],
+    "ask": [],
     "deny": [
       "Bash(git push --force*)",
       "Bash(git push -f *)",
