@@ -1,0 +1,63 @@
+HEAD 231b6cd0fa1530a44017cc5d2897cdcf587956ba
+branch dev/ai-dnd
+technical_result PASS for the steps that ran
+human_narration not judged
+lr00 not closed
+
+Earlier attempt before this login stayed BLOCKED: pending organization, 0 turns.
+This continuation used the same isolated sqlite and loopback services.
+
+player_turns 2
+rejected_requests 1
+model_calls 0
+budget 8 turns / 16 model calls, at most 2 per turn
+
+campaign isolated id 8b9c4e76-bb5a-4911-9ac4-93d41651a131
+character Riven, Halfling Cleric, level 1, HP 10/10
+location fr:city:neverwinter
+inventory has no thieves' tools; none were granted for the test
+personal saves/campaigns.sqlite3 was not written
+
+turn 1
+input: Yakınlarda bir taverna arıyorum.
+http: POST /turn 200
+python: discovered Kael Hanı, door Kael Hanı Kapısı locked
+narration: Yakınlarda Kael Hanı adlı küçük bir han buluyorsun. Sokağa açılan kapısı kapalı ve kilitli.
+server log: model_calls=0 safety_code=found
+narration_source: not present on the public turn result
+
+turn 2
+input: Kael Hanı Kapısını omzumla zorlayarak kırmayı deniyorum.
+http: POST /turn 200
+python skill: Athletics, d20 8, modifier 0, total 8, DC 15, outcome failure
+narration: Kael Hanı Kapısı: girişimin sonuç vermedi.
+door after: locked true, open false
+server log: model_calls=0 safety_code=resolved
+ui dice card: D20 8, KUV 0, toplam 8, Orta DC 15, BAŞARISIZ
+not rerolled
+
+separate unlock check, same locked door, no tools
+input: Kael Hanı Kapısı kilitli. İçeri girebilmek için kilidini açmayı deniyorum.
+http: POST /turn 400
+server: CombatRequestError thieves_tools_required before dice
+ui text: Hamle sonuçlanamadı / Bu hamleyi şu haliyle gerçekleştiremiyorsun.
+history stayed 2 rows; door stayed locked; HP stayed 10/10; location unchanged
+no second model call was logged
+
+enter inn: not run, door stayed closed
+npc: not run
+
+save: POST /campaigns/{id}/save 200
+reload: page path /ai-dnd-experience/ with no query
+resume: POST /campaigns/{id}/resume 200, then GET state 200
+after resume the same two messages, the same dice card, HP 10/10, Neverwinter, turn 2
+the rejected unlock text was not stored and was not sent again
+no new turn request after resume
+
+screenshot resume-after-f5.png
+no token, cookie, or key stored in this folder
+break was not rerolled
+inn and npc remain unrun
+isolated api :8008 and ui :22785 stopped after this report
+ollama :11434 left running
+isolated sqlite kept

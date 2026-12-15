@@ -1,0 +1,14 @@
+fresh_sign_in completed in the isolated test browser
+other_sessions_not_targeted yes
+chain Giriş Yap -> Clerk sign-in modal on the app page -> app root
+page_origin http://127.0.0.1:22785
+page_path /ai-dnd-experience/
+page_path_count 1
+trailing_slash yes
+page_query empty
+page_hash empty
+doubled_path no
+vite_suggested_doubled_path not shown on this return
+session active
+campaign_api GET /api/game/campaigns 200
+query_values omitted

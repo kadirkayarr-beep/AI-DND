@@ -1,0 +1,7 @@
+﻿HEAD 231b6cd0fa1530a44017cc5d2897cdcf587956ba
+branch dev/ai-dnd
+ollama qwen3:8b digest 500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41
+api http://127.0.0.1:8008
+ui http://127.0.0.1:22785/ai-dnd-experience/
+auth clerk development verifier, secret key not passed to the API
+database isolated sqlite in this folder
